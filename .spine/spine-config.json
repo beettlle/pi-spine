@@ -46,6 +46,18 @@
           "thinking": "high"
         }
       },
+      "glm54": {
+        "worker": {
+          "model": "zai/glm-5.4",
+          "thinking": "high"
+        }
+      },
+      "hard": {
+        "worker": {
+          "model": "zai/glm-5.4",
+          "thinking": "high"
+        }
+      },
       "allegretto": {
         "worker": {
           "model": "kimi-coding/k3.1-pro",
