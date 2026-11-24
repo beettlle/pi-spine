@@ -1,0 +1,14 @@
+.spine/spine-config.json
+  h_2a17159c706ba1 49-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "59ac54f27617afeeff64119828cc5293aa257866",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
