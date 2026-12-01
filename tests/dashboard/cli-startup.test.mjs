@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import {
 	formatDashboardStartupMessage,
+	listenDashboardWithFallback,
 	resolveDashboardPortWithSource,
 	runSpineDashboard,
 } from "../../bin/spine-dashboard.mjs";
@@ -30,6 +32,103 @@ test("formatDashboardStartupMessage includes URL, port, and operator hints", () 
 	assert.match(message, /\/api\/events/);
 	assert.match(message, /SSE \(~2s\)/i);
 	assert.match(message, /Ctrl\+C/);
+	assert.doesNotMatch(message, /busy/, "first-choice bind needs no fallback note");
+});
+
+test("formatDashboardStartupMessage notes preferred-busy → ephemeral fallback", () => {
+	const message = formatDashboardStartupMessage({
+		url: "http://127.0.0.1:53412",
+		host: "127.0.0.1",
+		port: 53412,
+		portSource: "default",
+		fallbackFromPort: 8109,
+	});
+
+	assert.match(message, /preferred port 8109 busy — bound ephemeral port 53412/);
+	assert.match(message, /Open in browser: http:\/\/127\.0\.0\.1:53412\//);
+	assert.match(message, /Listen:\s+127\.0\.0\.1:53412 \(default\)/);
+});
+
+/**
+ * Bind a blocker server to an OS-assigned loopback port for the duration of a
+ * test, guaranteeing a deterministically busy port (#388 tests).
+ *
+ * @returns {Promise<{ port: number, close: () => Promise<void> }>}
+ */
+async function occupyLoopbackPort() {
+	const blocker = http.createServer();
+	await new Promise((resolve) => blocker.listen(0, "127.0.0.1", resolve));
+	const address = /** @type {import("node:net").AddressInfo} */ (blocker.address());
+	return {
+		port: address.port,
+		close: () =>
+			new Promise((resolve) => {
+				blocker.close(() => resolve());
+			}),
+	};
+}
+
+/**
+ * Poll until `predicate()` is truthy or the timeout elapses.
+ *
+ * @param {() => boolean} predicate
+ * @param {number} [timeoutMs]
+ * @returns {Promise<void>}
+ */
+async function waitFor(predicate, timeoutMs = 3000) {
+	const deadline = Date.now() + timeoutMs;
+	while (Date.now() < deadline) {
+		if (predicate()) return;
+		await new Promise((resolve) => setTimeout(resolve, 25));
+	}
+	throw new Error("waitFor timed out");
+}
+
+test("listenDashboardWithFallback retries on an ephemeral port and reports fallbackFromPort", async () => {
+	const busy = await occupyLoopbackPort();
+	const victim = http.createServer();
+
+	try {
+		const result = await listenDashboardWithFallback({
+			server: victim,
+			host: "127.0.0.1",
+			preferredPort: busy.port,
+		});
+
+		assert.equal(result.fallbackFromPort, busy.port);
+		assert.ok(result.port > 0 && result.port !== busy.port, "must bind an ephemeral port");
+		assert.equal(result.url, `http://127.0.0.1:${result.port}`);
+	} finally {
+		await new Promise((resolve) => victim.close(() => resolve()));
+		await busy.close();
+	}
+});
+
+test("listenDashboardWithFallback strict rejects with an actionable message on a busy port", async () => {
+	const busy = await occupyLoopbackPort();
+	const victim = http.createServer();
+
+	try {
+		await assert.rejects(
+			listenDashboardWithFallback({
+				server: victim,
+				host: "127.0.0.1",
+				preferredPort: busy.port,
+				strict: true,
+			}),
+			/** @returns {boolean} */
+			(err) => {
+				assert.equal(err.code, "EADDRINUSE");
+				assert.match(err.message, /already in use/);
+				assert.match(err.message, new RegExp(`--port ${busy.port}`));
+				assert.match(err.message, /--port 0/);
+				return true;
+			},
+		);
+		assert.equal(victim.listening, false, "strict path must not leave the server bound");
+	} finally {
+		await busy.close();
+	}
 });
 
 test("formatDashboardStartupMessage notes --port source", () => {
@@ -80,6 +179,16 @@ test("runSpineDashboard writes startup to stdout before shutdown", async () => {
 		const startupOutput = writes.join("");
 		assert.match(startupOutput, /Open in browser:/);
 		assert.match(startupOutput, /pi-spine dashboard/);
+
+		// #388: `--port 0` must print the actually bound port, never `:0`, and
+		// Listen must agree with Open-in-browser.
+		const urlPort = startupOutput.match(/Open in browser: http:\/\/127\.0\.0\.1:(\d+)\//);
+		const listenPort = startupOutput.match(/Listen:\s+127\.0\.0\.1:(\d+) \(--port\)/);
+		assert.ok(urlPort && listenPort, "banner must include URL and Listen ports");
+		const boundPort = Number(urlPort[1]);
+		assert.ok(boundPort > 0, "ephemeral bind must resolve to a real port");
+		assert.equal(Number(listenPort[1]), boundPort, "Listen must match Open-in-browser port");
+		assert.doesNotMatch(startupOutput, /busy/, "port-0 first-choice bind needs no fallback note");
 
 		process.emit("SIGINT");
 		const result = await runPromise;
@@ -137,6 +246,81 @@ test("spine dashboard CLI prints URL before process exits", async () => {
 			child.on("close", resolve);
 			setTimeout(resolve, 1000);
 		});
+		await destroyGitRepo(projectRoot);
+	}
+});
+
+test("runSpineDashboard falls back to an ephemeral port with a busy note when the config preferred port is taken", async () => {
+	const projectRoot = await initGitRepo("spine-dash-port-fallback-");
+	const busy = await occupyLoopbackPort();
+
+	// Point the config preferred port at the occupied port (#388 preferred path).
+	const configPath = path.join(projectRoot, ".spine", "spine-config.json");
+	const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
+	config.dashboard = { ...(config.dashboard ?? {}), port: busy.port };
+	fs.writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf-8");
+
+	const writes = [];
+	const originalWrite = process.stdout.write.bind(process.stdout);
+	process.stdout.write = (chunk, encoding, callback) => {
+		writes.push(String(chunk));
+		return originalWrite(chunk, encoding, callback);
+	};
+
+	/** @type {Promise<{ exitCode: number, output?: string }> | undefined} */
+	let runPromise;
+	try {
+		runPromise = runSpineDashboard({ projectRoot, args: [] });
+		await waitFor(() => writes.join("").includes("Open in browser:"));
+
+		const startup = writes.join("");
+		const urlPort = startup.match(/Open in browser: http:\/\/127\.0\.0\.1:(\d+)\//);
+		const listenPort = startup.match(
+			/Listen:\s+127\.0\.0\.1:(\d+) \(dashboard\.port in \.spine\/spine-config\.json\)/,
+		);
+		assert.ok(urlPort, "banner should include the bound URL");
+		assert.ok(listenPort, "banner Listen line should include the bound port");
+
+		const boundPort = Number(urlPort[1]);
+		assert.ok(boundPort > 0 && boundPort !== busy.port, "must bind an ephemeral port");
+		assert.equal(Number(listenPort[1]), boundPort, "Listen and Open-in-browser must agree");
+		assert.match(startup, new RegExp(`preferred port ${busy.port} busy`));
+		assert.match(startup, new RegExp(`bound ephemeral port ${boundPort}`));
+
+		process.emit("SIGINT");
+		const result = await runPromise;
+		assert.equal(result.exitCode, 0);
+	} finally {
+		process.stdout.write = originalWrite;
+		// Guarantee shutdown even if an assertion failed before SIGINT above.
+		process.emit("SIGINT");
+		if (runPromise) {
+			await Promise.race([
+				runPromise,
+				new Promise((resolve) => setTimeout(resolve, 1000)),
+			]);
+		}
+		await busy.close();
+		await destroyGitRepo(projectRoot);
+	}
+});
+
+test("runSpineDashboard fails clearly when --port N>0 is busy (no silent move)", async () => {
+	const projectRoot = await initGitRepo("spine-dash-port-strict-");
+	const busy = await occupyLoopbackPort();
+
+	try {
+		const result = await runSpineDashboard({
+			projectRoot,
+			args: ["--port", String(busy.port)],
+		});
+
+		assert.equal(result.exitCode, 1);
+		assert.match(result.output ?? "", new RegExp(`port ${busy.port} is already in use`));
+		assert.match(result.output ?? "", /--port 0/, "must suggest the ephemeral remediation");
+		assert.doesNotMatch(result.output ?? "", /Open in browser/, "no banner on strict failure");
+	} finally {
+		await busy.close();
 		await destroyGitRepo(projectRoot);
 	}
 });

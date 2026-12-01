@@ -16,6 +16,27 @@ test("assertLoopbackHost throws for 0.0.0.0", () => {
 	assert.throws(() => assertLoopbackHost("0.0.0.0"), /loopback only/i);
 });
 
+test("listenDashboardServer rejects with EADDRINUSE on a busy port (#388 strict primitive)", async () => {
+	const blocker = http.createServer();
+	await new Promise((resolve) => blocker.listen(0, "127.0.0.1", resolve));
+	const address = /** @type {import("node:net").AddressInfo} */ (blocker.address());
+	const victim = http.createServer();
+
+	try {
+		await assert.rejects(
+			listenDashboardServer({ server: victim, host: "127.0.0.1", port: address.port }),
+			/** @returns {boolean} */
+			(err) => {
+				assert.equal(err.code, "EADDRINUSE");
+				return true;
+			},
+		);
+		assert.equal(victim.listening, false);
+	} finally {
+		await new Promise((resolve) => blocker.close(() => resolve()));
+	}
+});
+
 /**
  * @param {number} ms
  * @returns {Promise<void>}
