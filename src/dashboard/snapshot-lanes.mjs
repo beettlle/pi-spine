@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readJournalTail, summarizeJournalEvent } from "../batch/journal.mjs";
+import { VL_SLOT_CONFLICT_WAIT_EVENT } from "../batch/engine-lanes/vl-slot-dispatch.mjs";
 import {
 	deriveLanesThroughput,
 	emptyLaneThroughputStats,
@@ -39,7 +40,24 @@ const ACTIVITY_PHASE_LABELS = {
 	final_review: "final review",
 	rework: "rework",
 	failed: "failed",
+	conflict_wait: "conflict wait",
 };
+
+/**
+ * Lane-scoped journal events that prove the physical slot holds (or just
+ * took) work: a VL bind, a live worker/task, or an open review running on
+ * the lane. Used to decide whether a `lane.slot_conflict_wait` for the slot
+ * is still the newest truth (free + blocked) or has been superseded by a
+ * fresh dispatch (SP-901 / #327).
+ *
+ * @type {Set<string>}
+ */
+const LANE_SLOT_OCCUPANCY_EVENTS = new Set([
+	"lane.tasks_serialized",
+	"task.started",
+	"lane.heartbeat",
+	"review.started",
+]);
 
 export function truncateWorktreePath(worktreePath) {
 	if (!worktreePath) return null;
@@ -58,7 +76,7 @@ export function heartbeatAgeSeconds(lastHeartbeatAt, now = Date.now()) {
 	return Math.max(0, Math.floor((now - ts) / 1000));
 }
 
-export function classifyLaneStatus({ lane, classifiedTasks, stallConfig, now = Date.now(), diagnosis = null }) {
+export function classifyLaneStatus({ lane, classifiedTasks, stallConfig, now = Date.now(), diagnosis = null, conflictWaitActive = false }) {
 	const taskIds = lane.taskIds ?? [];
 	const tasks = classifiedTasks.filter((task) => taskIds.includes(task.taskId));
 
@@ -86,6 +104,12 @@ export function classifyLaneStatus({ lane, classifiedTasks, stallConfig, now = D
 		(task) => task.classification === "running" || task.classification === "pending",
 	);
 	if (!hasActive) return "completed";
+
+	// SP-901 (#327/#358): a free slot whose ready work is blocked only by a
+	// file-scope conflict is not live "running" and not "stale" (nothing is
+	// hung — progress resumes when the conflicting VL settles). Diagnosed
+	// lanes keep their batch-level status above.
+	if (conflictWaitActive) return "conflict_wait";
 
 	let referenceMs = null;
 	if (lane.lastHeartbeatAt != null) {
@@ -204,11 +228,64 @@ function taskHasReworkMarker(laneNumber, taskId, journalEvents) {
 	return false;
 }
 
+/**
+ * Latest conflict-wait state for a physical slot (SP-901 / #327, #358 display AC).
+ *
+ * Slot-pool dispatch journals `lane.slot_conflict_wait` (payload `slot` = the
+ * free physical slot) each time a slot is free but every remaining ready VL
+ * is blocked by a file-scope conflict or a same-VL serial queue. A slot is
+ * conflict-waiting only while that event is the newest slot-relevant journal
+ * signal: any newer lane-scoped occupancy event (bind, task start, worker
+ * heartbeat, open review) means the slot took work and the wait is over.
+ *
+ * @param {number} laneNumber Physical slot / lane row number.
+ * @param {Array<object>} journalEvents Journal events in append order.
+ * @returns {{ active: boolean, payload: object | null }} `active` is true
+ *   only when a conflict-wait for this slot is newer than any occupancy
+ *   signal for the lane; `payload` is the raw conflict-wait event payload.
+ */
+export function resolveLaneConflictWait(laneNumber, journalEvents) {
+	const events = journalEvents ?? [];
+	for (let i = events.length - 1; i >= 0; i -= 1) {
+		const event = events[i];
+		if (event.type === VL_SLOT_CONFLICT_WAIT_EVENT) {
+			const payload = event.payload && typeof event.payload === "object" ? event.payload : {};
+			if (Number(payload.slot) === laneNumber) {
+				return { active: true, payload };
+			}
+			continue; // conflict-wait for a different slot — irrelevant here
+		}
+		if (LANE_SLOT_OCCUPANCY_EVENTS.has(event.type) && laneEventMatches(laneNumber, event)) {
+			return { active: false, payload: null }; // slot took work after the wait
+		}
+	}
+	return { active: false, payload: null };
+}
+
+/**
+ * @param {object} params
+ * @param {object} [params.conflictWait] Result of `resolveLaneConflictWait`.
+ * @returns {{ slot: number | null, reason: string, blockedByOverlap: object[], queuedBehindRunning: Array<string | number | null>, runningVlIds: Array<string | number | null>, readyCount: number } | null}
+ */
+function formatConflictWaitDetail(conflictWait) {
+	if (!conflictWait?.active || !conflictWait.payload) return null;
+	const payload = conflictWait.payload;
+	return {
+		slot: payload.slot != null ? Number(payload.slot) : null,
+		reason: typeof payload.reason === "string" ? payload.reason : "scope_conflict",
+		blockedByOverlap: Array.isArray(payload.blockedByOverlap) ? payload.blockedByOverlap : [],
+		queuedBehindRunning: Array.isArray(payload.queuedBehindRunning) ? payload.queuedBehindRunning : [],
+		runningVlIds: Array.isArray(payload.runningVlIds) ? payload.runningVlIds : [],
+		readyCount: Number(payload.readyCount) || 0,
+	};
+}
+
 export function resolveLaneActivityPhase({
 	laneNumber,
 	activeTaskIds = [],
 	classifiedTasks = [],
 	journalEvents = [],
+	conflictWait = null,
 }) {
 	const activeIds = new Set((activeTaskIds ?? []).map(String));
 	if (activeIds.size === 0) {
@@ -246,6 +323,13 @@ export function resolveLaneActivityPhase({
 		if (taskHasReworkMarker(laneNumber, String(taskId), events)) {
 			return { activityPhase: "rework", activityPhaseLabel: ACTIVITY_PHASE_LABELS.rework };
 		}
+	}
+
+	// SP-901 (#327): a slot whose newest signal is a conflict-wait has no live
+	// worker — do not fall through to heartbeat/worker phases that read as
+	// "running" at a round barrier.
+	if (conflictWait?.active) {
+		return { activityPhase: "conflict_wait", activityPhaseLabel: ACTIVITY_PHASE_LABELS.conflict_wait };
 	}
 
 	const heartbeatMeta = resolveLaneHeartbeatMeta(laneNumber, events);
@@ -432,11 +516,13 @@ export function buildLaneRows({
 			laneTaskIds: lane.taskIds ?? [],
 		});
 		const activeTaskIds = computeActiveTaskIdsForLane({ lane, classifiedTasks, currentWaveTaskIds });
+		const conflictWait = resolveLaneConflictWait(lane.laneNumber, journalEvents);
 		const activity = resolveLaneActivityPhase({
 			laneNumber: lane.laneNumber,
 			activeTaskIds,
 			classifiedTasks,
 			journalEvents,
+			conflictWait,
 		});
 		const throughput =
 			throughputByLane.get(lane.laneNumber) ?? emptyLaneThroughputStats();
@@ -454,12 +540,21 @@ export function buildLaneRows({
 		return {
 			laneId: lane.laneId ?? `lane-${lane.laneNumber}`,
 			laneNumber: lane.laneNumber,
-			status: classifyLaneStatus({ lane, classifiedTasks, stallConfig, now, diagnosis }),
+			status: classifyLaneStatus({
+				lane,
+				classifiedTasks,
+				stallConfig,
+				now,
+				diagnosis,
+				conflictWaitActive: conflictWait.active,
+			}),
 			activeTaskIds,
 			runningTaskId,
 			queuedTaskIds,
 			activityPhase: activity.activityPhase,
 			activityPhaseLabel: activity.activityPhaseLabel,
+			conflictWait: conflictWait.active,
+			conflictWaitDetail: formatConflictWaitDetail(conflictWait),
 			taskIds: lane.taskIds ?? [],
 			heartbeatAgeSeconds: heartbeatAgeSecondsValue,
 			heartbeatKind: heartbeatMeta.heartbeatKind,
