@@ -1,8 +1,8 @@
 # SP-900: early-dispatch tests — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
-**Last Updated:** 2026-11-30
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
+**Last Updated:** 2026-12-01
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Stub helpers inventoried
-- [ ] Assertion signals identified
+- [x] Stub helpers inventoried
+- [x] Assertion signals identified
 
 ---
 
@@ -52,6 +52,10 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Stub knobs: `SPINE_WORKER_STUB_DELAY_MS` (bounded per-worker sleep before `.DONE`, uniform for all workers — no per-task knob), `SPINE_WORKER_STUB_FAIL_TASKS`, `SPINE_WORKER_STUB_HANG_MS`, `SPINE_WORKER_STUB_TOUCH`, `SPINE_WORKER_STUB_SAT020` | Used | `bin/spine-worker-runner.mjs` stub mode |
+| Uneven VL durations simulated structurally: a two-task VL (planner packs overlapping same-scope tasks onto one VL via `assignLanesToWaves`) is the long serial peer; disjoint tasks always get their own VL | Used | `src/planner/waves.mjs` |
+| Assertion signals: journal `task.started`/`task.completed` carry `taskId`, `laneId`, ISO `timestamp`; `lane.tasks_serialized` payload carries `laneNumber` + `taskIds` (SP-898 bind, multi-task VLs always journal); `lane.slot_conflict_wait` payload carries `reason`, `slot`, `blockedByOverlap` (SP-903) | Used | `src/batch/engine-lanes.mjs`, `src/batch/engine-scope.mjs`, `src/batch/engine-lanes/vl-slot-dispatch.mjs` |
+| Pre-#358 discriminator: tick barrier ran tick-0 lanes to a `Promise.all` stop, so a later VL could only start after the long peer's whole serial queue settled; post-#358 it starts when any slot frees | Documented in test comments | new test file |
 
 ---
 
