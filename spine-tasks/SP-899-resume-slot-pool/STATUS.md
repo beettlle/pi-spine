@@ -1,7 +1,7 @@
 # SP-899: resume slot-pool — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-01
 **Review Level:** 1
 **Review Counter:** 0
@@ -32,10 +32,10 @@
 - [x] Note any resume early-dispatch gap for SP-900 if uncovered
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] Create `.DONE`
+- [x] Discoveries logged
+- [x] Create `.DONE`
 
 ---
 
@@ -71,6 +71,15 @@
 | 2026-12-01 | Step 0 preflight | Resume queue vs SP-897/SP-903 mapped; test gap identified |
 | 2026-12-01 | Step 1 | Slot-pool VL dispatch replaces sticky lane barriers; 3 new tests green; contract green |
 | 2026-12-01 | Step 2 | Contract green; coverage 91.44% ≥ 77% (3477/3477); worker-verify full stub suite green; SP-900 gap + runbook wording noted |
+| 2026-12-01 | Step 3 | Discoveries logged; .DONE created |
+
+---
+
+## Completion Criteria
+
+- [x] Resume dispatches remaining ready VLs to free slots without tick barriers
+- [x] Overlap + maxParallel invariants hold on resume
+- [x] Contract green; `.DONE` present
 
 ---
 
