@@ -1,0 +1,1 @@
+SP-898 complete. Contract green (lint + typecheck + journal-rebuild-lane-numbers 11/11). laneNumber persisted at VL→slot bind: applyVlSlotLaneBinding (guarded rebind, lane.taskIds move, journal via explicit payload form, saveSpineBatchState) wired into runVlOnSlot. See STATUS.md for verification evidence and triage of worker-env test artifacts.

@@ -205,6 +205,11 @@ export function recordPromptParseFailure({
  * @param {number} params.maxLaneNumber
  */
 export function buildTasksAndLanesFromPlan({ plan, discovered, projectRoot, batchId, maxLaneNumber }) {
+	// Plan-time stamping is advisory (#358): `buildTaskLaneAssignments` maps
+	// the planner's tick layout, which stays preview-only under slot-pool
+	// dispatch. These values are provisional until the first VL→slot bind —
+	// `applyVlSlotLaneBinding` (engine-scope.mjs) rewrites task.laneNumber,
+	// lane.taskIds, the journal, and saved state at dispatch time.
 	const assignments = buildTaskLaneAssignments(plan);
 	/** @type {string[]} */
 	const taskIds = countPlanTasks(plan);

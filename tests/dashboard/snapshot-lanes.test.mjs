@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	buildLaneRows,
+	classifyLaneStatus,
 	computeActiveTaskIdsForLane,
 	computeQueuedTaskIdsForLane,
 	computeRunningTaskIdForLane,
+	resolveLaneConflictWait,
 } from "../../src/dashboard/snapshot-lanes.mjs";
 import { resolveStallConfig } from "../../src/batch/heartbeat.mjs";
 
@@ -154,4 +156,66 @@ test("buildLaneRows attaches per-lane throughput stats from journal", () => {
 	assert.equal(rows[0].throughput.completedCount, 1);
 	assert.equal(rows[0].throughput.activeElapsedMs, 60 * 60 * 1000);
 	assert.equal(rows[0].throughput.throughputTasksPerHour, 1);
+});
+
+// SP-901 (#327/#358): free-slot conflict-wait honesty.
+const conflictWaitPayload = {
+	slot: 1,
+	reason: "scope_conflict",
+	blockedByOverlap: [{ vlId: "vl-2", overlapsWith: "vl-1" }],
+	queuedBehindRunning: [],
+	runningVlIds: ["vl-1"],
+	readyCount: 1,
+};
+
+test("resolveLaneConflictWait: active when conflict-wait is the newest slot signal", () => {
+	const result = resolveLaneConflictWait(1, [
+		{ type: "task.started", laneId: "lane-1", payload: { laneNumber: 1, taskId: "TP-001" } },
+		{
+			type: "lane.slot_conflict_wait",
+			payload: { ...conflictWaitPayload, event: "lane.slot_conflict_wait" },
+		},
+	]);
+	assert.equal(result.active, true);
+	assert.equal(result.payload.slot, 1);
+	assert.deepEqual(result.payload.blockedByOverlap, [{ vlId: "vl-2", overlapsWith: "vl-1" }]);
+});
+
+test("resolveLaneConflictWait: inactive when lane occupancy is newer than the wait", () => {
+	const result = resolveLaneConflictWait(1, [
+		{ type: "lane.slot_conflict_wait", payload: { ...conflictWaitPayload } },
+		// Blocker settled: the slot took a VL and its worker started.
+		{ type: "task.started", laneId: "lane-1", payload: { laneNumber: 1, taskId: "TP-002" } },
+	]);
+	assert.equal(result.active, false);
+	assert.equal(result.payload, null);
+});
+
+test("resolveLaneConflictWait: ignores other-slot waits and slot-less payloads", () => {
+	const events = [
+		{ type: "lane.slot_conflict_wait", payload: { ...conflictWaitPayload, slot: 2 } },
+		{ type: "lane.slot_conflict_wait", payload: { ...conflictWaitPayload, slot: null } },
+		{ type: "lane.slot_conflict_wait", payload: {} },
+		{ type: "lane.heartbeat", laneId: "lane-2", payload: { laneNumber: 2, workerPhase: "pi" } },
+	];
+	const result = resolveLaneConflictWait(1, events);
+	assert.equal(result.active, false);
+	assert.equal(result.payload, null);
+});
+
+test("classifyLaneStatus: conflict-wait is distinguishable from stale (stuck)", () => {
+	const stallConfig = resolveStallConfig({ lanes: { stallTimeoutMinutes: 1 } });
+	const lane = {
+		laneNumber: 1,
+		laneId: "lane-1",
+		taskIds: ["TP-001"],
+		lastHeartbeatAt: Date.now() - 5 * 60 * 1000, // past stall timeout, no live worker
+	};
+	const classifiedTasks = [
+		{ taskId: "TP-001", laneNumber: 1, status: "pending", classification: "pending" },
+	];
+	const params = { lane, classifiedTasks, stallConfig };
+
+	assert.equal(classifyLaneStatus(params), "stale");
+	assert.equal(classifyLaneStatus({ ...params, conflictWaitActive: true }), "conflict_wait");
 });
