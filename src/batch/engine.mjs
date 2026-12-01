@@ -1,8 +1,6 @@
 // @ts-check
 /** pi-spine batch engine (Phase 2 single-lane, Phase 3 multi-lane + §17.4 merge policy). */
 
-import fs from "node:fs";
-import path from "node:path";
 import crypto from "node:crypto";
 import { discoverTasks } from "../tasks/packet/discover.mjs";
 import { buildPlan } from "../planner/index.mjs";
@@ -45,11 +43,10 @@ import {
 	buildTasksAndLanesFromPlan,
 	mergeWaveLanesToOrch,
 	removeAllMatrixSubLaneWorktrees,
-	runTaskOnLane,
-	skipTaskDoneOnDisk,
 	transitionPhase,
 } from "./engine-lanes.mjs";
 import { buildEnginePausedResult, rejectNestedBatchStart } from "./batch-guards.mjs";
+import { runWaveVlDispatch } from "./engine-lanes/vl-wave-dispatch.mjs";
 
 export {
 	assessWaveMergeEligibility,
@@ -66,6 +63,7 @@ export { loadTaskFileScopePaths, mergeLaneToOrch } from "./engine-lanes.mjs";
 export { detectNestedWorkerContext } from "./batch-guards.mjs";
 
 /** @typedef {Omit<ReturnType<typeof createInitialBatchState>, "endedAt" | "lastError"> & { endedAt: number | null; lastError: string | null }} SpineBatchState */
+
 
 /**
  * @param {{ projectRoot: string, scope?: string, dryRun?: boolean, skipPreflight?: boolean, forceSuperseded?: boolean, waveFilter?: number|null }} options
@@ -271,98 +269,33 @@ export async function startBatch({
 			state.currentWaveIndex = wave.index;
 			await saveEngineBatchState(projectRoot, state);
 
-			for (const tick of wave.ticks ?? []) {
-				const pauseAtTick = await adoptPauseIfRequested({ projectRoot, state, batchId });
-				if (pauseAtTick.stop) {
-					return buildEnginePausedResult(batchId);
-				}
-				/** @type {Map<number, { lane: object, runs: Array<{ taskId: string, run: () => Promise<{ ok: boolean, aborted?: boolean }> | { ok: boolean, aborted?: boolean, skipped?: boolean } }> }>} */
-				const runsByLane = new Map();
+			// SP-903 (#358): slot-pool dispatch replaces the in-wave tick
+			// barrier — VL selection, overlap serialization, slot pooling,
+			// conflict-wait journaling, and the VL→slot laneNumber bind live
+			// in engine-lanes/vl-wave-dispatch.mjs. Planner `ticks` stay
+			// plan-preview-only; wave barrier and merge eligibility below
+			// are unchanged.
+			const dispatchResult = await runWaveVlDispatch({
+				wave,
+				planTasks: effectivePlan.tasks ?? {},
+				discovered,
+				state,
+				config,
+				projectRoot,
+				batchId,
+				baseBranch,
+			});
+			if (dispatchResult.status === "paused") {
+				return buildEnginePausedResult(batchId);
+			}
+			if (dispatchResult.status === "error") {
+				throw dispatchResult.error;
+			}
+			if (dispatchResult.aborted) batchAborted = true;
 
-				for (let laneInTick = 0; laneInTick < (tick.lanes?.length ?? 0); laneInTick++) {
-					const tickTaskIds = tick.lanes[laneInTick] ?? [];
-					if (tickTaskIds.length === 0) continue;
-
-					const laneNumber = laneInTick + 1;
-					const lane = state.lanes.find((/** @type {{ laneNumber: number }} */ entry) => entry.laneNumber === laneNumber);
-					if (!lane) continue;
-
-					if (!runsByLane.has(laneNumber)) {
-						runsByLane.set(laneNumber, { lane, runs: [] });
-					}
-					const laneQueue = runsByLane.get(laneNumber);
-
-					for (const taskId of tickTaskIds) {
-						const task = state.tasks.find((/** @type {{ taskId: string }} */ entry) => entry.taskId === taskId);
-						const entry = discovered.find((/** @type {{ taskId: string }} */ item) => item.taskId === taskId);
-						if (!task || !entry) continue;
-
-						const taskFolderRel = path.relative(projectRoot, entry.folderPath);
-						const doneOnDisk = fs.existsSync(path.join(entry.folderPath, ".DONE"));
-						const laneCorrelationId = lane.correlationId ?? crypto.randomUUID();
-
-						const run = doneOnDisk
-							? () =>
-									skipTaskDoneOnDisk({
-										projectRoot,
-										state,
-										batchId,
-										task,
-										lane,
-										taskFolderPath: entry.folderPath,
-										laneCorrelationId,
-									})
-							: () =>
-									runTaskOnLane({
-										projectRoot,
-										state,
-										batchId,
-										baseBranch,
-										config,
-										task,
-										lane,
-										taskFolderRel,
-										laneCorrelationId,
-									}).then((result) => {
-										if ("aborted" in result && result.aborted) batchAborted = true;
-										return result;
-									});
-
-						if (laneQueue) {
-							laneQueue.runs.push({ taskId, run });
-						}
-					}
-				}
-
-				const laneExecutions = [...runsByLane.entries()].map(async ([laneNumber, { lane, runs }]) => {
-					const laneMeta = /** @type {{ laneId?: string; correlationId?: string }} */ (lane);
-					if (runs.length > 1) {
-						appendJournalEvent(projectRoot, batchId, "lane.tasks_serialized", {
-							laneNumber,
-							laneId: laneMeta.laneId,
-							waveIndex: wave.index,
-							tickIndex: tick.index,
-							taskIds: runs.map((entry) => entry.taskId),
-							correlationId: laneMeta.correlationId ?? null,
-						});
-					}
-
-					for (const { run } of runs) {
-						const result = await run();
-						if (result.aborted) {
-							return result;
-						}
-					}
-					return { ok: true };
-				});
-
-				await Promise.all(laneExecutions);
-				if (batchAborted) break;
-
-				const pauseAfterTick = await adoptPauseIfRequested({ projectRoot, state, batchId });
-				if (pauseAfterTick.stop) {
-					return buildEnginePausedResult(batchId);
-				}
+			const pauseAfterWaveWork = await adoptPauseIfRequested({ projectRoot, state, batchId });
+			if (pauseAfterWaveWork.stop) {
+				return buildEnginePausedResult(batchId);
 			}
 
 			if (batchAborted) {

@@ -1,8 +1,8 @@
 # SP-903: engine slot-pool wire — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
-**Last Updated:** 2026-11-30
+**Current Step:** Step 2
+**Status:** 🔄 Step 1 complete / Step 2 in progress
+**Last Updated:** 2026-12-01
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,18 +11,22 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Tick barrier confirmed
-- [ ] SP-897 helper API confirmed
+- [x] Tick barrier confirmed
+- [x] SP-897 helper API confirmed
+
+Preflight notes: tick barrier confirmed at `engine.mjs` L274–366 (`for (const tick of wave.ticks ?? [])` → per-lane serial queues → `Promise.all(laneExecutions)`). Helper API confirmed from SP-897 STATUS + module exports: `selectReadyVl(readyVls, runningVls)`, `createVlSlotPool(maxParallel)`, `scopesOverlap`, `VL_SLOT_CONFLICT_WAIT_EVENT` (`lane.slot_conflict_wait`), `buildConflictWaitPayload({slot, blocked, waitingOn, runningVlIds, readyCount})`. `appendJournalEvent` has no event-type allowlist → no journal.mjs change needed. Early-dispatch assertions deferred to SP-900; conflict-wait journaling test stays here (Step 1 deliverable).
 
 ---
 
 ### Step 1: Wire slot-pool into engine wave loop
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Replace tick barrier loop
-- [ ] maxParallel + overlap + conflict-wait journal
+- [x] Replace tick barrier loop
+- [x] maxParallel + overlap + conflict-wait journal
+
+Wave merge eligibility unchanged: merge path untouched; VL→slot bind updates `task.laneNumber` so lane-branch affinity matches runtime (merge eligibility + DoneMarker checks pass).
 
 ---
 
