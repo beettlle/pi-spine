@@ -54,6 +54,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| reviewCommand failed (exit 1): stet: rule budget of 1000 tokens dropped 187 rule section(s) from review prompts (e.g. ["critical-rules-quick-reference.mdc: 10.  | advisory — noted, not blocking | contract review step |
 | SP-903 wire already mutated `task.laneNumber` in memory at bind but never journaled or saved state — a crash before the first run persisted state lost the runtime binding (plan-time affinity came back on resume/merge) | Fixed | `src/batch/engine-lanes/vl-wave-dispatch.mjs` |
 | `appendJournalEvent` strips `laneNumber` as a META_KEY from spread options, so the old dispatch `lane.tasks_serialized` emission lost laneNumber on disk; the structural rebuild reads `payload.laneNumber` and could never reconstruct dispatch binds | Fixed via the writer's explicit `payload:` object form (bypasses META_KEYS strip; `laneId`/`correlationId` still hoist to the envelope) | `src/batch/engine-scope.mjs` |
 | Rebuild already understands `lane.tasks_serialized` (in `STRUCTURAL_JOURNAL_EVENT_TYPES`) — reused as the bind journal vehicle; no rebuild-module change needed and `journal-rebuild-structural.mjs` stays untouched (out of File Scope) | Verified | `tests/batch/journal-rebuild-lane-numbers.test.mjs` |
