@@ -1,7 +1,7 @@
 # SP-900: early-dispatch tests — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-01
 **Review Level:** 1
 **Review Counter:** 0
@@ -34,10 +34,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] Create `.DONE`
+- [x] Discoveries logged
+- [x] Create `.DONE`
 
 ---
 
@@ -57,6 +57,7 @@
 | Assertion signals: journal `task.started`/`task.completed` carry `taskId`, `laneId`, ISO `timestamp`; `lane.tasks_serialized` payload carries `laneNumber` + `taskIds` (SP-898 bind, multi-task VLs always journal); `lane.slot_conflict_wait` payload carries `reason`, `slot`, `blockedByOverlap` (SP-903) | Used | `src/batch/engine-lanes.mjs`, `src/batch/engine-scope.mjs`, `src/batch/engine-lanes/vl-slot-dispatch.mjs` |
 | Pre-#358 discriminator: tick barrier ran tick-0 lanes to a `Promise.all` stop, so a later VL could only start after the long peer's whole serial queue settled; post-#358 it starts when any slot frees | Documented in test comments | new test file |
 | Case A + Case B empirically proven to discriminate: temp `Promise.race`→`Promise.all` barrier emulation fails Case A; temp `selectReadyVl(readyVls, [])` overlap-check removal fails Case B (both reverted; `src/` pristine) | Verified | Step 2 evidence |
+| `worker-verify.sh` full suite shows 59 failures, ALL pre-existing/environmental on this lane: worker session runs with `SPINE_IS_WORKER=1`, so the SP-482 nested-spawn guard rejects every test calling `startBatch`/engine spawns without clearing it (quota-probe failures are network/credential-dependent). Reproduced identically at base commit 5826bb9a (`engine.test.mjs` 9/12 fail there). Tests that clear `SPINE_IS_WORKER` (`engine-lane-execution.test.mjs` and the new file) pass | Not caused by SP-900 (test-only change; `src/` untouched) | `/tmp/sp900-verify.log`, `/tmp/sp900-base-engine.log` |
 
 ---
 
@@ -68,6 +69,8 @@
 | 2026-12-01 | Step 0 preflight | Stub knobs + journal assertion signals inventoried |
 | 2026-12-01 | Step 1 authored | `tests/batch/vl-slot-pool-early-dispatch.test.mjs` — 3 tests, all pass standalone |
 | 2026-12-01 | Step 2 verified | Contract testCommand exit 0 (6/6); discrimination patches A/B reverted, `src/` pristine |
+| 2026-12-01 | worker-verify full suite | 59 failures all pre-existing/environmental (`SPINE_IS_WORKER=1` nested-spawn guard, reproduced at base 5826bb9a); Contract scope green |
+| 2026-12-01 | Delivered | `.DONE` created; final commit `test(SP-900): VL slot-pool early-dispatch regression (#358)` |
 
 ---
 
