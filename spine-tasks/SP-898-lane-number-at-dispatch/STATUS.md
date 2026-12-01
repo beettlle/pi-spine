@@ -1,8 +1,8 @@
 # SP-898: laneNumber at dispatch — Status
 
 **Current Step:** Step 0
-**Status:** ⬜ Not Started
-**Last Updated:** 2026-11-30
+**Status:** 🔄 In Progress
+**Last Updated:** 2026-12-01
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,7 +11,7 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Trace laneNumber writers/readers
 - [ ] Confirm SP-903 / SP-897 bind hooks
