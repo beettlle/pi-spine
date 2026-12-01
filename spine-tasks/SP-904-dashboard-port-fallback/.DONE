@@ -1,0 +1,7 @@
+SP-904 complete — dashboard preferred-port EADDRINUSE fallback (#388).
+
+- Default/config preferred port busy → ephemeral bind (`port: 0`) with busy→bound note in banner
+- Strict fail for explicit `--port N>0` (clear error + `--port 0` remediation hint, exitCode 1)
+- `--port 0` ephemeral bind; banner (Listen + Open-in-browser) uses the bound port
+- Contract testCommand green: lint ✓, typecheck ✓, dashboard contract tests 23/23 pass
+- Discoveries in STATUS.md (incl. pre-existing unrelated spine-run.test.mjs failures, reproduced at base)

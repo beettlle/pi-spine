@@ -63,9 +63,11 @@ export function resolveDashboardPort(projectRoot, cliPort) {
  * @param {object} options
  * @param {string} options.url
  * @param {string} options.host
- * @param {number} options.port
+ * @param {number} options.port Bound (listen) port — must match `url` (#388).
  * @param {string} [options.projectRoot]
  * @param {"cli"|"config"|"default"} [options.portSource]
+ * @param {number} [options.fallbackFromPort] Preferred port that was busy; when
+ *   set, a busy→bound note is printed so the ephemeral move is never silent.
  * @returns {string}
  */
 export function formatDashboardStartupMessage({
@@ -73,6 +75,7 @@ export function formatDashboardStartupMessage({
 	host,
 	port,
 	portSource = "default",
+	fallbackFromPort,
 }) {
 	const base = url.endsWith("/") ? url.slice(0, -1) : url;
 	const portNote = formatPortSourceNote(portSource);
@@ -84,6 +87,15 @@ export function formatDashboardStartupMessage({
 		"",
 		`  Open in browser: ${browserUrl}`,
 		`  Listen:          ${host}:${port}${portNote}`,
+	];
+
+	if (fallbackFromPort != null) {
+		lines.push(
+			`  Note:            preferred port ${fallbackFromPort} busy — bound ephemeral port ${port}`,
+		);
+	}
+
+	lines.push(
 		"",
 		"  While running:   keep this terminal open; dashboard updates via SSE (~2s)",
 		"",
@@ -98,7 +110,7 @@ export function formatDashboardStartupMessage({
 		"",
 		"  Stop: Ctrl+C",
 		"",
-	];
+	);
 
 	return lines.join("\n");
 }
@@ -124,6 +136,50 @@ export function formatDashboardNotifyMessage({ host, port, portSource = "default
 Open in browser: ${browserUrl}
 
 CLI: \`spine dashboard\`${portHint}.`;
+}
+
+/**
+ * Listen on the preferred port; on `EADDRINUSE` either fail with an
+ * operator-readable error (strict, for explicit `--port N > 0`) or retry on an
+ * OS-assigned ephemeral port (`port: 0`) and report the fallback (#388).
+ *
+ * The same server instance is reused for the retry: after a failed
+ * `listen()` the socket handle is released, so re-listening is safe.
+ *
+ * @param {object} options
+ * @param {import("node:http").Server} options.server
+ * @param {string} options.host
+ * @param {number} options.preferredPort
+ * @param {boolean} [options.strict]
+ * @returns {Promise<{ url: string, host: string, port: number, fallbackFromPort?: number }>}
+ *   `fallbackFromPort` is set only when the preferred port was busy and the
+ *   bind moved to an ephemeral port.
+ */
+export async function listenDashboardWithFallback({
+	server,
+	host,
+	preferredPort,
+	strict = false,
+}) {
+	try {
+		return await listenDashboardServer({ server, host, port: preferredPort });
+	} catch (err) {
+		if (err?.code !== "EADDRINUSE") throw err;
+
+		if (strict) {
+			const strictError = new Error(
+				`Dashboard port ${preferredPort} is already in use (--port ${preferredPort}). Free the port or run \`spine dashboard --port 0\` to bind an ephemeral port.`,
+			);
+			strictError.code = "EADDRINUSE";
+			strictError.cause = err;
+			throw strictError;
+		}
+
+		const bound = await listenDashboardServer({ server, host, port: 0 });
+		// A port-0 bind is already ephemeral; never print a nonsensical
+		// "preferred port 0 busy" note.
+		return preferredPort > 0 ? { ...bound, fallbackFromPort: preferredPort } : bound;
+	}
 }
 
 /**
@@ -160,10 +216,37 @@ export async function runSpineDashboard({ projectRoot, args = [] }) {
 	}
 
 	const server = createDashboardServer({ projectRoot, host, port });
-	const { url } = await listenDashboardServer({ server, host, port });
+	// Strict (no fallback) only when the operator pinned an explicit nonzero
+	// port: `--port N` with N > 0 (#388). Config/default preferred ports and
+	// `--port 0` may move to an ephemeral bind.
+	const strictPort = portSource === "cli" && port > 0;
+
+	let listenResult;
+	try {
+		listenResult = await listenDashboardWithFallback({
+			server,
+			host,
+			preferredPort: port,
+			strict: strictPort,
+		});
+	} catch (err) {
+		return {
+			exitCode: 1,
+			output: `${err instanceof Error ? err.message : String(err)}\n`,
+		};
+	}
+
+	const { url, port: boundPort, fallbackFromPort } = listenResult;
 
 	process.stdout.write(
-		`${formatDashboardStartupMessage({ url, host, port, projectRoot, portSource })}\n`,
+		`${formatDashboardStartupMessage({
+			url,
+			host,
+			port: boundPort,
+			projectRoot,
+			portSource,
+			fallbackFromPort,
+		})}\n`,
 	);
 
 	await new Promise((resolve) => {
