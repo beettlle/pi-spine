@@ -1,6 +1,6 @@
 # SP-904: dashboard port fallback — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-01
 **Review Level:** 1
@@ -19,11 +19,11 @@
 ---
 
 ### Step 1: Fallback listen + honest banner
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Preferred-busy → ephemeral
-- [ ] Strict `--port N>0`
-- [ ] Bound port in banner
+- [x] Preferred-busy → ephemeral
+- [x] Strict `--port N>0`
+- [x] Bound port in banner
 
 ---
 
@@ -63,6 +63,7 @@
 |-----------|--------|---------|
 | 2026-11-30 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-01 | Step 0 preflight | CLI > config > 8109 resolution confirmed; `runSpineDashboard` drops the bound port from the `listenDashboardServer` result (destructures `{ url }` only) so `--port 0` banner prints `:0`; EADDRINUSE rejects into unhandled rejection; Host allowlist already uses `req.socket.localPort` (SP-870) — no server.mjs allowlist change needed |
+| 2026-12-01 | Step 1 implemented | `listenDashboardWithFallback` helper in `bin/spine-dashboard.mjs` (reuses server instance for retry; strict wraps EADDRINUSE with remediation hint + `cause`); banner gains `fallbackFromPort` Note line; `runSpineDashboard` passes bound port into banner and returns `exitCode: 1` + clear message on listen failures |
 
 ---
 
