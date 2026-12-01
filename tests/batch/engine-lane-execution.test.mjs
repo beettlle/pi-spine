@@ -5,18 +5,42 @@ import path from "node:path";
 import test from "node:test";
 import { readJournalEvents } from "../../src/batch/journal.mjs";
 import { startBatch } from "../../src/batch/engine.mjs";
-import { minimalValidPromptMarkdown } from "../helpers/smoke-task-prompt.mjs";
 import { destroyGitRepo, initGitRepo } from "../helpers/git-fixture.mjs";
 
 function writeSmokeTask(projectRoot, taskId, fileScopePath) {
+	writeSmokeTaskScopePaths(projectRoot, taskId, [fileScopePath]);
+}
+
+function writeSmokeTaskScopePaths(projectRoot, taskId, fileScopePaths) {
 	const folder = path.join(projectRoot, "spine-tasks", `${taskId}-smoke`);
 	fs.mkdirSync(folder, { recursive: true });
+	const scopeBullets = fileScopePaths.map((scopePath) => `- \`${scopePath}\``).join("\n");
 	fs.writeFileSync(
 		path.join(folder, "PROMPT.md"),
-		minimalValidPromptMarkdown(taskId, {
-			fileScope: fileScopePath,
-			mission: "Smoke task for lane execution tests.",
-		}),
+		`# Task: ${taskId} — Smoke
+
+## Mission
+Smoke task for lane execution tests.
+
+## Dependencies
+- **None**
+
+## File Scope
+${scopeBullets}
+
+## Steps
+### Step 0: Done
+- [ ] one
+
+### Step 1: Testing & Verification
+- [ ] run tests
+
+## Completion Criteria
+- [ ] done
+
+## Do NOT
+- touch unrelated files
+`,
 		"utf-8",
 	);
 }
@@ -64,6 +88,8 @@ test("startBatch serializes multiple tasks on one physical lane", async () => {
 	const projectRoot = await initGitRepo("spine-engine-lane-serial-");
 	const prevStub = process.env.SPINE_WORKER_STUB;
 	process.env.SPINE_WORKER_STUB = "1";
+	const oldIsWorker = process.env.SPINE_IS_WORKER;
+	delete process.env.SPINE_IS_WORKER;
 	try {
 		writeSmokeTask(projectRoot, "TP-901", "src/shared/**");
 		writeSmokeTask(projectRoot, "TP-902", "src/shared/utils/**");
@@ -92,6 +118,7 @@ test("startBatch serializes multiple tasks on one physical lane", async () => {
 	} finally {
 		if (prevStub === undefined) delete process.env.SPINE_WORKER_STUB;
 		else process.env.SPINE_WORKER_STUB = prevStub;
+		if (oldIsWorker) process.env.SPINE_IS_WORKER = oldIsWorker;
 		await destroyGitRepo(projectRoot);
 	}
 });
@@ -100,6 +127,8 @@ test("startBatch runs disjoint-scope tasks on separate lanes in parallel", async
 	const projectRoot = await initGitRepo("spine-engine-lane-parallel-");
 	const prevStub = process.env.SPINE_WORKER_STUB;
 	process.env.SPINE_WORKER_STUB = "1";
+	const oldIsWorker = process.env.SPINE_IS_WORKER;
+	delete process.env.SPINE_IS_WORKER;
 	try {
 		writeSmokeTask(projectRoot, "TP-911", "src/lane-a/**");
 		writeSmokeTask(projectRoot, "TP-912", "src/lane-b/**");
@@ -133,6 +162,73 @@ test("startBatch runs disjoint-scope tasks on separate lanes in parallel", async
 	} finally {
 		if (prevStub === undefined) delete process.env.SPINE_WORKER_STUB;
 		else process.env.SPINE_WORKER_STUB = prevStub;
+		if (oldIsWorker) process.env.SPINE_IS_WORKER = oldIsWorker;
+		await destroyGitRepo(projectRoot);
+	}
+});
+
+test("startBatch journals slot conflict-wait when a free slot cannot take a ready VL", async () => {
+	const projectRoot = await initGitRepo("spine-engine-slot-conflict-");
+	const prevStub = process.env.SPINE_WORKER_STUB;
+	process.env.SPINE_WORKER_STUB = "1";
+	const oldIsWorker = process.env.SPINE_IS_WORKER;
+	delete process.env.SPINE_IS_WORKER;
+	try {
+		// TP-921 (src/a) and TP-923 (src/a+src/b) pack onto VL-0 (first-fit
+		// overlap), TP-922 (src/b) lands on VL-1 — but VL-1 transitively
+		// overlaps VL-0 via TP-923, so slot-pool dispatch must conflict-wait
+		// instead of running TP-922 while VL-0 holds a slot.
+		writeSmokeTaskScopePaths(projectRoot, "TP-921", ["src/a/**"]);
+		writeSmokeTaskScopePaths(projectRoot, "TP-922", ["src/b/**"]);
+		writeSmokeTaskScopePaths(projectRoot, "TP-923", ["src/a/**", "src/b/**"]);
+		writeDependencies(projectRoot, { "TP-921": [], "TP-922": [], "TP-923": [] });
+		setMaxParallel(projectRoot, 4);
+		execCommit(projectRoot, "slot conflict tasks");
+
+		const result = await startBatch({
+			projectRoot,
+			scope: "TP-921 TP-922 TP-923",
+			skipPreflight: true,
+		});
+		assert.equal(result.ok, true, result.output ?? result.error);
+
+		const events = readJournalEvents(projectRoot, result.batchId);
+		const conflict = events.find((event) => event.type === "lane.slot_conflict_wait");
+		assert.ok(conflict, "expected lane.slot_conflict_wait journal event");
+		assert.equal(conflict.payload?.reason, "scope_conflict");
+		assert.ok(
+			conflict.payload?.slot >= 1 && conflict.payload?.slot <= 4,
+			"conflict-wait payload names the idle physical slot",
+		);
+		assert.ok(
+			conflict.payload?.blockedByOverlap?.some((entry) => entry.vlId === "vl-1"),
+			`conflict-wait payload names the blocked VL: ${JSON.stringify(conflict.payload)}`,
+		);
+
+		// The blocked VL must start only after both VL-0 tasks ended.
+		const tp922Start = events.find(
+			(event) => event.type === "task.started" && event.taskId === "TP-922",
+		);
+		const vl0Ends = events.filter(
+			(event) =>
+				(event.type === "task.completed" || event.type === "task.skipped_done_on_disk") &&
+				(event.taskId === "TP-921" || event.taskId === "TP-923"),
+		);
+		assert.equal(vl0Ends.length, 2, "both VL-0 tasks ended");
+		for (const ended of vl0Ends) {
+			assert.ok(
+				tp922Start && tp922Start.timestamp >= ended.timestamp,
+				`TP-922 started (${tp922Start?.timestamp}) after VL-0 task end (${ended.timestamp})`,
+			);
+			assert.ok(
+				conflict.timestamp <= tp922Start.timestamp,
+				"conflict-wait journaled before the blocked VL started",
+			);
+		}
+	} finally {
+		if (prevStub === undefined) delete process.env.SPINE_WORKER_STUB;
+		else process.env.SPINE_WORKER_STUB = prevStub;
+		if (oldIsWorker) process.env.SPINE_IS_WORKER = oldIsWorker;
 		await destroyGitRepo(projectRoot);
 	}
 });

@@ -1,0 +1,10 @@
+SP-903 complete — engine slot-pool wire landed.
+
+Completion criteria:
+- Tick `Promise.all` barrier replaced by slot-pool dispatch (`runWaveVlDispatch` in `src/batch/engine-lanes/vl-wave-dispatch.mjs`; `engine.mjs` call site).
+- Overlap packing still serializes: `selectReadyVl` + same-VL serial queue; conflict-wait journaled as `lane.slot_conflict_wait`.
+- `lanes.maxParallel` caps concurrency via `createVlSlotPool`.
+- VL→slot bind updates `task.laneNumber` (merge affinity; SP-898 build site).
+- Contract testCommand green; worker-verify.sh green; full suite 3474/3474; coverage 91.43% ≥ 77%; LOC policy green.
+
+Note: full-suite runs inside worker sessions need `env -u SPINE_IS_WORKER` (see STATUS Discoveries).
