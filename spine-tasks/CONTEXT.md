@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-01 (Phase 108 v2.36.0 **Phase 5 STOP** — SP-897–SP-905 DONE on main; #327/#358/#388 CLOSED; awaiting publish approval; Next → SP-906)
+**Last Updated:** 2026-12-01 (Phase 108 v2.36.0 **OIDC staged** — tag `v2.36.0` / `0fcd4f26`; Release [46696405926](https://github.com/beettlle/pi-spine/actions/runs/46696405926); awaiting npm 2FA approve; Next → SP-906)
 **Status:** Active
 **Next Task ID:** SP-906
 
@@ -2816,19 +2816,19 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 ### Phase 108 — Release v2.36.0: VL→slot-pool (#358) + barrier honesty (#327) + dashboard port fallback (#388)
 
-**Authoring:** 2026-11-30 · Manifest: [`spine-tasks/_authoring/release-v2.36.0/manifest.md`](_authoring/release-v2.36.0/manifest.md). Scope approved 2026-11-30; **amended** 2026-11-30 (split SP-897 M→S+S; add #388). Worker pin: `zai/glm-5.3-flash`, quota fallback `allegretto`. Packets staged; Phase 4 pending operator execute approval.
+**Authoring:** 2026-11-30 · Manifest: [`spine-tasks/_authoring/release-v2.36.0/manifest.md`](_authoring/release-v2.36.0/manifest.md). Scope approved 2026-11-30; **amended** 2026-11-30 (split SP-897 M→S+S; add #388). Worker pin: `zai/glm-5.3-flash`, quota fallback `allegretto`. **Tag `v2.36.0` staged** 2026-12-01 — OIDC stage green; awaiting npm 2FA approve.
 
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
-| SP-897 | VL slot-pool dispatch helper | S | #358 Partial | Staged |
-| SP-903 | Engine: wire VL→slot-pool; drop tick barriers | S | #358 Partial | Staged |
-| SP-898 | Persist `task.laneNumber` at VL dispatch | S | #358 Partial | Staged |
-| SP-899 | Resume: remaining VLs via slot pool | S | #358 Partial | Staged |
-| SP-900 | Stub early-dispatch + overlap serialize tests | S | #358 Partial | Staged |
-| SP-901 | Dashboard/status free-slot conflict-wait honesty | S | #327 Closes | Staged |
-| SP-902 | Docs: FR-SCHED ticks advisory; runtime slot-pool | S | #358 Closes | Staged |
-| SP-904 | Dashboard preferred-port EADDRINUSE fallback | S | #388 Partial | Staged |
-| SP-905 | Docs: dashboard preferred-port auto-fallback | S | #388 Closes | Staged |
+| SP-897 | VL slot-pool dispatch helper | S | #358 Partial | Done |
+| SP-903 | Engine: wire VL→slot-pool; drop tick barriers | S | #358 Partial | Done |
+| SP-898 | Persist `task.laneNumber` at VL dispatch | S | #358 Partial | Done |
+| SP-899 | Resume: remaining VLs via slot pool | S | #358 Partial | Done |
+| SP-900 | Stub early-dispatch + overlap serialize tests | S | #358 Partial | Done |
+| SP-901 | Dashboard/status free-slot conflict-wait honesty | S | #327 Closes | Done — closed |
+| SP-902 | Docs: FR-SCHED ticks advisory; runtime slot-pool | S | #358 Closes | Done — closed |
+| SP-904 | Dashboard preferred-port EADDRINUSE fallback | S | #388 Partial | Done |
+| SP-905 | Docs: dashboard preferred-port auto-fallback | S | #388 Closes | Done — closed |
 
 **Release scope ID:** `SP-897,SP-898,SP-899,SP-900,SP-901,SP-902,SP-903,SP-904,SP-905`
 
@@ -2841,7 +2841,9 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 - [x] All SP-897–SP-905 `.DONE` and integrated on `main` (`cd250810`, 2026-12-01)
 - [x] Post-integrate `release:check` green each wave; CI green on final HEAD ([46594021578](https://github.com/beettlle/pi-spine/actions/runs/46594021578))
 - [x] #358, #327, and #388 CLOSED after land
-- [ ] Publish **v2.36.0** only after operator approval
+- [x] Operator approved publish (2026-12-01) — bump minor → v2.36.0
+- [x] Tag `v2.36.0` @ `0fcd4f26`; `release.yml` OIDC stage success ([46696405926](https://github.com/beettlle/pi-spine/actions/runs/46696405926)); GitHub [v2.36.0](https://github.com/beettlle/pi-spine/releases/tag/v2.36.0)
+- [ ] Maintainer 2FA approve staged package; post-publish smoke; upgrade global
 
 **Deferred:** pi-coding-agent 1.7.0 peer bump; TS7 / `@types/node` 26; #361; #339; remaining enh backlog.
 
