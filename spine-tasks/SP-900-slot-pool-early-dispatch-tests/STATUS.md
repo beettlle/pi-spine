@@ -1,6 +1,6 @@
 # SP-900: early-dispatch tests — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-01
 **Review Level:** 1
@@ -27,9 +27,9 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Contract testCommand
+- [x] Contract testCommand — exit 0: lint clean, typecheck clean, 6/6 tests pass (3 new + 3 engine-lane-execution); pre-#358 discrimination empirically confirmed via temp barrier / overlap-check-removal patches, both reverted (`src/` pristine)
 
 ---
 
@@ -67,6 +67,7 @@
 | 2026-11-30 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-01 | Step 0 preflight | Stub knobs + journal assertion signals inventoried |
 | 2026-12-01 | Step 1 authored | `tests/batch/vl-slot-pool-early-dispatch.test.mjs` — 3 tests, all pass standalone |
+| 2026-12-01 | Step 2 verified | Contract testCommand exit 0 (6/6); discrimination patches A/B reverted, `src/` pristine |
 
 ---
 
