@@ -1,0 +1,6 @@
+task: SP-900
+status: complete
+revision: 1
+notes: >
+  Recreated after final-review REVISE flagged missing .DONE.
+  Contract testCommand re-verified green (lint, typecheck, 6/6 tests).
