@@ -54,6 +54,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| reviewCommand failed (exit 1): Warning: proceeding with uncommitted changes; review scope may be unclear stet: rule budget of 1000 tokens dropped 187 rule secti | advisory — noted, not blocking | contract review step |
 | Stub knobs: `SPINE_WORKER_STUB_DELAY_MS` (bounded per-worker sleep before `.DONE`, uniform for all workers — no per-task knob), `SPINE_WORKER_STUB_FAIL_TASKS`, `SPINE_WORKER_STUB_HANG_MS`, `SPINE_WORKER_STUB_TOUCH`, `SPINE_WORKER_STUB_SAT020` | Used | `bin/spine-worker-runner.mjs` stub mode |
 | Uneven VL durations simulated structurally: a two-task VL (planner packs overlapping same-scope tasks onto one VL via `assignLanesToWaves`) is the long serial peer; disjoint tasks always get their own VL | Used | `src/planner/waves.mjs` |
 | Assertion signals: journal `task.started`/`task.completed` carry `taskId`, `laneId`, ISO `timestamp`; `lane.tasks_serialized` payload carries `laneNumber` + `taskIds` (SP-898 bind, multi-task VLs always journal); `lane.slot_conflict_wait` payload carries `reason`, `slot`, `blockedByOverlap` (SP-903) | Used | `src/batch/engine-lanes.mjs`, `src/batch/engine-scope.mjs`, `src/batch/engine-lanes/vl-slot-dispatch.mjs` |
