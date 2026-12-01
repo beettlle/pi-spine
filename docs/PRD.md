@@ -366,8 +366,8 @@ iOS / Xcode consumer repos require explicit `testing.build` and `testing.test` c
 |----|-------------|---|
 | FR-SCHED-01 | Build directed graph from dependencies; topological sort into waves | 0 |
 | FR-SCHED-02 | Detect cycles; print cycle path in error | 0 |
-| FR-SCHED-03 | Assign tasks to lanes: minimize count subject to file-scope disjointness | 0 |
-| FR-SCHED-04 | Respect `lanes.maxParallel` cap | 0 |
+| FR-SCHED-03 | Assign tasks to virtual lanes (VLs) in plan: minimize count subject to file-scope disjointness | 0 |
+| FR-SCHED-04 | Runtime: `lanes.maxParallel` slot pool caps in-flight workers | 0 |
 | FR-SCHED-05 | `/spine-plan` writes plan artifact to `.spine/runtime/plan-{timestamp}.json` | 1 |
 | FR-SCHED-06 | Support plan scope: `all`, glob paths, explicit task IDs | 0 |
 
@@ -376,7 +376,17 @@ iOS / Xcode consumer repos require explicit `testing.build` and `testing.test` c
 1. Normalize paths from `## File Scope` (glob expansion optional v1.1).
 2. Two tasks overlap if any path prefix matches or explicit directory intersection.
 3. Greedy lane assignment: for each task in wave order, place in first lane with no overlap; else open new lane.
-4. If lane count > `maxParallel`, queue excess lanes for next scheduler tick within same wave (config: `lanes.queueExcess` default `true`).
+4. If virtual lane count exceeds `lanes.maxParallel`, the planner still emits per-tick groupings into the plan artifact (config: `lanes.queueExcess` default `true` controls preview layout). **Ticks are advisory plan-preview output only** — runtime dispatch does not run or wait on them (see below).
+
+**Runtime scheduling — VL → free physical slot (normative; #358):**
+
+The engine replaces the in-wave tick barrier with slot-pool dispatch (`src/batch/engine-lanes/vl-wave-dispatch.mjs`, helper `vl-slot-dispatch.mjs`). Within a wave, a physical slot pool of `1..lanes.maxParallel` starts the next ready virtual lane (VL) whenever a slot frees:
+
+- `lanes.maxParallel` caps in-flight workers via the slot pool; excess VLs wait queued, not timed.
+- Two scope-overlapping VLs never run concurrently — selection skips any VL whose scopes intersect currently running work, so overlapping packets stay serial even across former tick groupings.
+- Same-VL tasks keep their serial queue order on the VL's slot; the VL→slot bind sets `task.laneNumber` at dispatch time and persists before the first worker run, so merge lane-branch affinity matches runtime.
+- **Wave barriers are retained**: dispatch returns after every dispatched VL settles, and per-wave merge eligibility is unchanged.
+- When a slot is free but every remaining ready VL conflicts with running work, the engine journals **`lane.slot_conflict_wait`** (payload separates `blockedByOverlap` from `queuedBehindRunning`). Dashboards surface this as the **`conflict_wait`** lane activity phase (#327) — a free slot held idle by scope conflicts is expected slot-pool behavior, not a hang.
 
 ### 7.4 Worktree isolation (FR-WT)
 
