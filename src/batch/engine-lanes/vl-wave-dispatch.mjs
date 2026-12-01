@@ -28,6 +28,7 @@ import path from "node:path";
 
 import { appendJournalEvent } from "../journal.mjs";
 import { adoptPauseIfRequested } from "../pause.mjs";
+import { applyVlSlotLaneBinding } from "../engine-scope.mjs";
 import { loadTaskFileScopePaths, runTaskOnLane, skipTaskDoneOnDisk } from "../engine-lanes.mjs";
 import {
 	buildConflictWaitPayload,
@@ -189,15 +190,21 @@ export async function runWaveVlDispatch({
 	const runVlOnSlot = async (vl, slot) => {
 		const lane = state.lanes.find((/** @type {{ laneNumber: number }} */ entry) => entry.laneNumber === slot);
 		if (!lane) throw new Error(`no lane provisioned for slot ${slot}`);
-		// VL→slot bind (SP-903): the physical slot owns this VL's tasks now.
-		// Merge (and downstream resume/dashboard consumers) key off
-		// `task.laneNumber`, so the runtime binding must replace the plan-time
-		// sticky value before any run persists state.
-		for (const taskId of vl.taskIds ?? []) {
-			const boundTask = state.tasks.find((/** @type {{ taskId: string }} */ entry) => entry.taskId === taskId);
-			if (boundTask) boundTask.laneNumber = slot;
-		}
 		const laneMeta = /** @type {{ laneId?: string; correlationId?: string }} */ (lane);
+		// VL→slot bind (SP-898 / #358): persist the runtime binding before any
+		// run persists state — task.laneNumber, lane.taskIds, the journal, and
+		// saved batch state move together, so merge / resume / dashboard
+		// consumers see the physical slot instead of the provisional plan-time
+		// lane. A running task is never rebound (live binding preserved).
+		applyVlSlotLaneBinding({
+			state,
+			taskIds: vl.taskIds ?? [],
+			slot,
+			projectRoot,
+			batchId,
+			waveIndex: wave.index,
+			correlationId: laneMeta.correlationId ?? null,
+		});
 		/** @type {Array<{ taskId: string, run: () => Promise<{ ok: boolean, aborted?: boolean }> | { ok: boolean, aborted?: boolean, skipped?: boolean } }>} */
 		const runs = [];
 
@@ -241,15 +248,9 @@ export async function runWaveVlDispatch({
 			});
 		}
 
-		if (runs.length > 1) {
-			appendJournalEvent(projectRoot, batchId, "lane.tasks_serialized", {
-				laneNumber: slot,
-				laneId: laneMeta.laneId,
-				waveIndex: wave.index,
-				taskIds: runs.map((queued) => queued.taskId),
-				correlationId: laneMeta.correlationId ?? null,
-			});
-		}
+		// Multi-task VL serialization was journaled at bind time —
+		// `applyVlSlotLaneBinding` emits `lane.tasks_serialized` for every
+		// multi-task VL, rebind or not. No duplicate emission here.
 
 		for (const { run } of runs) {
 			if (batchAborted) return { ok: false, aborted: true };

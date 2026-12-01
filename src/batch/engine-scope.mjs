@@ -163,6 +163,14 @@ export function maxLaneNumberForPlan(plan) {
 }
 
 /**
+ * Plan-time lane assignments from the planner's tick layout.
+ *
+ * Advisory under slot-pool dispatch (#358): planner `ticks` stay
+ * preview-only — the physical slot a VL's tasks actually run on is bound at
+ * dispatch time (`applyVlSlotLaneBinding`), which may differ from this
+ * sticky plan-time layout. Callers must treat these values as provisional
+ * until the first VL→slot bind persists the runtime binding.
+ *
  * @param {object} plan
  * @returns {Map<string, { laneNumber: number, waveIndex: number, tickIndex: number }>}
  */
@@ -184,6 +192,114 @@ export function buildTaskLaneAssignments(plan) {
 		}
 	}
 	return map;
+}
+
+/**
+ * Result of `applyVlSlotLaneBinding`.
+ *
+ * @typedef {Object} VlSlotBindingResult
+ * @property {string[]} changed Task ids whose laneNumber moved to the slot.
+ * @property {string[]} boundTaskIds VL task ids present in batch state.
+ */
+
+/**
+ * Bind a VL's task queue to the physical slot it was dispatched onto
+ * (SP-898 / #358): `task.laneNumber`, the slot lane's `taskIds`, the journal,
+ * and the persisted batch state all move together before the first run
+ * persists state, so merge / resume / dashboard consumers key off the runtime
+ * binding instead of the provisional plan-time layout.
+ *
+ * Guarantees:
+ *
+ * 1. A task already `running` is never rebound — a live binding is not
+ *    overwritten (same-VL serial queue semantics).
+ * 2. Unchanged bindings are left untouched; only actual moves journal/save.
+ * 3. The slot lane's `taskIds` reflect the VL's serial queue (resume replays
+ *    `lane.taskIds`), and the task is dropped from other lanes' queues.
+ * 4. The binding is journaled as `lane.tasks_serialized` — an event the
+ *    structural journal rebuild already understands — so rebuild/reconstruct
+ *    paths see the runtime binding even before any `task.started` exists.
+ *    Multi-task VLs always journal (serialization is meaningful regardless
+ *    of rebind); single-task VLs journal only when they actually moved.
+ *
+ * @param {object} params
+ * @param {Record<string, any>} params.state Batch state (tasks + lanes mutated in place).
+ * @param {string[]} params.taskIds VL serial task queue.
+ * @param {number} params.slot Physical slot the VL was dispatched onto.
+ * @param {string} [params.projectRoot] Required for journal/state persistence.
+ * @param {string} [params.batchId] Required for journal/state persistence.
+ * @param {number|null} [params.waveIndex] Wave the VL was dispatched in.
+ * @param {string|null} [params.correlationId] Lane correlation id for the journal event.
+ * @returns {VlSlotBindingResult}
+ */
+export function applyVlSlotLaneBinding({
+	state,
+	taskIds,
+	slot,
+	projectRoot,
+	batchId,
+	waveIndex = null,
+	correlationId = null,
+}) {
+	const laneNumber = Number(slot);
+	if (!Number.isInteger(laneNumber) || laneNumber < 1) {
+		return { changed: [], boundTaskIds: [] };
+	}
+	const lane = (state.lanes ?? []).find(
+		(/** @type {{ laneNumber: number }} */ entry) => entry?.laneNumber === laneNumber,
+	);
+	/** @type {string[]} */
+	const boundTaskIds = [];
+	/** @type {string[]} */
+	const changed = [];
+
+	for (const taskId of Array.isArray(taskIds) ? taskIds : []) {
+		const task = (state.tasks ?? []).find(
+			(/** @type {{ taskId: string }} */ entry) => entry?.taskId === taskId,
+		);
+		if (!task) continue;
+		boundTaskIds.push(task.taskId);
+		// A running task is mid-flight on its current slot — never overwrite a
+		// live binding; plan-time values stay provisional until first bind.
+		if (task.status === "running") continue;
+		if (Number(task.laneNumber) === laneNumber) continue;
+		task.laneNumber = laneNumber;
+		changed.push(task.taskId);
+	}
+
+	if (lane && changed.length > 0) {
+		if (!Array.isArray(lane.taskIds)) lane.taskIds = [];
+		for (const taskId of changed) {
+			for (const other of state.lanes ?? []) {
+				if (other === lane || other?.laneNumber === laneNumber) continue;
+				const index = Array.isArray(other.taskIds) ? other.taskIds.indexOf(taskId) : -1;
+				if (index >= 0) other.taskIds.splice(index, 1);
+			}
+			if (!lane.taskIds.includes(taskId)) lane.taskIds.push(taskId);
+		}
+	}
+
+	const canPersist = Boolean(projectRoot && batchId);
+	if (canPersist && (changed.length > 0 || boundTaskIds.length > 1)) {
+		// Explicit `payload` object (not spread options): appendJournalEvent
+		// strips `laneNumber` as a META_KEY from spread options, but the
+		// structural rebuild reads `payload.laneNumber` on this event — the
+		// explicit form is what makes the bind reconstructable from journal.
+		appendJournalEvent(projectRoot, batchId, "lane.tasks_serialized", {
+			laneId: lane?.laneId ?? `lane-${laneNumber}`,
+			correlationId: correlationId ?? null,
+			payload: {
+				laneNumber,
+				waveIndex,
+				taskIds: boundTaskIds,
+			},
+		});
+	}
+	if (canPersist && changed.length > 0) {
+		saveSpineBatchState(projectRoot, state);
+	}
+
+	return { changed, boundTaskIds };
 }
 
 /**
