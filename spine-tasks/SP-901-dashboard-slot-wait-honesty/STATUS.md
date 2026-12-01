@@ -1,8 +1,8 @@
 # SP-901: dashboard slot-wait honesty — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
-**Last Updated:** 2026-11-30
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
+**Last Updated:** 2026-12-01
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] #327 classification path mapped
-- [ ] SP-903 / SP-897 signals confirmed
+- [x] #327 classification path mapped
+- [x] SP-903 / SP-897 signals confirmed
 
 ---
 
 ### Step 1: Honest lane activity phases
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] No false running without worker
 - [ ] Conflict-wait vs idle vs stuck distinguishable
@@ -61,6 +61,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-11-30 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-01 | Step 0 preflight | #327 path: `classifyLaneStatus` returns `running` for any lane with pending/running wave tasks and `resolveLaneActivityPhase` falls through to `worker`/`queued` with no live process. Signals confirmed: `lane.slot_conflict_wait` wired in `src/batch/engine-lanes/vl-wave-dispatch.mjs` (L295, engine.mjs L278), payload `{slot, reason:"scope_conflict", blockedByOverlap, queuedBehindRunning, runningVlIds, readyCount}`; slot number = physical lane number (VL→slot bind) |
 
 ---
 
