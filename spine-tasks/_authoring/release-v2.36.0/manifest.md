@@ -8,7 +8,7 @@
 **Operator approved scope:** yes (2026-11-30) — docs/bugs under-budget override; include #327 companion
 **Operator approved amended scope:** yes (2026-11-30) — split SP-897 M→SP-897+SP-903 S; add #388 (SP-904/SP-905)
 **Operator approved packets:** yes (2026-11-30) — commit packets only; do not start Phase 4
-**Operator approved execute:** no
+**Operator approved execute:** yes (2026-11-30) — run all waves; complete land loops
 **Worker model pin:** `zai/glm-5.3-flash`, quota fallback profile `allegretto` — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
 
