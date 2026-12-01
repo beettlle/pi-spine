@@ -50,6 +50,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| reviewCommand failed (exit 1): stet: rule budget of 1000 tokens dropped 187 rule section(s) from review prompts (e.g. ["critical-rules-quick-reference.mdc: 10.  | advisory — noted, not blocking | contract review step |
 | Resume has no `wave.laneAssignments` in state (planner-only field); VLs rebuilt on resume via greedy `fileScopesOverlap` packing over packet file scopes (same predicate as planner/SP-903 fallback) | Applied | `resume-multi-queue.mjs` |
 | Merge keys off `task.laneNumber === lane.laneNumber` (merge.mjs:758) → re-run tasks rebind to dispatch slot before run persists state (SP-903 pattern); already-complete tasks keep sticky lane (evidence/commits live on that lane's branch) | Applied | `resume-multi-queue.mjs` |
 | `resume-concurrent.test.mjs` covered only SP-533 handoff locks — no multi-lane uneven-completion resume coverage; slot-pool dispatch tests added in-file | Test gap closed in-file; broader engine-level gap → SP-900 | `tests/batch/resume-concurrent.test.mjs` |
