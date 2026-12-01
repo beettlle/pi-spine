@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-01 (Phase 108 v2.36.0 **OIDC staged** — tag `v2.36.0` / `0fcd4f26`; Release [46696405926](https://github.com/beettlle/pi-spine/actions/runs/46696405926); awaiting npm 2FA approve; Next → SP-906)
+**Last Updated:** 2026-12-01 (Phase 108 v2.36.0 **published** — npm `pi-spine@2.36.0` / tag `v2.36.0`; Release [46696405926](https://github.com/beettlle/pi-spine/actions/runs/46696405926); smoke OK; Next → SP-906)
 **Status:** Active
 **Next Task ID:** SP-906
 
@@ -2816,7 +2816,7 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 ### Phase 108 — Release v2.36.0: VL→slot-pool (#358) + barrier honesty (#327) + dashboard port fallback (#388)
 
-**Authoring:** 2026-11-30 · Manifest: [`spine-tasks/_authoring/release-v2.36.0/manifest.md`](_authoring/release-v2.36.0/manifest.md). Scope approved 2026-11-30; **amended** 2026-11-30 (split SP-897 M→S+S; add #388). Worker pin: `zai/glm-5.3-flash`, quota fallback `allegretto`. **Tag `v2.36.0` staged** 2026-12-01 — OIDC stage green; awaiting npm 2FA approve.
+**Authoring:** 2026-11-30 · Manifest: [`spine-tasks/_authoring/release-v2.36.0/manifest.md`](_authoring/release-v2.36.0/manifest.md). Scope approved 2026-11-30; **amended** 2026-11-30 (split SP-897 M→S+S; add #388). Worker pin: `zai/glm-5.3-flash`, quota fallback `allegretto`. **Published v2.36.0** 2026-12-01 — `0fcd4f26`, tag `v2.36.0`, npm `latest` 2.36.0 (OIDC stage + 2FA approve), global smoke OK. Closed #327 #358 #388.
 
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
@@ -2843,7 +2843,9 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 - [x] #358, #327, and #388 CLOSED after land
 - [x] Operator approved publish (2026-12-01) — bump minor → v2.36.0
 - [x] Tag `v2.36.0` @ `0fcd4f26`; `release.yml` OIDC stage success ([46696405926](https://github.com/beettlle/pi-spine/actions/runs/46696405926)); GitHub [v2.36.0](https://github.com/beettlle/pi-spine/releases/tag/v2.36.0)
-- [ ] Maintainer 2FA approve staged package; post-publish smoke; upgrade global
+- [x] Maintainer 2FA approve staged package `7adc4c3c-8968-4479-ac2d-6b73f5b21cfc`; post-publish smoke OK; global `spine` v2.36.0
+
+**Release note:** v2.36.0 — VL→slot-pool dispatch (drop tick barriers, #358); dashboard barrier honesty (#327); preferred-port `EADDRINUSE` auto-fallback (#388). Tag `v2.36.0` @ `0fcd4f26`; [release workflow](https://github.com/beettlle/pi-spine/actions/runs/46696405926); GitHub [v2.36.0](https://github.com/beettlle/pi-spine/releases/tag/v2.36.0). Post-publish smoke OK.
 
 **Deferred:** pi-coding-agent 1.7.0 peer bump; TS7 / `@types/node` 26; #361; #339; remaining enh backlog.
 

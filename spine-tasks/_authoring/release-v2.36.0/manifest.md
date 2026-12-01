@@ -1,7 +1,7 @@
 # Release manifest — v2.36.0
 
 **Created:** 2026-11-30
-**Current version:** 2.36.0 (tag `v2.36.0` / `0fcd4f26`; npm stage OK; **awaiting 2FA approve**)
+**Current version:** 2.36.0 (published; tag `v2.36.0` / `0fcd4f26`; npm `latest` **2.36.0**)
 **Target version:** v2.36.0
 **Bump type:** minor
 **Profile:** minor
@@ -13,7 +13,7 @@
 **Worker model pin:** `zai/glm-5.3-flash`, quota fallback profile `allegretto` — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
 **Phase 4 completed:** 2026-12-01 — all SP-897–SP-905 `.DONE` on `main` @ `cd250810`; issues #327 #358 #388 CLOSED
-**Phase 6:** tag pushed; `release.yml` [46696405926](https://github.com/beettlle/pi-spine/actions/runs/46696405926) **success** (OIDC stage); GitHub Release [v2.36.0](https://github.com/beettlle/pi-spine/releases/tag/v2.36.0); `npm view` still **2.35.0** until 2FA approve
+**Phase 6:** complete — stage `7adc4c3c-8968-4479-ac2d-6b73f5b21cfc` approved 2026-12-01; `npm view` **2.36.0**; post-publish smoke OK; global `spine` **v2.36.0**
 
 **Theme:** Drop tick barriers; dispatch the next ready VL onto a free physical slot ([#358](https://github.com/beettlle/pi-spine/issues/358)). Companion dashboard/status honesty at barriers ([#327](https://github.com/beettlle/pi-spine/issues/327)). Dashboard preferred-port `EADDRINUSE` auto-fallback ([#388](https://github.com/beettlle/pi-spine/issues/388)).
 
@@ -25,7 +25,7 @@
 |-------|-------|-------------|
 | **M-size budget** | ≤ 4 M packets per wave | All S after SP-897 split |
 | **Scope freeze** | End of Phase 3 | Later work → next minor/patch |
-| **Binary policy** | Checkout `node bin/spine.mjs` | Never `npm link`; global stays 2.35.0 until Phase 6 |
+| **Binary policy** | Checkout `node bin/spine.mjs` | Never `npm link`; global upgraded to 2.36.0 after publish |
 | **Epic policy** | #358 + #327 + #388 | Close #358 via SP-902; #327 via SP-901; #388 via SP-905 |
 
 ---
@@ -177,8 +177,8 @@ Note: Wave 0 parallelizes #358 helper with #388 impl. Wave 2 “2 rounds” is p
 - [x] Operator approved publish bump type: **minor** (2026-12-01)
 - [x] `npm version minor` + `git push && git push --tags` — tag `v2.36.0` @ `0fcd4f26`
 - [x] `release.yml` succeeded (OIDC stage) — [46696405926](https://github.com/beettlle/pi-spine/actions/runs/46696405926)
-- [ ] Maintainer 2FA approve staged package — `npm view` still 2.35.0
-- [ ] Post-publish smoke per `docs/release/npm-publish.md`
+- [x] Maintainer 2FA approve staged package — stage `7adc4c3c-8968-4479-ac2d-6b73f5b21cfc`; `npm view` **2.36.0**
+- [x] Post-publish smoke per `docs/release/npm-publish.md` — `scripts/post-publish-smoke.sh 2.36.0` exit 0; global `spine` v2.36.0
 - [x] Close remaining `Closes #NNN` sweep — #327 #358 #388 CLOSED
 
 ### Batches landed
