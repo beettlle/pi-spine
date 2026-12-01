@@ -1,7 +1,7 @@
 # SP-902: FR-SCHED slot-pool docs — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
+**Current Step:** Step 2
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-11-30
 **Review Level:** 0
 **Review Counter:** 0
@@ -11,18 +11,18 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Current §7.3 wording read
-- [ ] Shipped behavior confirmed
+- [x] Current §7.3 wording read
+- [x] Shipped behavior confirmed
 
 ---
 
 ### Step 1: Update scheduling docs
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] PRD §7.3 updated
-- [ ] Runbook note if needed
+- [x] PRD §7.3 updated
+- [x] Runbook note if needed
 
 ---
 

@@ -847,7 +847,7 @@ pi-spine is a **transparent orchestrator**: most CPU belongs to LLM workers (pi/
 
 | `ps` command pattern | Owner | Busy CPU expected? | Normal count |
 |--------------------|-------|------------------|--------------|
-| `pi`, `cursor`, agent harness | LLM worker / reviewer | Yes, while session runs | **≤ `lanes.maxParallel`** workers during a wave tick, plus **0–1** reviewer subprocess per active review |
+| `pi`, `cursor`, agent harness | LLM worker / reviewer | Yes, while session runs | **≤ `lanes.maxParallel`** workers during an active wave, plus **0–1** reviewer subprocess per active review |
 | `flutter test`, `npm test`, `go test`, … | Contract verify / PROMPT `testCommand` | Yes, during verify | Bursts per lane at contract verify — not spine orchestration |
 | `spine.mjs batch`, `attached-runner`, detached engine | Spine batch engine | Low when lanes idle | **1** engine per active batch |
 | `spine dashboard` | Dashboard SSE server | Low–moderate (one shared reconcile + journal tail per tick) | **1** per repo (busy default/config ports auto-fall back to ephemeral — no distinct-port setup needed) |
@@ -855,6 +855,8 @@ pi-spine is a **transparent orchestrator**: most CPU belongs to LLM workers (pi/
 | Second `spine.mjs batch … --attached` for same batch | **Leak** ([#89](https://github.com/beettlle/pi-spine/issues/89)) | High duplicate reconcile | **0** — use `resume --attached --force` handoff instead |
 
 **Rough process budget:** `1` batch engine + up to **`lanes.maxParallel`** pi workers + optional `1` dashboard + short-lived reviewers and `testCommand` children. Seven or more sustained busy `node` processes usually means overlapping harness work **or** duplicate orchestrator monitors — not a single healthy batch.
+
+**Idle slot ≠ hang.** Runtime scheduling dispatches virtual lanes (VLs) to free physical slots (`lanes.maxParallel` pool) with no tick barriers — planner ticks are plan-preview only ([PRD §7.3](../PRD.md#73-scheduling-and-planning-fr-sched)). When a slot sits idle while work remains queued, the engine journals `lane.slot_conflict_wait` and the dashboard lane shows the **conflict wait** activity phase (#327): the queued VL's file scopes overlap currently running work and must wait for it to settle. Expected slot-pool behavior — investigate the conflicting lane's own row, not the idle one.
 
 Run `spine doctor` for an advisory **`lanes.maxParallel`** line (`configured` vs `suggested = clamp(1, 4, floor(cpu/2))`). The hint never fails doctor; it warns when configured parallelism looks high for your machine. See [§1 Install — `spine doctor`](#1-install) and [QUICK-REFERENCE — doctor](../QUICK-REFERENCE.md#validate-installation).
 
