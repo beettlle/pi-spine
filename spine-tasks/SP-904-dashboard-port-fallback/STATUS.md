@@ -54,6 +54,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| reviewCommand failed (exit 1): stet: rule budget of 1000 tokens dropped 207 rule section(s) from review prompts (e.g. ["critical-rules-quick-reference.mdc: 10.  | advisory — noted, not blocking | contract review step |
 | `formatDashboardNotifyMessage` (used by `/spine-dashboard` in `extensions/spine/slash-commands.ts`) prints the preferred port pre-bind; after a fallback the bound port differs. File out of scope; follow-up candidate alongside SP-905 docs wording. | Noted (out of scope) | `extensions/spine/slash-commands.ts:916-925` |
 | Config portSource note is verbose but truthful — `(dashboard.port in .spine/spine-config.json)` refers to the preferred port; the busy→bound Note line names the actual bound port. | Test regex matched actual wording | `bin/spine-dashboard.mjs` `formatPortSourceNote` |
 | Preferred `port: 0` binds get no busy note (guard `preferredPort > 0`) — a "preferred port 0 busy" line would be nonsensical. | By design | `listenDashboardWithFallback` |
