@@ -1,0 +1,6 @@
+SP-897 complete — VL slot-pool dispatch helper.
+
+- `src/batch/engine-lanes/vl-slot-dispatch.mjs`: `selectReadyVl` (dispatch / conflict-wait / idle), `createVlSlotPool` (matrix-pool semantics, owned instance), `scopesOverlap` (delegates to planner `fileScopesOverlap`), `buildConflictWaitPayload`, `VL_SLOT_CONFLICT_WAIT_EVENT = "lane.slot_conflict_wait"`.
+- `tests/batch/vl-slot-dispatch.test.mjs`: 17 unit tests — disjoint pick, overlap skip, same-VL serial queue, maxParallel cap/clamp, FIFO wake, release tolerance, conflict-wait vs idle, payload shape.
+- Contract testCommand green: `npm run lint` clean, `npm run typecheck` clean, 17/17 tests pass.
+- Engine tick loop untouched (SP-903 wire). File scope respected.
