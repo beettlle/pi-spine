@@ -1,6 +1,6 @@
 # SP-899: resume slot-pool — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-01
 **Review Level:** 1
@@ -26,11 +26,10 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Contract testCommand
-
----
+- [x] Contract testCommand
+- [x] Note any resume early-dispatch gap for SP-900 if uncovered
 
 ### Step 3: Documentation & Delivery
 **Status:** ⬜ Not Started
@@ -59,6 +58,8 @@
 | Already-complete tasks keep their sticky lane and run with empty scopes (disk-marking never conflicts); only re-run tasks rebind to the dispatch slot | Applied | `resume-multi-queue.mjs` |
 | Abort short-circuit: `aborted` result stops new dispatch + short-circuits the VL queue; in-flight VLs drain (SP-903 parity). Not directly unit-tested — worker stub never classifies `aborted`; preserved by construction mirroring `vl-wave-dispatch.mjs` | Accepted (documented) | `resume-multi-queue.mjs` |
 | Thrown run error drains in-flight VLs then rethrows → `failBatchFromEngineError` (`engine_crashed`) — preserves the sticky-queue propagation contract | Applied | `resume-multi-queue.mjs` |
+| SP-900 gap: `lane.slot_conflict_wait` journaling + abort short-circuit not reachable in stub end-to-end tests (greedy packing leaves no scope conflicts; stub never classifies `aborted`) — engine-level wave-dispatch integration coverage still open | Noted for SP-900 | `tests/batch/resume-concurrent.test.mjs` |
+| `docs/adoption/operator-runbook.md` L1602 resume wording now stale: says same-physical-lane assignment drives serial resume queues — slot-pool dispatch groups by packet file-scope overlap (same VL) and dispatches disjoint VLs to free slots | Out of File Scope → SP-902 to reword | `docs/adoption/operator-runbook.md` |
 
 ---
 
@@ -69,6 +70,7 @@
 | 2026-11-30 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-01 | Step 0 preflight | Resume queue vs SP-897/SP-903 mapped; test gap identified |
 | 2026-12-01 | Step 1 | Slot-pool VL dispatch replaces sticky lane barriers; 3 new tests green; contract green |
+| 2026-12-01 | Step 2 | Contract green; coverage 91.44% ≥ 77% (3477/3477); worker-verify full stub suite green; SP-900 gap + runbook wording noted |
 
 ---
 
