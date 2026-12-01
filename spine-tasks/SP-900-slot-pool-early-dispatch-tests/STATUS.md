@@ -1,6 +1,6 @@
 # SP-900: early-dispatch tests — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-01
 **Review Level:** 1
@@ -19,10 +19,10 @@
 ---
 
 ### Step 1: Author early-dispatch + overlap tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Case A early-dispatch
-- [ ] Case B overlap serialize
+- [x] Case A early-dispatch
+- [x] Case B overlap serialize
 
 ---
 
@@ -56,6 +56,7 @@
 | Uneven VL durations simulated structurally: a two-task VL (planner packs overlapping same-scope tasks onto one VL via `assignLanesToWaves`) is the long serial peer; disjoint tasks always get their own VL | Used | `src/planner/waves.mjs` |
 | Assertion signals: journal `task.started`/`task.completed` carry `taskId`, `laneId`, ISO `timestamp`; `lane.tasks_serialized` payload carries `laneNumber` + `taskIds` (SP-898 bind, multi-task VLs always journal); `lane.slot_conflict_wait` payload carries `reason`, `slot`, `blockedByOverlap` (SP-903) | Used | `src/batch/engine-lanes.mjs`, `src/batch/engine-scope.mjs`, `src/batch/engine-lanes/vl-slot-dispatch.mjs` |
 | Pre-#358 discriminator: tick barrier ran tick-0 lanes to a `Promise.all` stop, so a later VL could only start after the long peer's whole serial queue settled; post-#358 it starts when any slot frees | Documented in test comments | new test file |
+| Case A + Case B empirically proven to discriminate: temp `Promise.race`→`Promise.all` barrier emulation fails Case A; temp `selectReadyVl(readyVls, [])` overlap-check removal fails Case B (both reverted; `src/` pristine) | Verified | Step 2 evidence |
 
 ---
 
@@ -64,6 +65,8 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-11-30 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-01 | Step 0 preflight | Stub knobs + journal assertion signals inventoried |
+| 2026-12-01 | Step 1 authored | `tests/batch/vl-slot-pool-early-dispatch.test.mjs` — 3 tests, all pass standalone |
 
 ---
 
