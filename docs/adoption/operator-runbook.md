@@ -850,7 +850,7 @@ pi-spine is a **transparent orchestrator**: most CPU belongs to LLM workers (pi/
 | `pi`, `cursor`, agent harness | LLM worker / reviewer | Yes, while session runs | **≤ `lanes.maxParallel`** workers during a wave tick, plus **0–1** reviewer subprocess per active review |
 | `flutter test`, `npm test`, `go test`, … | Contract verify / PROMPT `testCommand` | Yes, during verify | Bursts per lane at contract verify — not spine orchestration |
 | `spine.mjs batch`, `attached-runner`, detached engine | Spine batch engine | Low when lanes idle | **1** engine per active batch |
-| `spine dashboard` | Dashboard SSE server | Low–moderate (one shared reconcile + journal tail per tick) | **1** per machine/repo (distinct ports for multiple repos) |
+| `spine dashboard` | Dashboard SSE server | Low–moderate (one shared reconcile + journal tail per tick) | **1** per repo (busy default/config ports auto-fall back to ephemeral — no distinct-port setup needed) |
 | `spine watch`, `spine wait`, `spine run sequence` | CLI monitor / sequence waiter | Low–moderate during poll | **0–1** while you monitor; sequence waiter only during `spine run sequence` |
 | Second `spine.mjs batch … --attached` for same batch | **Leak** ([#89](https://github.com/beettlle/pi-spine/issues/89)) | High duplicate reconcile | **0** — use `resume --attached --force` handoff instead |
 
@@ -902,7 +902,7 @@ PRD defines NFR-PERF-01 (planner) and NFR-PERF-02 (journal append). **NFR-PERF-0
 
 #### Operator mitigations
 
-1. **One `spine dashboard` per machine** — use distinct ports per repo (`dashboard.port`).
+1. **One `spine dashboard` per repo** — no distinct-port setup: the default/config preferred port auto-falls back to an OS-assigned ephemeral port when busy (#388). Use `--port N` only when a fixed port is required (strict — fails if busy).
 2. **Avoid concurrent attached engines** ([#89](https://github.com/beettlle/pi-spine/issues/89)) — only one `--attached` engine per batch; use `resume --attached --force` for handoff.
 3. **Slower CLI monitors:** `spine watch --interval 10`, `spine wait --interval 10`.
 4. **Scoped `testCommand`** in PROMPTs ([#84](https://github.com/beettlle/pi-spine/issues/84)) — full-suite tests look like spine CPU but are contract verify children.
@@ -2316,13 +2316,15 @@ kill -9 <pid>
 Local SSE UI for batch, lanes, gate, and journal (default port **8109**, avoids Taskplane 8099).
 
 ```bash
-spine dashboard
-spine dashboard --port 8110
+spine dashboard              # preferred port; auto-falls back to ephemeral if busy
+spine dashboard --port 8110  # strict — fails if 8110 is busy
+spine dashboard --port 0     # always an OS-assigned ephemeral port
 ```
 
 In pi: `/spine-dashboard`
 
 - URL prints on listen (e.g. `http://127.0.0.1:8109`)
+- **Port fallback (#388):** when the preferred port (default **8109** or `dashboard.port` in `.spine/spine-config.json`) is busy, the server binds an OS-assigned ephemeral port and the banner prints `Note: preferred port N busy — bound ephemeral port M` — the move is never silent. An explicit **`--port N>0` is strict**: busy exits 1 with ``Dashboard port N is already in use (--port N). Free the port or run `spine dashboard --port 0` to bind an ephemeral port.`` instead of falling back.
 - **Loopback-only Host (SP-870/#316):** requests whose `Host` header is not `127.0.0.1`/`localhost` (with the listen port, when a port is present) get 400 — access via other hostnames/DNS aliases is intentionally refused; concurrent SSE clients cap at 32 (further tabs get 503)
 - **Default view** (always visible): diagnosis banner (`headline`, `suggestedCommand`, action chips) and integrate gate status when applicable — same reconciliation fields as `spine status` (no `--diagnose` required). Banner badge color follows **`diagnosis`**, not macro phase.
 - **Active batch panels** (when a batch is reconciled): batch summary (raw `phase` + **macro phase** label), wave progress (wave index + macro phase), lane table (includes **Phase** column — worker/review activity inferred from journal events; **Elapsed**, **Done**, and **Rate** throughput columns — task-based elapsed time, completed task count, and tasks/hr derived from journal and run-metrics; **status row highlighting** — failed tasks red with `❌ FAILED — {exitReason}`, succeeded green with `✅ Done`, running amber), journal tail
@@ -2334,6 +2336,8 @@ Configure port in `.spine/spine-config.json`:
 ```json
 "dashboard": { "port": 8109 }
 ```
+
+A busy configured port behaves like the default — it auto-falls back to an ephemeral port with the busy→bound note in the banner, not an error.
 
 When `diagnosis` is `needs_integrate`, the banner uses integrate styling even if raw `phase` is `completed`.
 
@@ -2875,7 +2879,7 @@ Spine classifies this as **`DirtyWorktree`** → `task.failed` → wave **`merge
 | Orphaned engine after resume wedge | Detached resume kills stale PID **before** spawning the new engine (`prepareDetachedResumeEngineHandoff`, SP-254); check journal `engine.orphan_terminated`. If dashboard shows `state_drift` after a successful land loop, kill leftover `spine.mjs batch` processes and re-run `spine batch complete` |
 | rules-manifest merge conflict (lane→orch) | Engine auto-resolves when only `.spine/rules-manifest.json` `generatedAt` differs (rules[] identical); merge keeps the newest timestamp. If rules[] differ, merge fails loud — run `spine rules sync` on one branch, commit, and retry the batch merge |
 | `docs/PRD.md` merge conflict (lane→orch) | Engine auto-merges disjoint additive PRD hunks (common after merge-origin-main tasks); overlapping edits fail with recovery commands in `lastError` — resolve in lane worktree, commit, `spine batch resume` |
-| Port 8109 in use | `spine dashboard --port 8110` or stop other dashboard |
+| Port 8109 in use | No action needed — the dashboard auto-falls back to an ephemeral port (banner prints the busy→bound note). Need a fixed port? `spine dashboard --port 8110` (strict — fails if busy) or stop the other dashboard |
 
 ### Atomic orchestration writes (SP-318+)
 

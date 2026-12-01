@@ -1,6 +1,6 @@
 # SP-905: dashboard port fallback docs — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-11-30
 **Review Level:** 0
@@ -21,13 +21,13 @@
 ### Step 1: Update dashboard port docs
 **Status:** 🔄 In Progress
 
-- [ ] QUICK-REFERENCE
-- [ ] Operator-runbook
+- [x] QUICK-REFERENCE
+- [x] Operator-runbook
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] rg verification
 
