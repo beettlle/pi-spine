@@ -1,7 +1,7 @@
 # SP-903: engine slot-pool wire — Status
 
-**Current Step:** Step 2
-**Status:** 🔄 Step 1 complete / Step 2 in progress
+**Current Step:** Step 3
+**Status:** 🔄 Step 2 complete / Step 3 in progress
 **Last Updated:** 2026-12-01
 **Review Level:** 1
 **Review Counter:** 0
@@ -31,9 +31,11 @@ Wave merge eligibility unchanged: merge path untouched; VL→slot bind updates `
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Contract testCommand
+- [x] Contract testCommand
+
+Smoke: stub multi-lane wave completes — engine-lane-execution parallel-lane test passes; full suite under coverage 3474/3474 (91.43% ≥ 77%).
 
 ---
 
