@@ -1,7 +1,7 @@
 # SP-901: dashboard slot-wait honesty — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-01
 **Review Level:** 1
 **Review Counter:** 0
@@ -35,10 +35,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] Create `.DONE`
+- [x] Discoveries logged
+- [x] Create `.DONE`
 
 ---
 
@@ -68,7 +68,13 @@
 | 2026-11-30 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-01 | Step 0 preflight | #327 path: `classifyLaneStatus` returns `running` for any lane with pending/running wave tasks and `resolveLaneActivityPhase` falls through to `worker`/`queued` with no live process. Signals confirmed: `lane.slot_conflict_wait` wired in `src/batch/engine-lanes/vl-wave-dispatch.mjs` (L295, engine.mjs L278), payload `{slot, reason:"scope_conflict", blockedByOverlap, queuedBehindRunning, runningVlIds, readyCount}`; slot number = physical lane number (VL→slot bind) |
 | 2026-12-01 | Step 1 | `snapshot-lanes.mjs`: new `resolveLaneConflictWait(laneNumber, events)`; `conflict_wait` activity phase + “conflict wait” label; `classifyLaneStatus` returns `conflict_wait` via optional `conflictWaitActive` (before stale); rows expose `conflictWait` + `conflictWaitDetail`; 9 new tests (4 in snapshot-lanes.test.mjs, 5 in snapshot-lane-phase.test.mjs) |
-| 2026-12-01 | Step 2 | Contract testCommand green: eslint `--max-warnings 0` clean, tsc both projects clean, 22/22 tests pass across `tests/dashboard/snapshot-lanes.test.mjs` + `tests/dashboard/snapshot-lane-phase.test.mjs` |
+| 2026-12-01 | Step 3 | Deliverables done; runbook not touched (labels added, none renamed); `.DONE` created |
+
+## Completion Criteria
+
+- [x] #327 barrier “all running” honesty fixed — conflict-wait lanes report `status: "conflict_wait"` / `activityPhase: "conflict_wait"`, never live `running` without a worker
+- [x] Conflict-wait distinguishable from stuck/idle per #358 display AC — `conflict_wait` ≠ `stale` (stuck) ≠ `idle`; `conflictWaitDetail` carries blocked/running VL evidence
+- [x] Contract green (lint + typecheck + 22/22 tests); `.DONE` present
 
 ---
 
