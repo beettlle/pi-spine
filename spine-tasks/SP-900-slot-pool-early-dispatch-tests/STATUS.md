@@ -1,11 +1,11 @@
 # SP-900: early-dispatch tests — Status
 
 **Current Step:** Complete
-**Status:** ✅ Complete
+**Status:** ✅ Complete (revision 1 — recreated missing `.DONE` per final-review REVISE)
 **Last Updated:** 2026-12-01
 **Review Level:** 1
-**Review Counter:** 0
-**Iteration:** 0
+**Review Counter:** 1
+**Iteration:** 1
 **Size:** S
 
 ---
@@ -45,6 +45,8 @@
 
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
+| 0 | Plan | 0 | APPROVE | `.reviews/0-20261201T055601.md` |
+| 1 | Final | — | REVISE | `.reviews/final-20261201T055846.md` — `.DONE` missing from task directory; implementation approved |
 
 ---
 
@@ -71,6 +73,8 @@
 | 2026-12-01 | Step 2 verified | Contract testCommand exit 0 (6/6); discrimination patches A/B reverted, `src/` pristine |
 | 2026-12-01 | worker-verify full suite | 59 failures all pre-existing/environmental (`SPINE_IS_WORKER=1` nested-spawn guard, reproduced at base 5826bb9a); Contract scope green |
 | 2026-12-01 | Delivered | `.DONE` created; final commit `test(SP-900): VL slot-pool early-dispatch regression (#358)` |
+| 2026-12-01 | REVISE (final) | `.DONE` absent from disk despite delivery log; test file intact (`tests/batch/vl-slot-pool-early-dispatch.test.mjs`), no code changes needed |
+| 2026-12-01 | Revision 1 | Contract testCommand re-run in foreground — exit 0 (lint clean, typecheck clean, 6/6 tests); `.DONE` recreated and committed |
 
 ---
 
