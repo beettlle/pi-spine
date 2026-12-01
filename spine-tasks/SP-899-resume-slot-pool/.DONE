@@ -1,0 +1,2 @@
+SP-899 complete: resume slot-pool dispatch shipped.
+Contract green (lint+typecheck+tests); coverage 91.44%; worker-verify green.
