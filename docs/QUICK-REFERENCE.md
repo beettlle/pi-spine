@@ -580,14 +580,17 @@ spine handoff --json
 # Start dashboard (default port 8109)
 spine dashboard
 
-# Custom port
+# Strict explicit port (fails if busy)
 spine dashboard --port 8110
+
+# OS-assigned ephemeral port
+spine dashboard --port 0
 
 # One-shot snapshot
 spine dashboard --json
 ```
 
-Default port **8109** (avoids Taskplane 8099). Configure in `.spine/spine-config.json` → `dashboard.port`. The UI streams reconciled snapshots over SSE (`/api/events`). Panels: diagnosis banner (badge from `diagnosis`, not raw `phase`), copyable CLI action chips, wave progress, lane table (**Active tasks** vs **Batch assignment**), integrate gate, journal tail. Read-only — run commands from your terminal. See [operator-runbook.md](./adoption/operator-runbook.md) §7.
+Default port **8109** (avoids Taskplane 8099). Configure in `.spine/spine-config.json` → `dashboard.port`. Port handling (#388): the default and config ports **auto-fall back** to an OS-assigned ephemeral port when busy — the startup banner prints `preferred port N busy — bound ephemeral port M`. Explicit `--port N>0` is **strict**: if busy, the server exits with `EADDRINUSE` and a remediation hint instead of moving. `--port 0` always binds an ephemeral port. The UI streams reconciled snapshots over SSE (`/api/events`). Panels: diagnosis banner (badge from `diagnosis`, not raw `phase`), copyable CLI action chips, wave progress, lane table (**Active tasks** vs **Batch assignment**), integrate gate, journal tail. Read-only — run commands from your terminal. See [operator-runbook.md](./adoption/operator-runbook.md) §7.
 
 ---
 
