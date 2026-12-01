@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-11-24 (Phase 107 v2.35.0 **published** — SP-890–SP-896 DONE, #387 CLOSED; npm `pi-spine@2.35.0` / tag `v2.35.0`; Next → SP-897)
+**Last Updated:** 2026-11-30 (Phase 108 v2.36.0 **authoring** — SP-897–SP-905 staged for #358/#327/#388; Next → SP-906)
 **Status:** Active
-**Next Task ID:** SP-897
+**Next Task ID:** SP-906
 
 ---
 
@@ -2812,6 +2812,38 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 | **P1** | Agent prompt improvements (worker/reviewer/supervisor) | 12 | **Staged (SP-062–069)** |
 
 
+
+
+### Phase 108 — Release v2.36.0: VL→slot-pool (#358) + barrier honesty (#327) + dashboard port fallback (#388)
+
+**Authoring:** 2026-11-30 · Manifest: [`spine-tasks/_authoring/release-v2.36.0/manifest.md`](_authoring/release-v2.36.0/manifest.md). Scope approved 2026-11-30; **amended** 2026-11-30 (split SP-897 M→S+S; add #388). Worker pin: `zai/glm-5.3-flash`, quota fallback `allegretto`. Packets staged; Phase 4 pending operator execute approval.
+
+| SP-* | Summary | Size | Issue | Status |
+|------|---------|------|-------|--------|
+| SP-897 | VL slot-pool dispatch helper | S | #358 Partial | Staged |
+| SP-903 | Engine: wire VL→slot-pool; drop tick barriers | S | #358 Partial | Staged |
+| SP-898 | Persist `task.laneNumber` at VL dispatch | S | #358 Partial | Staged |
+| SP-899 | Resume: remaining VLs via slot pool | S | #358 Partial | Staged |
+| SP-900 | Stub early-dispatch + overlap serialize tests | S | #358 Partial | Staged |
+| SP-901 | Dashboard/status free-slot conflict-wait honesty | S | #327 Closes | Staged |
+| SP-902 | Docs: FR-SCHED ticks advisory; runtime slot-pool | S | #358 Closes | Staged |
+| SP-904 | Dashboard preferred-port EADDRINUSE fallback | S | #388 Partial | Staged |
+| SP-905 | Docs: dashboard preferred-port auto-fallback | S | #388 Closes | Staged |
+
+**Release scope ID:** `SP-897,SP-898,SP-899,SP-900,SP-901,SP-902,SP-903,SP-904,SP-905`
+
+**Phase 108 exit criteria:**
+
+- [x] Operator approved release scope (2026-11-30)
+- [x] Operator approved amended scope (2026-11-30 — SP-897 split + #388)
+- [x] Operator approved packet commit (2026-11-30) — Phase 4 execute still pending
+- [ ] Operator approved Phase 4 execute
+- [ ] All SP-897–SP-905 `.DONE` and integrated on `main`
+- [ ] Post-integrate `release:check` green each wave; CI green on final HEAD
+- [ ] #358, #327, and #388 CLOSED after land
+- [ ] Publish **v2.36.0** only after operator approval
+
+**Deferred:** pi-coding-agent 1.7.0 peer bump; TS7 / `@types/node` 26; #361; #339; remaining enh backlog.
 
 
 ### Phase 105 — Release v2.33.1: emergency patch worker-usage salvage + json-mode failure summary
