@@ -1,6 +1,6 @@
 # SP-901: dashboard slot-wait honesty — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-01
 **Review Level:** 1
@@ -19,18 +19,18 @@
 ---
 
 ### Step 1: Honest lane activity phases
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] No false running without worker
-- [ ] Conflict-wait vs idle vs stuck distinguishable
+- [x] No false running without worker
+- [x] Conflict-wait vs idle vs stuck distinguishable
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Contract testCommand
-- [ ] Fixture coverage
+- [x] Contract testCommand
+- [x] Fixture coverage
 
 ---
 
@@ -53,6 +53,11 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Conflict-wait honesty keyed on journal ordering, not wall-clock: `resolveLaneConflictWait` walks events newest→oldest and reports active only while `lane.slot_conflict_wait` (payload `slot` = lane row number) is newer than any lane-scoped occupancy event (`lane.tasks_serialized`, `task.started`, `lane.heartbeat`, `review.started`). No timing/threshold → no flaky staleness. | Chosen for determinism (anti-pattern 6.4) | `src/dashboard/snapshot-lanes.mjs` |
+| Slot-pool dispatch re-journals `lane.slot_conflict_wait` on every dispatch-loop re-selection while the slot stays blocked, so the newest-event rule tracks live state; end-of-wave lanes stay non-wait because their final `task.started`/heartbeat always postdates any mid-wave wait. | Verified in tests (occupancy-newer, end-of-wave fixtures) | `src/batch/engine-lanes/vl-wave-dispatch.mjs` |
+| Failed/rework phases stay ABOVE conflict-wait in `resolveLaneActivityPhase` priority: task-outcome states supersede slot state, so a rework-pending lane still shows `rework` even if its re-run is currently conflict-blocked. `conflict_wait` phase only fires when conflict-wait is the newest slot signal. | Kept existing semantics; conflict-wait handles the free-slot case (#358 AC wording: “idle free slot waiting only on conflict”) | `src/dashboard/snapshot-lanes.mjs` |
+| `classifyLaneStatus` conflict-wait check sits BEFORE the stall-timeout check (after diagnosis branches): a conflict-waiting lane has no live worker to go stale, and “stuck” stays reserved for `stale`; blocker investigation points at the conflicting lane’s own row. Diagnosed lanes (engine_orphaned etc.) keep batch-level status. | Keeps diagnose/status consumers coherent | `src/dashboard/snapshot-lanes.mjs` |
+| Row payload additions: `conflictWait` (bool) + `conflictWaitDetail` `{slot, reason, blockedByOverlap, queuedBehindRunning, runningVlIds, readyCount}`; no renames — existing `status`/`activityPhase`/`activityPhaseLabel` consumers (view.mjs, dashboard.js) render new values without changes; `operator-runbook.md` untouched (no label renamed, only added). | Additive only | `src/dashboard/snapshot-lanes.mjs` |
 
 ---
 
@@ -62,6 +67,8 @@
 |-----------|--------|---------|
 | 2026-11-30 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-01 | Step 0 preflight | #327 path: `classifyLaneStatus` returns `running` for any lane with pending/running wave tasks and `resolveLaneActivityPhase` falls through to `worker`/`queued` with no live process. Signals confirmed: `lane.slot_conflict_wait` wired in `src/batch/engine-lanes/vl-wave-dispatch.mjs` (L295, engine.mjs L278), payload `{slot, reason:"scope_conflict", blockedByOverlap, queuedBehindRunning, runningVlIds, readyCount}`; slot number = physical lane number (VL→slot bind) |
+| 2026-12-01 | Step 1 | `snapshot-lanes.mjs`: new `resolveLaneConflictWait(laneNumber, events)`; `conflict_wait` activity phase + “conflict wait” label; `classifyLaneStatus` returns `conflict_wait` via optional `conflictWaitActive` (before stale); rows expose `conflictWait` + `conflictWaitDetail`; 9 new tests (4 in snapshot-lanes.test.mjs, 5 in snapshot-lane-phase.test.mjs) |
+| 2026-12-01 | Step 2 | Contract testCommand green: eslint `--max-warnings 0` clean, tsc both projects clean, 22/22 tests pass across `tests/dashboard/snapshot-lanes.test.mjs` + `tests/dashboard/snapshot-lane-phase.test.mjs` |
 
 ---
 
