@@ -1,7 +1,7 @@
 # SP-905: dashboard port fallback docs — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-11-30
 **Review Level:** 0
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Current docs wording read
-- [ ] SP-904 behavior confirmed
+- [x] Current docs wording read
+- [x] SP-904 behavior confirmed
 
 ---
 
 ### Step 1: Update dashboard port docs
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] QUICK-REFERENCE
 - [ ] Operator-runbook
