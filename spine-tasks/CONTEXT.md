@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-11-30 (Phase 108 v2.36.0 **authoring** — SP-897–SP-905 staged for #358/#327/#388; Next → SP-906)
+**Last Updated:** 2026-12-01 (Phase 108 v2.36.0 **Phase 5 STOP** — SP-897–SP-905 DONE on main; #327/#358/#388 CLOSED; awaiting publish approval; Next → SP-906)
 **Status:** Active
 **Next Task ID:** SP-906
 
@@ -2837,10 +2837,10 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 - [x] Operator approved release scope (2026-11-30)
 - [x] Operator approved amended scope (2026-11-30 — SP-897 split + #388)
 - [x] Operator approved packet commit (2026-11-30) — Phase 4 execute still pending
-- [ ] Operator approved Phase 4 execute
-- [ ] All SP-897–SP-905 `.DONE` and integrated on `main`
-- [ ] Post-integrate `release:check` green each wave; CI green on final HEAD
-- [ ] #358, #327, and #388 CLOSED after land
+- [x] Operator approved Phase 4 execute (2026-11-30) — all waves + land loops
+- [x] All SP-897–SP-905 `.DONE` and integrated on `main` (`cd250810`, 2026-12-01)
+- [x] Post-integrate `release:check` green each wave; CI green on final HEAD ([46594021578](https://github.com/beettlle/pi-spine/actions/runs/46594021578))
+- [x] #358, #327, and #388 CLOSED after land
 - [ ] Publish **v2.36.0** only after operator approval
 
 **Deferred:** pi-coding-agent 1.7.0 peer bump; TS7 / `@types/node` 26; #361; #339; remaining enh backlog.

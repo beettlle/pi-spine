@@ -9,8 +9,10 @@
 **Operator approved amended scope:** yes (2026-11-30) — split SP-897 M→SP-897+SP-903 S; add #388 (SP-904/SP-905)
 **Operator approved packets:** yes (2026-11-30) — commit packets only; do not start Phase 4
 **Operator approved execute:** yes (2026-11-30) — run all waves; complete land loops
+**Operator approved publish:** no — Phase 5 STOP (awaiting approve publish)
 **Worker model pin:** `zai/glm-5.3-flash`, quota fallback profile `allegretto` — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
+**Phase 4 completed:** 2026-12-01 — all SP-897–SP-905 `.DONE` on `main` @ `cd250810`; issues #327 #358 #388 CLOSED
 
 **Theme:** Drop tick barriers; dispatch the next ready VL onto a free physical slot ([#358](https://github.com/beettlle/pi-spine/issues/358)). Companion dashboard/status honesty at barriers ([#327](https://github.com/beettlle/pi-spine/issues/327)). Dashboard preferred-port `EADDRINUSE` auto-fallback ([#388](https://github.com/beettlle/pi-spine/issues/388)).
 
@@ -165,15 +167,25 @@ Note: Wave 0 parallelizes #358 helper with #388 impl. Wave 2 “2 rounds” is p
 
 ## Publish checklist (Phase 5–6)
 
-- [ ] All release-scoped tasks `.DONE` on `main`
-- [ ] Post-integrate `release:check` green after **each wave** (log paths recorded)
-- [ ] `spine preflight` green
-- [ ] `npm run release:check` green on final `HEAD` (typecheck, lint, tests, coverage — CI parity)
-- [ ] CI workflow green on `HEAD` before tag
-- [ ] `git status` clean
+- [x] All release-scoped tasks `.DONE` on `main`
+- [x] Post-integrate `release:check` green after **each wave** — `/tmp/pi-spine-post-integrate-wave-{0..4}.log` (all exit 0)
+- [x] `spine preflight` green
+- [x] `npm run release:check` green on final `HEAD` — `/tmp/pi-spine-release-check-phase5.log` exit 0; coverage ~91.46%; tests 3495 pass
+- [x] CI workflow green on `HEAD` — [46594021578](https://github.com/beettlle/pi-spine/actions/runs/46594021578) success @ `cd250810`
+- [x] `git status` clean; `main` synced to `origin`
 - [ ] Operator approved publish bump type: **minor**
 - [ ] `npm version minor` + `git push && git push --tags`
 - [ ] `release.yml` succeeded (OIDC stage)
 - [ ] Maintainer 2FA approve staged package
 - [ ] Post-publish smoke per `docs/release/npm-publish.md`
-- [ ] Close remaining `Closes #NNN` sweep (#358, #327, #388)
+- [x] Close remaining `Closes #NNN` sweep — #327 #358 #388 CLOSED
+
+### Batches landed
+
+| Wave | Batch | Tasks | Integrate |
+|------|-------|-------|-----------|
+| 0 | `20261201T021310-66eb` | SP-897, SP-904 | `71ad0925` |
+| 1 | `20261201T025506-1e1a` | SP-903, SP-905 | `8a54dbc8` |
+| 2 | `20261201T043030-c96d` | SP-898, SP-899, SP-901 | `5826bb9a` |
+| 3 | `20261201T053731-543f` | SP-900 | `3189a7b9` |
+| 4 | `20261201T062651-47fe` | SP-902 | `cd250810` |
