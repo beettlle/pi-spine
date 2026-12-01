@@ -1,7 +1,7 @@
 # SP-897: VL slot-pool dispatch helper — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress
+**Current Step:** Done
+**Status:** ✅ Complete
 **Last Updated:** 2026-11-30
 **Review Level:** 1
 **Review Counter:** 0
@@ -36,10 +36,21 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] Create `.DONE`
+- [x] Discoveries logged (API + event name + overlap semantics)
+- [x] Create `.DONE`
+
+**Completion criteria verification:**
+
+- [x] Helper exported + unit-tested: selection / overlap / maxParallel / conflict-wait (17/17 green)
+- [x] Engine tick loop unchanged — `src/batch/engine.mjs` untouched (git diff empty for must-not-change paths)
+- [x] Contract testCommand green; `.DONE` present
+
+**File scope audit:**
+
+- Must change: `src/batch/engine-lanes/vl-slot-dispatch.mjs` ✓, `tests/batch/vl-slot-dispatch.test.mjs` ✓
+- Must not change: `src/batch/engine.mjs`, `src/batch/resume-multi-queue.mjs`, `src/planner/**`, `src/dashboard/**` — all untouched ✓
 
 ---
 
@@ -71,6 +82,7 @@
 | 2026-11-30 | Step 0 | Preflight: matrix slot pool + tick loop + #358 brief reviewed |
 | 2026-11-30 | Step 1 | Helper + 17 unit tests written; overlap reuses planner `fileScopesOverlap` |
 | 2026-11-30 | Step 2 | Contract testCommand green: lint + typecheck + 17/17 tests |
+| 2026-11-30 | Step 3 | Discoveries logged; completion criteria verified; `.DONE` created |
 
 ---
 
