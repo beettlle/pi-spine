@@ -42,6 +42,7 @@ import {
 	taskTerminalSuccessInBatch,
 } from "./resume-common.mjs";
 import { appendJournalEvent } from "./journal.mjs";
+import { rebindTasksToLane } from "./engine-scope.mjs";
 import { laneTaskBranch } from "./worktree.mjs";
 import { isTaskResumable } from "./resume-multi-validate.mjs";
 import {
@@ -283,12 +284,14 @@ export async function executeResumeWave({
 		// VL→slot bind (SP-903 pattern): merge (and downstream resume/
 		// dashboard consumers) key off `task.laneNumber`, so the runtime
 		// binding must replace the plan-time sticky value before any run
-		// persists state. Already-complete tasks keep their sticky lane.
-		for (const queued of vl.tasks) {
-			if (!queued.bindsSlot) continue;
-			const boundTask = (state.tasks ?? []).find((entry) => entry?.taskId === queued.taskId);
-			if (boundTask) boundTask.laneNumber = slotLane.laneNumber;
-		}
+		// persists state. The helper also moves the task out of the sticky
+		// lane's `taskIds`; batch-state validation rejects the mismatch (#397).
+		// Already-complete tasks keep their sticky lane.
+		rebindTasksToLane({
+			state,
+			taskIds: vl.tasks.filter((queued) => queued.bindsSlot).map((queued) => queued.taskId),
+			laneNumber: slotLane.laneNumber,
+		});
 		const slotCorrelationId = slotLane.correlationId ?? crypto.randomUUID();
 		slotLane.correlationId = slotCorrelationId;
 

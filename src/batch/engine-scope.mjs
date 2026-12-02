@@ -203,6 +203,46 @@ export function buildTaskLaneAssignments(plan) {
  */
 
 /**
+ * Move tasks onto a lane in memory, keeping `task.laneNumber` and every lane's
+ * `taskIds` in sync (#397). Batch-state validation rejects any lane that lists
+ * a task whose `laneNumber` differs, so every rebind path must go through here
+ * rather than assigning `task.laneNumber` alone.
+ *
+ * Does not check task status; callers decide whether a task may move.
+ *
+ * @param {object} params
+ * @param {Record<string, any>} params.state Batch state (tasks + lanes mutated in place).
+ * @param {string[]} params.taskIds Task ids to move onto `laneNumber`.
+ * @param {number} params.laneNumber Target physical lane number.
+ * @returns {string[]} Task ids whose laneNumber actually changed.
+ */
+export function rebindTasksToLane({ state, taskIds, laneNumber }) {
+	/** @type {string[]} */
+	const changed = [];
+	const lanes = Array.isArray(state.lanes) ? state.lanes : [];
+	const targetLane = lanes.find((/** @type {{ laneNumber: number }} */ entry) => entry?.laneNumber === laneNumber);
+
+	for (const taskId of taskIds) {
+		const task = (state.tasks ?? []).find((/** @type {{ taskId: string }} */ entry) => entry?.taskId === taskId);
+		if (!task || Number(task.laneNumber) === laneNumber) continue;
+		task.laneNumber = laneNumber;
+		changed.push(taskId);
+	}
+
+	if (!targetLane || changed.length === 0) return changed;
+	if (!Array.isArray(targetLane.taskIds)) targetLane.taskIds = [];
+	for (const taskId of changed) {
+		for (const other of lanes) {
+			if (other === targetLane || !Array.isArray(other?.taskIds)) continue;
+			const index = other.taskIds.indexOf(taskId);
+			if (index >= 0) other.taskIds.splice(index, 1);
+		}
+		if (!targetLane.taskIds.includes(taskId)) targetLane.taskIds.push(taskId);
+	}
+	return changed;
+}
+
+/**
  * Bind a VL's task queue to the physical slot it was dispatched onto
  * (SP-898 / #358): `task.laneNumber`, the slot lane's `taskIds`, the journal,
  * and the persisted batch state all move together before the first run
@@ -251,7 +291,7 @@ export function applyVlSlotLaneBinding({
 	/** @type {string[]} */
 	const boundTaskIds = [];
 	/** @type {string[]} */
-	const changed = [];
+	const rebindable = [];
 
 	for (const taskId of Array.isArray(taskIds) ? taskIds : []) {
 		const task = (state.tasks ?? []).find(
@@ -262,22 +302,10 @@ export function applyVlSlotLaneBinding({
 		// A running task is mid-flight on its current slot — never overwrite a
 		// live binding; plan-time values stay provisional until first bind.
 		if (task.status === "running") continue;
-		if (Number(task.laneNumber) === laneNumber) continue;
-		task.laneNumber = laneNumber;
-		changed.push(task.taskId);
+		rebindable.push(task.taskId);
 	}
 
-	if (lane && changed.length > 0) {
-		if (!Array.isArray(lane.taskIds)) lane.taskIds = [];
-		for (const taskId of changed) {
-			for (const other of state.lanes ?? []) {
-				if (other === lane || other?.laneNumber === laneNumber) continue;
-				const index = Array.isArray(other.taskIds) ? other.taskIds.indexOf(taskId) : -1;
-				if (index >= 0) other.taskIds.splice(index, 1);
-			}
-			if (!lane.taskIds.includes(taskId)) lane.taskIds.push(taskId);
-		}
-	}
+	const changed = rebindTasksToLane({ state, taskIds: rebindable, laneNumber });
 
 	const canPersist = Boolean(projectRoot && batchId);
 	if (canPersist && (changed.length > 0 || boundTaskIds.length > 1)) {

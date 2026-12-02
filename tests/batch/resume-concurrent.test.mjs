@@ -21,6 +21,7 @@ import {
 	loadSpineBatchState,
 	recordBatchEnginePid,
 	saveSpineBatchState,
+	validateBatchState,
 } from "../../src/batch/state.mjs";
 import {
 	laneTaskBranch,
@@ -452,6 +453,13 @@ test("resume serializes scope-overlapping tasks into one VL and rebinds lane aff
 		assert.equal(finalB?.laneNumber, 1);
 		assert.equal(finalA?.status, "succeeded");
 		assert.equal(finalB?.status, "succeeded");
+		// #397: the rebind must also move lane.taskIds, or batch-state validation
+		// rejects the saved state and blocks later retry/resume.
+		const lane1Ids = final?.lanes?.find((lane) => lane.laneNumber === 1)?.taskIds ?? [];
+		const lane2Ids = final?.lanes?.find((lane) => lane.laneNumber === 2)?.taskIds ?? [];
+		assert.ok(lane1Ids.includes(taskB), `${taskB} must be listed on lane 1 after rebind`);
+		assert.ok(!lane2Ids.includes(taskB), `${taskB} must not remain on lane 2`);
+		assert.deepEqual(validateBatchState(final), { ok: true });
 	} finally {
 		if (prevStub === undefined) delete process.env.SPINE_WORKER_STUB;
 		else process.env.SPINE_WORKER_STUB = prevStub;
