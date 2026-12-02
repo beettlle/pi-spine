@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-01 (Phase 108 v2.36.0 **published** — npm `pi-spine@2.36.0` / tag `v2.36.0`; Release [46696405926](https://github.com/beettlle/pi-spine/actions/runs/46696405926); smoke OK; Next → SP-906)
+**Last Updated:** 2026-12-02 (v2.36.1 **published** — npm `pi-spine@2.36.1` / tag `v2.36.1`; Release [46988135884](https://github.com/beettlle/pi-spine/actions/runs/46988135884); smoke OK; #397 fix; Next → SP-906)
 **Status:** Active
 **Next Task ID:** SP-906
 
@@ -2846,6 +2846,14 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 - [x] Maintainer 2FA approve staged package `7adc4c3c-8968-4479-ac2d-6b73f5b21cfc`; post-publish smoke OK; global `spine` v2.36.0
 
 **Release note:** v2.36.0 — VL→slot-pool dispatch (drop tick barriers, #358); dashboard barrier honesty (#327); preferred-port `EADDRINUSE` auto-fallback (#388). Tag `v2.36.0` @ `0fcd4f26`; [release workflow](https://github.com/beettlle/pi-spine/actions/runs/46696405926); GitHub [v2.36.0](https://github.com/beettlle/pi-spine/releases/tag/v2.36.0). Post-publish smoke OK.
+
+### Release v2.36.1 (patch) — #397 lane-binding fix
+
+- [x] **v2.36.1 published** (2026-12-02) — tag `v2.36.1` @ `0521ed48`; fix `e2c745b7`; manifest [`spine-tasks/_authoring/release-v2.36.1/manifest.md`](_authoring/release-v2.36.1/manifest.md)
+- [x] CI green on `e2c745b7`; `release.yml` [46988135884](https://github.com/beettlle/pi-spine/actions/runs/46988135884) OIDC stage success; GitHub [v2.36.1](https://github.com/beettlle/pi-spine/releases/tag/v2.36.1)
+- [x] Maintainer 2FA approve staged package `8c2e74c8-022b-4f6a-b3e2-0cf2040aeb76`; post-publish smoke OK; global `spine` v2.36.1
+
+**Release note:** v2.36.1 — Batch retry rejected lanes whose `taskIds` disagreed with `task.laneNumber` after resume slot rebind (#397). `rebindTasksToLane` keeps both sides in sync; resume and fresh-start binds share it.
 
 **Deferred:** pi-coding-agent 1.7.0 peer bump; TS7 / `@types/node` 26; #361; #339; remaining enh backlog.
 

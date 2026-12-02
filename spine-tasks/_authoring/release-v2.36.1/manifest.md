@@ -62,8 +62,9 @@
 
 - [x] Release-scoped change on `main` committed
 - [x] `npm run release:check` exit 0 (3498 tests pass, 0 fail; line coverage 91.47% vs 77% minimum)
-- [ ] `git push origin main`
-- [ ] CI workflow green on `HEAD`
-- [ ] Operator approves publish (bump to 2.36.1 + tag)
-- [ ] `release.yml` stage green; 2FA approve; `npm view pi-spine version` = 2.36.1
-- [ ] Close #397 after publish (final sweep)
+- [x] `git push origin main` (`e2c745b7`)
+- [x] CI workflow green on `HEAD` ([46978049852](https://github.com/beettlle/pi-spine/actions/runs/46978049852))
+- [x] Operator approves publish (bump to 2.36.1 + tag `v2.36.1` @ `0521ed48`)
+- [x] `release.yml` stage green ([46988135884](https://github.com/beettlle/pi-spine/actions/runs/46988135884)); 2FA approve; `npm view pi-spine version` = 2.36.1
+- [x] Post-publish smoke OK; global `spine` v2.36.1
+- [ ] Close #397 (final sweep)
