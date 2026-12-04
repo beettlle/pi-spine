@@ -1,8 +1,8 @@
 # SP-910: Clear npm audit critical and high findings — Status
 
-**Current Step:** Step 2 (Install check)
+**Current Step:** Step 3 (Testing & Verification)
 **Status:** 🟡 In Progress
-**Last Updated:** 2026-12-04 (Step 1 complete)
+**Last Updated:** 2026-12-04 (Step 2 complete)
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -30,10 +30,10 @@
 ---
 
 ### Step 2: Install check
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete (2026-12-04)
 
-- [ ] `npm install` clean
-- [ ] Diff stat recorded
+- [x] `npm install` clean — only the pre-existing `protobufjs@7.6.6 (postinstall)` allowScripts notice, no new warnings (exit 0, "up to date", 192 packages audited)
+- [x] Diff stat recorded — committed in Step 1: `package-lock.json | 502 changed (228 insertions, 274 deletions)`, 1 file; `package.json` untouched; working tree clean
 
 ---
 
@@ -83,6 +83,7 @@
 | 2026-12-04 | `npm audit fix` run 1 | Cleared all 4 critical/high: pca 1.8.0, pi-mcp 1.8.0, cross-spawn 7.1.2, minimatch 11.0.9; 2 low residual |
 | 2026-12-04 | `npm audit fix` run 2 (mistake) | REGRESSED tree: pca downgraded to 1.7.0 + nested vulnerable copies. Reverted lockfile, `rm -rf node_modules` |
 | 2026-12-04 | `npm audit fix` clean re-run + `npm update minimatch` | Clean state confirmed: pca 1.8.0, no nested copies; `npm update minimatch` no-op (upstream exact pin 11.0.9). 2 low findings remain, upstream-pinned |
+| 2026-12-04 | Step 2 install check | `npm install` exit 0 no-op; only protobufjs notice; tree clean (lockfile committed in Step 1) |
 
 ---
 
