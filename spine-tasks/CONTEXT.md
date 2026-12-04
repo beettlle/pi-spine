@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-02 (v2.36.1 **published** — npm `pi-spine@2.36.1` / tag `v2.36.1`; Release [46988135884](https://github.com/beettlle/pi-spine/actions/runs/46988135884); smoke OK; #397 fix; Next → SP-906)
+**Last Updated:** 2026-12-04 (v2.37.0 release packets SP-906–SP-911 authored; execution paused before Phase 4; #399 advisory File Scope; Next → SP-912)
 **Status:** Active
-**Next Task ID:** SP-906
+**Next Task ID:** SP-912
 
 ---
 
@@ -2856,6 +2856,25 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 **Release note:** v2.36.1 — Batch retry rejected lanes whose `taskIds` disagreed with `task.laneNumber` after resume slot rebind (#397). `rebindTasksToLane` keeps both sides in sync; resume and fresh-start binds share it.
 
 **Deferred:** pi-coding-agent 1.7.0 peer bump; TS7 / `@types/node` 26; #361; #339; remaining enh backlog.
+
+### Release v2.37.0 (minor) — #399 advisory File Scope (in progress)
+
+**Authoring:** 2026-12-04 · Manifest: [`spine-tasks/_authoring/release-v2.37.0/manifest.md`](_authoring/release-v2.37.0/manifest.md). Scope approved 2026-12-04. Execution **paused** before Phase 4 (packets authored and validated; not yet committed or executed).
+
+| SP-* | Summary | Size | Issue | Status |
+|------|---------|------|-------|--------|
+| SP-906 | `lanes.fileScopeMode` config + resolver (strict default) | S | #399 Partial | Ready |
+| SP-907 | Advisory File Scope: parse, size, rule match, salvage | M | #399 Partial | Ready |
+| SP-908 | Advisory overlap warning + single-lane multi-task start | M | #399 Partial | Ready |
+| SP-909 | Advisory worker/reviewer prompts, merge guidance, skill docs | M | #399 Closes | Ready |
+| SP-910 | `npm audit` critical/high fix (pi-coding-agent / pi-mcp / cross-spawn / minimatch) | S | — | Ready |
+| SP-911 | Docs: colocated release hygiene (export-ignore, `files` allowlist) | S | #389 Partial | Ready |
+
+**Release scope ID:** `SP-906,SP-907,SP-908,SP-909,SP-910,SP-911`
+
+**Profile audit:** FAIL on bug bucket (0 bug-labelled issues; 1 dependency security item). Operator approved the draft composition on 2026-12-04; SP-912 (#361 `contract-exec` fail-open) was not selected.
+
+**Waves (planned):** W1 SP-906, SP-910, SP-911 · W2 SP-907, SP-908 · W3 SP-909.
 
 
 ### Phase 105 — Release v2.33.1: emergency patch worker-usage salvage + json-mode failure summary
