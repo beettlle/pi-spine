@@ -1,0 +1,72 @@
+spine-tasks/SP-912-advisory-salvage-scope/PROMPT.md
+  s_18e6cd6eb8fa9f::t_0a27a8d37020b7 1-118
+spine-tasks/CONTEXT.md
+  s_18e6cd6eb8fa9f::t_82eec37e6a33b3 5
+  s_18e6cd6eb8fa9f::t_28ca1c08459d7f 2867-2872,2876
+  s_18e6cd6eb8fa9f::t_ef3e66461c5c61 2880
+spine-tasks/SP-907-advisory-file-scope-parse/STATUS.md
+  s_18e6cd6eb8fa9f::t_ecf7696441ebd6 1,9,16-18,22,25-26,30,33-34,38,45,71
+spine-tasks/SP-914-advisory-skill-docs/PROMPT.md
+  s_18e6cd6eb8fa9f::t_23894ed84fd623 1,4,7,9-10,14,18,22-24,41-43,49-50,52,54-57,59,61-62,64,66-67,69,78,80,83,87-89,93,97-98
+  s_18e6cd6eb8fa9f::t_643ddb39f6298e 2-3
+  s_18e6cd6eb8fa9f::t_e842bd09a4ed58 5-6
+  s_18e6cd6eb8fa9f::t_a1abbb7b94f0e3 8
+  s_18e6cd6eb8fa9f::t_1297b68c547922 11-13
+  s_18e6cd6eb8fa9f::t_dfdb0a2bdd7f24 15-17
+  s_18e6cd6eb8fa9f::t_63465ca3fd4186 19-21
+  s_18e6cd6eb8fa9f::t_b9f69c20945a5a 25-27,38-40
+  s_18e6cd6eb8fa9f::t_14cc4509dbd978 44-48
+  s_18e6cd6eb8fa9f::t_53eb22c7c1ac94 51
+  s_18e6cd6eb8fa9f::t_22bf523518c7e2 53
+  s_18e6cd6eb8fa9f::t_1362fcb10d1674 58
+  s_18e6cd6eb8fa9f::t_70e8af3744cfeb 60
+  s_18e6cd6eb8fa9f::t_c5d8987a5c765b 63
+  s_18e6cd6eb8fa9f::t_659b32095025f2 65
+  s_18e6cd6eb8fa9f::t_8d96d029355dde 68
+  s_18e6cd6eb8fa9f::t_319e9df3cdaf22 70-72,75-77
+  s_18e6cd6eb8fa9f::t_03e2fa669ffa41 79
+  s_18e6cd6eb8fa9f::t_db1403f7f5c88f 81-82
+  s_18e6cd6eb8fa9f::t_58c41a15139a6b 84-86
+  s_18e6cd6eb8fa9f::t_3e04c531e41d57 90-92
+  s_18e6cd6eb8fa9f::t_0f51ecf928fda0 94-96
+  s_18e6cd6eb8fa9f::t_8c6ba0b4ea2b75 99-101
+  s_18e6cd6eb8fa9f::t_edb3fac7c9bb08 28-37,73-74,102-103
+spine-tasks/SP-912-advisory-salvage-scope/STATUS.md
+  s_18e6cd6eb8fa9f::t_21d6ce01b5ca11 1-97
+spine-tasks/SP-913-advisory-multitask-start/PROMPT.md
+  s_18e6cd6eb8fa9f::t_872fea38dd2aaa 1,4,9-10,14,22,24-26,43-45,52-54,56,58-61,63,65,69-70,86,93-94,99-100,104-105
+spine-tasks/SP-909-advisory-prompts-merge/STATUS.md
+  s_18e6cd6eb8fa9f::t_b0d0e88f9d8832 1-92
+spine-tasks/SP-914-advisory-skill-docs/STATUS.md
+  s_18e6cd6eb8fa9f::t_8c51a238f94acf 1-81
+spine-tasks/SP-907-advisory-file-scope-parse/PROMPT.md
+  s_18e6cd6eb8fa9f::t_2154fd61bbf39c 1,4,9-10,14,18,23-25,41-42,49-51,53,55-58,60,62-64,66,70,72,80,87-88,93,97-98
+spine-tasks/_authoring/release-v2.37.0/manifest.md
+  s_18e6cd6eb8fa9f::t_009f22976257fc 26
+  s_18e6cd6eb8fa9f::t_b652d5064ed4f5 53-58
+  s_18e6cd6eb8fa9f::t_dee31c7a7b9ac4 62-64
+  s_18e6cd6eb8fa9f::t_e86d89f2b510ce 28-29
+spine-tasks/dependencies.json
+  s_18e6cd6eb8fa9f::t_b0d0744c09e2b7 2282-2284,2287-2296
+spine-tasks/SP-913-advisory-multitask-start/STATUS.md
+  s_18e6cd6eb8fa9f::t_2fe7f8d7676c06 1-88
+spine-tasks/SP-908-advisory-overlap-severity/STATUS.md
+  s_18e6cd6eb8fa9f::t_d38d85bc9d0f83 1-69
+  s_18e6cd6eb8fa9f::t_b73f1cb3315aa8 70-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0884534e5e0c7ed5935c29a4f90184a8f2bb4339",
+  "prompts": {},
+  "sessions": {
+    "s_18e6cd6eb8fa9f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-0c42a903-0996-4dcf-aa17-1399723f0071",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
