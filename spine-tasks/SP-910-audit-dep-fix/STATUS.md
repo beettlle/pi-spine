@@ -1,8 +1,8 @@
 # SP-910: Clear npm audit critical and high findings — Status
 
-**Current Step:** Step 1 (Apply audit fix)
+**Current Step:** Step 2 (Install check)
 **Status:** 🟡 In Progress
-**Last Updated:** 2026-12-04 (Step 0 complete)
+**Last Updated:** 2026-12-04 (Step 1 complete)
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -20,10 +20,12 @@
 ---
 
 ### Step 1: Apply audit fix
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete (2026-12-04)
 
-- [ ] `npm audit fix` without `--force`
-- [ ] Before/after versions recorded
+- [x] `npm audit fix` without `--force`
+- [x] Before/after versions recorded
+
+> Note: mission's 4 findings (3 critical, 1 high) all cleared on first clean run. Two NEW **low** findings surfaced afterward (`minimatch@11.0.9`, GHSA-3924-r96c-gp9w) — upstream `@earendil-works/pi-coding-agent@1.8.0` pins `minimatch: "11.0.9"` exactly, so they cannot be cleared without a `package.json` `overrides` entry (outside File Scope / "do not change other dependency ranges") or `--force` (forbidden). They do not affect the completion criterion `npm audit --audit-level=high` exit 0. See Discoveries.
 
 ---
 
@@ -66,6 +68,9 @@
 | Lockfile baseline versions: `@earendil-works/pi-coding-agent` 1.5.2 (direct dev+peer, range `^1.5.2`), `@earendil-works/pi-mcp` 1.5.2 (transitive), `cross-spawn` 7.0.6, `minimatch` 11.0.3 | Recorded | `package-lock.json` — fresh worktree had empty `node_modules`, so `npm ls` printed an empty tree; lockfile is the source of truth |
 | `npm outdated` in fresh worktree showed only `picomatch MISSING` (empty node_modules). Authoritative baseline from release manifest: pi-coding-agent 1.5.2 → 1.8.0 (latest); `@types/node` 22.20.4→22.20.7; eslint 10.15.0→10.16.0; globals 17.14.0→17.15.0; typebox 1.3.34→1.4.8; typescript 6.0.3→7.0.2 (majors deferred per manifest) | Recorded | `spine-tasks/_authoring/release-v2.37.0/manifest.md` Dependency drift § |
 | Audit detail: pi-coding-agent critical (via pi-mcp/cross-spawn/minimatch), pi-mcp critical (via cross-spawn), cross-spawn critical+high (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f, `>=7.0.0 <7.1.1`), minimatch high (`7.4.0–11.0.7`) | Recorded | `npm audit --json` |
+| **Before/after versions:** `@earendil-works/pi-coding-agent` 1.5.2 → **1.8.0** (matches expected lockfile move); `@earendil-works/pi-mcp` 1.5.2 → **1.8.0**; `cross-spawn` 7.0.6 → **7.1.2** (≥7.1.1, clear of `>=7.0.0 <7.1.1`); `minimatch` 11.0.3 → **11.0.9** (clear of `7.4.0–11.0.7` high range). Post-fix audit: `{"low":2,"high":0,"critical":0,"total":2}` — zero critical/high. No nested duplicate vulnerable copies in lockfile (verified). `package.json` unchanged — only `package-lock.json` moved | Recorded | Step 1, `npm audit fix` (single clean run from reverted lockfile + empty node_modules) |
+| **First fix attempt then regression:** a second `npm audit fix` run (chasing the residual low finding) downgraded pi-coding-agent back to 1.7.0 and re-introduced nested vulnerable copies (cross-spawn 7.0.6, minimatch 11.0.3). Fixed by reverting lockfile and doing ONE clean `npm audit fix` | Resolved | Step 1 execution log |
+| **Residual 2 low findings (not blockers):** `minimatch 11.0.6–11.0.9` GHSA-3924-r96c-gp9w (Proto Key Bypasses Cache-Key Weighting in Shared Matcher Cache). Unfixable in scope: `@earendil-works/pi-coding-agent@1.8.0` declares `"minimatch": "11.0.9"` EXACT (verified via `npm view`), and 11.0.10+ exists but `npm update minimatch` is a no-op against the pin. Clearing requires upstream pi-coding-agent bump or a package.json override (both out of File Scope). No blocker raised: mission findings cleared, completion criterion `--audit-level=high` exit 0 unaffected | Documented | Step 1 note + Discoveries |
 
 ---
 
@@ -75,6 +80,9 @@
 |-----------|--------|---------|
 | 2026-12-04 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-04 | Step 0 preflight | Audit baseline 4 findings (3 crit/1 high) confirmed; versions recorded from lockfile; worktree had empty node_modules |
+| 2026-12-04 | `npm audit fix` run 1 | Cleared all 4 critical/high: pca 1.8.0, pi-mcp 1.8.0, cross-spawn 7.1.2, minimatch 11.0.9; 2 low residual |
+| 2026-12-04 | `npm audit fix` run 2 (mistake) | REGRESSED tree: pca downgraded to 1.7.0 + nested vulnerable copies. Reverted lockfile, `rm -rf node_modules` |
+| 2026-12-04 | `npm audit fix` clean re-run + `npm update minimatch` | Clean state confirmed: pca 1.8.0, no nested copies; `npm update minimatch` no-op (upstream exact pin 11.0.9). 2 low findings remain, upstream-pinned |
 
 ---
 
