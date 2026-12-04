@@ -18,7 +18,11 @@ import {
 	loadDependenciesJson,
 	loadTaskPacket,
 } from '../src/tasks/packet/index.mjs';
-import { collectStaleFileScopeMustChangeWarnings } from '../src/tasks/packet/validate-prompt.mjs';
+import {
+	collectStaleFileScopeMustChangeWarnings,
+	resolveComparisonBaseRef,
+} from '../src/tasks/packet/validate-prompt.mjs';
+import { collectFileScopePathWarnings } from '../src/tasks/packet/file-scope-path-hints.mjs';
 import {
 	fetchIssueViaGh,
 	scaffoldTaskFolder,
@@ -99,6 +103,17 @@ export function collectTaskAdvisoryWarnings(packet, discoveredTask, depsJson, pr
 				projectRoot,
 				packet.validation.contract,
 				promptRelPath,
+			),
+		);
+	}
+
+	// #398: a path that names no tracked file can never match a worker's change.
+	if (projectRoot && packet.validation?.contract) {
+		warnings.push(
+			...collectFileScopePathWarnings(
+				projectRoot,
+				packet.validation.contract.fileScopeMustChange ?? [],
+				resolveComparisonBaseRef(projectRoot, 'main'),
 			),
 		);
 	}

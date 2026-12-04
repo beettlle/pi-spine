@@ -293,7 +293,7 @@ function gitFirstCommitTouchingPath(projectRoot, relPath) {
  * @param {string} projectRoot
  * @param {string} [baseRef]
  */
-function resolveComparisonBaseRef(projectRoot, baseRef = "main") {
+export function resolveComparisonBaseRef(projectRoot, baseRef = "main") {
 	try {
 		execFileSync("git", ["rev-parse", "--verify", baseRef], {
 			cwd: projectRoot,

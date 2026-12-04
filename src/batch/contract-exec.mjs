@@ -15,6 +15,7 @@ import {
 	listChangedFiles,
 	matchesContractPattern,
 } from "./contract-parse.mjs";
+import { unmatchedFileScopeMessage } from "../tasks/packet/file-scope-path-hints.mjs";
 import { appendJournalEvent } from "./journal.mjs";
 import {
 	sanitizeFlutterBuildBeforeAnalyze,
@@ -401,7 +402,7 @@ export async function verifyContract(worktreePath, parsedContract, config = {}) 
 						? `fileScopeMustChange pre-landed at resume baseline: ${pattern}`
 						: baseSatisfied
 							? `fileScopeMustChange satisfied on ${baseBranch}: ${pattern}`
-							: `Contract fileScopeMustChange: no matching changes for ${pattern}`,
+							: unmatchedFileScopeMessage(worktreePath, pattern, baseBranch),
 		});
 	}
 
