@@ -1,0 +1,32 @@
+tests/tasks/file-scope-path-hints.test.mjs
+  s_3649c3fd29bfa9::t_6b519d1ba8cc8c 1-89
+tests/batch/contract-file-scope-hint.test.mjs
+  s_3649c3fd29bfa9::t_db02dd2b67b1ca 1-24,26,31-66
+  s_3649c3fd29bfa9::t_1e7bff0ce62a4a 25,27-30
+src/tasks/packet/file-scope-path-hints.mjs
+  s_3649c3fd29bfa9::t_ec86590f96ef63 1-124
+bin/spine-tasks.mjs
+  s_3649c3fd29bfa9::t_e254bad21d42be 21-25
+  s_3649c3fd29bfa9::t_9918aa2c5fef68 110-120
+src/tasks/packet/validate-prompt.mjs
+  s_3649c3fd29bfa9::t_2b2449bf298dfb 296
+src/batch/contract-exec.mjs
+  s_3649c3fd29bfa9::t_13a078dad899ba 405
+  s_3649c3fd29bfa9::t_ac383c169aabe5 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f76f1314e00aa2efc6d81bbd114db846e2fa32b0",
+  "prompts": {},
+  "sessions": {
+    "s_3649c3fd29bfa9": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-41db1c9a-1d95-4720-8f6c-2fd2931e3f66",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
