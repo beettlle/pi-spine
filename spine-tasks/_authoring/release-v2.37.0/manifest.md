@@ -1,13 +1,14 @@
-# Release manifest — v2.37.0 (DRAFT)
+# Release manifest — v2.37.0
 
 **Created:** 2026-12-04
-**Current version:** 2.36.2 (`package.json`; HEAD `9107c3d`)
+**Current version:** 2.36.2 (`package.json`; HEAD at packet commit `0884534e`)
 **Target version:** v2.37.0
 **Bump type:** minor
 **Profile:** minor
-**Operator approved scope:** yes (2026-12-04) — approved draft composition SP-906–SP-911. Bug-bucket FAIL was shown; SP-912 not selected.
-**Worker model pin:** TBD — set once at Phase 4 start; do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
+**Operator approved scope:** yes (2026-12-04 initial SP-906–SP-911; **amended** 2026-12-04 for second-pass SP-906–SP-914). Bug-bucket FAIL overridden by operator. Optional #361 contract-exec packet not selected (SP-912 ID reused for advisory salvage).
+**Worker model pin:** `zai/glm-5.3-flash` (set 2026-12-04 Phase 4 start; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
+**Quota fallback profile:** `allegretto` (provider failover only; not escalation)
 
 ---
 
@@ -61,15 +62,9 @@ Why bugs are short: no open issue carries the `bug` label. The only bug-class it
 
 **Release scope ID:** `SP-906,SP-907,SP-908,SP-909,SP-910,SP-911,SP-912,SP-913,SP-914`
 
-**Second pass (2026-12-04):** M-sized SP-907, SP-908, and SP-909 split and narrowed. SP-907 became test-only because parse and size already accept an empty File Scope. Salvage moved to SP-912 at Review Level 2 because an empty File Scope could commit unrelated WIP. Next Task ID → SP-915. Scope amendment needs operator approval before Phase 4.
+**Second pass (2026-12-04):** M-sized SP-907, SP-908, and SP-909 split and narrowed. SP-907 became test-only because parse and size already accept an empty File Scope. Salvage moved to SP-912 at Review Level 2 because an empty File Scope could commit unrelated WIP. Next Task ID → SP-915. **Amended scope approved** 2026-12-04; packet commit on `main`; Phase 4 execute started.
 
-**Optional bug (operator choice):**
-
-| SP-ID | Issue | Bucket | Size | Title | Notes |
-|-------|-------|--------|------|-------|-------|
-| SP-912 (proposed) | #361 (Partial) | bug | S | `src/batch/contract-exec.mjs:259`: failed `git diff` yields `[]`, so `fileScopeMustNotChange` silently passes; fail closed as `unknown` | Verified in code on `main`. Tracked under P1 enh #361 — needs operator OK to treat as bug slot |
-
-Adding SP-912 brings bugs to 2 of the 3 required. A third bug still needs an operator override or a new candidate.
+**Deferred bug candidate (not in scope):** #361 Partial — `contract-exec.mjs` fail-open on failed `git diff` (would have been a new SP-915+). ID SP-912 is advisory salvage in this release.
 
 ---
 

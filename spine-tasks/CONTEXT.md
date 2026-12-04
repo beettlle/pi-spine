@@ -2859,7 +2859,7 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 ### Release v2.37.0 (minor) — #399 advisory File Scope (in progress)
 
-**Authoring:** 2026-12-04 · Manifest: [`spine-tasks/_authoring/release-v2.37.0/manifest.md`](_authoring/release-v2.37.0/manifest.md). Scope approved 2026-12-04. Execution **paused** before Phase 4 (packets authored and validated; not yet committed or executed).
+**Authoring:** 2026-12-04 · Manifest: [`spine-tasks/_authoring/release-v2.37.0/manifest.md`](_authoring/release-v2.37.0/manifest.md). Scope approved 2026-12-04; **amended** 2026-12-04 (second-pass S-only split SP-907/908/909 → +SP-912/913/914). Packets committed; Phase 4 execute started (worker pin `zai/glm-5.3-flash`).
 
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
@@ -2875,7 +2875,7 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 **Release scope ID:** `SP-906,SP-907,SP-908,SP-909,SP-910,SP-911,SP-912,SP-913,SP-914`
 
-**Profile audit:** FAIL on bug bucket (0 bug-labelled issues; 1 dependency security item). Operator approved the draft composition on 2026-12-04; SP-912 (#361 `contract-exec` fail-open) was not selected.
+**Profile audit:** FAIL on bug bucket (0 bug-labelled issues; 1 dependency security item). Operator approved draft + amended composition 2026-12-04 (bug-bucket override). #361 contract-exec fail-open deferred (not this SP-912).
 
 **Waves (planned, after second pass):** W0 SP-906, SP-910, SP-911 · W1 SP-907, SP-908, SP-912, SP-913 · W2 SP-909 · W3 SP-914 (waits for SP-909).
 
