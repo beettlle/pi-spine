@@ -1,0 +1,51 @@
+spine-tasks/SP-909-advisory-prompts-docs/PROMPT.md
+  s_18e6cd6eb8fa9f::t_060a2a5b6aae3f 1-134
+spine-tasks/SP-907-advisory-file-scope-parse/PROMPT.md
+  s_18e6cd6eb8fa9f::t_ac67691522f7d8 1-112
+spine-tasks/SP-908-advisory-overlap-multitask/PROMPT.md
+  s_18e6cd6eb8fa9f::t_66442ca0872e70 1-121
+spine-tasks/SP-906-file-scope-mode-config/STATUS.md
+  s_18e6cd6eb8fa9f::t_7f9613e20787fb 1-83
+spine-tasks/SP-906-file-scope-mode-config/PROMPT.md
+  s_18e6cd6eb8fa9f::t_270d8c55c3cfd8 1-105
+spine-tasks/SP-907-advisory-file-scope-parse/STATUS.md
+  s_18e6cd6eb8fa9f::t_1668ad632e084e 1-91
+spine-tasks/SP-908-advisory-overlap-multitask/STATUS.md
+  s_18e6cd6eb8fa9f::t_39df806694c06c 1-90
+spine-tasks/SP-911-colocated-release-hygiene-docs/PROMPT.md
+  s_18e6cd6eb8fa9f::t_36852237a9fe1f 1-99
+spine-tasks/SP-910-audit-dep-fix/STATUS.md
+  s_18e6cd6eb8fa9f::t_87ad7774b380e1 1-84
+spine-tasks/SP-909-advisory-prompts-docs/STATUS.md
+  s_18e6cd6eb8fa9f::t_aa5a3162098554 1-100
+spine-tasks/_authoring/release-v2.37.0/manifest.md
+  s_18e6cd6eb8fa9f::t_1681bf2a247a02 1-7,9-86,88-114
+  s_18e6cd6eb8fa9f::t_70e0b30db941e5 87
+  s_18e6cd6eb8fa9f::t_9641cd16eb0db9 8
+spine-tasks/CONTEXT.md
+  s_18e6cd6eb8fa9f::t_285dadfda016a9 2860-2878
+  s_18e6cd6eb8fa9f::t_3a92bfa81e23ff 5
+  s_18e6cd6eb8fa9f::t_5db9249da4bce6 3
+spine-tasks/SP-910-audit-dep-fix/PROMPT.md
+  s_18e6cd6eb8fa9f::t_4f4abb28913303 1-101
+spine-tasks/dependencies.json
+  s_18e6cd6eb8fa9f::t_70bfc9718bdb9b 2271-2285
+spine-tasks/SP-911-colocated-release-hygiene-docs/STATUS.md
+  s_18e6cd6eb8fa9f::t_97d70ed6a03c93 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e98bffa9f57bd0b829ba518de45a9bd4204a7d21",
+  "prompts": {},
+  "sessions": {
+    "s_18e6cd6eb8fa9f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-0c42a903-0996-4dcf-aa17-1399723f0071",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
