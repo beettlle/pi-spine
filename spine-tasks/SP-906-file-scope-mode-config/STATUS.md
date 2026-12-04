@@ -1,7 +1,7 @@
 # SP-906: Config: lanes.fileScopeMode — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** 1
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,24 +11,24 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read `LANES_DEFAULTS`
-- [ ] Read `lanes` schema validation
-- [ ] Confirm `fileScopeMode` absent under `src/`
+- [x] Read `LANES_DEFAULTS`
+- [x] Read `lanes` schema validation
+- [x] Confirm `fileScopeMode` absent under `src/`
 
 ---
 
 ### Step 1: Shared resolver and default
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `src/config/file-scope-mode.mjs` with `resolveFileScopeMode`
-- [ ] `LANES_DEFAULTS.fileScopeMode = "strict"`
+- [x] `src/config/file-scope-mode.mjs` with `resolveFileScopeMode`
+- [x] `LANES_DEFAULTS.fileScopeMode = "strict"`
 
 ---
 
 ### Step 2: Schema validation and tests
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Schema rejects unknown values
 - [ ] `tests/config/file-scope-mode.test.mjs` green
