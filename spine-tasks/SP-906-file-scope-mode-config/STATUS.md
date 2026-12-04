@@ -36,14 +36,14 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Lint, typecheck, Contract `testCommand`
+- [x] Lint, typecheck, Contract `testCommand` — all exit 0
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Discoveries logged
 - [ ] `.DONE` created

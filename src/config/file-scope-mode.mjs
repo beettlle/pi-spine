@@ -11,12 +11,29 @@
  */
 
 /**
+ * A valid `lanes.fileScopeMode` value.
+ *
+ * @typedef {"strict" | "advisory"} FileScopeMode
+ */
+
+/**
  * The accepted `lanes.fileScopeMode` values. Exact, case-sensitive match —
  * anything else (including differently-cased variants) fails closed.
  *
- * @type {Readonly<["strict", "advisory"]>}
+ * @type {ReadonlyArray<FileScopeMode>}
  */
 export const FILE_SCOPE_MODES = Object.freeze(["strict", "advisory"]);
+
+/**
+ * Runtime type guard for {@link FileScopeMode}. Must stay in sync with
+ * {@link FILE_SCOPE_MODES}; `tests/config/file-scope-mode.test.mjs` locks both.
+ *
+ * @param {unknown} value
+ * @returns {value is FileScopeMode}
+ */
+function isFileScopeMode(value) {
+	return value === "strict" || value === "advisory";
+}
 
 /**
  * Resolve `lanes.fileScopeMode` from a loaded spine config.
@@ -28,7 +45,7 @@ export const FILE_SCOPE_MODES = Object.freeze(["strict", "advisory"]);
  *   back on a typo or mistyped value (#399 fail-closed acceptance criteria).
  *
  * @param {Record<string, any> | null | undefined} config A loaded spine-config object.
- * @returns {"strict" | "advisory"}
+ * @returns {FileScopeMode}
  * @throws {Error} When `lanes.fileScopeMode` is set to anything other than a listed mode.
  */
 export function resolveFileScopeMode(config) {
@@ -36,7 +53,7 @@ export function resolveFileScopeMode(config) {
 	if (raw == null) {
 		return "strict";
 	}
-	if (typeof raw === "string" && FILE_SCOPE_MODES.includes(raw)) {
+	if (isFileScopeMode(raw)) {
 		return raw;
 	}
 	throw new Error(
