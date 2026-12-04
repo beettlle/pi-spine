@@ -1,4 +1,4 @@
-# SP-908: Advisory overlap warning and single-lane multi-task — Status
+# SP-913: Advisory single-lane multi-task batch start — Status
 
 **Current Step:** Not Started
 **Status:** 🔵 Ready for Execution
@@ -6,31 +6,29 @@
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
-**Size:** M
+**Size:** S
 
 ---
 
 ### Step 0: Preflight
 **Status:** ⬜ Not Started
 
-- [ ] Read overlap loop in `analyze/index.mjs`
 - [ ] Read `canStartMultiTaskBatch`
 - [ ] Read `engine.mjs` call site
-- [ ] List test hits for overlap and multi-task codes
+- [ ] List test hits
 
 ---
 
-### Step 1: Analyzer warning downgrade
+### Step 1: Mode-aware gate
 **Status:** ⬜ Not Started
 
-- [ ] `fileScopeMode` option; advisory → warning
+- [ ] Advisory single-wave → ok; multi-wave still rejected
 
 ---
 
-### Step 2: Single-lane multi-task start
+### Step 2: Engine call site
 **Status:** ⬜ Not Started
 
-- [ ] `canStartMultiTaskBatch` advisory single-lane ok
 - [ ] `engine.mjs` passes mode
 
 ---
@@ -75,7 +73,7 @@
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
-| 2026-12-04 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-04 | Task staged | PROMPT.md and STATUS.md created (split from prior SP-908) |
 
 ---
 

@@ -1,4 +1,4 @@
-# SP-909: Advisory prompts, merge guidance, skill docs — Status
+# SP-909: Advisory File Scope — worker and reviewer prompts, merge guidance — Status
 
 **Current Step:** Not Started
 **Status:** 🔵 Ready for Execution
@@ -6,7 +6,7 @@
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
-**Size:** M
+**Size:** S
 
 ---
 
@@ -37,31 +37,23 @@
 
 ---
 
-### Step 3: Skill and template docs
-**Status:** ⬜ Not Started
-
-- [ ] `create-spine-tasks` docs updated (strict vs advisory)
-
----
-
-### Step 4: Tests
+### Step 3: Tests
 **Status:** ⬜ Not Started
 
 - [ ] `tests/config/file-scope-mode-prompts.test.mjs` green
 
 ---
 
-### Step 5: Testing & Verification
+### Step 4: Testing & Verification
 **Status:** ⬜ Not Started
 
 - [ ] Lint, Contract `testCommand`
 
 ---
 
-### Step 6: Documentation & Delivery
+### Step 5: Documentation & Delivery
 **Status:** ⬜ Not Started
 
-- [ ] Must Update docs modified
 - [ ] Discoveries logged
 - [ ] `.DONE` created
 
@@ -85,7 +77,7 @@
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
-| 2026-12-04 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-04 | Task staged | PROMPT.md and STATUS.md created (narrowed on second pass; skill docs moved to SP-914) |
 
 ---
 
@@ -97,4 +89,4 @@
 
 ## Notes
 
-Release v2.37.0 — Closes #399.
+Release v2.37.0 — Partial #399.

@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-04 (v2.37.0 release packets SP-906–SP-911 authored; execution paused before Phase 4; #399 advisory File Scope; Next → SP-912)
 **Status:** Active
-**Next Task ID:** SP-912
+**Next Task ID:** SP-915
 
 ---
 
@@ -2864,17 +2864,20 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
 | SP-906 | `lanes.fileScopeMode` config + resolver (strict default) | S | #399 Partial | Ready |
-| SP-907 | Advisory File Scope: parse, size, rule match, salvage | M | #399 Partial | Ready |
-| SP-908 | Advisory overlap warning + single-lane multi-task start | M | #399 Partial | Ready |
-| SP-909 | Advisory worker/reviewer prompts, merge guidance, skill docs | M | #399 Closes | Ready |
+| SP-907 | Characterize advisory-compatible parse, size, rule match (tests only) | S | #399 Partial | Ready |
+| SP-908 | Analyzer overlap severity: advisory → warning | S | #399 Partial | Ready |
+| SP-909 | Advisory worker/reviewer prompts, merge guidance | S | #399 Partial | Ready |
+| SP-912 | Advisory salvage: bounded WIP auto-commit (Review Level 2) | S | #399 Partial | Ready |
+| SP-913 | Advisory single-lane multi-task start | S | #399 Partial | Ready |
+| SP-914 | `create-spine-tasks` advisory docs (after SP-909) | S | #399 Closes | Ready |
 | SP-910 | `npm audit` critical/high fix (pi-coding-agent / pi-mcp / cross-spawn / minimatch) | S | — | Ready |
 | SP-911 | Docs: colocated release hygiene (export-ignore, `files` allowlist) | S | #389 Partial | Ready |
 
-**Release scope ID:** `SP-906,SP-907,SP-908,SP-909,SP-910,SP-911`
+**Release scope ID:** `SP-906,SP-907,SP-908,SP-909,SP-910,SP-911,SP-912,SP-913,SP-914`
 
 **Profile audit:** FAIL on bug bucket (0 bug-labelled issues; 1 dependency security item). Operator approved the draft composition on 2026-12-04; SP-912 (#361 `contract-exec` fail-open) was not selected.
 
-**Waves (planned):** W1 SP-906, SP-910, SP-911 · W2 SP-907, SP-908 · W3 SP-909.
+**Waves (planned, after second pass):** W0 SP-906, SP-910, SP-911 · W1 SP-907, SP-908, SP-912, SP-913 · W2 SP-909 · W3 SP-914 (waits for SP-909).
 
 
 ### Phase 105 — Release v2.33.1: emergency patch worker-usage salvage + json-mode failure summary

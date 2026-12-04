@@ -1,4 +1,4 @@
-# SP-907: Advisory File Scope — parse, size, rule match, salvage — Status
+# SP-907: Advisory File Scope — characterize parse, size, rule matching — Status
 
 **Current Step:** Not Started
 **Status:** 🔵 Ready for Execution
@@ -6,51 +6,43 @@
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
-**Size:** M
+**Size:** S
 
 ---
 
 ### Step 0: Preflight
 **Status:** ⬜ Not Started
 
-- [ ] Read File Scope handling in `parse-prompt.mjs`
-- [ ] Read `task-packet-size.mjs` count checks
-- [ ] Read `salvage.mjs` and `match-globs.mjs` File Scope use
+- [ ] Read parse File Scope lines and placeholder check
+- [ ] Read `task-packet-size` count check
+- [ ] Read `match-globs` probe functions
 
 ---
 
-### Step 1: Parse and size checks
+### Step 1: Characterize parse behavior
 **Status:** ⬜ Not Started
 
-- [ ] `parsePrompt` `{ fileScopeMode }` option (default strict)
-- [ ] Advisory: empty scope parses
-- [ ] Advisory: size warning skipped
+- [ ] Empty, coarse, and no-placeholder cases tested
+- [ ] "see File Scope" placeholder behavior recorded in Discoveries
 
 ---
 
-### Step 2: Rule matching and salvage
+### Step 2: Characterize size and rule matching
 **Status:** ⬜ Not Started
 
-- [ ] Coarse globs feed rule probes
-- [ ] Salvage does not reject out-of-scope WIP in advisory
+- [ ] Empty File Scope: no size issue
+- [ ] Empty probes and coarse probes tested
 
 ---
 
-### Step 3: Tests
-**Status:** ⬜ Not Started
-
-- [ ] `tests/tasks/file-scope-advisory-parse.test.mjs` green
-
----
-
-### Step 4: Testing & Verification
+### Step 3: Testing & Verification
 **Status:** ⬜ Not Started
 
 - [ ] Lint, Contract `testCommand`
 
 ---
 
-### Step 5: Documentation & Delivery
+### Step 4: Documentation & Delivery
 **Status:** ⬜ Not Started
 
 - [ ] Discoveries logged
@@ -76,7 +68,7 @@
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
-| 2026-12-04 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-04 | Task staged | PROMPT.md and STATUS.md created (narrowed to test-only on second pass) |
 
 ---
 

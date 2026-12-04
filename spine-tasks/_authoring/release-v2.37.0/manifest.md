@@ -23,10 +23,10 @@ Release v2.37 containing [#399](https://github.com/beettlle/pi-spine/issues/399)
 
 | Bucket | Selected | Profile limit | Status |
 |--------|----------|---------------|--------|
-| Documentation | 1 (#389 docs slice) | 2–4 | WARN (below floor; #395 blocked on #390 children) |
+| Documentation | 2 (SP-911 #389 docs slice; SP-914 #399 docs) | 2–4 | PASS (#395 still blocked on #390 children) |
 | Bug fixes | 1 selected + 1 candidate | 3–5 | **FAIL** without operator override or a third bug |
-| Enhancements | 1 issue (#399, 4 packets) | 1–2 | PASS |
-| **Total tasks** | 6 | 10–15 | Under target (no cap breach) |
+| Enhancements | 1 issue (#399, 6 packets) | 1–2 | PASS |
+| **Total tasks** | 9 | 10–15 | Under floor (no cap breach) |
 
 **Profile audit:** FAIL (bug bucket) — do not proceed to Phase 3 without operator override.
 
@@ -50,13 +50,18 @@ Why bugs are short: no open issue carries the `bug` label. The only bug-class it
 | SP-ID | Issue | Bucket | Size | Title | Notes |
 |-------|-------|--------|------|-------|-------|
 | SP-906 | #399 | enh | S | `lanes.fileScopeMode` defaults + strict/advisory validation (fail closed) | Partial #399 |
-| SP-907 | #399 | enh | M | Advisory File Scope: accept coarse globs / empty section in parse, size doctor, rule matching, salvage | Partial #399 |
-| SP-908 | #399 | enh | M | Advisory: analyzer `parallel_file_scope_overlap` → warning; `canStartMultiTaskBatch` allows single-lane; keep overlap packing | Partial #399 |
-| SP-909 | #399 | enh | M | Mode-aware worker/reviewer prompts; `create-spine-tasks` docs; tests that merge conflict and `fileScopeMustNotChange` gates stay fail-closed | Closes #399 |
+| SP-907 | #399 | enh | S | Characterize advisory-compatible parse, size, and rule matching (tests only) | Partial #399 |
+| SP-908 | #399 | enh | S | Analyzer `parallel_file_scope_overlap` → warning in advisory | Partial #399 |
+| SP-909 | #399 | enh | S | Worker and reviewer prompts; merge guidance; fail-closed conflict gate | Partial #399 |
+| SP-912 | #399 | enh | S | Advisory salvage: bounded WIP auto-commit (Review Level 2, raised on plan review) | Partial #399 |
+| SP-913 | #399 | enh | S | Advisory single-lane multi-task start | Partial #399 |
+| SP-914 | #399 | docs | S | `create-spine-tasks` advisory docs (runs last, after SP-909) | Closes #399 |
 | SP-910 | — (dep security) | bug/hygiene | S | `npm audit fix` to clear 3 critical + 1 high; full `release:check` | No issue exists; create packet only |
 | SP-911 | #389 | doc | S | Adoption docs: `export-ignore` + npm `files` allowlist for colocated installs (docs slice only) | Partial #389 |
 
-**Release scope ID:** `SP-906,SP-907,SP-908,SP-909,SP-910,SP-911`
+**Release scope ID:** `SP-906,SP-907,SP-908,SP-909,SP-910,SP-911,SP-912,SP-913,SP-914`
+
+**Second pass (2026-12-04):** M-sized SP-907, SP-908, and SP-909 split and narrowed. SP-907 became test-only because parse and size already accept an empty File Scope. Salvage moved to SP-912 at Review Level 2 because an empty File Scope could commit unrelated WIP. Next Task ID → SP-915. Scope amendment needs operator approval before Phase 4.
 
 **Optional bug (operator choice):**
 
