@@ -1,6 +1,6 @@
 # SP-906: Config: lanes.fileScopeMode — Status
 
-**Current Step:** 1
+**Current Step:** 3
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 1
@@ -28,10 +28,10 @@
 ---
 
 ### Step 2: Schema validation and tests
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Schema rejects unknown values
-- [ ] `tests/config/file-scope-mode.test.mjs` green
+- [x] Schema rejects unknown values
+- [x] `tests/config/file-scope-mode.test.mjs` green
 
 ---
 
