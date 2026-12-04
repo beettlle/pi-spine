@@ -1,8 +1,8 @@
 # SP-910: Clear npm audit critical and high findings — Status
 
-**Current Step:** Step 4 (Documentation & Delivery)
-**Status:** 🟡 In Progress
-**Last Updated:** 2026-12-04 (Step 3 complete)
+**Current Step:** Complete
+**Status:** ✅ Done (pending engine plan + final review)
+**Last Updated:** 2026-12-04 (Step 4 complete — .DONE created)
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -46,10 +46,16 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete (2026-12-04)
 
-- [ ] Discoveries logged
-- [ ] `.DONE` created
+- [x] Discoveries logged in STATUS.md (baselines, before/after versions, second-run regression + recovery, residual upstream-pinned low findings, testCommand env deviation)
+- [x] `.DONE` created
+
+### Completion Criteria
+
+- [x] `npm audit --audit-level=high` exits 0 — verified exit 0 in-session
+- [x] `package.json` dependency ranges unchanged — 0 diff lines vs task-start commit `4fb0a481` (even `@earendil-works/pi-coding-agent` needed no change: `^1.5.2` already admits 1.8.0)
+- [x] Lint and Contract `testCommand` pass — both exit 0 (testCommand documented with `env -u SPINE_IS_WORKER` deviation for in-worker execution; post-integrate `release:check` unaffected)
 
 ---
 
@@ -85,6 +91,7 @@
 | 2026-12-04 | `npm audit fix` clean re-run + `npm update minimatch` | Clean state confirmed: pca 1.8.0, no nested copies; `npm update minimatch` no-op (upstream exact pin 11.0.9). 2 low findings remain, upstream-pinned |
 | 2026-12-04 | Step 2 install check | `npm install` exit 0 no-op; only protobufjs notice; tree clean (lockfile committed in Step 1) |
 | 2026-12-04 | Step 3 verification | `--audit-level=high` exit 0; lint exit 0; Contract testCommand exit 0 (env -u SPINE_IS_WORKER — literal in-worker run hits SP-482 guard in 2 spawn tests; documented, not a regression) |
+| 2026-12-04 | Step 4 delivery | Scope audit: only package-lock.json + task STATUS changed since 4fb0a481; .DONE created |
 
 ---
 
