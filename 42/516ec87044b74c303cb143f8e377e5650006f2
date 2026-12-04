@@ -1,0 +1,61 @@
+spine-tasks/CONTEXT.md
+  s_ec51618efd9c04::t_5cd39b048bbe3f 3,5,2817-2848
+spine-tasks/SP-897-vl-slot-pool-dispatch/PROMPT.md
+  s_ec51618efd9c04::t_f094a50bfc6298 1-100
+spine-tasks/SP-897-vl-slot-pool-dispatch/STATUS.md
+  s_ec51618efd9c04::t_5f81fdda1a167c 1-77
+spine-tasks/SP-898-lane-number-at-dispatch/PROMPT.md
+  s_ec51618efd9c04::t_9decaff110a702 1-102
+spine-tasks/SP-898-lane-number-at-dispatch/STATUS.md
+  s_ec51618efd9c04::t_75f13882f5d008 1-75
+spine-tasks/SP-899-resume-slot-pool/PROMPT.md
+  s_ec51618efd9c04::t_8d2223f69a651f 1-99
+spine-tasks/SP-899-resume-slot-pool/STATUS.md
+  s_ec51618efd9c04::t_05e2cbca6e4a95 1-75
+spine-tasks/SP-900-slot-pool-early-dispatch-tests/PROMPT.md
+  s_ec51618efd9c04::t_39073733d4a119 1-99
+spine-tasks/SP-900-slot-pool-early-dispatch-tests/STATUS.md
+  s_ec51618efd9c04::t_77249daaee33f9 1-74
+spine-tasks/SP-901-dashboard-slot-wait-honesty/PROMPT.md
+  s_ec51618efd9c04::t_b39b6a89b7dccc 1-99
+spine-tasks/SP-901-dashboard-slot-wait-honesty/STATUS.md
+  s_ec51618efd9c04::t_0ec84b36f298b0 1-75
+spine-tasks/SP-902-sched-slot-pool-docs/PROMPT.md
+  s_ec51618efd9c04::t_97ef83edc9e274 1-95
+spine-tasks/SP-902-sched-slot-pool-docs/STATUS.md
+  s_ec51618efd9c04::t_9fb23d956196be 1-74
+spine-tasks/SP-903-engine-slot-pool-wire/PROMPT.md
+  s_ec51618efd9c04::t_730cd9892c433e 1-104
+spine-tasks/SP-903-engine-slot-pool-wire/STATUS.md
+  s_ec51618efd9c04::t_16bf83ed5a37f1 1-74
+spine-tasks/SP-904-dashboard-port-fallback/PROMPT.md
+  s_ec51618efd9c04::t_4fb8796ce58534 1-101
+spine-tasks/SP-904-dashboard-port-fallback/STATUS.md
+  s_ec51618efd9c04::t_bd6c8a97262d51 1-76
+spine-tasks/SP-905-dashboard-port-fallback-docs/PROMPT.md
+  s_ec51618efd9c04::t_73ed97b576fc7d 1-93
+spine-tasks/SP-905-dashboard-port-fallback-docs/STATUS.md
+  s_ec51618efd9c04::t_8c15d6d31f1fc7 1-74
+spine-tasks/_authoring/release-v2.36.0/intake-snapshot-20261130.md
+  s_ec51618efd9c04::t_aebd47fbca0176 1-276
+spine-tasks/_authoring/release-v2.36.0/manifest.md
+  s_ec51618efd9c04::t_aabacf6ad2a23a 1-179
+spine-tasks/dependencies.json
+  s_ec51618efd9c04::t_426de1112efcd3 3,2245-2270
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "42516ec87044b74c303cb143f8e377e5650006f2",
+  "prompts": {},
+  "sessions": {
+    "s_ec51618efd9c04": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "90824260-0820-4dab-8869-84e5bed48779",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
