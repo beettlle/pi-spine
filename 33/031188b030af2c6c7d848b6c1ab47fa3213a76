@@ -1,0 +1,55 @@
+.cursor/rules/rust-brutal-audit.mdc
+  s_18e6cd6eb8fa9f::t_f66443b535a94a 17-20,28
+.cursor/rules/swift-5-9-brutal-audit.mdc
+  s_18e6cd6eb8fa9f::t_eb67d4d7d955a6 25-28,36
+.cursor/rules/swift-6-brutal-audit.mdc
+  s_18e6cd6eb8fa9f::t_ff485ead1500e1 24-27,35
+.cursor/rules/go-1-21-brutal-audit.mdc
+  s_18e6cd6eb8fa9f::t_ae2fe2e155e594 19-22,30
+.cursor/rules/java-brutal-audit.mdc
+  s_18e6cd6eb8fa9f::t_b1644db9844939 19-22,30
+.cursor/rules/javascript-3-brutal-audit.mdc
+  s_18e6cd6eb8fa9f::t_5c74d9d7edd370 19-22,30
+.cursor/rules/python-3-brutal-audit.mdc
+  s_18e6cd6eb8fa9f::t_53d242a79f9111 19-22,30
+.cursor/rules/audit-workflow.mdc
+  s_18e6cd6eb8fa9f::t_02551aff248deb 69-70,75,88,95,97-98
+.cursor/rules/critical-rules-quick-reference.mdc
+  s_18e6cd6eb8fa9f::t_b8be0610c910fc 12-15,174-182
+.cursor/rules/engineering-philosophy.mdc
+  s_18e6cd6eb8fa9f::t_c93e178d2778bf 133-151
+.cursor/rules/general-llm-anti-patterns-04-06.mdc
+  s_18e6cd6eb8fa9f::t_d0ed53f14d7f45 2-3
+.cursor/rules/general-llm-anti-patterns-07-09.mdc
+  s_18e6cd6eb8fa9f::t_6a72b8cf89a517 2-3,76,78,80-84,86
+.cursor/rules/general-llm-anti-patterns-10-12.mdc
+  s_18e6cd6eb8fa9f::t_b82dc0b3158ad2 2-3
+.cursor/rules/general-llm-anti-patterns.mdc
+  s_18e6cd6eb8fa9f::t_fa4fc078393ef6 2-3
+.cursor/rules/go-1-21-development-standards-continued.mdc
+  s_18e6cd6eb8fa9f::t_4a135533bf6784 13,15
+.cursor/rules/javascript-3-development-standards-continued.mdc
+  s_18e6cd6eb8fa9f::t_35d85873c7f03e 230-231
+.cursor/rules/javascript-3-development-standards.mdc
+  s_18e6cd6eb8fa9f::t_0f920e56082cfd 57,59,83,85
+.cursor/rules/python-3-development-standards-continued.mdc
+  s_18e6cd6eb8fa9f::t_b965b07c9b2d02 11-13,233
+.cursor/rules/rust-development-standards.mdc
+  s_18e6cd6eb8fa9f::t_4be061d519b87b 260,262,272,274
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "33031188b030af2c6c7d848b6c1ab47fa3213a76",
+  "prompts": {},
+  "sessions": {
+    "s_18e6cd6eb8fa9f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-0c42a903-0996-4dcf-aa17-1399723f0071",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
