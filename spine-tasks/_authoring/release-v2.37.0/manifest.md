@@ -110,9 +110,11 @@ All 882 discovered task packets already have `.DONE`. `spine plan pending` retur
 - [x] Operator approved publish with bump type `minor` (2026-12-05)
 - [x] `npm version minor` + `git push && git push --tags` → tag `v2.37.0` @ `920cf95c`
 - [x] `release.yml` succeeded ([47472588797](https://github.com/beettlle/pi-spine/actions/runs/47472588797)); GitHub Release created
-- [ ] Staged package approved (2FA): stage id `12986ada-fbf3-4b1d-839e-a842a19f90d6`; `npm view pi-spine version` still 2.36.2 until approve
-- [ ] Post-publish smoke; `npm install -g pi-spine@2.37.0`
+- [x] Staged package approved (2FA): stage id `12986ada-fbf3-4b1d-839e-a842a19f90d6`; `npm view pi-spine version` = 2.37.0
+- [x] Post-publish smoke OK; `npm install -g pi-spine@2.37.0` — global `spine` prints 2.37.0
 
 **Issues:** #399 CLOSED after SP-914 land. #389 remains OPEN (Partial via SP-911).
 
 **Pre-publish fix:** `fix(batch): unquote git porcelain paths for Linux CI quotepath` (`549bfe6b`) — SP-912 advisory salvage parity failed under `core.quotepath` octal escapes.
+
+**Published:** 2026-12-05 — tag `v2.37.0` @ `920cf95c`; Release [47472588797](https://github.com/beettlle/pi-spine/actions/runs/47472588797); GitHub [v2.37.0](https://github.com/beettlle/pi-spine/releases/tag/v2.37.0); smoke log `/tmp/pi-spine-v237-post-publish-smoke.log`.

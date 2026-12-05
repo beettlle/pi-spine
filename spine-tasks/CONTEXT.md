@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-05 (v2.37.0 tagged `920cf95c`; `release.yml` stage OK; awaiting 2FA stage approve; Next → SP-915)
+**Last Updated:** 2026-12-05 (v2.37.0 **published** — npm `pi-spine@2.37.0` / tag `v2.37.0`; Release [47472588797](https://github.com/beettlle/pi-spine/actions/runs/47472588797); smoke OK; #399 advisory File Scope; Next → SP-915)
 **Status:** Active
 **Next Task ID:** SP-915
 
@@ -2857,9 +2857,9 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 **Deferred:** pi-coding-agent 1.7.0 peer bump; TS7 / `@types/node` 26; #361; #339; remaining enh backlog.
 
-### Release v2.37.0 (minor) — #399 advisory File Scope (awaiting stage approve)
+### Release v2.37.0 (minor) — #399 advisory File Scope (**published**)
 
-**Authoring:** 2026-12-04 · Manifest: [`spine-tasks/_authoring/release-v2.37.0/manifest.md`](_authoring/release-v2.37.0/manifest.md). Scope approved 2026-12-04; **amended** 2026-12-04 (second-pass S-only split). Worker pin `zai/glm-5.3-flash`. **Phase 4 complete** 2026-12-05; #399 CLOSED. Tag `v2.37.0` @ `920cf95c`; `release.yml` [47472588797](https://github.com/beettlle/pi-spine/actions/runs/47472588797) OIDC stage success; GitHub [v2.37.0](https://github.com/beettlle/pi-spine/releases/tag/v2.37.0). **Awaiting maintainer 2FA approve** of staged package `12986ada-fbf3-4b1d-839e-a842a19f90d6`.
+**Authoring:** 2026-12-04 · Manifest: [`spine-tasks/_authoring/release-v2.37.0/manifest.md`](_authoring/release-v2.37.0/manifest.md). Scope approved 2026-12-04; **amended** 2026-12-04 (second-pass S-only split). Worker pin `zai/glm-5.3-flash`. **Published v2.37.0** 2026-12-05 — `920cf95c`, tag `v2.37.0`, npm `latest` 2.37.0 (OIDC stage + 2FA approve stage `12986ada-fbf3-4b1d-839e-a842a19f90d6`), global smoke OK. Closed #399. Partial #389 remains open.
 
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
@@ -2877,7 +2877,11 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 **Batches:** W0 `20261204T235055-9519` · W1 `20261205T002157-a4c7` · W2 `20261205T013306-a9b3` · W3 `20261205T022021-e47b`
 
-**Phase 5–6:** Pre-tag CI green on `549bfe6b` ([47470472899](https://github.com/beettlle/pi-spine/actions/runs/47470472899)); porcelain unquote fix for Linux CI; `npm version minor` → `2.37.0`.
+**Phase 5–6:** Pre-tag CI green on `549bfe6b` ([47470472899](https://github.com/beettlle/pi-spine/actions/runs/47470472899)); porcelain unquote fix for Linux CI; `npm version minor` → `2.37.0`. Tag `v2.37.0` @ `920cf95c`; `release.yml` [47472588797](https://github.com/beettlle/pi-spine/actions/runs/47472588797); GitHub [v2.37.0](https://github.com/beettlle/pi-spine/releases/tag/v2.37.0). Maintainer 2FA approve staged package `12986ada-fbf3-4b1d-839e-a842a19f90d6`; post-publish smoke OK; global `spine` v2.37.0.
+
+**Release note:** v2.37.0 — `lanes.fileScopeMode: "advisory"` (#399): File Scope as scheduling/rule hint with fail-closed deny-lists and Contract gates; advisory salvage bounds; single-lane multi-task start; colocated release-hygiene docs (#389 Partial); npm audit critical/high clear via pi-coding-agent lockfile bump.
+
+**Deferred:** TS7 / `@types/node` 26; #361; #339; #389 doctor/`release-hygiene` apply; remaining enh backlog.
 
 
 ### Phase 105 — Release v2.33.1: emergency patch worker-usage salvage + json-mode failure summary
