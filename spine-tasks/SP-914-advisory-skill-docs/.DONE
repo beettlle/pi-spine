@@ -1,0 +1,1 @@
+SP-914 complete: advisory File Scope docs landed in SKILL.md + both reference templates; wording matches templates/agents/*.md and salvage behavior; 61/61 advisory tests pass; no src/bin/templates changes.
