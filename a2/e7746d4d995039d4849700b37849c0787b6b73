@@ -1,0 +1,35 @@
+spine-tasks/SP-908-advisory-overlap-severity/.DONE
+  s_fd04488f5a3c96::t_30adbe93b8b1a7 1
+spine-tasks/SP-908-advisory-overlap-severity/.reviews/0-20261205T002504.md
+  s_fd04488f5a3c96::t_297fde24540c5e 1-8
+spine-tasks/SP-908-advisory-overlap-severity/.reviews/final-20261205T002528.md
+  s_fd04488f5a3c96::t_120783909246ab 1-11
+spine-tasks/SP-908-advisory-overlap-severity/STATUS.md
+  s_fd04488f5a3c96::t_0db4aa5ae66cd7 3-4,14,16-18,23,25,30,32,37,39,44,46-47,62,71-74
+spine-tasks/SP-912-advisory-salvage-scope/.DONE
+  s_fd04488f5a3c96::t_4aa3b9ebbf461d 1
+spine-tasks/SP-912-advisory-salvage-scope/.reviews/0-20261205T004110.md
+  s_fd04488f5a3c96::t_e6aa152eb84979 1-8
+spine-tasks/SP-912-advisory-salvage-scope/.reviews/6-20261205T004129.md
+  s_fd04488f5a3c96::t_2e5cedbeb4f3ed 1-31
+spine-tasks/SP-912-advisory-salvage-scope/.reviews/6-20261205T010708.md
+  s_fd04488f5a3c96::t_ce63783e40ed92 1-20
+spine-tasks/SP-912-advisory-salvage-scope/.reviews/final-20261205T011334.md
+  s_fd04488f5a3c96::t_389954dcbf88f3 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a2e7746d4d995039d4849700b37849c0787b6b73",
+  "prompts": {},
+  "sessions": {
+    "s_fd04488f5a3c96": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-18d394fc-9139-46c6-99df-27f9418f838b",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
