@@ -29,18 +29,18 @@
 ---
 
 ### Step 2: Agent templates and merge guidance
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] `templates/agents/worker.md` advisory branch
-- [ ] `templates/agents/reviewer.md` advisory branch
-- [ ] `merge.mjs` advisory guidance; real conflicts fail closed
+- [x] `templates/agents/worker.md` advisory branch
+- [x] `templates/agents/reviewer.md` advisory branch
+- [x] `merge.mjs` advisory guidance; real conflicts fail closed
 
 ---
 
 ### Step 3: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `tests/config/file-scope-mode-prompts.test.mjs` green
+- [x] `tests/config/file-scope-mode-prompts.test.mjs` green (9 tests pass; worker/reviewer/lane-merge suites stay green)
 
 ---
 

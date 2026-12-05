@@ -27,6 +27,7 @@ import { recordMergeBlocked } from "../lifecycle.mjs";
 import { appendJournalEvent } from "../journal.mjs";
 import { LANES_DEFAULTS } from "../../config/defaults.mjs";
 import { loadSpineConfig } from "../../config/spine-config-load.mjs";
+import { resolveFileScopeMode } from "../../config/file-scope-mode.mjs";
 import { countCommitsAhead, gitPorcelain } from "../lane-commit.mjs";
 import { saveSpineBatchState } from "../state.mjs";
 import { loadTaskFileScopePaths } from "./queue.mjs";
@@ -195,6 +196,19 @@ function loadOutOfScopeMergeAllowList(projectRoot) {
 }
 
 /**
+ * Resolve `lanes.fileScopeMode` for merge guidance (SP-909 / #399). Missing
+ * config (bare fixtures) resolves to strict via the SP-906 contract, so the
+ * fail-closed message stays byte-identical; an invalid mode throws there.
+ *
+ * @param {string} projectRoot
+ * @returns {import("../../config/file-scope-mode.mjs").FileScopeMode}
+ */
+function loadFileScopeMode(projectRoot) {
+	const loaded = loadSpineConfig(projectRoot);
+	return resolveFileScopeMode(loaded.config);
+}
+
+/**
  * @param {string} projectRoot
  */
 function resolveRulesManifestMergeConflict(projectRoot) {
@@ -231,6 +245,11 @@ function resolveRulesManifestMergeConflict(projectRoot) {
  * the lane blob (`:3:<path>`) is captured first so the caller can journal what was
  * dropped. Paths that are neither in File Scope nor allow-listed fail closed.
  *
+ * SP-909 / #399: in advisory mode the fail-closed guidance no longer tells the
+ * operator to add the path to File Scope — advisory File Scope is a hint, so the
+ * only merge-facing remedies are the allow-list or a manual resolution. The
+ * failure itself stays closed in both modes.
+ *
  * @param {object} params
  * @param {string} params.projectRoot
  * @param {string} params.filePath
@@ -239,6 +258,7 @@ function resolveRulesManifestMergeConflict(projectRoot) {
  * @param {number | null} params.laneNumber
  * @param {string} params.taskBranch
  * @param {string} params.orchBranch
+ * @param {import("../../config/file-scope-mode.mjs").FileScopeMode} [params.fileScopeMode] Defaults to `"strict"`.
  * @returns {{ ok: true, strategy: "prefer_orch_out_of_scope", discarded: { path: string, laneBlob: string | null }, skippedGitignoredPaths: string[] } | { ok: false, reason: string, failureClass?: string, error?: string }}
  */
 function tryAutoResolveOutOfScopeMergeConflict({
@@ -249,18 +269,23 @@ function tryAutoResolveOutOfScopeMergeConflict({
 	laneNumber,
 	taskBranch,
 	orchBranch,
+	fileScopeMode = "strict",
 }) {
 	if (pathInLaneFileScope(filePath, laneFileScopePaths)) {
 		return { ok: false, reason: "in_lane_file_scope" };
 	}
 	if (!pathInOutOfScopeAllowList(filePath, outOfScopeAllowList)) {
+		const remediation =
+			fileScopeMode === "advisory"
+				? "allow the prefer-orch discard via lanes.outOfScopeMergeAllowList, or resolve the conflict manually"
+				: "add it to File Scope or lanes.outOfScopeMergeAllowList";
 		return {
 			ok: false,
 			reason: "not_allow_listed",
 			failureClass: "MergeConflict",
 			error:
 				`Lane ${laneNumber ?? "?"} (${taskBranch}) changed out-of-scope path ${filePath} ` +
-				`that also changed on ${orchBranch}; add it to File Scope or lanes.outOfScopeMergeAllowList`,
+				`that also changed on ${orchBranch}; ${remediation}`,
 		};
 	}
 
@@ -341,6 +366,7 @@ export function tryAutoResolveMergeConflicts(projectRoot, options = {}) {
 	const outOfScopeAllowList = canResolveOutOfScope
 		? loadOutOfScopeMergeAllowList(projectRoot)
 		: [];
+	const fileScopeMode = canResolveOutOfScope ? loadFileScopeMode(projectRoot) : "strict";
 	const laneNumber = laneNumberFromTaskBranch(taskBranch);
 
 	/** @type {{ path: string, laneBlob: string | null }[]} */
@@ -396,6 +422,7 @@ export function tryAutoResolveMergeConflicts(projectRoot, options = {}) {
 			laneFileScopePaths,
 			outOfScopeAllowList,
 			laneNumber,
+			fileScopeMode,
 			taskBranch: /** @type {string} */ (taskBranch),
 			orchBranch: /** @type {string} */ (orchBranch),
 		});

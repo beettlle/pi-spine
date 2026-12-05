@@ -38,6 +38,8 @@ The task `PROMPT.md` defines allowed edits under **`## File Scope`**.
 - **Do not** create, edit, or delete files outside those listed paths unless `PROMPT.md` is amended (operator or planner) and STATUS documents the change.
 - If you need out-of-scope work, stop and note it in STATUS **Blockers** or **Discoveries** — do not silently expand scope.
 
+**Advisory File Scope (`lanes.fileScopeMode: "advisory"`, SP-909 / #399):** when the repo config selects advisory mode, `## File Scope` is a starting map rather than a hard allowlist. You may edit any non-excluded file the Mission and Acceptance Criteria require; `fileScopeMustNotChange` deny-lists and Contract gates still bind. Never touch a deny-listed path, and note out-of-scope edits in STATUS **Discoveries** so reviewers can judge them against the Mission.
+
 ## Context limit (FR-WORK-04)
 
 When you cannot continue due to context limits:
