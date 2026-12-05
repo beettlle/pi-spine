@@ -13,8 +13,33 @@ import {
 	normalizeContextPathList,
 } from "./worker-context.mjs";
 import { appendJournalEvent } from "../batch/journal.mjs";
+import { resolveFileScopeMode } from "./file-scope-mode.mjs";
 
 export const DEFAULT_REVIEWER_CONTEXT_BYTE_CAP = 16_384;
+
+/**
+ * SP-909 / #399: appended to the reviewer system-prompt context when
+ * `lanes.fileScopeMode` is `"advisory"` — reviewers judge Mission, Acceptance
+ * Criteria, and `fileScopeMustNotChange` deny-lists instead of a File Scope
+ * allowlist. Strict mode appends nothing, so strict review prompts stay
+ * byte-identical to pre-SP-909.
+ */
+export const ADVISORY_FILE_SCOPE_REVIEWER_HINT =
+	"\n\n## File Scope mode: advisory (reviewer)\n\n" +
+	"`lanes.fileScopeMode` is `advisory`: the task `## File Scope` is a starting map, not a hard allowlist. " +
+	"Judge the change against the task Mission, Acceptance Criteria, and `fileScopeMustNotChange` deny-lists instead of File Scope membership. " +
+	"Do not REVISE solely because files outside `## File Scope` changed when no deny-list or Contract gate is violated.";
+
+/**
+ * Advisory-only reviewer context suffix (see {@link ADVISORY_FILE_SCOPE_REVIEWER_HINT}).
+ * Resolves the mode fail-closed via {@link resolveFileScopeMode}.
+ *
+ * @param {object} [config]
+ * @returns {string}
+ */
+function advisoryFileScopeHint(config) {
+	return resolveFileScopeMode(config) === "advisory" ? ADVISORY_FILE_SCOPE_REVIEWER_HINT : "";
+}
 
 /**
  * @typedef {object} ReviewerRulesJournalContext
@@ -85,7 +110,7 @@ export function buildReviewerContext({
 			manifestSource: "none",
 		});
 		return {
-			text: "",
+			text: advisoryFileScopeHint(config),
 			entries: [],
 			truncated: false,
 			skipped: [],
@@ -155,7 +180,7 @@ export function buildReviewerContext({
 			entries: journalEntriesFromSelection(selection),
 		});
 		return {
-			text: "",
+			text: advisoryFileScopeHint(config),
 			entries: [],
 			truncated: false,
 			skipped: [],
@@ -210,7 +235,8 @@ export function buildReviewerContext({
 		(entry) => `--- ${entry.relPath} ---\n${entry.content.trim()}\n`,
 	);
 	const text =
-		parts.length > 0 ? `\n\n## Project standards for review\n\n${parts.join("\n")}` : "";
+		(parts.length > 0 ? `\n\n## Project standards for review\n\n${parts.join("\n")}` : "") +
+		advisoryFileScopeHint(config);
 
 	const capped = selection.capped || loaded.truncated;
 

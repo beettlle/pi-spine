@@ -1,0 +1,1 @@
+SP-909 complete: advisory worker/reviewer prompts and merge guidance (partial #399). Contract testCommand exit 0; lint exit 0. Known post-integrate drift-test failure documented in STATUS Blockers (.spine/agents sync out of scope per Do NOT #149).

@@ -14,6 +14,7 @@ import {
 } from "./cursor-rules/discover.mjs";
 import { loadRulesProfile } from "./cursor-rules/profile.mjs";
 import { selectRulesForWorker } from "./cursor-rules/select.mjs";
+import { resolveFileScopeMode } from "./file-scope-mode.mjs";
 
 /**
  * Default injected standards for pi-spine / JS-CLI projects (matches bootstrap
@@ -28,6 +29,30 @@ export const DEFAULT_SPINE_INIT_STANDARDS = [
 ];
 
 export const DEFAULT_WORKER_CONTEXT_BYTE_CAP = 32_768;
+
+/**
+ * SP-909 / #399: appended to the worker context when `lanes.fileScopeMode` is
+ * `"advisory"` — File Scope becomes a starting map bounded by Mission,
+ * Acceptance Criteria, and `fileScopeMustNotChange` deny-lists. Strict mode
+ * appends nothing, so strict prompt output stays byte-identical to pre-SP-909.
+ */
+export const ADVISORY_FILE_SCOPE_WORKER_HINT =
+	"\n\n## File Scope mode: advisory\n\n" +
+	"`lanes.fileScopeMode` is `advisory`: the task `## File Scope` is a starting map, not a hard allowlist. " +
+	"You may edit any non-excluded file the Mission and Acceptance Criteria require, while `fileScopeMustNotChange` deny-lists and Contract gates still hold. " +
+	"Never create, edit, or delete a deny-listed path, and note out-of-scope edits in STATUS **Discoveries** so reviewers can judge them against the Mission.";
+
+/**
+ * Advisory-only worker context suffix. Resolves the mode fail-closed via
+ * {@link resolveFileScopeMode}: strict/absent → `""` (byte-identical output),
+ * advisory → the SP-909 hint, anything else throws (SP-906 contract).
+ *
+ * @param {object} [config]
+ * @returns {string}
+ */
+function advisoryFileScopeHint(config) {
+	return resolveFileScopeMode(config) === "advisory" ? ADVISORY_FILE_SCOPE_WORKER_HINT : "";
+}
 
 /**
  * @param {unknown} value
@@ -147,7 +172,14 @@ export function buildWorkerContext(config = {}, projectRoot = process.cwd(), byt
 	const orderedPaths = [...referenceDocs, ...standards];
 
 	if (orderedPaths.length === 0) {
-		return { text: "", entries: [], truncated: false, skipped: [], bytesUsed: 0, byteCap };
+		return {
+			text: advisoryFileScopeHint(config),
+			entries: [],
+			truncated: false,
+			skipped: [],
+			bytesUsed: 0,
+			byteCap,
+		};
 	}
 
 	const result = loadContextDocEntries({ projectRoot, paths: orderedPaths, neverLoad, byteCap });
@@ -167,7 +199,9 @@ export function buildWorkerContext(config = {}, projectRoot = process.cwd(), byt
 	const parts = result.entries.map(
 		(entry) => `--- ${entry.relPath} ---\n${entry.content.trim()}\n`,
 	);
-	const text = parts.length > 0 ? `\n\n## Project standards & reference\n\n${parts.join("\n")}` : "";
+	const text =
+		(parts.length > 0 ? `\n\n## Project standards & reference\n\n${parts.join("\n")}` : "") +
+		advisoryFileScopeHint(config);
 
 	return {
 		text,
@@ -338,7 +372,7 @@ export function buildWorkerContextAsync({
 	if (orderedPaths.length === 0) {
 		emitPostLoad({ bytesUsed: 0, byteCap, truncated: false, skipped: [] });
 		return {
-			text: "",
+			text: advisoryFileScopeHint(config),
 			entries: [],
 			truncated: false,
 			skipped: [],
@@ -390,7 +424,8 @@ export function buildWorkerContextAsync({
 		(entry) => `--- ${entry.relPath} ---\n${entry.content.trim()}\n`,
 	);
 	const text =
-		parts.length > 0 ? `\n\n## Project standards & reference\n\n${parts.join("\n")}` : "";
+		(parts.length > 0 ? `\n\n## Project standards & reference\n\n${parts.join("\n")}` : "") +
+		advisoryFileScopeHint(config);
 
 	return {
 		text,
