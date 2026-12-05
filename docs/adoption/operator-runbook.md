@@ -671,6 +671,8 @@ For **curated release cycles** (see [spine-release-operator](../../skills/spine-
 
 Full release-phase procedure: [spine-release-operator/SKILL.md](../../skills/spine-release-operator/SKILL.md). Post-mortem: [`docs/release/post-mortem-v2.12.1.md`](../release/post-mortem-v2.12.1.md) §§F1/F7/F8. Publish-gate notes (git-ai `refs/notes/*` mutating-help snapshots, `pi-coding-agent` 1.5.2 peer bump): [`docs/release/npm-publish.md`](../release/npm-publish.md).
 
+**Shipping a consumer repo with colocated spine?** Control-plane paths (`.spine/`, `spine-tasks/`, `.worktrees/`, `.review/`) ship in source archives and npm packages unless stripped — see [bootstrap checklist § Release hygiene for colocated installs](bootstrap-checklist.md#release-hygiene-for-colocated-installs).
+
 ### Cross-model PROMPT authoring (issue #84)
 
 When worker and reviewer use **different models** (e.g. worker `cursor/auto`, reviewer `google/gemini-3.1-pro-preview`), PROMPT and Contract shape directly affect review outcomes. The most common cross-model failure pattern is `review_exhausted` / `contract_failed` caused by broad `testCommand` or missing reviewer context — not code quality rejection.

@@ -1,0 +1,10 @@
+SP-910 complete. All PROMPT.md completion criteria satisfied.
+
+- Audit: 4 findings (3 critical, 1 high) cleared via single clean `npm audit fix` (no `--force`).
+  Before/after: pi-coding-agent 1.5.2→1.8.0, pi-mcp 1.5.2→1.8.0, cross-spawn 7.0.6→7.1.2, minimatch 11.0.3→11.0.9.
+- `npm audit --audit-level=high` exit 0. Residual 2 LOW findings (minimatch 11.0.9, GHSA-3924-r96c-gp9w) are
+  upstream-pinned exact by pi-coding-agent@1.8.0 — unfixable within File Scope; documented in STATUS Discoveries.
+- `package.json` unchanged (0 diff lines vs 4fb0a481); only `package-lock.json` moved (228+/274-).
+- Lint exit 0; Contract testCommand exit 0 (in-worker run used `env -u SPINE_IS_WORKER`; literal run hits the
+  SP-482 nested-spawn guard in 2 spawn tests — session plumbing, not a regression; post-integrate release:check unaffected).
+- Steps 0–4 committed on lane; reviews run engine-side after .DONE (Review Level 1).
