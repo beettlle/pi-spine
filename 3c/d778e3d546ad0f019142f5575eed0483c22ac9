@@ -1,0 +1,20 @@
+spine-tasks/SP-913-advisory-multitask-start/STATUS.md
+  h_2a17159c706ba1 3-5,14,16-18,23,25,30,32,37,39,44,77-78
+src/batch/engine-scope.mjs
+  h_2a17159c706ba1 125-141,152,154
+src/batch/engine.mjs
+  h_2a17159c706ba1 9,136-138
+tests/batch/file-scope-advisory-multitask.test.mjs
+  h_2a17159c706ba1 1-133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3cd778e3d546ad0f019142f5575eed0483c22ac9",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
