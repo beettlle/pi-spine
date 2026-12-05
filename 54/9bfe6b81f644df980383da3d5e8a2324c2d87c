@@ -1,0 +1,33 @@
+tests/batch/file-scope-advisory-salvage.test.mjs
+  s_2aaf05d07a5e0a::t_ccf288fc595d92 182-183,185,191-192
+  s_2aaf05d07a5e0a::t_699b50981c7a6d 31-34
+  s_2aaf05d07a5e0a::t_e6d269f3438fc1 9-12,24-30,35-42
+  s_2aaf05d07a5e0a::t_d326b7e4f0f397 43
+src/batch/heartbeat.mjs
+  s_2aaf05d07a5e0a::t_b2db1ba5976d34 20
+  s_2aaf05d07a5e0a::t_26349e5a407f45 147-148,150-151
+src/batch/lane-dirty-check-git.mjs
+  s_2aaf05d07a5e0a::t_f515bdab508dd7 75-76,97,100,103-104
+  s_2aaf05d07a5e0a::t_b7fc3c513e6d5a 77,81-83,101
+  s_2aaf05d07a5e0a::t_99f002f29dc52c 60-74,78-80,84-96,98-99,102,105-106,117-118,120
+  s_2aaf05d07a5e0a::t_845936c5c76807 59
+src/batch/salvage.mjs
+  s_2aaf05d07a5e0a::t_a828321ca65230 214-217
+  s_2aaf05d07a5e0a::t_c3278782ee0450 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "549bfe6b81f644df980383da3d5e8a2324c2d87c",
+  "prompts": {},
+  "sessions": {
+    "s_2aaf05d07a5e0a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-17cbb65a-4ef0-4933-a392-ce6c097b7f74",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
