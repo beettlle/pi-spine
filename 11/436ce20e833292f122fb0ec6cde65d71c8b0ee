@@ -1,0 +1,18 @@
+skills/create-spine-tasks/references/contract-template.md
+  h_2a17159c706ba1 69-70
+skills/create-spine-tasks/references/prompt-template.md
+  h_2a17159c706ba1 72-75
+spine-tasks/SP-914-advisory-skill-docs/STATUS.md
+  h_2a17159c706ba1 3,29,31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "11436ce20e833292f122fb0ec6cde65d71c8b0ee",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
