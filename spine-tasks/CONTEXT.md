@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-05 (v2.37.0 Phase 4 complete — SP-906–SP-914 `.DONE` on `main`; #399 CLOSED; Phase 5 green; awaiting publish approval; Next → SP-915)
+**Last Updated:** 2026-12-05 (v2.37.0 tagged `920cf95c`; `release.yml` stage OK; awaiting 2FA stage approve; Next → SP-915)
 **Status:** Active
 **Next Task ID:** SP-915
 
@@ -2857,9 +2857,9 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 **Deferred:** pi-coding-agent 1.7.0 peer bump; TS7 / `@types/node` 26; #361; #339; remaining enh backlog.
 
-### Release v2.37.0 (minor) — #399 advisory File Scope (awaiting publish)
+### Release v2.37.0 (minor) — #399 advisory File Scope (awaiting stage approve)
 
-**Authoring:** 2026-12-04 · Manifest: [`spine-tasks/_authoring/release-v2.37.0/manifest.md`](_authoring/release-v2.37.0/manifest.md). Scope approved 2026-12-04; **amended** 2026-12-04 (second-pass S-only split). Worker pin `zai/glm-5.3-flash`. **Phase 4 complete** 2026-12-05; #399 CLOSED; Phase 5 `release:check` green on `a63d5881`; **awaiting publish approval**.
+**Authoring:** 2026-12-04 · Manifest: [`spine-tasks/_authoring/release-v2.37.0/manifest.md`](_authoring/release-v2.37.0/manifest.md). Scope approved 2026-12-04; **amended** 2026-12-04 (second-pass S-only split). Worker pin `zai/glm-5.3-flash`. **Phase 4 complete** 2026-12-05; #399 CLOSED. Tag `v2.37.0` @ `920cf95c`; `release.yml` [47472588797](https://github.com/beettlle/pi-spine/actions/runs/47472588797) OIDC stage success; GitHub [v2.37.0](https://github.com/beettlle/pi-spine/releases/tag/v2.37.0). **Awaiting maintainer 2FA approve** of staged package `12986ada-fbf3-4b1d-839e-a842a19f90d6`.
 
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
@@ -2877,7 +2877,7 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 **Batches:** W0 `20261204T235055-9519` · W1 `20261205T002157-a4c7` · W2 `20261205T013306-a9b3` · W3 `20261205T022021-e47b`
 
-**Phase 5:** `npm run release:check` exit 0 on `a63d5881` (3569 pass, 91.54% coverage). CI on HEAD: in progress at Phase 5 stop. Publish blocked until operator approval + green CI.
+**Phase 5–6:** Pre-tag CI green on `549bfe6b` ([47470472899](https://github.com/beettlle/pi-spine/actions/runs/47470472899)); porcelain unquote fix for Linux CI; `npm version minor` → `2.37.0`.
 
 
 ### Phase 105 — Release v2.33.1: emergency patch worker-usage salvage + json-mode failure summary

@@ -105,12 +105,14 @@ All 882 discovered task packets already have `.DONE`. `spine plan pending` retur
 - [x] All release-scoped tasks `.DONE` on `main` (SP-906–SP-914)
 - [x] Post-integrate `npm run release:check` green after each wave (exit code verified; wave2 needed agent-template rebase commit)
 - [x] `spine preflight` green (0 pending)
-- [x] `npm run release:check` green on final `HEAD` `a63d5881` — exit 0; 3569 pass; 91.54% coverage; log `/tmp/pi-spine-post-integrate-wave-3.log`
-- [ ] CI workflow green on `HEAD` (`gh run list`) — in progress at Phase 5 stop ([47468654226](https://github.com/beettlle/pi-spine/actions/runs/47468654226))
-- [ ] `git status` clean (CONTEXT/manifest tracking commit pending)
-- [ ] Operator approved publish with bump type `minor`
-- [ ] `npm version minor` + `git push && git push --tags`
-- [ ] `release.yml` succeeded; staged package approved (2FA); `npm view pi-spine version` = 2.37.0
+- [x] `npm run release:check` green on pre-tag `HEAD` `549bfe6b` — exit 0; 3570 pass; 91.52% coverage
+- [x] CI workflow green on `549bfe6b` ([47470472899](https://github.com/beettlle/pi-spine/actions/runs/47470472899))
+- [x] Operator approved publish with bump type `minor` (2026-12-05)
+- [x] `npm version minor` + `git push && git push --tags` → tag `v2.37.0` @ `920cf95c`
+- [x] `release.yml` succeeded ([47472588797](https://github.com/beettlle/pi-spine/actions/runs/47472588797)); GitHub Release created
+- [ ] Staged package approved (2FA): stage id `12986ada-fbf3-4b1d-839e-a842a19f90d6`; `npm view pi-spine version` still 2.36.2 until approve
 - [ ] Post-publish smoke; `npm install -g pi-spine@2.37.0`
 
 **Issues:** #399 CLOSED after SP-914 land. #389 remains OPEN (Partial via SP-911).
+
+**Pre-publish fix:** `fix(batch): unquote git porcelain paths for Linux CI quotepath` (`549bfe6b`) — SP-912 advisory salvage parity failed under `core.quotepath` octal escapes.
