@@ -1,6 +1,6 @@
 # SP-911: Docs — release hygiene for colocated installs — Status
 
-**Current Step:** Step 3 — Testing & Verification
+**Current Step:** Step 4 — Documentation & Delivery
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 0
@@ -34,9 +34,9 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `rg -l` hits run or noted none
+- [x] `rg -l` hits run or noted none
 
 ---
 
