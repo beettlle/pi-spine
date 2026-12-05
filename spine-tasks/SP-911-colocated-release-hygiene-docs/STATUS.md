@@ -1,7 +1,7 @@
 # SP-911: Docs — release hygiene for colocated installs — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1 — Bootstrap checklist section
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 0
 **Review Counter:** 0
@@ -11,11 +11,11 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read checklist install and gitignore sections
-- [ ] Read runbook release sections
-- [ ] Read `SPINE_GITIGNORE_ENTRIES` (reference)
+- [x] Read checklist install and gitignore sections
+- [x] Read runbook release sections
+- [x] Read `SPINE_GITIGNORE_ENTRIES` (reference)
 
 ---
 
@@ -68,6 +68,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-04 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-04 | Step 0 preflight | Checklist §Tasks root decision + Greenfield bootstrap read; runbook §Release cycles (L662) + §9 Troubleshooting release:check (L2579) read; `SPINE_GITIGNORE_ENTRIES` confirmed (`.pi/`, `.spine/runtime/`, `.spine/batch-state.json`, `.spine/batch-history.json`, `.spine/run-metrics.jsonl`, `.worktrees/`) — read-only, no change; #389 docs AC fetched; pi-spine package.json uses `files` allowlist, no `.npmignore`/`.gitattributes` |
 
 ---
 
