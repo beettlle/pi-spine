@@ -1,6 +1,6 @@
 # SP-911: Docs — release hygiene for colocated installs — Status
 
-**Current Step:** Step 1 — Bootstrap checklist section
+**Current Step:** Step 2 — Operator runbook cross-link
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 0
@@ -20,9 +20,9 @@
 ---
 
 ### Step 1: Bootstrap checklist section
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Release hygiene section with `export-ignore` and `files` guidance
+- [x] Release hygiene section with `export-ignore` and `files` guidance
 
 ---
 

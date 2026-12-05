@@ -202,6 +202,40 @@ After a successful stub batch, remove or disable Taskplane `/orch` usage. Until 
 
 ---
 
+## Release hygiene for colocated installs
+
+Colocated spine installs commit control-plane paths next to product code: `.spine/` config, `{tasksRoot}/` packets, `.review/`. Runtime paths already gitignored by `spine init` (`SPINE_GITIGNORE_ENTRIES`: `.pi/`, `.spine/runtime/`, `.spine/batch-state.json`, `.worktrees/`, …) — the release risk is **committed** paths shipping in artifacts (source tarballs, npm packages). Strip before you ship.
+
+This is **Phase A** (documented manual patterns). A `spine doctor` advisory and a `release-hygiene` apply command are tracked in [#389](https://github.com/beettlle/pi-spine/issues/389); sidecar footprint mode (tasks root outside the product tree) is tracked in [#390](https://github.com/beettlle/pi-spine/issues/390).
+
+### `git archive` and source tarballs: `.gitattributes` `export-ignore`
+
+`export-ignore` excludes paths from `git archive`, GitHub source archives, and tagged tarballs. Paths stay tracked and spine keeps working in your working tree. Root-anchor each entry (leading `/`) so nested directories with the same name don't match:
+
+```gitattributes
+# keep spine control-plane out of source archives
+/.spine/       export-ignore
+/spine-tasks/  export-ignore
+/.worktrees/   export-ignore
+/.review/      export-ignore
+```
+
+Replace `/spine-tasks/` with your configured tasks root (`taskplane-tasks/` for Taskplane migrants — see [Tasks root decision](#tasks-root-decision)). Verify: `git archive HEAD | tar -t | grep spine` prints nothing.
+
+### npm publish: `"files"` allowlist (preferred over `.npmignore`)
+
+npm ignores `.gitattributes`; `npm pack` ships based on the `"files"` allowlist in `package.json` or a `.npmignore` denylist. **Prefer the `"files"` allowlist** — only listed paths ship, so new stray top-level directories stay excluded by default:
+
+```json
+{
+  "files": ["bin/", "lib/", "dist/"]
+}
+```
+
+`.npmignore` inverts the default: everything ships unless you deny it, and forgotten paths are re-included silently. pi-spine itself ships via a `"files"` allowlist with no `.npmignore`. Verify: `npm pack --dry-run`.
+
+---
+
 ## Verification
 
 From pi-spine repo root (contributors and pre-publish validation):
