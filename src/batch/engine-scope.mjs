@@ -122,7 +122,23 @@ export function applyBatchStartWaveFilter(plan, waveFilter) {
 
 export { filterPlanToWave };
 
-export function canStartMultiTaskBatch(plan, scope) {
+/**
+ * Gate for multi-task batch starts.
+ *
+ * Strict mode (default, unchanged): multi-task batches require a single wave
+ * with disjoint lanes (virtualLaneCount > 1) or an explicit scope.
+ *
+ * Advisory mode (SP-913 / partial #399): a single-wave plan is admitted even
+ * when it has a single lane — the tasks then run serially on that lane. The
+ * mode comes from the caller via `resolveFileScopeMode(config)`; any value
+ * other than "advisory" is treated as strict (fail closed). Multi-wave plans
+ * are rejected in both modes.
+ *
+ * @param {object} plan
+ * @param {string} scope
+ * @param {{ fileScopeMode?: import("../config/file-scope-mode.mjs").FileScopeMode }} [options]
+ */
+export function canStartMultiTaskBatch(plan, scope, { fileScopeMode = "strict" } = {}) {
 	const taskIds = countPlanTasks(plan);
 	if (taskIds.length <= 1) {
 		return { ok: true, taskIds };
@@ -133,8 +149,9 @@ export function canStartMultiTaskBatch(plan, scope) {
 	const virtualLaneCount = firstWave?.virtualLaneCount ?? 1;
 	const multiLane = virtualLaneCount > 1;
 	const explicit = isExplicitBatchScope(scope);
+	const advisory = fileScopeMode === "advisory";
 
-	if (explicit || (singleWave && multiLane)) {
+	if (explicit || (singleWave && (advisory || multiLane))) {
 		return { ok: true, taskIds };
 	}
 
