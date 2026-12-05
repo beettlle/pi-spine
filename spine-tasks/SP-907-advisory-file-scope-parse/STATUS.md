@@ -1,6 +1,6 @@
 # SP-907: Advisory File Scope — characterize parse, size, rule matching — Status
 
-**Current Step:** Step 1 — Characterize parse behavior
+**Current Step:** Step 3 — Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 1
@@ -20,18 +20,18 @@
 ---
 
 ### Step 1: Characterize parse behavior
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Empty, coarse, and no-placeholder cases tested
-- [ ] "see File Scope" placeholder behavior recorded in Discoveries
+- [x] Empty, coarse, and no-placeholder cases tested
+- [x] "see File Scope" placeholder behavior recorded in Discoveries
 
 ---
 
 ### Step 2: Characterize size and rule matching
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Empty File Scope: no size issue
-- [ ] Empty probes and coarse probes tested
+- [x] Empty File Scope: no size issue
+- [x] Empty probes and coarse probes tested
 
 ---
 
