@@ -1,0 +1,14 @@
+tests/batch/file-scope-advisory-multitask.test.mjs
+  h_2a17159c706ba1 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cc44326b08dc6f98889b6ec9b93176792a68aed1",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
