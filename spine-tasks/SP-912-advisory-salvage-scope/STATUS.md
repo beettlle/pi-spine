@@ -1,7 +1,7 @@
 # SP-912: Advisory salvage — bounded WIP auto-commit — Status
 
-**Current Step:** Step 6
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** ✅ Done
 **Last Updated:** 2026-12-04
 **Review Level:** 2
 **Review Counter:** 0
@@ -57,10 +57,10 @@
 ---
 
 ### Step 6: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] `.DONE` created
+- [x] Discoveries logged
+- [x] `.DONE` created
 
 ---
 
@@ -94,6 +94,7 @@
 | 2026-12-04 | Step 1 | `resolveSalvageConfig` carries `fileScopeMode`; advisory + empty scope refuses `advisory_scope_unbounded` before staging; strict untouched |
 | 2026-12-04 | Steps 2–3 | Advisory empty-scope inspection (`-uall` scan, task-folder + sidecar exclusions, `review_unbounded_wip`); mode + raw scope threaded through `recordTaskFailureSalvage`; refusal lands in existing `lane.salvage_commit` event, no new event names |
 | 2026-12-04 | Steps 4–5 | `file-scope-advisory-salvage.test.mjs` (6 tests) green; both existing salvage suites green; `npm run lint` exit 0; Contract `testCommand` exit 0 (run with `env -u SPINE_IS_WORKER` per discovery above) |
+| 2026-12-04 | Step 6 | `npm run typecheck` exit 0; full suite `SPINE_WORKER_STUB=1 npm test` 3538/3538 pass exit 0 (SP-482 guard neutralized for in-worker run); graph detect-changes clean; `.DONE` created |
 
 ---
 
