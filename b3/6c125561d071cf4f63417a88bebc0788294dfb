@@ -1,0 +1,18 @@
+spine-tasks/SP-909-advisory-prompts-merge/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-909-advisory-prompts-merge/.reviews/0-20261205T015308.md
+  h_2a17159c706ba1 1-11
+spine-tasks/SP-909-advisory-prompts-merge/.reviews/final-20261205T015333.md
+  h_2a17159c706ba1 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b36c125561d071cf4f63417a88bebc0788294dfb",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
