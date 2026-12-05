@@ -1,0 +1,16 @@
+spine-tasks/SP-908-advisory-overlap-severity/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-18,23,70
+src/tasks/analyze/index.mjs
+  h_2a17159c706ba1 18,72-78,81,84-86,104,359-361,432
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f11a23f549dd4b798c65449e8239ebe423de46ac",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
