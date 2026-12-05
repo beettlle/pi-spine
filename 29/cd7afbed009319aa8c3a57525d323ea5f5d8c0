@@ -1,0 +1,14 @@
+spine-tasks/SP-909-advisory-prompts-merge/STATUS.md
+  h_2a17159c706ba1 3,48,50,55,57,73-75,84-88,94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "29cd7afbed009319aa8c3a57525d323ea5f5d8c0",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
