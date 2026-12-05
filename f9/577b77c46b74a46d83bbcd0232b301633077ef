@@ -1,0 +1,14 @@
+spine-tasks/SP-911-colocated-release-hygiene-docs/STATUS.md
+  h_2a17159c706ba1 3,37,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f9577b77c46b74a46d83bbcd0232b301633077ef",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
