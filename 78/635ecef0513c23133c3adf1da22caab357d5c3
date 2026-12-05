@@ -1,0 +1,16 @@
+docs/adoption/bootstrap-checklist.md
+  h_2a17159c706ba1 205-238
+spine-tasks/SP-911-colocated-release-hygiene-docs/STATUS.md
+  h_2a17159c706ba1 3,23,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "78635ecef0513c23133c3adf1da22caab357d5c3",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
