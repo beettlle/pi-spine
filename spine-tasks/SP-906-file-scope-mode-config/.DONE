@@ -1,0 +1,6 @@
+worker verification evidence:
+- lint exit 0
+- typecheck exit 0
+- Contract testCommand exit 0
+- tests/config suite: 235 pass / 0 fail
+- full-suite failures pre-existing at base 4fb0a481 (batch-subprocess tests, unrelated)
