@@ -1,6 +1,6 @@
 # SP-911: Docs — release hygiene for colocated installs — Status
 
-**Current Step:** Step 2 — Operator runbook cross-link
+**Current Step:** Step 3 — Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 0
@@ -27,9 +27,9 @@
 ---
 
 ### Step 2: Operator runbook cross-link
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Cross-link added or confirmed unnecessary
+- [x] Cross-link added or confirmed unnecessary
 
 ---
 
