@@ -1,7 +1,7 @@
 # SP-912: Advisory salvage — bounded WIP auto-commit — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 2
 **Review Counter:** 0
@@ -11,11 +11,11 @@
 ---
 
 ### Step 0: Preflight (required before any edit)
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read salvage functions
-- [ ] Record `resolveScopedDirtyPaths` result for empty list in Discoveries
-- [ ] Read existing salvage tests
+- [x] Read salvage functions
+- [x] Record `resolveScopedDirtyPaths` result for empty list in Discoveries
+- [x] Read existing salvage tests
 
 ---
 
@@ -75,6 +75,11 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| `resolveScopedDirtyPaths` with an empty scope-prefix list returns `[]` — porcelain is read but every dirty path is dropped. Today, empty File Scope ⇒ inspection reports "no changes" for out-of-scope-only WIP and auto-commit has nothing to stage (#399 silent-drop risk). A task folder inside the worktree still bounds salvage when only the scope list is empty. | Fixed by SP-912 advisory worktree-wide scan | `src/batch/heartbeat.mjs:118-155` |
+| Existing salvage tests scope cases: scoped commit excludes out-of-scope files; no `autoCommitOnStall` ⇒ no commit/event; refusal reasons `merge_in_progress`, `index_conflicts`, `hook_or_commit_failed`; retry retains salvage commit; inspection counts file-scope + task-folder dirt and excludes worker-usage.json (#380); evidence written atomically; engine stall ⇒ `lane.salvage_inspection` precedes `task.failed` + reconcile hint. | Preserved; Contract reruns both suites | `tests/batch/salvage-auto-commit.test.mjs`, `tests/batch/salvage-inspect.test.mjs` |
+| Impact analysis (GitNexus): `attemptScopedSalvageCommit`/`inspectLaneSalvage` upstream risk LOW; sole production caller is `recordTaskFailureSalvage` (`engine-lanes.mjs:338`, `resume.mjs:264`, `resume-multi-lanes.mjs:325`), which already receives `config` — deriving `fileScopeMode` inside `resolveSalvageConfig` keeps call sites unchanged. | New params defaulted; no caller edits | `src/batch/salvage.mjs` |
+| `attemptScopedSalvageCommit` receives pre-scoped `dirtyPaths` only and cannot see scope emptiness; advisory refusal needs the raw scope, so it gains a `fileScopePaths` param (strict callers unaffected). | Implemented (Step 1) | `src/batch/salvage.mjs` |
+| `resolveScopedDirtyPaths` cannot express "everything except task folder" (empty-string prefix is skipped, no wildcard prefix matches all porcelain paths). Advisory empty-scope inspection scans porcelain in salvage.mjs mirroring heartbeat parsing; sidecar exclusion reuses exported `isWorkerUsageSidecarPath` (import only — heartbeat.mjs unedited). | Implemented (Step 2) | `src/batch/salvage.mjs`, `src/batch/worker-usage-sidecar.mjs` |
 
 ---
 
@@ -83,6 +88,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-04 | Task staged | PROMPT.md and STATUS.md created; Review Level raised 1 → 2 on plan review |
+| 2026-12-04 | Step 0 preflight | Salvage functions, heartbeat `resolveScopedDirtyPaths`, file-scope-mode resolver, and both salvage suites read; impact LOW; discoveries logged |
 
 ---
 
