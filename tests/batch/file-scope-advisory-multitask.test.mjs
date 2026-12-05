@@ -17,7 +17,7 @@ const singleLaneSingleWave = {
 
 /** 2 tasks, one wave, disjoint lanes — already ok in strict mode. */
 const multiLaneSingleWave = {
-	waves: [{ virtualLaneCount: 1, virtualLanes: [0, 1], taskIds: ["SP-901", "SP-902"] }],
+	waves: [{ virtualLaneCount: 2, taskIds: ["SP-901", "SP-902"] }],
 };
 
 /** 2 tasks across two waves — rejected in both modes. */
