@@ -6,6 +6,7 @@ import { discoverTasks } from "../tasks/packet/discover.mjs";
 import { buildPlan } from "../planner/index.mjs";
 import { runBatchPreflight, resolveTasksRoot } from "../config/spine-preflight-lib.mjs";
 import { loadSpineConfig } from "../config/spine-config-load.mjs";
+import { resolveFileScopeMode } from "../config/file-scope-mode.mjs";
 import { integrateOrchToBase } from "./integrate.mjs";
 import { installAttachedEngineShutdownHandlers } from "./attached-engine-handoff.mjs";
 import {
@@ -132,7 +133,9 @@ export async function startBatch({
 		effectivePlan = /** @type {typeof plan} */ (filtered.plan);
 		plannerWaveCount = filtered.waveCount;
 	}
-	const batchPolicy = canStartMultiTaskBatch(effectivePlan, policyScope ?? effectiveScope);
+	const batchPolicy = canStartMultiTaskBatch(effectivePlan, policyScope ?? effectiveScope, {
+		fileScopeMode: resolveFileScopeMode(config),
+	});
 	if (!batchPolicy.ok) {
 		return {
 			ok: false,
