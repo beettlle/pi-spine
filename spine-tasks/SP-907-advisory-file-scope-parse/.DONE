@@ -1,0 +1,6 @@
+SP-907 complete — 2026-12-04
+
+- Characterization suite: tests/tasks/file-scope-advisory-parse.test.mjs (9 tests)
+- npm run lint: exit 0
+- Contract testCommand: exit 0 (11 tests pass)
+- No src/ or bin/ changes; discoveries logged in STATUS.md
