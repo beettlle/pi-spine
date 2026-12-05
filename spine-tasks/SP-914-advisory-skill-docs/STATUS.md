@@ -1,7 +1,7 @@
 # SP-914: Docs — advisory File Scope for create-spine-tasks — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1 — Authoring guidance
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 0
 **Review Counter:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read landed advisory text in templates
-- [ ] Read File Scope and Contract sections of SKILL.md
+- [x] Read landed advisory text in templates
+- [x] Read File Scope and Contract sections of SKILL.md
 
 ---
 
