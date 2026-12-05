@@ -1,0 +1,2 @@
+SP-912 complete: advisory salvage bounded by File Scope; strict unchanged.
+Verified: lint 0, Contract testCommand 0, typecheck 0, full suite 3538/3538.
