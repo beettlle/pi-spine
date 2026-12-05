@@ -1,0 +1,18 @@
+spine-tasks/SP-912-advisory-salvage-scope/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-912-advisory-salvage-scope/.reviews/6-20261205T010708.md
+  h_2a17159c706ba1 1-20
+spine-tasks/SP-912-advisory-salvage-scope/.reviews/final-20261205T011334.md
+  h_2a17159c706ba1 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d9fb0a128ec6cec7a942b128541771d4ed03a80e",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
