@@ -1,0 +1,16 @@
+spine-tasks/SP-913-advisory-multitask-start/.reviews/0-20261205T003525.md
+  h_2a17159c706ba1 1-11
+spine-tasks/SP-913-advisory-multitask-start/.reviews/final-20261205T003553.md
+  h_2a17159c706ba1 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7f299684efd2f5065c7d3ae6ade2aa1acffc7dc6",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
