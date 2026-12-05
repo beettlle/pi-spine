@@ -1,0 +1,14 @@
+spine-tasks/SP-912-advisory-salvage-scope/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-18,78-82,91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8c3e3dd0872a5621ee2e4c95a67da32d26489eda",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
