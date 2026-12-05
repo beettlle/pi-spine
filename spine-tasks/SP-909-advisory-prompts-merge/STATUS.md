@@ -1,7 +1,7 @@
 # SP-909: Advisory File Scope — worker and reviewer prompts, merge guidance — Status
 
-**Current Step:** Step 5 — Documentation & Delivery
-**Status:** 🟡 In Execution
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-05
 **Review Level:** 1
 **Review Counter:** 0
@@ -52,10 +52,10 @@
 ---
 
 ### Step 5: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged
-- [ ] `.DONE` created
+- [x] `.DONE` created
 
 ---
 
@@ -86,6 +86,7 @@
 | 2026-12-05 | Step 2 committed | 708776c7 — template advisory branches; merge.mjs advisory remediation text, fail-closed behavior unchanged |
 | 2026-12-05 | Step 3 committed | 9d2de6dc — tests/config/file-scope-mode-prompts.test.mjs (9 tests) |
 | 2026-12-05 | Step 4 verified | lint 0, typecheck 0, Contract testCommand 0; full suite (env -u SPINE_IS_WORKER) green except documented drift test |
+| 2026-12-05 | Step 5 delivered | 29cd7afb — discoveries + blocker logged; .DONE created |
 
 ---
 
