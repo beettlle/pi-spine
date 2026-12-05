@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { resolveTasksRootPath } from '../../config/env-overrides.mjs';
+import { resolveFileScopeMode } from '../../config/file-scope-mode.mjs';
 import { loadSpineConfig } from '../../config/spine-config-load.mjs';
 import { findCyclePath } from '../../planner/cycles.mjs';
 import {
@@ -68,11 +69,21 @@ export function fileScopesOverlap(left, right) {
 }
 
 /**
+ * Collect findings for parallel-eligible tasks (same wave) with overlapping
+ * ## File Scope. Severity is mode-aware (partial #399 / SP-908):
+ * - `strict` (default) — `blocking`, identical to pre-SP-908 output.
+ * - `advisory` — `warning`; `code`, `message`, `taskIds`, and `paths` unchanged.
+ * Packing itself is unaffected: overlapping scopes still serialize when
+ * `maxParallel > 1` (planner/dispatch code does not consume this severity).
+ *
  * @param {string[][]} waves
  * @param {Record<string, { fileScope?: string[] }>} tasksById
+ * @param {{ fileScopeMode?: import('../../config/file-scope-mode.mjs').FileScopeMode }} [options]
  * @returns {AnalyzeFinding[]}
  */
-export function collectParallelFileScopeOverlapFindings(waves, tasksById) {
+export function collectParallelFileScopeOverlapFindings(waves, tasksById, { fileScopeMode = 'strict' } = {}) {
+	const severity = fileScopeMode === 'advisory' ? 'warning' : 'blocking';
+
 	/** @type {AnalyzeFinding[]} */
 	const findings = [];
 
@@ -90,7 +101,7 @@ export function collectParallelFileScopeOverlapFindings(waves, tasksById) {
 				if (!fileScopesOverlap(scopeA, scopeB)) continue;
 
 				findings.push({
-					severity: 'blocking',
+					severity,
 					code: 'parallel_file_scope_overlap',
 					message:
 						`Parallel-eligible tasks ${taskA} and ${taskB} overlap in ## File Scope (wave ${waveIndex})`,
@@ -345,6 +356,9 @@ export function analyzeTasksScope({ projectRoot = process.cwd(), scope = 'all' }
 	}
 
 	const config = configResult.config;
+	// SP-908: fail-closed resolution — config load already validated
+	// `lanes.fileScopeMode`, so this throw path is defense in depth.
+	const fileScopeMode = resolveFileScopeMode(config);
 	const tasksRoot = resolveTasksRootPath(projectRoot, config);
 	if (!tasksRoot) {
 		throwAnalyzeError('Cannot analyze tasks: tasksRoot not configured', {
@@ -415,7 +429,7 @@ export function analyzeTasksScope({ projectRoot = process.cwd(), scope = 'all' }
 				taskIds: remainingWithDeps,
 			});
 		} else {
-			findings.push(...collectParallelFileScopeOverlapFindings(waves, tasksById));
+			findings.push(...collectParallelFileScopeOverlapFindings(waves, tasksById, { fileScopeMode }));
 		}
 	}
 

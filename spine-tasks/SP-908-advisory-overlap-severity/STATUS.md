@@ -1,7 +1,7 @@
 # SP-908: Advisory overlap severity in the analyzer — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1
+**Status:** 🟡 In Execution
 **Last Updated:** 2026-12-04
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,16 +11,16 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read overlap collector and `analyzeTasksScope`
-- [ ] Reuse existing `src/tasks` config loader
-- [ ] List `parallel_file_scope_overlap` test hits
+- [x] Read overlap collector and `analyzeTasksScope`
+- [x] Reuse existing `src/tasks` config loader
+- [x] List `parallel_file_scope_overlap` test hits
 
 ---
 
 ### Step 1: Mode-aware severity
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Advisory → warning; strict unchanged
 
@@ -67,6 +67,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-04 | Task staged | PROMPT.md and STATUS.md created (split from prior SP-908) |
+| 2026-12-04 | Step 0 preflight | `collectParallelFileScopeOverlapFindings` (analyze/index.mjs:75) only caller `analyzeTasksScope` (:418); its only external caller `bin/spine-tasks.mjs:347` (untouched). GitNexus impact: LOW. `analyzeTasksScope` already loads config via `loadSpineConfig(projectRoot)` — reusing that; `resolveFileScopeMode(config)` from SP-906. Test hits for `parallel_file_scope_overlap`: `tests/tasks/analyze-cli.test.mjs` only. `initGitRepo` runs `spine init` so fixtures have `.spine/spine-config.json` to flip to advisory. |
 
 ---
 
