@@ -101,14 +101,16 @@ All 882 discovered task packets already have `.DONE`. `spine plan pending` retur
 
 ## Publish checklist (Phase 5–6)
 
-- [ ] Operator approved scope (this manifest: `Operator approved scope: yes`)
-- [ ] All release-scoped tasks `.DONE` on `main`
-- [ ] Post-integrate `npm run release:check` green after each wave (exit code verified)
-- [ ] `spine preflight` green
-- [ ] `npm run release:check` green on final `HEAD`
-- [ ] CI workflow green on `HEAD` (`gh run list`)
-- [ ] `git status` clean
+- [x] Operator approved scope (this manifest: `Operator approved scope: yes`; amended 2026-12-04)
+- [x] All release-scoped tasks `.DONE` on `main` (SP-906–SP-914)
+- [x] Post-integrate `npm run release:check` green after each wave (exit code verified; wave2 needed agent-template rebase commit)
+- [x] `spine preflight` green (0 pending)
+- [x] `npm run release:check` green on final `HEAD` `a63d5881` — exit 0; 3569 pass; 91.54% coverage; log `/tmp/pi-spine-post-integrate-wave-3.log`
+- [ ] CI workflow green on `HEAD` (`gh run list`) — in progress at Phase 5 stop ([47468654226](https://github.com/beettlle/pi-spine/actions/runs/47468654226))
+- [ ] `git status` clean (CONTEXT/manifest tracking commit pending)
 - [ ] Operator approved publish with bump type `minor`
 - [ ] `npm version minor` + `git push && git push --tags`
 - [ ] `release.yml` succeeded; staged package approved (2FA); `npm view pi-spine version` = 2.37.0
 - [ ] Post-publish smoke; `npm install -g pi-spine@2.37.0`
+
+**Issues:** #399 CLOSED after SP-914 land. #389 remains OPEN (Partial via SP-911).

@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-04 (v2.37.0 release packets SP-906–SP-911 authored; execution paused before Phase 4; #399 advisory File Scope; Next → SP-912)
+**Last Updated:** 2026-12-05 (v2.37.0 Phase 4 complete — SP-906–SP-914 `.DONE` on `main`; #399 CLOSED; Phase 5 green; awaiting publish approval; Next → SP-915)
 **Status:** Active
 **Next Task ID:** SP-915
 
@@ -2857,27 +2857,27 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 **Deferred:** pi-coding-agent 1.7.0 peer bump; TS7 / `@types/node` 26; #361; #339; remaining enh backlog.
 
-### Release v2.37.0 (minor) — #399 advisory File Scope (in progress)
+### Release v2.37.0 (minor) — #399 advisory File Scope (awaiting publish)
 
-**Authoring:** 2026-12-04 · Manifest: [`spine-tasks/_authoring/release-v2.37.0/manifest.md`](_authoring/release-v2.37.0/manifest.md). Scope approved 2026-12-04; **amended** 2026-12-04 (second-pass S-only split SP-907/908/909 → +SP-912/913/914). Packets committed; Phase 4 execute started (worker pin `zai/glm-5.3-flash`).
+**Authoring:** 2026-12-04 · Manifest: [`spine-tasks/_authoring/release-v2.37.0/manifest.md`](_authoring/release-v2.37.0/manifest.md). Scope approved 2026-12-04; **amended** 2026-12-04 (second-pass S-only split). Worker pin `zai/glm-5.3-flash`. **Phase 4 complete** 2026-12-05; #399 CLOSED; Phase 5 `release:check` green on `a63d5881`; **awaiting publish approval**.
 
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
-| SP-906 | `lanes.fileScopeMode` config + resolver (strict default) | S | #399 Partial | Ready |
-| SP-907 | Characterize advisory-compatible parse, size, rule match (tests only) | S | #399 Partial | Ready |
-| SP-908 | Analyzer overlap severity: advisory → warning | S | #399 Partial | Ready |
-| SP-909 | Advisory worker/reviewer prompts, merge guidance | S | #399 Partial | Ready |
-| SP-912 | Advisory salvage: bounded WIP auto-commit (Review Level 2) | S | #399 Partial | Ready |
-| SP-913 | Advisory single-lane multi-task start | S | #399 Partial | Ready |
-| SP-914 | `create-spine-tasks` advisory docs (after SP-909) | S | #399 Closes | Ready |
-| SP-910 | `npm audit` critical/high fix (pi-coding-agent / pi-mcp / cross-spawn / minimatch) | S | — | Ready |
-| SP-911 | Docs: colocated release hygiene (export-ignore, `files` allowlist) | S | #389 Partial | Ready |
+| SP-906 | `lanes.fileScopeMode` config + resolver (strict default) | S | #399 Partial | Done |
+| SP-907 | Characterize advisory-compatible parse, size, rule match (tests only) | S | #399 Partial | Done |
+| SP-908 | Analyzer overlap severity: advisory → warning | S | #399 Partial | Done |
+| SP-909 | Advisory worker/reviewer prompts, merge guidance | S | #399 Partial | Done |
+| SP-912 | Advisory salvage: bounded WIP auto-commit (Review Level 2) | S | #399 Partial | Done |
+| SP-913 | Advisory single-lane multi-task start | S | #399 Partial | Done |
+| SP-914 | `create-spine-tasks` advisory docs (after SP-909) | S | #399 Closes | Done — closed |
+| SP-910 | `npm audit` critical/high fix (pi-coding-agent / pi-mcp / cross-spawn / minimatch) | S | — | Done |
+| SP-911 | Docs: colocated release hygiene (export-ignore, `files` allowlist) | S | #389 Partial | Done |
 
 **Release scope ID:** `SP-906,SP-907,SP-908,SP-909,SP-910,SP-911,SP-912,SP-913,SP-914`
 
-**Profile audit:** FAIL on bug bucket (0 bug-labelled issues; 1 dependency security item). Operator approved draft + amended composition 2026-12-04 (bug-bucket override). #361 contract-exec fail-open deferred (not this SP-912).
+**Batches:** W0 `20261204T235055-9519` · W1 `20261205T002157-a4c7` · W2 `20261205T013306-a9b3` · W3 `20261205T022021-e47b`
 
-**Waves (planned, after second pass):** W0 SP-906, SP-910, SP-911 · W1 SP-907, SP-908, SP-912, SP-913 · W2 SP-909 · W3 SP-914 (waits for SP-909).
+**Phase 5:** `npm run release:check` exit 0 on `a63d5881` (3569 pass, 91.54% coverage). CI on HEAD: in progress at Phase 5 stop. Publish blocked until operator approval + green CI.
 
 
 ### Phase 105 — Release v2.33.1: emergency patch worker-usage salvage + json-mode failure summary
