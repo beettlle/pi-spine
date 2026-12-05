@@ -1,0 +1,20 @@
+spine-tasks/SP-909-advisory-prompts-merge/STATUS.md
+  h_2a17159c706ba1 32,34-36,41,43
+src/batch/engine-lanes/merge.mjs
+  h_2a17159c706ba1 30,198-210,248-252,261,272,278-281,288,369,425
+templates/agents/reviewer.md
+  h_2a17159c706ba1 96-97,117
+templates/agents/worker.md
+  h_2a17159c706ba1 41-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "708776c749ac5fd758a0b602cc66fbffe2d5bbd9",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
