@@ -211,7 +211,7 @@ function readWorktreeDirtyPaths(worktreePath, taskFolder) {
 	const dirty = new Set();
 	for (const line of porcelain.split("\n")) {
 		if (!line.trim()) continue;
-		let filePath = line.length > 2 && line[2] === '"' ? line.slice(3) : line.slice(2);
+		let filePath = line.length > 2 && line[2] === " " ? line.slice(3) : line.slice(2);
 		filePath = filePath.trim();
 		const renamed = filePath.includes(" -> ") ? filePath.split(" -> ").pop()?.trim() : filePath;
 		if (renamed && isWorkerUsageSidecarPath(renamed)) continue;

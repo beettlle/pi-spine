@@ -1,11 +1,11 @@
 # SP-912: Advisory salvage — bounded WIP auto-commit — Status
 
 **Current Step:** Complete
-**Status:** ✅ Done
+**Status:** ✅ Done (REVISE iteration 1 addressed)
 **Last Updated:** 2026-12-04
 **Review Level:** 2
-**Review Counter:** 0
-**Iteration:** 0
+**Review Counter:** 1
+**Iteration:** 1
 **Size:** S
 
 ---
@@ -68,6 +68,8 @@
 
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
+| 1 | Plan | 0 | APPROVE | `.reviews/0-20261205T004110.md` |
+| 2 | Final | 6 | REVISE → addressed | `.reviews/6-20261205T004129.md` |
 
 ---
 
@@ -82,6 +84,8 @@
 | `resolveScopedDirtyPaths` cannot express "everything except task folder" (empty-string prefix is skipped, no wildcard prefix matches all porcelain paths). Advisory empty-scope inspection scans porcelain in salvage.mjs mirroring heartbeat parsing; sidecar exclusion reuses exported `isWorkerUsageSidecarPath` (import only — heartbeat.mjs unedited). | Implemented (Step 2) | `src/batch/salvage.mjs`, `src/batch/worker-usage-sidecar.mjs` |
 | Plain `git status --porcelain` collapses fully-untracked directories to the topmost parent (`?? spine-tasks/`), defeating the task-folder exclusion; the advisory scan uses `--porcelain -uall` so untracked files are listed individually. Scoped (heartbeat) path untouched. | Implemented (Step 2/4) | `src/batch/salvage.mjs` |
 | The `salvage-inspect` test `startBatch worker failure with dirty scoped file…` fails in ANY worker session because `SPINE_IS_WORKER=1` triggers the SP-482 nested-batch guard in `startBatch` (verified failing on base commit before SP-912 changes; `result.batchId` undefined ⇒ `readJournalEvents` TypeError). Post-integrate `release:check` runs outside a worker and is unaffected. Contract executed here as `env -u SPINE_IS_WORKER <testCommand>` — same command, guard-neutralized for the in-worker run; exit 0. | Environmental, not a code regression | `tests/batch/salvage-inspect.test.mjs:242`, `src/batch/engine.mjs` (SP-482 guard) |
+| Final review REVISE (iteration 1): raw `fs.rmSync` teardown in two advisory tests threw `ENOTEMPTY` on macOS (git handles unlinked); converted both tests to async + `await destroyGitRepo(worktree)` (SP-685 hardening). Porcelain-parse typo `line[2] === '"'` → `line[2] === " "` for `heartbeat.mjs:146` parity (verified single caller `inspectLaneSalvage`; GitNexus index predates the function, risk assessed by text search per UNKNOWN policy). Added parity test (`M` column-2-space line, quoted unicode path, staged rename). | Fixed | `.reviews/6-20261205T004129.md`, `src/batch/salvage.mjs:213`, `tests/batch/file-scope-advisory-salvage.test.mjs` |
+| Parity test surfaced a scoping-layer divergence (documented, not fixed — heartbeat is out of scope): heartbeat's `inScope` prefix filter can never match quoted porcelain paths (`"assets/…` fails the `assets/` prefix test), so `resolveScopedDirtyPaths` silently drops quoted paths under any scope; advisory empty-scope inspection has no prefix filter and lists them verbatim. Parity assertion compares unquoted entries; quoted-path listing asserted on the advisory side. | Documented in test comment + discovery | `tests/batch/file-scope-advisory-salvage.test.mjs` (parity test) |
 
 ---
 
@@ -95,6 +99,7 @@
 | 2026-12-04 | Steps 2–3 | Advisory empty-scope inspection (`-uall` scan, task-folder + sidecar exclusions, `review_unbounded_wip`); mode + raw scope threaded through `recordTaskFailureSalvage`; refusal lands in existing `lane.salvage_commit` event, no new event names |
 | 2026-12-04 | Steps 4–5 | `file-scope-advisory-salvage.test.mjs` (6 tests) green; both existing salvage suites green; `npm run lint` exit 0; Contract `testCommand` exit 0 (run with `env -u SPINE_IS_WORKER` per discovery above) |
 | 2026-12-04 | Step 6 | `npm run typecheck` exit 0; full suite `SPINE_WORKER_STUB=1 npm test` 3538/3538 pass exit 0 (SP-482 guard neutralized for in-worker run); graph detect-changes clean; `.DONE` created |
+| 2026-12-04 | REVISE iteration 1 | Final-review feedback addressed: async `destroyGitRepo` teardown ×2, `line[2] === " "` parity fix, new porcelain-parity test. Lint exit 0; Contract `testCommand` exit 0; coverage:check 3539/3539 pass, in-scope line coverage 91.50% ≥ 77%; detect-changes: 1 symbol touched, 0 affected processes; `.DONE` recreated |
 
 ---
 

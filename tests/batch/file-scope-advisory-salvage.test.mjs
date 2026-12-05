@@ -5,6 +5,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
 import { readJournalEvents } from "../../src/batch/journal.mjs";
+import { resolveScopedDirtyPaths } from "../../src/batch/heartbeat.mjs";
 import { laneWorktreePath } from "../../src/batch/worktree.mjs";
 import { evidenceDir } from "../../src/batch/evidence.mjs";
 import {
@@ -79,7 +80,7 @@ test("resolveSalvageConfig carries fileScopeMode and fails closed on invalid mod
 	);
 });
 
-test("advisory + empty scope inspection lists worktree dirty paths, excludes task folder, recommends review_unbounded_wip", () => {
+test("advisory + empty scope inspection lists worktree dirty paths, excludes task folder, recommends review_unbounded_wip", async () => {
 	const worktree = makePlainRepo("salvage-adv-inspect-");
 	const taskFolder = path.join(worktree, "spine-tasks", "TP-950-smoke");
 	fs.mkdirSync(path.join(worktree, "src"), { recursive: true });
@@ -120,7 +121,63 @@ test("advisory + empty scope inspection lists worktree dirty paths, excludes tas
 	assert.equal(clean.salvageable, false);
 	assert.equal(clean.recommendedAction, "no_scoped_uncommitted_changes");
 
-	fs.rmSync(worktree, { recursive: true, force: true });
+	await destroyGitRepo(worktree);
+});
+
+test("advisory empty-scope porcelain parsing matches heartbeat resolveScopedDirtyPaths (column-2 space, quoted, rename)", async () => {
+	const worktree = makePlainRepo("salvage-adv-parity-");
+	const taskFolder = path.join(worktree, "spine-tasks", "TP-955-parity");
+	fs.mkdirSync(path.join(worktree, "assets"), { recursive: true });
+	fs.mkdirSync(taskFolder, { recursive: true });
+	fs.writeFileSync(path.join(worktree, "assets", "tracked.txt"), "base\n", "utf-8");
+	fs.writeFileSync(path.join(worktree, "assets", "renamed-old.txt"), "rename me\n", "utf-8");
+	execFileSync("git", ["add", "-A"], { cwd: worktree, stdio: "ignore" });
+	execFileSync("git", ["commit", "-m", "init"], { cwd: worktree, stdio: "ignore" });
+
+	// ` M path` — worktree-only modification: the path is preceded by a space
+	// at porcelain column 2 (heartbeat.mjs parity case).
+	fs.writeFileSync(path.join(worktree, "assets", "tracked.txt"), "dirty\n", "utf-8");
+	// `?? "…"` — non-ASCII name forces git to emit a quoted porcelain path.
+	fs.writeFileSync(path.join(worktree, "assets", "wéird file.txt"), "quoted\n", "utf-8");
+	// `R  old -> new` — staged rename entry.
+	execFileSync("git", ["mv", "assets/renamed-old.txt", "assets/renamed-new.txt"], {
+		cwd: worktree,
+		stdio: "ignore",
+	});
+
+	const advisoryList = inspectLaneSalvage({
+		worktreePath: worktree,
+		fileScopePaths: [],
+		taskFolder,
+		fileScopeMode: "advisory",
+	}).dirtyPaths;
+
+	// Heartbeat's scoped parser (plain --porcelain) must produce the identical
+	// list when the same dirt is in scope. assets/ is committed, so untracked
+	// entries cannot collapse differently between -uall and plain porcelain.
+	// Quoted porcelain paths are excluded from the comparison: heartbeat's
+	// inScope prefix filter cannot match `"assets/…` (leading quote), while
+	// advisory empty-scope mode applies no prefix filter — a documented
+	// scoping-layer divergence, not a parsing difference.
+	const heartbeatList = resolveScopedDirtyPaths(worktree, ["assets/"], taskFolder);
+	assert.deepEqual(
+		advisoryList.filter((p) => !p.startsWith('"')),
+		heartbeatList,
+	);
+	assert.ok(
+		advisoryList.includes("assets/tracked.txt"),
+		"column-2-space ` M` porcelain line parsed",
+	);
+	assert.ok(
+		advisoryList.some((p) => p.includes("wéird file.txt")),
+		"quoted porcelain path parsed",
+	);
+	assert.ok(
+		advisoryList.includes("assets/renamed-new.txt"),
+		"rename resolved to destination path",
+	);
+
+	await destroyGitRepo(worktree);
 });
 
 test("advisory + empty scope refuses auto-commit with advisory_scope_unbounded and commits nothing", async () => {
@@ -268,7 +325,7 @@ test("advisory + coarse directory scope keeps prefix semantics and commits only 
 	await destroyGitRepo(projectRoot);
 });
 
-test("strict + empty scope is unchanged: no_scoped_dirty_paths preserved and scope emptiness is ignored", () => {
+test("strict + empty scope is unchanged: no_scoped_dirty_paths preserved and scope emptiness is ignored", async () => {
 	const worktree = makePlainRepo("salvage-strict-empty-");
 	const dirtyFile = "src/keep.txt";
 	fs.mkdirSync(path.join(worktree, "src"), { recursive: true });
@@ -311,7 +368,7 @@ test("strict + empty scope is unchanged: no_scoped_dirty_paths preserved and sco
 	});
 	assert.ok(show.includes(dirtyFile));
 
-	fs.rmSync(worktree, { recursive: true, force: true });
+	await destroyGitRepo(worktree);
 });
 
 test("strict + empty scope + only out-of-scope dirt keeps today's silent inspection behavior", async () => {
