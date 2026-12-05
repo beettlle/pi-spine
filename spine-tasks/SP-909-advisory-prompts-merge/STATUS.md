@@ -1,8 +1,8 @@
 # SP-909: Advisory File Scope — worker and reviewer prompts, merge guidance — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-04
+**Current Step:** Step 2 — Agent templates and merge guidance
+**Status:** 🟡 In Execution
+**Last Updated:** 2026-12-05
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,25 +11,25 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read worker and reviewer context assembly
-- [ ] Read FR-WORK-06 and reviewer scope text
-- [ ] Read `MergeConflict` messages
-- [ ] Note template drift test hits
+- [x] Read worker and reviewer context assembly
+- [x] Read FR-WORK-06 and reviewer scope text
+- [x] Read `MergeConflict` messages
+- [x] Note template drift test hits
 
 ---
 
 ### Step 1: Mode-aware worker and reviewer context
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Worker advisory block
-- [ ] Reviewer advisory note
+- [x] Worker advisory block
+- [x] Reviewer advisory note
 
 ---
 
 ### Step 2: Agent templates and merge guidance
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] `templates/agents/worker.md` advisory branch
 - [ ] `templates/agents/reviewer.md` advisory branch
