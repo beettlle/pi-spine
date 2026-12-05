@@ -1,0 +1,14 @@
+tests/tasks/file-scope-advisory-overlap.test.mjs
+  h_2a17159c706ba1 1-259
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9932c3feaa45df9a354fb8ed7116f0bae0a5f13d",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
