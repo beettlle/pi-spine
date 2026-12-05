@@ -1,0 +1,21 @@
+.spine/agents/reviewer.md
+  s_fd04488f5a3c96::t_1b3c2074fbdd32 96-97,117
+.spine/agents/worker.md
+  s_fd04488f5a3c96::t_1b3c2074fbdd32 41-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "690a9ea2e2233ca1807f13fb4e10232ca3e66c2b",
+  "prompts": {},
+  "sessions": {
+    "s_fd04488f5a3c96": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-18d394fc-9139-46c6-99df-27f9418f838b",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
