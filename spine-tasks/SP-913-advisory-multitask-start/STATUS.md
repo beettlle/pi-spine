@@ -51,7 +51,7 @@
 **Status:** ✅ Complete
 
 - [x] Discoveries logged
-- [ ] `.DONE` created
+- [x] `.DONE` created
 
 ---
 
