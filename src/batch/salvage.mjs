@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { resolveFileScopeMode } from "../config/file-scope-mode.mjs";
 import { writeJsonAtomic } from "../fs/atomic-write.mjs";
 import { resolveScopedDirtyPaths } from "./heartbeat.mjs";
+import { extractPorcelainPath } from "./lane-dirty-check-git.mjs";
 import { isWorkerUsageSidecarPath } from "./worker-usage-sidecar.mjs";
 import { appendJournalEvent } from "./journal.mjs";
 import { evidenceDir } from "./evidence.mjs";
@@ -210,12 +211,10 @@ function readWorktreeDirtyPaths(worktreePath, taskFolder) {
 
 	const dirty = new Set();
 	for (const line of porcelain.split("\n")) {
-		if (!line.trim()) continue;
-		let filePath = line.length > 2 && line[2] === " " ? line.slice(3) : line.slice(2);
-		filePath = filePath.trim();
-		const renamed = filePath.includes(" -> ") ? filePath.split(" -> ").pop()?.trim() : filePath;
-		if (renamed && isWorkerUsageSidecarPath(renamed)) continue;
-		if (renamed && !isExcluded(renamed)) dirty.add(renamed);
+		const renamed = extractPorcelainPath(line);
+		if (!renamed) continue;
+		if (isWorkerUsageSidecarPath(renamed)) continue;
+		if (!isExcluded(renamed)) dirty.add(renamed);
 	}
 	return [...dirty].sort();
 }

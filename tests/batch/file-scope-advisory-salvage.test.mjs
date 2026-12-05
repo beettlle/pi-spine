@@ -6,6 +6,10 @@ import { execFileSync } from "node:child_process";
 import test from "node:test";
 import { readJournalEvents } from "../../src/batch/journal.mjs";
 import { resolveScopedDirtyPaths } from "../../src/batch/heartbeat.mjs";
+import {
+	extractPorcelainPath,
+	unquoteGitPorcelainPath,
+} from "../../src/batch/lane-dirty-check-git.mjs";
 import { laneWorktreePath } from "../../src/batch/worktree.mjs";
 import { evidenceDir } from "../../src/batch/evidence.mjs";
 import {
@@ -16,6 +20,26 @@ import {
 } from "../../src/batch/salvage.mjs";
 import { minimalValidPromptMarkdown } from "../helpers/smoke-task-prompt.mjs";
 import { destroyGitRepo, initGitRepo } from "../helpers/git-fixture.mjs";
+
+test("unquoteGitPorcelainPath decodes Linux CI octal escapes and leaves plain paths", () => {
+	assert.equal(unquoteGitPorcelainPath("assets/tracked.txt"), "assets/tracked.txt");
+	assert.equal(
+		unquoteGitPorcelainPath('"assets/w\\303\\251ird file.txt"'),
+		"assets/wéird file.txt",
+	);
+	assert.equal(
+		unquoteGitPorcelainPath('"assets/wéird file.txt"'),
+		"assets/wéird file.txt",
+	);
+	assert.equal(
+		extractPorcelainPath('?? "assets/w\\303\\251ird file.txt"'),
+		"assets/wéird file.txt",
+	);
+	assert.equal(
+		extractPorcelainPath('R  "assets/old.txt" -> "assets/w\\303\\251ird-new.txt"'),
+		"assets/wéird-new.txt",
+	);
+});
 
 /**
  * @param {string} projectRoot
@@ -155,22 +179,17 @@ test("advisory empty-scope porcelain parsing matches heartbeat resolveScopedDirt
 	// Heartbeat's scoped parser (plain --porcelain) must produce the identical
 	// list when the same dirt is in scope. assets/ is committed, so untracked
 	// entries cannot collapse differently between -uall and plain porcelain.
-	// Quoted porcelain paths are excluded from the comparison: heartbeat's
-	// inScope prefix filter cannot match `"assets/…` (leading quote), while
-	// advisory empty-scope mode applies no prefix filter — a documented
-	// scoping-layer divergence, not a parsing difference.
+	// Both parsers unquote C-style `core.quotepath` escapes so Linux CI octal
+	// quoting (`"w\303\251ird"`) matches macOS literal UTF-8 inside quotes.
 	const heartbeatList = resolveScopedDirtyPaths(worktree, ["assets/"], taskFolder);
-	assert.deepEqual(
-		advisoryList.filter((p) => !p.startsWith('"')),
-		heartbeatList,
-	);
+	assert.deepEqual(advisoryList, heartbeatList);
 	assert.ok(
 		advisoryList.includes("assets/tracked.txt"),
 		"column-2-space ` M` porcelain line parsed",
 	);
 	assert.ok(
-		advisoryList.some((p) => p.includes("wéird file.txt")),
-		"quoted porcelain path parsed",
+		advisoryList.includes("assets/wéird file.txt"),
+		"quoted porcelain path unquoted to real UTF-8 path",
 	);
 	assert.ok(
 		advisoryList.includes("assets/renamed-new.txt"),

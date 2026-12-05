@@ -17,6 +17,7 @@ import {
 	buildHeartbeatPayloadFields,
 	buildProgressSnapshotPayload,
 } from "./heartbeat-subprocess.mjs";
+import { extractPorcelainPath } from "./lane-dirty-check-git.mjs";
 import { isWorkerUsageSidecarPath } from "./worker-usage-sidecar.mjs";
 
 export {
@@ -143,13 +144,11 @@ export function resolveScopedDirtyPaths(worktreePath, fileScopePaths, taskFolder
 
 	const dirty = new Set();
 	for (const line of porcelain.split("\n")) {
-		if (!line.trim()) continue;
-		let filePath = line.length > 2 && line[2] === " " ? line.slice(3) : line.slice(2);
-		filePath = filePath.trim();
-		const renamed = filePath.includes(" -> ") ? filePath.split(" -> ").pop()?.trim() : filePath;
+		const renamed = extractPorcelainPath(line);
+		if (!renamed) continue;
 		// SP-881 / #380: engine-owned usage sidecar is never salvageable product dirt.
-		if (renamed && isWorkerUsageSidecarPath(renamed)) continue;
-		if (renamed && inScope(renamed)) dirty.add(renamed);
+		if (isWorkerUsageSidecarPath(renamed)) continue;
+		if (inScope(renamed)) dirty.add(renamed);
 	}
 	return [...dirty].sort();
 }

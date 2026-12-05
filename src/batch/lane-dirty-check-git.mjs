@@ -57,6 +57,54 @@ export function isPathInFileScope(filePath, fileScopePaths) {
 }
 
 /**
+ * Decode a git porcelain path that may be C-style quoted (`core.quotepath`).
+ * Linux CI quotes non-ASCII as octal escapes (`"w\303\251ird"`); leave unquoted
+ * paths unchanged. Shared by salvage/heartbeat parsers so advisory empty-scope
+ * inspection matches scoped dirty-path resolution (#399 / SP-912 CI failure).
+ *
+ * @param {string} raw
+ * @returns {string}
+ */
+export function unquoteGitPorcelainPath(raw) {
+	if (!raw || typeof raw !== "string") return "";
+	const trimmed = raw.trim();
+	if (trimmed.length < 2 || trimmed[0] !== '"' || trimmed[trimmed.length - 1] !== '"') {
+		return trimmed;
+	}
+
+	/** @type {number[]} */
+	const bytes = [];
+	const utf8 = new TextEncoder();
+	for (let i = 1; i < trimmed.length - 1; i++) {
+		const ch = trimmed[i];
+		if (ch !== "\\") {
+			// macOS may emit literal UTF-8 already decoded into the JS string;
+			// re-encode so the final Buffer UTF-8 decode matches Linux octal form.
+			bytes.push(...utf8.encode(ch));
+			continue;
+		}
+		i += 1;
+		if (i >= trimmed.length - 1) break;
+		const esc = trimmed[i];
+		if (esc >= "0" && esc <= "7") {
+			let oct = esc;
+			for (let n = 0; n < 2 && i + 1 < trimmed.length - 1; n++) {
+				const next = trimmed[i + 1];
+				if (next < "0" || next > "7") break;
+				i += 1;
+				oct += next;
+			}
+			bytes.push(Number.parseInt(oct, 8));
+			continue;
+		}
+		const mapped = { n: 0x0a, t: 0x09, r: 0x0d, a: 0x07, b: 0x08, f: 0x0c, v: 0x0b, '"': 0x22, "\\": 0x5c };
+		bytes.push(mapped[esc] ?? utf8.encode(esc)[0]);
+	}
+	// Git octal escapes are raw path bytes (usually UTF-8), not Latin-1 code points.
+	return Buffer.from(bytes).toString("utf8");
+}
+
+/**
  * @param {string} line
  * @returns {string | null}
  */
@@ -66,9 +114,10 @@ export function extractPorcelainPath(line) {
 	filePath = filePath.trim();
 	if (!filePath) return null;
 	if (filePath.includes(" -> ")) {
-		return filePath.split(" -> ").pop()?.trim() ?? null;
+		const dest = filePath.split(" -> ").pop()?.trim() ?? null;
+		return dest ? unquoteGitPorcelainPath(dest) : null;
 	}
-	return filePath;
+	return unquoteGitPorcelainPath(filePath);
 }
 
 /**
