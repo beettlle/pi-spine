@@ -1,0 +1,14 @@
+tests/config/file-scope-mode-prompts.test.mjs
+  h_2a17159c706ba1 1-285
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9d2de6dc5456f7f86b35d75f24026e2dccb09478",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
