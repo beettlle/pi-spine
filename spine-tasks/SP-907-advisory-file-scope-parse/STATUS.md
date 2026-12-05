@@ -1,7 +1,7 @@
 # SP-907: Advisory File Scope — characterize parse, size, rule matching — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1 — Characterize parse behavior
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,11 +11,11 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read parse File Scope lines and placeholder check
-- [ ] Read `task-packet-size` count check
-- [ ] Read `match-globs` probe functions
+- [x] Read parse File Scope lines and placeholder check
+- [x] Read `task-packet-size` count check
+- [x] Read `match-globs` probe functions
 
 ---
 
