@@ -1,0 +1,19 @@
+spine-tasks/SP-908-advisory-overlap-severity/STATUS.md
+  s_cb7c6dfa9c1ccf::t_590ae00da42498 3-4,44,46-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cd884663aa42d06b9df31ae9afc4346c1c9d4cb3",
+  "prompts": {},
+  "sessions": {
+    "s_cb7c6dfa9c1ccf": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "477ff0eb-6515-45cc-8357-91a0bcf734a1",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
