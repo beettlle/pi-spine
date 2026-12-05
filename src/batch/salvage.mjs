@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { resolveFileScopeMode } from "../config/file-scope-mode.mjs";
 import { writeJsonAtomic } from "../fs/atomic-write.mjs";
 import { resolveScopedDirtyPaths } from "./heartbeat.mjs";
+import { isWorkerUsageSidecarPath } from "./worker-usage-sidecar.mjs";
 import { appendJournalEvent } from "./journal.mjs";
 import { evidenceDir } from "./evidence.mjs";
 
@@ -175,18 +176,79 @@ export function attemptScopedSalvageCommit({
 }
 
 /**
+ * Worktree-wide dirty porcelain paths for advisory inspection (SP-912 / #399).
+ *
+ * `resolveScopedDirtyPaths` cannot express "everything except the task folder"
+ * (an empty scope-prefix list matches nothing), so advisory mode with an empty
+ * File Scope scans porcelain here instead. Parsing mirrors heartbeat.mjs so both
+ * paths observe identical dirty entries; engine-owned worker-usage sidecars are
+ * excluded the same way (#380), and task-folder paths are dropped so the
+ * recommendation reflects product WIP only.
+ *
+ * @param {string} worktreePath
+ * @param {string | null | undefined} taskFolder
+ * @returns {string[]} Sorted dirty paths, excluding task folder and usage sidecars.
+ */
+function readWorktreeDirtyPaths(worktreePath, taskFolder) {
+	const porcelain = git(worktreePath, ["status", "--porcelain"]);
+	if (!porcelain) return [];
+
+	const excludedPrefixes = [];
+	if (taskFolder) {
+		const taskRel = path.relative(worktreePath, taskFolder);
+		if (taskRel && !taskRel.startsWith("..")) {
+			excludedPrefixes.push(taskRel.endsWith("/") ? taskRel : `${taskRel}/`);
+			excludedPrefixes.push(taskRel);
+		}
+	}
+	const isExcluded = (filePath) =>
+		excludedPrefixes.some((prefix) => filePath === prefix || filePath.startsWith(prefix));
+
+	const dirty = new Set();
+	for (const line of porcelain.split("\n")) {
+		if (!line.trim()) continue;
+		let filePath = line.length > 2 && line[2] === '"' ? line.slice(3) : line.slice(2);
+		filePath = filePath.trim();
+		const renamed = filePath.includes(" -> ") ? filePath.split(" -> ").pop()?.trim() : filePath;
+		if (renamed && isWorkerUsageSidecarPath(renamed)) continue;
+		if (renamed && !isExcluded(renamed)) dirty.add(renamed);
+	}
+	return [...dirty].sort();
+}
+
+/**
+ * Inspect a lane worktree for salvageable WIP.
+ *
+ * Advisory mode with an empty File Scope (#399) reports the worktree-wide dirty
+ * paths it finds — excluding the task folder and worker-usage sidecars — and
+ * recommends `review_unbounded_wip` instead of claiming "no changes". Advisory
+ * with coarse directory entries keeps the existing prefix semantics (no new
+ * logic), and strict mode is unchanged.
+ *
  * @param {object} params
  * @param {string} params.worktreePath
  * @param {string[]} [params.fileScopePaths]
  * @param {string} params.taskFolder
+ * @param {import("../config/file-scope-mode.mjs").FileScopeMode} [params.fileScopeMode] Defaults to `"strict"`.
  */
-export function inspectLaneSalvage({ worktreePath, fileScopePaths = [], taskFolder }) {
-	const dirtyPaths = resolveScopedDirtyPaths(worktreePath, fileScopePaths, taskFolder);
+export function inspectLaneSalvage({
+	worktreePath,
+	fileScopePaths = [],
+	taskFolder,
+	fileScopeMode = "strict",
+}) {
+	const scopePaths = Array.isArray(fileScopePaths) ? fileScopePaths : [];
+	const advisoryUnbounded = fileScopeMode === "advisory" && scopePaths.length === 0;
+	const dirtyPaths = advisoryUnbounded
+		? readWorktreeDirtyPaths(worktreePath, taskFolder)
+		: resolveScopedDirtyPaths(worktreePath, scopePaths, taskFolder);
 	const changedFileCount = dirtyPaths.length;
 	const diffStat = readScopedDiffStat(worktreePath, dirtyPaths);
 	const salvageable = changedFileCount > 0;
 	const recommendedAction = salvageable
-		? "retry_with_salvage_review"
+		? advisoryUnbounded
+			? "review_unbounded_wip"
+			: "retry_with_salvage_review"
 		: "no_scoped_uncommitted_changes";
 
 	return {
@@ -283,7 +345,12 @@ export function recordTaskFailureSalvage({
 	if (workerResult.classification === "aborted") return {};
 
 	const salvageConfig = resolveSalvageConfig(config);
-	const inspection = inspectLaneSalvage({ worktreePath, fileScopePaths, taskFolder });
+	const inspection = inspectLaneSalvage({
+		worktreePath,
+		fileScopePaths,
+		taskFolder,
+		fileScopeMode: salvageConfig.fileScopeMode,
+	});
 	const retryCommand = resolveSalvageRetryCommand({
 		salvageable: inspection.salvageable,
 		taskId,
@@ -314,6 +381,8 @@ export function recordTaskFailureSalvage({
 			taskId,
 			dirtyPaths: inspection.dirtyPaths,
 			batchPhase,
+			fileScopeMode: salvageConfig.fileScopeMode,
+			fileScopePaths,
 		});
 		salvageCommit = {
 			committed: result.committed === true,

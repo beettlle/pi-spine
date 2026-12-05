@@ -1,6 +1,6 @@
 # SP-912: Advisory salvage — bounded WIP auto-commit — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 4
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 2
@@ -28,16 +28,16 @@
 ---
 
 ### Step 2: Advisory inspection with empty scope
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Dirty paths reported; `review_unbounded_wip` recommended
+- [x] Dirty paths reported; `review_unbounded_wip` recommended
 
 ---
 
 ### Step 3: Journal and evidence
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Refusal through existing `lane.salvage_commit` event
+- [x] Refusal through existing `lane.salvage_commit` event
 
 ---
 
