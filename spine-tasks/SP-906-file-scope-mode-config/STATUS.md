@@ -78,6 +78,7 @@
 | 2026-12-04 | Step 2 Schema + tests | `validateLanesFileScopeModeConfig` + 17-test suite green (exit 0); commit `51100e77` |
 | 2026-12-04 | Step 3 Verification | lint 0, typecheck 0 (after predicate fix, commit `567767d0`), Contract `testCommand` exit 0 |
 | 2026-12-04 | Step 4 Delivery | Discoveries logged; `.DONE` created |
+| 2026-12-04 | worker-verify.sh | Exit 1 — full-suite failures in batch-subprocess/adoption tests are **pre-existing**: reproduced at lane base `4fb0a481` (e.g. `batch-start-superseded-guard` 2 fails at base). Packet Contract `testCommand` and `tests/config/` (235/235) green. Full suite runs at post-integrate release:check. |
 
 ---
 
