@@ -1,0 +1,14 @@
+spine-tasks/SP-906-file-scope-mode-config/STATUS.md
+  h_2a17159c706ba1 81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "14f97c46d8f119e1a4c89d24eb0fedda3d7095c2",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
