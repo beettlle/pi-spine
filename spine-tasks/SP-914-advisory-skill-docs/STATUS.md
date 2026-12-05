@@ -1,6 +1,6 @@
 # SP-914: Docs — advisory File Scope for create-spine-tasks — Status
 
-**Current Step:** Step 2 — Reference templates
+**Current Step:** Step 3 — Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 0
@@ -26,9 +26,9 @@
 ---
 
 ### Step 2: Reference templates
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] contract-template and prompt-template notes
+- [x] contract-template and prompt-template notes
 
 ---
 

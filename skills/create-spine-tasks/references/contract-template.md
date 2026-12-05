@@ -66,6 +66,8 @@ File scope overlaps (tasks serialized to the same lane):
 
 those tasks run **sequentially on one lane**, not in parallel. Do **not** rely on `fileScopeMustNotChange` to separate them; use distinct `fileScopeMustChange` paths or accept cumulative diff semantics until per-task verify ships. The overlap warning means **concurrency is already prevented** — `fileScopeMustNotChange` targets **different lanes** editing the same product path in the same wave.
 
+**Advisory repos (`lanes.fileScopeMode: "advisory"`, [#399](https://github.com/beettlle/pi-spine/issues/399)):** File Scope there is a coarse starting map, so `fileScopeMustNotChange` becomes the primary **enforced boundary for code tasks** — deny-lists (plus Contract gates) carry the enforcement File Scope no longer provides. Keep deny-lists as precise product paths; every other semantic above (cumulative diff, planner overlap warning, never ban `spine-tasks/**`) still applies.
+
 ### Never ban `spine-tasks/**`
 
 Workers **must** update `STATUS.md`, create `.DONE`, and may write `.reviews/`. These orchestration artifacts are not product-code scope violations.
