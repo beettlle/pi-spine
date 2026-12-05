@@ -1,0 +1,16 @@
+spine-tasks/SP-907-advisory-file-scope-parse/STATUS.md
+  h_2a17159c706ba1 3,23,25-26,31,33-34
+tests/tasks/file-scope-advisory-parse.test.mjs
+  h_2a17159c706ba1 1-159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e99e1cff5f1a3d9332e9a0f2edf66e1ae21d4500",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
