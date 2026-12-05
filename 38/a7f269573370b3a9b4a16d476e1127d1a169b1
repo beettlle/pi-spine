@@ -1,0 +1,16 @@
+spine-tasks/SP-912-advisory-salvage-scope/STATUS.md
+  h_2a17159c706ba1 3,31,33,38,40
+src/batch/salvage.mjs
+  h_2a17159c706ba1 15,179-227,232,234-244,249-251,348-353,384-385
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "38a7f269573370b3a9b4a16d476e1127d1a169b1",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
