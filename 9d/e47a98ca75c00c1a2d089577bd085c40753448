@@ -1,0 +1,64 @@
+spine-tasks/SP-915-diagnose-revise-done-marker/STATUS.md
+  s_feae9608557be8::t_62389bf822901a 1-84
+spine-tasks/SP-917-plan-wave-chunk-indexing/PROMPT.md
+  s_feae9608557be8::t_9b698837a84b34 1-109
+spine-tasks/SP-916-planner-ready-set-chunking/STATUS.md
+  s_feae9608557be8::t_f7d2f23b30ba24 1-91
+spine-tasks/SP-920-analyze-mega-ready-sets-guidance/STATUS.md
+  s_feae9608557be8::t_cf9e1f62460318 1-83
+spine-tasks/SP-921-wave-failure-strategies/PROMPT.md
+  s_feae9608557be8::t_745653fe75c0df 18,45
+  s_feae9608557be8::t_ff5971ef535b11 55,58-59
+  s_feae9608557be8::t_4d874af3259afc 1-17,19-44,46-54,56-57,60-108
+spine-tasks/CONTEXT.md
+  s_feae9608557be8::t_4faba2863df050 3,5
+spine-tasks/SP-919-weight-aware-ready-set-packing/STATUS.md
+  s_feae9608557be8::t_20862d7069583b 1-83
+spine-tasks/SP-921-wave-failure-strategies/STATUS.md
+  s_feae9608557be8::t_788b898ab965b3 1-81
+  s_feae9608557be8::t_4a3789e1d26082 82
+spine-tasks/SP-916-planner-ready-set-chunking/PROMPT.md
+  s_feae9608557be8::t_8149861d032b80 1-119
+spine-tasks/dependencies.json
+  s_feae9608557be8::t_25f307a33f27ad 3,2296-2312
+spine-tasks/SP-920-analyze-mega-ready-sets-guidance/PROMPT.md
+  s_feae9608557be8::t_6272e57130b0ad 1-109
+spine-tasks/SP-918-automation-ready-set-caps/STATUS.md
+  s_feae9608557be8::t_39a9fd6c02f047 1-84
+spine-tasks/SP-917-plan-wave-chunk-indexing/STATUS.md
+  s_feae9608557be8::t_1a9fdfe5d41407 1-83
+spine-tasks/SP-919-weight-aware-ready-set-packing/PROMPT.md
+  s_feae9608557be8::t_46ee3fa619265b 1-111
+spine-tasks/_authoring/release-v2.38.0/manifest.md
+  s_feae9608557be8::t_6c8dfc9c4d6089 81
+  s_4e1d3644fa76da::t_495e5754663730 1-80,82-87,92-93,95-136
+  s_feae9608557be8::t_9b0930da84c559 88-91,94
+spine-tasks/SP-918-automation-ready-set-caps/PROMPT.md
+  s_feae9608557be8::t_98b728af5a0cdf 1-114
+spine-tasks/SP-915-diagnose-revise-done-marker/PROMPT.md
+  s_feae9608557be8::t_a011f6773e72fa 1-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9de47a98ca75c00c1a2d089577bd085c40753448",
+  "prompts": {},
+  "sessions": {
+    "s_4e1d3644fa76da": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-4d509f20-5cfb-4d02-b8c4-4e5d1119b14d",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_feae9608557be8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-25ea4b6e-5599-4730-8a1c-8942279fefc5",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
