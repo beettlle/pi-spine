@@ -1,0 +1,18 @@
+spine-tasks/SP-910-audit-dep-fix/.DONE
+  h_2a17159c706ba1 1-10
+spine-tasks/SP-910-audit-dep-fix/.reviews/0-20261204T235800.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-910-audit-dep-fix/.reviews/final-20261204T235915.md
+  h_2a17159c706ba1 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9329b5543d2edc1f7fb11bbd0712bdae820890b1",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
