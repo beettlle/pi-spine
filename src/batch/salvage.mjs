@@ -180,9 +180,10 @@ export function attemptScopedSalvageCommit({
  *
  * `resolveScopedDirtyPaths` cannot express "everything except the task folder"
  * (an empty scope-prefix list matches nothing), so advisory mode with an empty
- * File Scope scans porcelain here instead. Parsing mirrors heartbeat.mjs so both
- * paths observe identical dirty entries; engine-owned worker-usage sidecars are
- * excluded the same way (#380), and task-folder paths are dropped so the
+ * File Scope scans porcelain here instead (with `-uall` so untracked files are
+ * never collapsed into parent directories). Parsing mirrors heartbeat.mjs so
+ * both paths observe identical dirty entries; engine-owned worker-usage sidecars
+ * are excluded the same way (#380), and task-folder paths are dropped so the
  * recommendation reflects product WIP only.
  *
  * @param {string} worktreePath
@@ -190,7 +191,10 @@ export function attemptScopedSalvageCommit({
  * @returns {string[]} Sorted dirty paths, excluding task folder and usage sidecars.
  */
 function readWorktreeDirtyPaths(worktreePath, taskFolder) {
-	const porcelain = git(worktreePath, ["status", "--porcelain"]);
+	// -uall lists every untracked file individually; plain --porcelain collapses
+	// fully-untracked directories to their topmost parent, which would defeat the
+	// task-folder exclusion below (e.g. `?? spine-tasks/`).
+	const porcelain = git(worktreePath, ["status", "--porcelain", "-uall"]);
 	if (!porcelain) return [];
 
 	const excludedPrefixes = [];
