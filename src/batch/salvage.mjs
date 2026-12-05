@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { resolveFileScopeMode } from "../config/file-scope-mode.mjs";
 import { writeJsonAtomic } from "../fs/atomic-write.mjs";
 import { resolveScopedDirtyPaths } from "./heartbeat.mjs";
 import { appendJournalEvent } from "./journal.mjs";
@@ -23,6 +24,9 @@ export function resolveSalvageConfig(config = {}) {
 	const lanes = config.lanes ?? {};
 	return {
 		autoCommitOnStall: lanes.autoCommitOnStall === true,
+		// SP-912 / #399: advisory File Scope mode bounds salvage auto-commit.
+		// Throws fail-closed on invalid modes (SP-906 resolver contract).
+		fileScopeMode: resolveFileScopeMode(config),
 	};
 }
 
@@ -120,6 +124,12 @@ export function resolveSalvageCommitRefusal({ batchPhase, worktreePath }) {
  * @param {string} params.taskId
  * @param {string[]} params.dirtyPaths
  * @param {string} [params.batchPhase]
+ * @param {import("../config/file-scope-mode.mjs").FileScopeMode} [params.fileScopeMode] Defaults to `"strict"`.
+ * @param {string[]} [params.fileScopePaths] Raw File Scope entries; used only to detect an
+ *   unbounded advisory scope. Strict mode ignores this entirely.
+ * @returns {object} Commit attempt result; `refused: true` with `reason: "advisory_scope_unbounded"`
+ *   when advisory mode has an empty File Scope (nothing may be staged), or with the historical
+ *   refusal reasons otherwise.
  */
 export function attemptScopedSalvageCommit({
 	worktreePath,
@@ -127,7 +137,19 @@ export function attemptScopedSalvageCommit({
 	taskId,
 	dirtyPaths,
 	batchPhase,
+	fileScopeMode = "strict",
+	fileScopePaths,
 }) {
+	if (
+		fileScopeMode === "advisory" &&
+		(!Array.isArray(fileScopePaths) || fileScopePaths.length === 0)
+	) {
+		// SP-912 / #399: an unbounded advisory scope must never auto-commit lane WIP.
+		// Checked before staging (and before the dirty-path check) so the refusal always
+		// names the boundary problem; strict mode never reaches this branch.
+		return { committed: false, refused: true, reason: "advisory_scope_unbounded" };
+	}
+
 	if (!Array.isArray(dirtyPaths) || dirtyPaths.length === 0) {
 		return { committed: false, refused: true, reason: "no_scoped_dirty_paths" };
 	}

@@ -1,6 +1,6 @@
 # SP-912: Advisory salvage — bounded WIP auto-commit — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-04
 **Review Level:** 2
@@ -20,10 +20,10 @@
 ---
 
 ### Step 1: Bounded advisory auto-commit
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `resolveSalvageConfig` carries `fileScopeMode`
-- [ ] Advisory + empty scope → `advisory_scope_unbounded`, no staging
+- [x] `resolveSalvageConfig` carries `fileScopeMode`
+- [x] Advisory + empty scope → `advisory_scope_unbounded`, no staging
 
 ---
 
