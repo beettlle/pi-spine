@@ -51,10 +51,11 @@ const OUT_OF_SCOPE_MERGE_ALLOW_LIST_DEFAULT = Object.freeze([
 	"**/package-lock.json",
 ]);
 
-/** @type {Readonly<{ cleanupWorktreesOnComplete: boolean; outOfScopeMergeAllowList: readonly string[] }>} */
+/** @type {Readonly<{ cleanupWorktreesOnComplete: boolean; outOfScopeMergeAllowList: readonly string[]; fileScopeMode: "strict" | "advisory" }>} */
 export const LANES_DEFAULTS = Object.freeze({
 	cleanupWorktreesOnComplete: true,
 	outOfScopeMergeAllowList: OUT_OF_SCOPE_MERGE_ALLOW_LIST_DEFAULT,
+	fileScopeMode: "strict",
 });
 
 /** @type {Readonly<{ isolatedWorktree: boolean; allowHumanOnBaseBranch: "warn" | "block" | "allow" }>} */

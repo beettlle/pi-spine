@@ -3,6 +3,8 @@
  * Orchestrator poll interval schema and resolvers (SP-452, GitHub #98).
  */
 
+import { FILE_SCOPE_MODES } from "./file-scope-mode.mjs";
+
 /** Default attached milestone reporter poll interval. */
 export const DEFAULT_ATTACHED_MILESTONE_POLL_MS = 2_000;
 
@@ -63,6 +65,32 @@ export function resolveLaneCommitKeepPaths({ config = {} } = {}) {
 		paths.push(trimmed);
 	}
 	return paths;
+}
+
+// --- Lanes File Scope mode (SP-906 / #399) ---
+
+/**
+ * Validate `lanes.fileScopeMode` (SP-906 / #399). Absent values are valid —
+ * `resolveFileScopeMode` defaults them to "strict" — and anything set must
+ * match a `FILE_SCOPE_MODES` entry exactly. Unknown values fail closed with a
+ * path-specific error instead of silently falling back to a default.
+ *
+ * @param {Record<string, any>} config
+ * @returns {null | { code: string; message: string; suggestedCommand: string }}
+ */
+export function validateLanesFileScopeModeConfig(config) {
+	const raw = config?.lanes?.fileScopeMode;
+	if (raw == null) {
+		return null;
+	}
+	if (typeof raw === "string" && FILE_SCOPE_MODES.includes(raw)) {
+		return null;
+	}
+	return {
+		code: "CONFIG_LANES_INVALID",
+		message: `lanes.fileScopeMode must be one of ${FILE_SCOPE_MODES.map((m) => JSON.stringify(m)).join(" | ")} when set (got ${JSON.stringify(raw)})`,
+		suggestedCommand: 'spine settings set lanes.fileScopeMode "strict"',
+	};
 }
 
 /**
