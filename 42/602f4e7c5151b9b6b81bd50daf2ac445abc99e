@@ -1,0 +1,18 @@
+spine-tasks/SP-908-advisory-overlap-severity/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-908-advisory-overlap-severity/.reviews/0-20261205T002504.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-908-advisory-overlap-severity/.reviews/final-20261205T002528.md
+  h_2a17159c706ba1 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "42602f4e7c5151b9b6b81bd50daf2ac445abc99e",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
