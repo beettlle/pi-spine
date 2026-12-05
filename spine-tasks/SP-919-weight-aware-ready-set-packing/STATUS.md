@@ -1,0 +1,83 @@
+# SP-919: Weight-aware ready-set packing — Status
+
+**Current Step:** Not Started
+**Status:** 🔵 Ready for Execution
+**Last Updated:** 2026-12-05
+**Review Level:** 1
+**Review Counter:** 0
+**Iteration:** 0
+**Size:** M
+
+---
+
+### Step 0: Preflight
+**Status:** ⬜ Not Started
+
+- [ ] Required files and paths exist
+- [ ] Dependencies satisfied
+
+---
+
+### Step 1: Weight model + config
+**Status:** ⬜ Not Started
+
+- [ ] Weights + waves.maxWeight
+- [ ] Count-only path when disabled
+
+---
+
+### Step 2: Deterministic packing
+**Status:** ⬜ Not Started
+
+- [ ] Dual-cap packing
+- [ ] Four L tasks not co-chunked
+
+---
+
+### Step 3: Testing & Verification
+**Status:** ⬜ Not Started
+
+- [ ] Contract `testCommand` passing
+- [ ] All failures fixed
+
+---
+
+### Step 4: Documentation & Delivery
+**Status:** ⬜ Not Started
+
+- [ ] Discoveries logged
+- [ ] `.DONE` created
+
+---
+
+## Reviews
+
+| # | Type | Step | Verdict | File |
+|---|------|------|---------|------|
+
+---
+
+## Discoveries
+
+| Discovery | Disposition | Location |
+|-----------|-------------|----------|
+
+---
+
+## Execution Log
+
+| Timestamp | Action | Outcome |
+|-----------|--------|---------|
+| 2026-12-05 | Task staged | PROMPT.md and STATUS.md created |
+
+---
+
+## Blockers
+
+*None*
+
+---
+
+## Notes
+
+Release v2.38.0 — Partial #402 / Closes #406.

@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-05 (v2.37.0 **published** — npm `pi-spine@2.37.0` / tag `v2.37.0`; Release [47472588797](https://github.com/beettlle/pi-spine/actions/runs/47472588797); smoke OK; #399 advisory File Scope; Next → SP-915)
+**Last Updated:** 2026-12-05 (v2.38.0 **authoring staged** — SP-915–SP-921 for #401 + #402/#403–#407 + #124; Next → SP-922)
 **Status:** Active
-**Next Task ID:** SP-915
+**Next Task ID:** SP-922
 
 ---
 
