@@ -130,6 +130,25 @@ alwaysApply: false
 
 ---
 
+### 1.7 Structural Enforcement First (CRIT)
+
+**CRITICAL:** Fix recurring mistakes in structural priority order before adding prose rules.
+
+1. **Architecture & data shape** — make invalid states unrepresentable instead of policing callers.
+2. **Types, linters, formatters & CI** — prefer static checks whose diagnostic message names the exact fix.
+3. **Behavioral tests** — assert observable contracts (fail when behavior breaks, survive internal refactors).
+4. **Prose rules & docs last** — reserve rules for irreducible judgment calls, operational safety, and cross-file contracts tools cannot verify.
+
+❌ Bad: Adding paragraphs in `.mdc` or `AGENTS.md` to prevent a semicolon, import-order, or nullable-field bug that a linter or type fixes automatically
+✅ Good: Enforce with types/linter/test first; keep prose only as a brief fallback where tooling is absent or for judgment calls
+⚠️ Why: Structural checks fire deterministically with zero context-window cost; prose-only enforcement burns tokens and drifts
+🔧 Fix: Encode enforceable invariants in schema, types, linter, or tests first; tag formatting prose as linter-preferred fallback
+📍 See: `CONTRIBUTING.md` (Core Principles), `general-llm-anti-patterns-07-09.mdc` § 9.5
+
+**Detect:** Rules restating compiler/linter rules, recurring agent bugs patched only in prose, no mechanical check for deterministic constraints
+
+---
+
 ## Unix Philosophy
 
 | Principle | Detect |

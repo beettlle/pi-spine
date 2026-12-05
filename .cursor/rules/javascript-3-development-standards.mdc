@@ -54,9 +54,9 @@ JavaScript's evolution (ES6+) has transformed it into a powerful, expressive lan
 
 ---
 
-### 1.2 Variable Declarations (CRIT)
+### 1.2 Variable Declarations (CRIT) — *Linter-Preferred (`no-var`, `prefer-const`)*
 
-**CRITICAL:** Use `const` by default, `let` when reassignment is needed, never `var`.
+**CRITICAL:** Use `const` by default, `let` when reassignment is needed, never `var`. Configure ESLint (`no-var`, `prefer-const`) to enforce this mechanically; treat this rule as prose fallback when tooling is absent.
 
 ❌ Bad: `var userName = 'John';`, using `let` when `const` would work, variables declared but not initialized, reassigning `const` variables, `var` in loops (leaks to outer scope)
 ✅ Good: `const userName = 'John';`, `let userCount = 0; userCount = getUserCount();` (only when reassignment needed), `for (let i = 0; i < items.length; i++)` (proper scoping), `for (const item of items)` (prefer for...of), `const users = []; users.push({ name: 'John' });` (const for objects/arrays even if contents change)
@@ -80,9 +80,9 @@ JavaScript's evolution (ES6+) has transformed it into a powerful, expressive lan
 
 ---
 
-### 1.4 Semicolons (CRIT)
+### 1.4 Semicolons (CRIT) — *Linter-Preferred (ESLint `semi` / Prettier)*
 
-**CRITICAL:** Always use semicolons to terminate statements. Prevents Automatic Semicolon Insertion (ASI) errors.
+**CRITICAL:** Always use semicolons to terminate statements. Prevents Automatic Semicolon Insertion (ASI) errors. Enforce via Prettier/ESLint; treat prose guidance as fallback when no formatter is configured.
 
 ❌ Bad: `const x = 1` (missing semicolon), `return x + y` (ASI can cause bugs), ASI-dependent code, inconsistent semicolon usage
 ✅ Good: `const x = 1;`, `return x + y;`, explicit semicolons after all statements, configure ESLint to enforce semicolons, use Prettier for automatic formatting

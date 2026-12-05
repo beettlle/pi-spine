@@ -1,6 +1,6 @@
 ---
-alwaysApply: true
-description: "Universal LLM anti-patterns pack part 2: Categories 4–6 (API/framework, security, testing)"
+alwaysApply: false
+description: "Apply when adding dependencies/packages, validating system boundaries, handling secrets/errors/resources/global state, or writing unit, mock, and error-path tests (Universal Pack Part 2: Categories 4–6 — API verification, slopsquatting, OWASP boundary checks, negative-space testing)"
 ---
 
 **Pack:** `general-llm-anti-patterns.mdc` (0–3) · `general-llm-anti-patterns-04-06.mdc` (4–6) · `general-llm-anti-patterns-07-09.mdc` (7–9) · `general-llm-anti-patterns-10-12.mdc` (10–12 + Summary)

@@ -1,6 +1,6 @@
 ---
-alwaysApply: true
-description: "Universal LLM anti-patterns pack part 4: Categories 10–12 (modern LLM, operations, naming) + Summary"
+alwaysApply: false
+description: "Apply when choosing reasoning depth, batching tool calls, adding logging/metrics/observability/error tracking, or naming source files and artifacts (Universal Pack Part 4: Categories 10–12 + Summary)"
 ---
 
 **Pack:** `general-llm-anti-patterns.mdc` (0–3) · `general-llm-anti-patterns-04-06.mdc` (4–6) · `general-llm-anti-patterns-07-09.mdc` (7–9) · `general-llm-anti-patterns-10-12.mdc` (10–12 + Summary)

@@ -66,12 +66,13 @@ The repository includes comprehensive brutal audit workflows:
 ## Workflow Steps
 
 1. **Identify the project type** (Swift/iOS, Python, Java, Go, JavaScript/TypeScript, or Rust)
-2. **Invoke the appropriate audit** by mentioning:
+2. **Load universal anti-patterns before auditing:** For full audits, explicitly `Read` all four parts of the `general-llm-anti-patterns` pack (`general-llm-anti-patterns.mdc`, `general-llm-anti-patterns-04-06.mdc`, `general-llm-anti-patterns-07-09.mdc`, `general-llm-anti-patterns-10-12.mdc`) alongside the language standards and brutal-audit rules
+3. **Invoke the appropriate audit** by mentioning:
    - "run the audit"
    - "check for anti-patterns"
    - "verify phase completion"
    - "run the Swift audit", "run the Python audit", "run the Java audit", "run the Go audit", "run the Rust audit", or "run the JavaScript audit"
-3. **Review the audit results** — output depends on scope:
+4. **Review the audit results** — output depends on scope:
 
    **Full phase-completion audit** (default when the user says "run the audit" or "verify phase completion" without naming a section):
    - Per-violation report: severity (CRITICAL/HIGH/MEDIUM/LOW), file, lines, recommended fix, effort estimate
@@ -84,17 +85,17 @@ The repository includes comprehensive brutal audit workflows:
 
    All `*-brutal-audit.mdc` files share Section G structure; see the invoked audit file for the exact template.
 
-4. **Address blockers** — before proceeding to the next phase (applies to **full** audits, not sectional spot-checks):
+5. **Address blockers** — before proceeding to the next phase (applies to **full** audits, not sectional spot-checks):
    - Fix all CRITICAL and HIGH severity issues
    - Document any acceptable technical debt
    - Ensure the full audit concludes with "Ready for Phase [X+1]? YES"
 
 ## Integration with Development Standards
 
-These audits complement the always-on rules:
+These audits complement the always-on quick reference and on-demand standards:
 
-- **Always-on rules** (`general-llm-anti-patterns` pack, language-specific standards packs) prevent issues during development
-- **Brutal audits** provide deep, milestone-based validation after phase completion
+- **Always-on quick reference + on-demand packs** (`critical-rules-quick-reference.mdc`, `general-llm-anti-patterns*.mdc`, language-specific standards packs) prevent issues during development
+- **Brutal audits** explicitly read the full universal pack and provide deep, milestone-based validation after phase completion
 
 Both work together to ensure code quality throughout the development lifecycle.
 

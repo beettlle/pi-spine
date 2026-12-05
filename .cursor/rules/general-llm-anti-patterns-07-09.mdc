@@ -1,6 +1,6 @@
 ---
-alwaysApply: true
-description: "Universal LLM anti-patterns pack part 3: Categories 7–9 (context, process, agent workflow)"
+alwaysApply: false
+description: "Apply when requirements are vague or multi-valued (undecided policy, delete vs archive vs promote), loading large context, planning multi-step features, refactoring legacy files, or writing user-facing chat/commit/PR prose (Universal Pack Part 3: Categories 7–9 — Ambiguity Stop, Strangler Fig, core-before-UI, cooperative prose)"
 ---
 
 **Pack:** `general-llm-anti-patterns.mdc` (0–3) · `general-llm-anti-patterns-04-06.mdc` (4–6) · `general-llm-anti-patterns-07-09.mdc` (7–9) · `general-llm-anti-patterns-10-12.mdc` (10–12 + Summary)
@@ -73,16 +73,17 @@ Companion to `general-llm-anti-patterns.mdc`. Section numbers preserved.
 
 ---
 
-### 7.3 Ambiguity Intolerance
+### 7.3 Ambiguity Intolerance (CRIT)
 
-**CRITICAL:** Do not guess when requirements are vague. Ask clarifying questions before implementing.
+**CRITICAL:** Do not guess when requirements are vague or multi-valued. Ask which behavior to use and leave files unchanged until answered.
 
-❌ Bad: Guessing what "fix it" means, implementing without understanding actual issue, multiple possible interpretations of request
-✅ Good: Always ask clarifying questions for vague requests, identify which layer/component is affected, understand expected vs actual behavior
-⚠️ Why: Implements wrong solution, wastes time on incorrect implementation, may introduce new bugs, creates "Prompt Debt"
-🔧 Fix: Always ask clarifying questions for vague requests; identify which layer/component is affected; verify the problem before proposing solution; don't guess
+❌ Bad: Inventing a stale-entry policy (delete vs soft-archive vs promote) when the file says undecided; coding a "fix it" guess
+✅ Good: Ask which policy/behavior applies; list the options; wait for an answer before editing
+⚠️ Why: Implements the wrong product behavior, wastes rework, creates Prompt Debt
+🔧 Fix: Stop on undecided/multi-valued policy; ask one clarifying question with the options; do not edit until answered
+📍 See: `critical-rules-quick-reference.mdc` Ambiguity Stop
 
-**Detect:** Request uses vague terms like "fix it", "make it better", missing critical details, multiple possible interpretations, request could apply to multiple components
+**Detect:** Undecided policy comments, multiple mutually exclusive behaviors listed, vague "fix it"/"handle properly", implementing without choosing among stated options
 
 ---
 

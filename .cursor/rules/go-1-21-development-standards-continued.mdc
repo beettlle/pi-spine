@@ -10,9 +10,9 @@ alwaysApply: false
 
 ## Style & Formatting
 
-### 2.0 Formatting (CRIT)
+### 2.0 Formatting (CRIT) — *Linter-Preferred (`gofmt` / `go fmt`)*
 
-**CRITICAL:** Always use `gofmt` for formatting; it enforces Go's standard style.
+**CRITICAL:** Always use `gofmt` for formatting; it enforces Go's standard style. Configure format-on-save and CI checks (`gofmt -l`) instead of relying on prose (`engineering-philosophy.mdc` § 1.7).
 
 ❌ Bad: Manual formatting, inconsistent indentation, spaces instead of tabs
 ✅ Good: Run `gofmt -w .` or `go fmt ./...` before committing

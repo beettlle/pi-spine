@@ -8,7 +8,9 @@ alwaysApply: false
 
 # Python Development Standards (continued)
 
-## Category 3: PEP 8 Compliance
+## Category 3: PEP 8 Compliance — *Linter-Preferred (Ruff / Black / isort)*
+
+> **Linter-Preferred (Prose Fallback):** Enforce indentation, line length, import sorting, and whitespace via `ruff` / `black` / `isort` in editor hooks and CI (§ 6.2). Keep the rules below only as fallback for repos without automated formatting configured.
 
 ### 3.1 Indentation (CRIT)
 
@@ -228,7 +230,7 @@ alwaysApply: false
 
 ### 6.2 PEP 8 Compliance Tools (CRIT)
 
-**CRITICAL:** Use black, flake8, isort, mypy for automated PEP 8 and type checking.
+**CRITICAL:** Use black/ruff, flake8, isort, mypy for automated PEP 8 and type checking—automated tooling supersedes Category 3 formatting prose (`engineering-philosophy.mdc` § 1.7).
 
 ❌ Bad: No linting in CI, manual style enforcement, inconsistent formatting
 ✅ Good: Use black (formatter), flake8 (linter), isort (imports), mypy (types)

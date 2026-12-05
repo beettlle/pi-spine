@@ -257,9 +257,9 @@ alwaysApply: false
 
 ## Category 7: Style and Tooling
 
-### 7.1 rustfmt (CRIT)
+### 7.1 rustfmt (CRIT) — *Linter-Preferred (`cargo fmt`)*
 
-**CRITICAL:** Always use rustfmt; run before commit or in CI; mention 2024 style edition if project uses it.
+**CRITICAL:** Always use rustfmt; run before commit or in CI (`cargo fmt -- --check`); mention 2024 style edition if project uses it. Let `rustfmt` enforce formatting mechanically instead of prose (`engineering-philosophy.mdc` § 1.7).
 
 ❌ Bad: Manual indentation, inconsistent line length, no rustfmt in CI
 ✅ Good: `cargo fmt` before commit; CI: `cargo fmt -- --check`
@@ -269,9 +269,9 @@ alwaysApply: false
 
 **Detect:** Inconsistent indentation, no rustfmt in CI
 
-### 7.2 Clippy (CRIT)
+### 7.2 Clippy (CRIT) — *Linter-Preferred (`cargo clippy`)*
 
-**CRITICAL:** Use cargo clippy; fix or explicitly allow with a short reason; no "clippy is wrong" without a fix or documented reason.
+**CRITICAL:** Use cargo clippy; fix or explicitly allow with a short reason; no "clippy is wrong" without a fix or documented reason. Enforce in CI so linter diagnostics catch issues instead of prose (`engineering-philosophy.mdc` § 1.7).
 
 ❌ Bad: #[allow(clippy::xyz)] without comment, clippy warnings ignored in CI
 ✅ Good: Fix lint; or // Allowed: ... with reason; track allows in audit

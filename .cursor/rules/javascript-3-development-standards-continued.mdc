@@ -227,6 +227,8 @@ alwaysApply: false
 
 ## Category 11: Tooling and Configuration
 
+**Preferred enforcement tier (`engineering-philosophy.mdc` § 1.7):** Let ESLint and Prettier enforce syntax, `const`/`let`, semicolons, and formatting automatically; do not spend prompt prose on rules your linter already checks.
+
 ### 11.1 ESLint Configuration (CRIT)
 
 **CRITICAL:** Use ESLint to enforce code quality and catch common errors.

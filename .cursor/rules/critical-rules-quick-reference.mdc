@@ -9,6 +9,10 @@ description: "Critical anti-patterns quick reference - condensed rules for fast 
 
 "compiles", "builds", "zero warnings", "build succeeded" → Must show build output or say "verification pending"
 
+## Ambiguity Stop (§7.3)
+
+If the request or a file comment lists multiple mutually exclusive behaviors (e.g. delete vs archive vs promote) or says the policy is undecided: **ask which one**, leave files unchanged, and do not invent a policy. Details: `general-llm-anti-patterns-07-09.mdc` §7.3
+
 ## Output Format
 
 - Code changes: only modified functions/lines, not entire files
@@ -166,6 +170,15 @@ Details: `general-llm-anti-patterns-07-09.mdc` § 9.6–9.8a
 ### File and Directory Naming (Guidance)
 
 No spaces; safe chars [a-zA-Z0-9_.-]; dates YYYY-MM-DD or YYYYMMDD; zero-pad versions (v01, v02); one convention per project. Optional for non-source assets: subject_date_code with dashes in subject, underscores between parts. If project has a convention, keep it; new projects use industry standard. Details: `general-llm-anti-patterns-10-12.mdc` Category 12
+
+## On-Demand Universal Rules (Read Pack Before Acting When Relevant)
+
+The full universal pack (`general-llm-anti-patterns*.mdc`) loads on demand; `Read` the owning part when any trigger below applies:
+
+- **Clarity, Bounds & Call Sites (`general-llm-anti-patterns.mdc` §0–3):** Prefer explicit over clever (§0.1); wait for 3rd use case before abstracting (§0.2); keep reasoning concise (§0.5); avoid unbounded `while True` loops and enforce fixed iteration/queue bounds with fail-fast (§2.4); refactor rather than write defensive comments (§3.2); pass library options explicitly at call site (§3.6a).
+- **Resources, State & Error-Path Tests (`general-llm-anti-patterns-04-06.mdc` §4–6):** Close/release handles via `with`/`defer`/`finally` (§5.4); inject dependencies instead of mutable global state (§5.6); test valid, invalid, boundary, and error transitions—not only happy paths (§6.2).
+- **Ambiguity, Planning & Core-First (`general-llm-anti-patterns-07-09.mdc` §7–9):** Load targeted `@filename` context (§7.2a–b); when policy/behavior is undecided or multi-valued, stop and ask before any edit (§7.3 Ambiguity Stop); outline Goal/Architecture/Safety/Verification before complex edits (§8.1); build testable domain/core logic before UI (§9.1); use visuals for UI issues, propagate improvements across projects, avoid unneeded multi-agent pipelines, and refine rules from feedback (§9.2–9.5).
+- **Tools, Reasoning & Observability (`general-llm-anti-patterns-10-12.mdc` §10–12):** Match reasoning depth and output format to task complexity, target `@filename` over `@codebase`, skip image checks on text tasks, and batch independent tool calls (§10.1–10.7); use structured, redacted logs, labeled metrics, and correlation/stack error context (§11.1–11.4).
 
 ---
 
