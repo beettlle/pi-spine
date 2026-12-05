@@ -69,6 +69,10 @@ Deterministic commands use the [execute-task variant](#execute-task-variant) ins
 > The orchestrator uses this to avoid merge conflicts: tasks with overlapping
 > file scope run on the same lane (serial), not in parallel. List the files and
 > directories this task will create or modify. Use wildcards for directories.
+> In advisory repos (`lanes.fileScopeMode: "advisory"`) File Scope is a coarse
+> starting map — a partial or empty list is acceptable and workers may edit any
+> non-excluded file the Mission requires, while `fileScopeMustNotChange`
+> deny-lists and Contract gates still bind.
 
 - `[path/to/file.ext]`
 - `[path/to/directory/*]`

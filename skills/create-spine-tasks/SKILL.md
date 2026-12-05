@@ -490,6 +490,10 @@ When decomposing a PRD, assign non-overlapping file scopes to tasks that should 
 
 **Documentation paths in File Scope ([#144](https://github.com/beettlle/pi-spine/issues/144)):** Every path under **Must Update** in `## Documentation Requirements` **must** also appear in `## File Scope`. If a doc is advisory only, move it to **Check If Affected** — do not require workers to edit paths outside File Scope. Mismatches (e.g. SP-435, SP-451) caused out-of-scope edits and merge dirty-file failures.
 
+**Advisory File Scope (`lanes.fileScopeMode` [#399](https://github.com/beettlle/pi-spine/issues/399)):** `.spine/spine-config.json` selects `strict` (default) or `advisory`; any other value fails closed. Use **strict** (the default) for tasks with concrete, enumerable scopes — File Scope is a hard allowlist and out-of-scope edits fail closed. Use **advisory** when a repo opts in because scope cannot be fully known upfront (exploratory refactors, Mission-driven work): `## File Scope` is then a **coarse starting map** — a partial, coarse, or empty list is acceptable, and workers may edit any non-excluded file the Mission and Acceptance Criteria require. Even in advisory, `fileScopeMustNotChange` deny-lists and Contract gates still bind — for **code tasks in advisory repos treat `fileScopeMustNotChange` as the enforced boundary** (precise product paths, never `spine-tasks/**`), and workers log out-of-scope edits in STATUS **Discoveries**.
+
+**Advisory salvage rule:** an empty File Scope in advisory mode never auto-commits lane WIP on stall — salvage refuses with `advisory_scope_unbounded` (recommended action `review_unbounded_wip`) instead of staging whatever is dirty. List the intended paths even in advisory, or expect manual review of unbounded WIP. Worker usage sidecars (`worker-usage.json`) are excluded from dirty-path detection and salvage commits in both modes, so advisory tasks never auto-commit or misreport sidecar writes ([#394](https://github.com/beettlle/pi-spine/issues/394)).
+
 ---
 
 ## Docs-only contract pattern (FR-STA-12)
