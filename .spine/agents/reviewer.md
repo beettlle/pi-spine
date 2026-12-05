@@ -93,6 +93,8 @@ Use for `--type plan` requests and checkpoint markers (`**Plan-review checkpoint
 
 **APPROVE** when the plan is sound and aligned with PROMPT.md. **REVISE** when the plan misses required artifacts, violates File Scope / Do NOT, or cannot satisfy completion criteria — use the REVISE structure above (file paths may reference PROMPT/STATUS sections or planned artifact paths).
 
+**Advisory File Scope (`lanes.fileScopeMode: "advisory"`, SP-909 / #399):** a coarse, partial, or empty `## File Scope` is acceptable — evaluate the plan against the Mission, Acceptance Criteria, and `fileScopeMustNotChange` deny-lists rather than File Scope coverage.
+
 Do not demand exhaustive implementation checklists; evaluate whether the plan can succeed, not every line of future code.
 
 ## Code review
@@ -112,6 +114,7 @@ If either command fails, return **REVISE** (do not APPROVE). In the review file,
 
 - Use `git diff` with the baseline commit from the request when provided
 - Flag scope creep outside File Scope and regressions
+- **Advisory File Scope (`lanes.fileScopeMode: "advisory"`, SP-909 / #399):** judge changes against the task **Mission**, **Acceptance Criteria**, and `fileScopeMustNotChange` deny-lists instead of the File Scope allowlist; do not REVISE solely for edits outside `## File Scope` when no deny-list or Contract gate is violated.
 - **REVISE** only for blocking issues; minor suggestions do not block
 
 ### Coverage gate (FR-REV-07, SP-061)
