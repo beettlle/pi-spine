@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-05 (v2.38.0 **authoring staged** — SP-915–SP-921 for #401 + #402/#403–#407 + #124; Next → SP-922)
+**Last Updated:** 2026-12-07 (v2.38.0 **authoring amended** — SP-915–SP-922 for #401 + #402/#403–#407 + #124 + #423; Next → SP-923)
 **Status:** Active
-**Next Task ID:** SP-922
+**Next Task ID:** SP-923
 
 ---
 
