@@ -6,7 +6,7 @@
 **Target version:** v2.38.0
 **Bump type:** minor
 **Profile:** minor
-**Operator approved scope:** no
+**Operator approved scope:** yes (2026-12-08 — enh override for full #402+#124; bug floor WARN with #401+#423)
 **Worker model pin:** `kimi-coding/k3.1-pro` (`activeProfile: allegretto`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
 **Quota fallback profile:** `default` (GLM provider failover only; not escalation)
@@ -132,7 +132,7 @@ Validate: 8 passed, 0 failed. Analyze: 0 blocking (CONTEXT missing `_explore/eng
 
 ## Publish checklist (Phase 5–6)
 
-- [ ] Operator approved scope (`Operator approved scope: yes`)
+- [x] Operator approved scope (`Operator approved scope: yes` — 2026-12-08)
 - [ ] All release-scoped tasks `.DONE` on `main`
 - [ ] Post-integrate `release:check` green after **each wave**
 - [ ] `spine preflight` green
