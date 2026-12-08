@@ -1,8 +1,8 @@
 # SP-916: Planner ready-set chunking + waves.maxTasks — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-05
+**Current Step:** Step 1: Config schema + defaults
+**Status:** 🟡 In Progress
+**Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Required files and paths exist
-- [ ] Dependencies satisfied
+- [x] Required files and paths exist
+- [x] Dependencies satisfied
 
 ---
 
 ### Step 1: Config schema + defaults
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Schema + defaults for waves.maxTasks / waves.mode
 - [ ] Template split + maxTasks 4
@@ -69,6 +69,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| `buildPlan` passes raw `topoWaves` output to `planWaves`; #143 warnings are collected from raw waves. | Preserve warning source for `warn` mode. | `src/planner/index.mjs` |
+| `waves.maxTasks` / `waves.mode` are absent from schema, defaults, and template. | Add defaults while preserving legacy `warn` when omitted; template opts into `split`. | Config files |
+| GitNexus reports LOW risk for `planWaves` / `buildPlan`; defaults impact is UNKNOWN due to unresolved references. | Batch, sequence, and preflight consumers identified; text search confirmed `merge-defaults.mjs` and defaults tests consume the defaults. | STATUS.md |
 
 ---
 
