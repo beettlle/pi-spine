@@ -1,0 +1,20 @@
+spine-tasks/SP-915-diagnose-revise-done-marker/STATUS.md
+  h_2a17159c706ba1 3,23,32,34-35,72-73,85-86
+src/batch/reconcile-batch.mjs
+  h_2a17159c706ba1 63-105,291-300,499-502
+tests/batch/diagnosis-revise-done-marker.test.mjs
+  h_2a17159c706ba1 16,256-328
+tests/batch/diagnosis.test.mjs
+  h_2a17159c706ba1 251-256
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a4dbcdb7f58ffe92eff73299874a1b66015889b4",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
