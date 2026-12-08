@@ -1,6 +1,6 @@
 # SP-916: Planner ready-set chunking + waves.maxTasks — Status
 
-**Current Step:** Step 2: Partition oversized ready-sets
+**Current Step:** Step 3: Tests
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -28,15 +28,16 @@
 ---
 
 ### Step 2: Partition oversized ready-sets
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] split / warn / fail modes
-- [ ] Dep-safe partitioning + chunk metadata
+- [x] split / warn / fail modes
+- [x] Dep-safe partitioning + chunk metadata
+- [x] Existing planner and warn-only regression tests pass
 
 ---
 
 ### Step 3: Tests
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] 12-task split fixture
 - [ ] Dep order + mode coverage
@@ -85,6 +86,7 @@
 | 2026-12-05 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-09 | Step 0 | Confirmed raw topo-wave flow, absent config, and legacy warn behavior; completed impact analysis. |
 | 2026-12-09 | Step 1 | Added schema/load validation, warn-compatible defaults, split template, and config tests; targeted tests pass. |
+| 2026-12-09 | Step 2 | Added ready-set partitioning, fail-closed caps, and emitted-wave metadata; existing planner and warning tests pass. |
 
 ---
 
