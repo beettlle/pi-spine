@@ -3,7 +3,11 @@
  * Contract defaults are added in SP-142.
  */
 
-import { ORCHESTRATOR_DEFAULTS } from "./spine-config-schema.mjs";
+import {
+	DEFAULT_WAVE_MAX_TASKS,
+	DEFAULT_WAVE_MODE,
+	ORCHESTRATOR_DEFAULTS,
+} from "./spine-config-schema.mjs";
 
 /**
  * `maxCodeReviewAttempts` / `maxPlanReviewAttempts` default to `null` (= unset), which
@@ -18,6 +22,12 @@ export const REVIEW_DEFAULTS = Object.freeze({
 	maxFinalAttempts: 3,
 	maxCodeReviewAttempts: null,
 	maxPlanReviewAttempts: null,
+});
+
+/** @type {Readonly<{ maxTasks: number; mode: "warn" | "split" | "fail" }>} */
+export const WAVE_DEFAULTS = Object.freeze({
+	maxTasks: DEFAULT_WAVE_MAX_TASKS,
+	mode: DEFAULT_WAVE_MODE,
 });
 
 /** @type {Readonly<{ path: string; autoWriteOn: readonly string[] }>} */
@@ -77,8 +87,9 @@ export const INTEGRATIONS_DEFAULTS = Object.freeze({
 	issues: Object.freeze({ provider: "github", syncOnLand: false }),
 });
 
-/** @type {Readonly<{ review: typeof REVIEW_DEFAULTS; handoff: typeof HANDOFF_DEFAULTS; metrics: typeof METRICS_DEFAULTS; contract: typeof CONTRACT_DEFAULTS; lanes: typeof LANES_DEFAULTS; integrate: typeof INTEGRATE_DEFAULTS; integrations: typeof INTEGRATIONS_DEFAULTS; orchestrator: typeof ORCHESTRATOR_DEFAULTS }>} */
+/** @type {Readonly<{ waves: typeof WAVE_DEFAULTS; review: typeof REVIEW_DEFAULTS; handoff: typeof HANDOFF_DEFAULTS; metrics: typeof METRICS_DEFAULTS; contract: typeof CONTRACT_DEFAULTS; lanes: typeof LANES_DEFAULTS; integrate: typeof INTEGRATE_DEFAULTS; integrations: typeof INTEGRATIONS_DEFAULTS; orchestrator: typeof ORCHESTRATOR_DEFAULTS }>} */
 export const CONFIG_V2_SECTION_DEFAULTS = Object.freeze({
+	waves: WAVE_DEFAULTS,
 	review: REVIEW_DEFAULTS,
 	handoff: HANDOFF_DEFAULTS,
 	metrics: METRICS_DEFAULTS,

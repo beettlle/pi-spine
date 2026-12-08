@@ -10,7 +10,12 @@ import { validateWorkerBackendConfig } from "./worker-backend.mjs";
 import { validateWorkerContextConfig } from "./worker-context.mjs";
 import { validateWorkerLaunchScriptConfig } from "./worker-launch-script.mjs";
 import { validateWorktreeSetupHookConfig } from "./worktree-setup-hook.mjs";
-import { validateOrchestratorConfig, validateAgentProfilesConfig, validateIntegrationsConfig } from "./spine-config-schema.mjs";
+import {
+	validateOrchestratorConfig,
+	validateAgentProfilesConfig,
+	validateIntegrationsConfig,
+	validateWavesConfig,
+} from "./spine-config-schema.mjs";
 import { missingConfigHint } from "./missing-config-hint.mjs";
 
 export { resolveGatePostureConfig } from "./gate-posture-config.mjs";
@@ -303,6 +308,11 @@ export function validateSpineConfig(config) {
 	const setupHookError = validateWorktreeSetupHookConfig(config);
 	if (setupHookError) {
 		return setupHookError;
+	}
+
+	const wavesError = validateWavesConfig(config);
+	if (wavesError) {
+		return wavesError;
 	}
 
 	const orchestratorError = validateOrchestratorConfig(config);
