@@ -1,7 +1,7 @@
 # SP-916: Planner ready-set chunking + waves.maxTasks — Status
 
-**Current Step:** Step 5: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -55,10 +55,10 @@
 ---
 
 ### Step 5: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] `.DONE` created
+- [x] Discoveries logged
+- [x] `.DONE` created
 
 ---
 
@@ -92,6 +92,7 @@
 | 2026-12-09 | Step 2 | Added ready-set partitioning, fail-closed caps, and emitted-wave metadata; existing planner and warning tests pass. |
 | 2026-12-09 | Step 3 | Added 12-task split, cross-chunk dependency, metadata, warn, fail, and boundary fixtures; 14 targeted tests pass. |
 | 2026-12-09 | Step 4 | Contract lint/typecheck/tests pass; 354 planner/config tests and changed-source coverage pass. Full suite blocked only by nested-worker guard. |
+| 2026-12-09 | Step 5 | Checked runbook impact (deferred to SP-918), verified scope and completion criteria, and prepared delivery marker. |
 
 ---
 
