@@ -1,6 +1,6 @@
 # SP-916: Planner ready-set chunking + waves.maxTasks — Status
 
-**Current Step:** Step 3: Tests
+**Current Step:** Step 4: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -37,15 +37,16 @@
 ---
 
 ### Step 3: Tests
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] 12-task split fixture
-- [ ] Dep order + mode coverage
+- [x] 12-task split fixture
+- [x] Dep order + mode coverage
+- [x] Metadata and exact-maxTasks boundary covered; 14 targeted tests pass
 
 ---
 
 ### Step 4: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Contract `testCommand` passing
 - [ ] All failures fixed
@@ -87,6 +88,7 @@
 | 2026-12-09 | Step 0 | Confirmed raw topo-wave flow, absent config, and legacy warn behavior; completed impact analysis. |
 | 2026-12-09 | Step 1 | Added schema/load validation, warn-compatible defaults, split template, and config tests; targeted tests pass. |
 | 2026-12-09 | Step 2 | Added ready-set partitioning, fail-closed caps, and emitted-wave metadata; existing planner and warning tests pass. |
+| 2026-12-09 | Step 3 | Added 12-task split, cross-chunk dependency, metadata, warn, fail, and boundary fixtures; 14 targeted tests pass. |
 
 ---
 
