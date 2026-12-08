@@ -1,6 +1,6 @@
 # SP-915: Diagnose fail-closed mid-REVISE done markers — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-05
 **Review Level:** 1
@@ -20,7 +20,7 @@
 ---
 
 ### Step 1: Fail-closed done classification
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Require a verified `.DONE` on the lane worktree (or main, per documented policy) before `doneFileFound: true` / `terminal-success`
 - [x] Keep REVISE / re-review in-flight tasks classified as `running` (or an explicit non-terminal phase), never succeeded, until final PASS + `.DONE` policy is met
@@ -29,10 +29,10 @@
 ---
 
 ### Step 2: Surface stale_engine_pid in diagnose
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
-- [ ] Diagnose signal/headline for write refusal
-- [ ] Regression tests added
+- [x] When a batch-state write is refused with `stale_engine_pid`, emit a diagnose signal/headline naming authoritative vs on-disk PID
+- [x] Add regression tests covering mid-REVISE false success and the refusal signal
 
 ---
 
@@ -69,6 +69,8 @@
 | Advisory-scope addition: journal status promotion must also require a marker or `task.completed` followed by REVISE reintroduces false success. | Fixed with regression coverage | `src/batch/journal-rebuild-drift.mjs` |
 | Existing `readBatchEnginePid` already prefers `resilience.enginePid`; live-child regression confirms a cleared top-level PID does not hide the attached engine. | Preserved; test added | `src/batch/state-guards.mjs` |
 | Comment-only scope addition aligns the status JSON field documentation with verified-marker semantics. | Updated | `src/batch/status-json.mjs` |
+| Advisory-scope addition: reconcile now translates `batch.state_write_rejected` journal events into same-pass human/JSON diagnose evidence. | Added `signals.stateWriteRefusal` and SBAR background summary | `src/batch/reconcile-batch.mjs` |
+| The existing tail-state terminal fixture lacked the real markers required by the new policy. | Test setup now creates markers at the resolved task paths | `tests/batch/diagnosis.test.mjs` |
 
 ---
 
@@ -80,6 +82,8 @@
 | 2026-12-08 | Step 0 started | Reproducing false terminal-success and tracing diagnose PID/write-refusal paths |
 | 2026-12-08 | Step 0 complete | Reproduced `doneFileFound: true` + both disk flags false → `terminal-success`; verify `.DONE` in the actual lane worktree before merge and integration checkout after landing; refusal journaling exists in `state-io.mjs` but is absent from reconcile signals |
 | 2026-12-08 | Step 1 outcomes | New SP-915 regression file: 5 tests pass; no-marker REVISE stays running, configured lane/main markers verify done, live resilience PID stays authoritative |
+| 2026-12-08 | Step 1 complete | Commit `40f4d966`; related reconcile/classification/status-json suites exited 0 |
+| 2026-12-08 | Step 2 outcomes | Six SP-915 tests pass; same-pass refusal shows authoritative/top-level/resilience PIDs in human and JSON diagnose; related guard/drift/diagnosis suites exit 0 after terminal fixture correction |
 
 ---
 

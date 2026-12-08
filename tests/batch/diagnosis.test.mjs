@@ -248,6 +248,12 @@ test("tail-state fixture reconciles without bare is running headline", async () 
 	try {
 		const fixture = loadFixture("tail-state-land-loop-20260701T031142.json");
 		writePiBatchState(projectRoot, fixture);
+		// SP-915: terminal fixtures must include the real marker they represent.
+		for (const task of fixture.tasks) {
+			const taskFolder = path.join(projectRoot, "spine-tasks", task.taskFolder);
+			fs.mkdirSync(taskFolder, { recursive: true });
+			fs.writeFileSync(path.join(taskFolder, ".DONE"), "done\n", "utf-8");
+		}
 
 		const result = reconcileBatch({ projectRoot, verbose: true });
 		assert.ok(

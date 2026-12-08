@@ -13,6 +13,7 @@ import { classifyTaskDoneSemantics } from "../../src/batch/diagnosis-task-done.m
 import { appendJournalEvent } from "../../src/batch/journal.mjs";
 import { alignTaskClassificationWithStatus } from "../../src/batch/reconcile-classify.mjs";
 import { reconcileBatch } from "../../src/batch/reconcile.mjs";
+import { runSpineStatus } from "../../bin/spine-status.mjs";
 import {
 	createInitialBatchState,
 	loadSpineBatchState,
@@ -243,6 +244,79 @@ test("live resilience.enginePid remains authoritative when top-level enginePid i
 			JSON.stringify(result.background),
 		);
 		assert.ok(!result.background?.includes(`Engine PID ${owner.pid} is stale (process not alive)`));
+	} finally {
+		try {
+			owner.kill("SIGKILL");
+		} catch {
+			/* process already exited */
+		}
+		await destroyGitRepo(projectRoot);
+	}
+});
+
+test("stale_engine_pid write refusal is first-class in same-pass human and JSON diagnose", async () => {
+	const owner = spawn(process.execPath, ["-e", "setInterval(() => {}, 60_000)"], {
+		stdio: "ignore",
+	});
+	const projectRoot = await initGitRepo("spine-915-refusal-signal-");
+	try {
+		const batchId = "20261205T050136-ed82";
+		const state = createInitialBatchState({
+			batchId,
+			baseBranch: "main",
+			orchBranch: `orch/spine-${batchId}`,
+			wavePlan: [[TASK_ID]],
+			tasks: [
+				{
+					taskId: TASK_ID,
+					laneNumber: 1,
+					status: "failed",
+					taskFolder: TASK_FOLDER,
+					doneFileFound: false,
+					classification: "terminal-success",
+				},
+			],
+			lanes: [
+				{
+					laneNumber: 1,
+					laneId: "lane-1",
+					worktreePath: path.join(projectRoot, "actual-lane"),
+					branch: `task/spine-lane-1-${batchId}`,
+					taskIds: [TASK_ID],
+				},
+			],
+		});
+		state.phase = "running";
+		state.failedTasks = 1;
+		updateSegmentForTask(state, TASK_ID, "failed");
+		recordBatchEnginePid(state, owner.pid);
+		delete state.enginePid;
+		saveSpineBatchState(projectRoot, state, { bypassOwnerCheck: true });
+
+		// Reconcile tries to clear the stale failed-task classification. The live
+		// foreign owner refuses that write; this same diagnose pass must show it.
+		const human = runSpineStatus({ projectRoot, diagnose: true });
+		assert.equal(human.exitCode, 0);
+		assert.match(human.output, /State write refused \(stale_engine_pid\)/);
+		assert.match(human.output, new RegExp(`authoritative PID ${owner.pid}`));
+		assert.match(human.output, /on-disk enginePid absent/);
+		assert.match(human.output, new RegExp(`resilience\\.enginePid ${owner.pid}`));
+		assert.equal(
+			loadSpineBatchState(projectRoot).raw?.tasks?.[0]?.classification,
+			"terminal-success",
+			"refused reconcile write must keep the on-disk state",
+		);
+
+		const json = runSpineStatus({ projectRoot, diagnose: true, json: true });
+		const parsed = JSON.parse(json.output);
+		const refusal = parsed.signals?.stateWriteRefusal;
+		assert.ok(refusal);
+		assert.equal(refusal.reason, "stale_engine_pid");
+		assert.equal(refusal.authoritativePid, owner.pid);
+		assert.equal(refusal.onDiskPid, null);
+		assert.equal(refusal.resiliencePid, owner.pid);
+		assert.equal(refusal.incomingPhase, "running");
+		assert.equal(refusal.rejectedCount, 1);
 	} finally {
 		try {
 			owner.kill("SIGKILL");
