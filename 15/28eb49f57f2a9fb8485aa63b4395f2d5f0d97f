@@ -1,0 +1,14 @@
+spine-tasks/SP-916-planner-ready-set-chunking/STATUS.md
+  h_2a17159c706ba1 3-5,14,16-17,22,72-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1528eb49f57f2a9fb8485aa63b4395f2d5f0d97f",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
