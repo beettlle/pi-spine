@@ -15,7 +15,7 @@
   },
   "agents": {
     "worker": {
-      "model": "zai/glm-5.3-flash",
+      "model": "kimi-coding/k3.1-pro",
       "thinking": "high"
     },
     "reviewer": {
@@ -38,7 +38,7 @@
       "model": "google/gemini-3.5-flash-lite",
       "thinking": "off"
     },
-    "activeProfile": "default",
+    "activeProfile": "allegretto",
     "profiles": {
       "default": {
         "worker": {
@@ -134,9 +134,9 @@
     },
     "escalatePolicy": {
       "enabled": true,
-      "toProfile": "allegretto"
+      "toProfile": "gemini4"
     },
-    "quotaFallbackProfile": "allegretto",
+    "quotaFallbackProfile": "default",
     "reviewerProfile": "review-gemini"
   },
   "lanes": {
@@ -146,7 +146,14 @@
     "stallTimeoutMinutes": 120,
     "stallGraceAfterProgressMinutes": 30,
     "heartbeatIntervalMinutes": 10,
-    "checkpointWarningMinutes": 10
+    "checkpointWarningMinutes": 10,
+    "fileScopeMode": "advisory"
+  },
+  "integrations": {
+    "issues": {
+      "provider": "github",
+      "syncOnLand": true
+    }
   },
   "gates": {
     "requireBeforeIntegrate": true,

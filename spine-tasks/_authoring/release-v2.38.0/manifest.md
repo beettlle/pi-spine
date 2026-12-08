@@ -7,9 +7,10 @@
 **Bump type:** minor
 **Profile:** minor
 **Operator approved scope:** no
-**Worker model pin:** `zai/glm-5.3-flash` (matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
+**Worker model pin:** `kimi-coding/k3.1-pro` (`activeProfile: allegretto`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
-**Quota fallback profile:** `allegretto` (provider failover only; not escalation)
+**Quota fallback profile:** `default` (GLM provider failover only; not escalation)
+**Content escalate profile:** `gemini4` (`agents.escalatePolicy.toProfile` — off Kimi/GLM pools)
 
 ---
 
