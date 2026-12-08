@@ -1,7 +1,7 @@
 # SP-915: Diagnose fail-closed mid-REVISE done markers — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** 1
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-12-05
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,19 +11,20 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Required files and paths exist
-- [ ] Dependencies satisfied
+- [x] Reproduce the false-positive path: mid-REVISE / no `.DONE` must not classify as `terminal-success`
+- [x] Locate where diagnose prints `doneFileFound` and where `stale_engine_pid` refusals are swallowed
+- [x] Confirm which tree (lane worktree vs main) `.DONE` checks must use
 
 ---
 
 ### Step 1: Fail-closed done classification
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
-- [ ] Verified `.DONE` required for terminal-success
-- [ ] Mid-REVISE stays non-terminal
-- [ ] Live attached PID authoritative when top-level enginePid cleared
+- [ ] Require a verified `.DONE` on the lane worktree (or main, per documented policy) before `doneFileFound: true` / `terminal-success`
+- [ ] Keep REVISE / re-review in-flight tasks classified as `running` (or an explicit non-terminal phase), never succeeded, until final PASS + `.DONE` policy is met
+- [ ] Do not treat a cleared top-level `enginePid` as "engine missing" when an attached live PID is known
 
 ---
 
@@ -38,8 +39,10 @@
 ### Step 3: Testing & Verification
 **Status:** ⬜ Not Started
 
-- [ ] Contract `testCommand` passing
-- [ ] All failures fixed
+- [ ] Run lint: `npm run lint`
+- [ ] Run typecheck: `npm run typecheck`
+- [ ] Run Contract `testCommand` and confirm exit 0
+- [ ] Fix all failures
 
 ---
 
@@ -70,6 +73,8 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-05 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-08 | Step 0 started | Reproducing false terminal-success and tracing diagnose PID/write-refusal paths |
+| 2026-12-08 | Step 0 complete | Reproduced `doneFileFound: true` + both disk flags false → `terminal-success`; verify `.DONE` in the actual lane worktree before merge and integration checkout after landing; refusal journaling exists in `state-io.mjs` but is absent from reconcile signals |
 
 ---
 
