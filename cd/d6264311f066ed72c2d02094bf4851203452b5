@@ -1,0 +1,25 @@
+src/config/defaults.mjs
+  s_6e1afd1a4ebe5c::t_c3db950670e996 6-10,27-32,90,92
+src/config/spine-config-load.mjs
+  s_6e1afd1a4ebe5c::t_8f0c0262bb2807 13-18,313-317
+src/config/spine-config-schema.mjs
+  s_6e1afd1a4ebe5c::t_488412e21d87d0 17-23,77-118
+templates/spine-config.json
+  s_6e1afd1a4ebe5c::t_62e54274f2c515 49-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cdd6264311f066ed72c2d02094bf4851203452b5",
+  "prompts": {},
+  "sessions": {
+    "s_6e1afd1a4ebe5c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-224a6b49-77bf-48b3-8e26-66b7472263a0",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
