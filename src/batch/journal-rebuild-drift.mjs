@@ -395,6 +395,10 @@ export function reconcileBatchStateDrift({
 
 		if (entry.field === "status" && String(entry.rebuilt ?? "") === "succeeded") {
 			if (String(task.status ?? "") === "succeeded") continue;
+			const classified = classifiedById.get(taskId);
+			// task.completed is only a journal hint: REVISE may follow it while the
+			// worker is active again. Never persist success without a real marker.
+			if (classified?.doneOnMain !== true && classified?.doneInLane !== true) continue;
 			if (!recordTaskSucceeded(state, taskId, { doneFileFound: true, exitReason: "done" })) continue;
 			reconciledTaskIds.push(taskId);
 			changed = true;

@@ -63,9 +63,12 @@ function doneMarkerExists(folderPath) {
 /**
  * Classify per-task done semantics for reconcile / status JSON.
  *
- * - `doneFileFound`: batch-state / journal records worker completion.
+ * - `doneFileFound`: a real `.DONE` was verified on main or in the lane.
  * - `doneOnMain`: `.DONE` exists under the integration checkout tasks root.
- * - `doneInLane`: `.DONE` exists in the lane worktree copy (pre-merge).
+ * - `doneInLane`: `.DONE` exists in the configured lane worktree copy (pre-merge).
+ *
+ * Batch-state / journal completion is only a hint: it cannot make a task
+ * terminal while REVISE or another non-terminal phase has no marker on disk.
  *
  * @param {object} task
  * @param {object} ctx
@@ -81,7 +84,6 @@ export function classifyTaskDoneSemantics(task, ctx = {}) {
 			? resolveTaskFolderPath(tasksRoot, task.taskId, task.taskFolder ?? null)
 			: null;
 	const doneOnMain = doneMarkerExists(mainFolderPath);
-	const doneFileFound = Boolean(task.doneFileFound);
 
 	let doneInLane = false;
 	if (projectRoot && batchId && tasksRoot && task.taskId) {
@@ -96,9 +98,21 @@ export function classifyTaskDoneSemantics(task, ctx = {}) {
 		doneInLane = doneMarkerExists(laneFolderPath);
 	}
 
+	// Fail closed (#401): cached worker-completion bits are not filesystem
+	// evidence. The marker may be in the actual lane worktree before merge or
+	// the integration checkout after landing; either tree verifies it.
+	const doneFileFound = doneOnMain || doneInLane;
 	let classification = task.classification;
-	if (doneOnMain || doneInLane || doneFileFound) {
+	if (doneFileFound) {
 		classification = "terminal-success";
+	} else if (classification === "terminal-success" && task.status !== "skipped") {
+		const status = String(task.status ?? "").toLowerCase();
+		classification =
+			status === "running" || status === "succeeded"
+				? "running"
+				: status === "failed"
+					? "terminal-failure"
+					: "pending";
 	}
 
 	return {
