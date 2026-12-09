@@ -1,0 +1,1 @@
+SP-928 complete: worker pi JSON sessions use async streaming with bounded diagnostic tails and incremental usage capture. Contract and coverage gates passed.
