@@ -7,7 +7,7 @@
 **Bump type:** minor
 **Profile:** minor
 **Operator approved scope:** yes (2026-12-09 — approve release scope; create tasks; M→S split; run through OIDC stage; stop before 2FA)
-**Stage status:** OIDC stage **succeeded** 2026-12-09 ([48290243966](https://github.com/beettlle/pi-spine/actions/runs/48290243966)); GitHub Release [v2.39.0](https://github.com/beettlle/pi-spine/releases/tag/v2.39.0). Stage id `1325c6ea-304d-4fef-85fc-8dc324e9250c` status `validating` — **awaiting 2FA approve**. `npm view pi-spine version` still **2.38.0**.
+**Stage status:** OIDC stage **succeeded** 2026-12-09 ([48290243966](https://github.com/beettlle/pi-spine/actions/runs/48290243966)); GitHub Release [v2.39.0](https://github.com/beettlle/pi-spine/releases/tag/v2.39.0). Stage id `1325c6ea-304d-4fef-85fc-8dc324e9250c` **2FA-approved and published**; `npm view pi-spine version` = **2.39.0**; post-publish smoke OK; global `spine` prints 2.39.0.
 **Worker model pin:** `kimi-coding/k3.1-pro` (`activeProfile: allegretto`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
 **Quota fallback profile:** `default` (GLM provider failover only; not escalation)
@@ -111,13 +111,14 @@ Wave 1: SP-926 ∥ SP-927 ∥ SP-930
 
 ## Publish checklist (Phase 5–6)
 
-- [ ] All release-scoped tasks `.DONE` on `main`
-- [ ] Post-integrate `release:check` green after **each wave**
-- [ ] `spine preflight` green
-- [ ] `npm run release:check` green on final `HEAD`
-- [ ] CI workflow green on `HEAD`
-- [ ] `git status` clean
-- [ ] Operator approved publish bump type: **minor** — **STOP after OIDC stage for 2FA**
-- [ ] `npm version minor` + `git push && git push --tags`
-- [ ] `release.yml` stage succeeded
-- [ ] Awaiting maintainer 2FA approve (operator stop)
+- [x] All release-scoped tasks `.DONE` on `main`
+- [x] Post-integrate `release:check` green after **each wave**
+- [x] `spine preflight` green
+- [x] `npm run release:check` green on final `HEAD`
+- [x] CI workflow green on `HEAD`
+- [x] `git status` clean (at publish bump)
+- [x] Operator approved publish bump type: **minor**
+- [x] `npm version minor` + `git push && git push --tags`
+- [x] `release.yml` stage succeeded
+- [x] Maintainer 2FA approve staged package; `npm view pi-spine version` = 2.39.0
+- [x] Post-publish smoke OK; global `spine` → 2.39.0
