@@ -1,0 +1,18 @@
+spine-tasks/SP-922-reviewer-usage-bounded-capture/STATUS.md
+  h_2a17159c706ba1 3,30,32-33,38
+src/batch/review-spawn.mjs
+  h_2a17159c706ba1 316-317,358,369-372,380-383,418-423
+tests/batch/review-spawn-usage-truncation.test.mjs
+  h_2a17159c706ba1 1-216
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9a0a35cc29ef3e0ff82166c45614d422507982b5",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
