@@ -1,0 +1,20 @@
+bin/spine-worker-runner.mjs
+  h_2a17159c706ba1 22,39,52-72,74-79,81-177,321-323,325,329,752-756,761,773-774
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 585-586
+spine-tasks/SP-928-worker-pi-json-stream-capture/STATUS.md
+  h_2a17159c706ba1 3,22,24-27,32,60-62,72
+tests/batch/worker-pi-json-stream.test.mjs
+  h_2a17159c706ba1 1-184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3103da42e464004ef49b276a3855b016a9a039d1",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
