@@ -19,19 +19,19 @@ function readTemplate() {
 }
 
 test('wave defaults preserve legacy warn behavior and merge without overwriting explicit values', () => {
-	assert.deepEqual(WAVE_DEFAULTS, { maxTasks: 4, mode: 'warn' });
+	assert.deepEqual(WAVE_DEFAULTS, { maxTasks: 4, maxWeight: null, mode: 'warn' });
 
 	const config = { waves: { mode: 'split' } };
 	applyConfigDefaults(config);
-	assert.deepEqual(config.waves, { maxTasks: 4, mode: 'split' });
+	assert.deepEqual(config.waves, { maxTasks: 4, maxWeight: null, mode: 'split' });
 
 	const defaulted = applyConfigDefaults({});
-	assert.deepEqual(defaulted.waves, { maxTasks: 4, mode: 'warn' });
+	assert.deepEqual(defaulted.waves, { maxTasks: 4, maxWeight: null, mode: 'warn' });
 });
 
 test('default template opts into split with four tasks per ready-set chunk', () => {
 	const template = readTemplate();
-	assert.deepEqual(template.waves, { maxTasks: 4, mode: 'split' });
+	assert.deepEqual(template.waves, { maxTasks: 4, maxWeight: 6, mode: 'split' });
 	assert.equal(validateSpineConfig(template), null);
 });
 

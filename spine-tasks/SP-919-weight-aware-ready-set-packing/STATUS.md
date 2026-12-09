@@ -1,8 +1,8 @@
 # SP-919: Weight-aware ready-set packing — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-05
+**Current Step:** Complete
+**Status:** 🟢 Ready for Review
+**Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,42 +11,42 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Required files and paths exist
-- [ ] Dependencies satisfied
+- [x] Required files and paths exist
+- [x] Dependencies satisfied
 
 ---
 
 ### Step 1: Weight model + config
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Weights + waves.maxWeight
-- [ ] Count-only path when disabled
+- [x] Weights + waves.maxWeight
+- [x] Count-only path when disabled
 
 ---
 
 ### Step 2: Deterministic packing
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Dual-cap packing
-- [ ] Four L tasks not co-chunked
+- [x] Dual-cap packing
+- [x] Four L tasks not co-chunked
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Contract `testCommand` passing
-- [ ] All failures fixed
+- [x] Contract `testCommand` passing
+- [x] All failures fixed
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] `.DONE` created
+- [x] Discoveries logged
+- [x] `.DONE` created
 
 ---
 
@@ -61,6 +61,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| 2026-12-09 preflight | `buildPlan` → `partitionReadySets`; ready-sets are task-id sorted. Size is on `prompt.size`; review level is parsed by `validatePrompt`; testCommand is on `validation.contract`. `tasksById` initially drops all three signals. #406 acceptance criteria match PROMPT.md. | `src/planner/index.mjs`, `src/planner/waves.mjs` |
+| 2026-12-09 weight model | Advisory-scope `src/planner/index.mjs` now forwards size/review/testCommand signals. Legacy defaults use `maxWeight: null`; the new-config template uses budget 6. Focused tests confirm count-only behavior remains unchanged. | `src/planner/index.mjs`, `src/config/*`, `templates/spine-config.json`, `src/doctor/batch-size-guidance.mjs` |
+| 2026-12-09 packing | Deterministic next-fit honors both caps; overweight tasks become singletons. Integration testing corrected two metadata paths: review level is now exposed additively by `validatePrompt`, and testCommand comes from `packet.validation.contract`. Advisory-scope validator change is required for plan-time review weights. | `src/planner/waves.mjs`, `src/tasks/packet/validate-prompt.mjs`, `tests/planner/ready-set-weight-packing.test.mjs` |
 
 ---
 
@@ -69,6 +72,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-05 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-09 | Verification | `npm run lint` and `npm run typecheck` passed. Exact Contract testCommand exited 0 with 20 passing focused tests. Additional prompt/review/doctor/wave regression files passed (22 tests). Full suite deferred to post-integrate `release:check` as directed. |
 
 ---
 

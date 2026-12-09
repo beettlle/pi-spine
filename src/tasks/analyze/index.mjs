@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { WAVE_DEFAULTS } from '../../config/defaults.mjs';
 import { resolveTasksRootPath } from '../../config/env-overrides.mjs';
 import { resolveFileScopeMode } from '../../config/file-scope-mode.mjs';
 import { loadSpineConfig } from '../../config/spine-config-load.mjs';
@@ -214,6 +215,45 @@ export function collectWaveMCountFindings(waves, tasksById) {
 				`Wave ${waveIndex} includes ${mTaskIds.length} M-sized tasks (>4) — ` +
 				'consider smaller parallel waves',
 			taskIds: mTaskIds,
+		});
+	}
+
+	return findings;
+}
+
+/**
+ * Report topological ready-sets that exceed the configured task-count cap.
+ * These are the unchunked waves produced by `topoWaves`, so `split` describes
+ * the planner rewrite rather than an authoring-time dependency change.
+ *
+ * @param {string[][]} waves
+ * @param {{ maxTasks?: number, mode?: 'warn' | 'split' | 'fail' }} [options]
+ * @returns {AnalyzeFinding[]}
+ */
+export function collectReadySetCapacityFindings(
+	waves,
+	{ maxTasks = WAVE_DEFAULTS.maxTasks, mode = WAVE_DEFAULTS.mode } = {},
+) {
+	/** @type {AnalyzeFinding[]} */
+	const findings = [];
+
+	for (let waveIndex = 0; waveIndex < waves.length; waveIndex++) {
+		const taskIds = waves[waveIndex];
+		if (taskIds.length <= maxTasks) continue;
+
+		const implication = mode === 'split'
+			? 'waves.mode "split" would rewrite this ready-set into smaller ordered waves'
+			: mode === 'fail'
+				? 'waves.mode "fail" rejects this oversized ready-set — operator action required'
+				: 'waves.mode "warn" preserves this oversized ready-set — operator action required';
+
+		findings.push({
+			severity: 'warning',
+			code: 'ready_set_capacity',
+			message:
+				`Ready-set wave ${waveIndex} has ${taskIds.length} tasks ` +
+				`(> waves.maxTasks=${maxTasks}); ${implication}`,
+			taskIds,
 		});
 	}
 
@@ -440,6 +480,10 @@ export function analyzeTasksScope({ projectRoot = process.cwd(), scope = 'all' }
 
 	findings.push(
 		...collectWaveMCountFindings(waves, tasksById),
+		...collectReadySetCapacityFindings(waves, {
+			maxTasks: config.waves?.maxTasks ?? WAVE_DEFAULTS.maxTasks,
+			mode: config.waves?.mode ?? WAVE_DEFAULTS.mode,
+		}),
 		...collectExploreReferenceFindings(tasksRoot, contextMarkdown),
 		...collectPromptJsonDepsDriftFindings(tasksById, depsJson),
 	);

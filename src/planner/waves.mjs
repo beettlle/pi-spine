@@ -7,16 +7,74 @@ import { WAVE_MODES } from '../config/spine-config-schema.mjs';
 import { fileScopesOverlap, findWaveFileScopeOverlaps } from './file-scope.mjs';
 import { deriveMatrixRowId } from './matrix.mjs';
 
+/** Base ready-set packing weights (SP-919 / #406). Unknown sizes use the S weight. */
+export const TASK_SIZE_WEIGHTS = Object.freeze({ S: 1, M: 2, L: 3, XL: 4 });
+
+const HEAVY_VERIFY_COMMAND_RE =
+	/(?:\bcoverage:check\b|\brelease:check\b|\b(?:npm|pnpm|yarn)(?:\s+run)?\s+test\b|\bplaywright\b|\be2e\b)/i;
+
+/**
+ * Resolve a task's deterministic packing weight from plan-time packet signals.
+ * Review levels 2–3 and full-suite-style verification each add one point.
+ *
+ * @param {{ size?: string|null, reviewLevel?: number, testCommand?: string|null }} [task]
+ * @returns {number}
+ */
+export function resolveTaskWeight(task = {}) {
+	const baseWeight = TASK_SIZE_WEIGHTS[task.size] ?? TASK_SIZE_WEIGHTS.S;
+	const reviewBump = task.reviewLevel >= 2 ? 1 : 0;
+	const verifyBump = HEAVY_VERIFY_COMMAND_RE.test(task.testCommand ?? '') ? 1 : 0;
+	return baseWeight + reviewBump + verifyBump;
+}
+
+/**
+ * Next-fit pack one ready-set under both count and weight caps. Sorting makes the
+ * result independent of discovery order. An individually overweight task forms
+ * a singleton rather than being dropped or causing an unbounded retry loop.
+ *
+ * @param {string[]} taskIds
+ * @param {Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>} tasksById
+ * @param {number} maxTasks
+ * @param {number} maxWeight
+ * @returns {string[][]}
+ */
+function packWeightedReadySet(taskIds, tasksById, maxTasks, maxWeight) {
+	/** @type {string[][]} */
+	const chunks = [];
+	/** @type {string[]} */
+	let chunk = [];
+	let chunkWeight = 0;
+
+	for (const taskId of [...taskIds].sort()) {
+		const taskWeight = resolveTaskWeight(tasksById[taskId]);
+		const countFull = chunk.length >= maxTasks;
+		const weightFull = chunkWeight + taskWeight > maxWeight;
+		if (chunk.length > 0 && (countFull || weightFull)) {
+			chunks.push(chunk);
+			chunk = [];
+			chunkWeight = 0;
+		}
+		chunk.push(taskId);
+		chunkWeight += taskWeight;
+	}
+	if (chunk.length > 0) chunks.push(chunk);
+	return chunks;
+}
+
 /**
  * Partition independent tasks within each topological ready-set. Chunking never
  * moves tasks between source waves, so all dependencies remain in earlier waves.
+ * A null/omitted maxWeight retains the original count-only slicing behavior.
  *
- * @param {{ waves: string[][], maxTasks: number, mode: 'warn' | 'split' | 'fail' }} args
+ * @param {{ waves: string[][], tasksById?: Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>, maxTasks: number, maxWeight?: number|null, mode: 'warn' | 'split' | 'fail' }} args
  * @returns {{ waves: string[][], waveMetadata: Array<{ sourceWaveIndex: number, chunkIndex: number, chunkCount: number }> }}
  */
-export function partitionReadySets({ waves, maxTasks, mode }) {
+export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight = null, mode }) {
 	if (typeof maxTasks !== 'number' || !Number.isInteger(maxTasks) || maxTasks < 1) {
 		throw new Error('waves.maxTasks must be a positive integer');
+	}
+	if (maxWeight != null && (!Number.isInteger(maxWeight) || maxWeight < 1)) {
+		throw new Error('waves.maxWeight must be a positive integer or null');
 	}
 	if (!WAVE_MODES.includes(mode)) {
 		throw new Error(`waves.mode must be one of ${WAVE_MODES.join(', ')}`);
@@ -28,27 +86,48 @@ export function partitionReadySets({ waves, maxTasks, mode }) {
 
 	for (let sourceWaveIndex = 0; sourceWaveIndex < waves.length; sourceWaveIndex++) {
 		const taskIds = waves[sourceWaveIndex];
-		const oversized = taskIds.length > maxTasks;
+		const totalWeight =
+			maxWeight === null
+				? null
+				: taskIds.reduce((sum, taskId) => sum + resolveTaskWeight(tasksById[taskId]), 0);
+		const overweight = totalWeight !== null && totalWeight > maxWeight;
+		const oversized = taskIds.length > maxTasks || overweight;
 		if (oversized && mode === 'fail') {
-			violations.push({ sourceWaveIndex, taskCount: taskIds.length });
+			violations.push({ sourceWaveIndex, taskCount: taskIds.length, totalWeight });
 		}
 
-		const chunkCount = oversized && mode === 'split' ? Math.ceil(taskIds.length / maxTasks) : 1;
+		/** @type {string[][]} */
+		let chunks = [[...taskIds]];
+		if (oversized && mode === 'split') {
+			if (maxWeight === null) {
+				const chunkCount = Math.ceil(taskIds.length / maxTasks);
+				chunks = Array.from({ length: chunkCount }, (_, chunkIndex) => {
+					const offset = chunkIndex * maxTasks;
+					return taskIds.slice(offset, offset + maxTasks);
+				});
+			} else {
+				chunks = packWeightedReadySet(taskIds, tasksById, maxTasks, maxWeight);
+			}
+		}
+
+		const chunkCount = chunks.length;
 		for (let chunkIndex = 0; chunkIndex < chunkCount; chunkIndex++) {
-			const offset = chunkIndex * maxTasks;
-			partitionedWaves.push(
-				chunkCount === 1 ? [...taskIds] : taskIds.slice(offset, offset + maxTasks),
-			);
+			partitionedWaves.push(chunks[chunkIndex]);
 			waveMetadata.push({ sourceWaveIndex, chunkIndex, chunkCount });
 		}
 	}
 
-	if (violations.length > 0) {
+	if (mode === 'fail' && violations.length > 0) {
+		const capDescription =
+			maxWeight === null
+				? `Wave size cap exceeded (waves.maxTasks: ${maxTasks} tasks per wave):`
+				: `Wave size/weight cap exceeded (waves.maxTasks: ${maxTasks} tasks per wave; waves.maxWeight: ${maxWeight} weight per wave):`;
 		const lines = [
-			`Wave size cap exceeded (waves.maxTasks: ${maxTasks} tasks per wave):`,
-			...violations.map(
-				({ sourceWaveIndex, taskCount }) => `  Wave ${sourceWaveIndex}: ${taskCount} tasks`,
-			),
+			capDescription,
+			...violations.map(({ sourceWaveIndex, taskCount, totalWeight }) => {
+				const weightDetail = totalWeight === null ? '' : `; weight ${totalWeight}`;
+				return `  Wave ${sourceWaveIndex}: ${taskCount} tasks${weightDetail}`;
+			}),
 			'Use waves.mode "split" or split the task scope into smaller ready-sets.',
 		];
 		throw new Error(lines.join('\n'));

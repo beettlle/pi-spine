@@ -5,6 +5,7 @@
 
 import {
 	DEFAULT_WAVE_MAX_TASKS,
+	DEFAULT_WAVE_MAX_WEIGHT,
 	DEFAULT_WAVE_MODE,
 	ORCHESTRATOR_DEFAULTS,
 } from "./spine-config-schema.mjs";
@@ -24,9 +25,10 @@ export const REVIEW_DEFAULTS = Object.freeze({
 	maxPlanReviewAttempts: null,
 });
 
-/** @type {Readonly<{ maxTasks: number; mode: "warn" | "split" | "fail" }>} */
+/** @type {Readonly<{ maxTasks: number; maxWeight: number | null; mode: "warn" | "split" | "fail" }>} */
 export const WAVE_DEFAULTS = Object.freeze({
 	maxTasks: DEFAULT_WAVE_MAX_TASKS,
+	maxWeight: DEFAULT_WAVE_MAX_WEIGHT,
 	mode: DEFAULT_WAVE_MODE,
 });
 

@@ -19,6 +19,8 @@ export const WAVE_MODES = Object.freeze(["warn", "split", "fail"]);
 
 /** Default maximum ready-set size; omitted wave config retains legacy warn-only behavior. */
 export const DEFAULT_WAVE_MAX_TASKS = 4;
+/** Default weight budget is disabled so existing configs retain count-only splitting. */
+export const DEFAULT_WAVE_MAX_WEIGHT = null;
 export const DEFAULT_WAVE_MODE = "warn";
 
 /** Default hard cap for the sequence batch terminal wait (SP-802 / #307). */
@@ -75,9 +77,10 @@ export function resolveLaneCommitKeepPaths({ config = {} } = {}) {
 }
 
 /**
- * Validate `waves.maxTasks` and `waves.mode` (SP-916 / #403). Missing values
- * are valid and receive defaults during config loading; malformed values fail
- * closed with a field-specific repair hint.
+ * Validate `waves.maxTasks`, `waves.maxWeight`, and `waves.mode` (SP-916 / #403,
+ * SP-919 / #406). Missing values are valid and receive defaults during config
+ * loading; a null maxWeight explicitly disables weight-aware packing. Malformed
+ * values fail closed with a field-specific repair hint.
  *
  * @param {Record<string, any>} config
  * @returns {null | { code: string; message: string; suggestedCommand: string }}
@@ -104,6 +107,18 @@ export function validateWavesConfig(config) {
 			code: "CONFIG_WAVES_INVALID",
 			message: "waves.maxTasks must be a positive integer when set",
 			suggestedCommand: "spine settings set waves.maxTasks 4",
+		};
+	}
+	if (
+		waves.maxWeight != null &&
+		(typeof waves.maxWeight !== "number" ||
+			!Number.isInteger(waves.maxWeight) ||
+			waves.maxWeight < 1)
+	) {
+		return {
+			code: "CONFIG_WAVES_INVALID",
+			message: "waves.maxWeight must be a positive integer or null when set",
+			suggestedCommand: "spine settings set waves.maxWeight 6",
 		};
 	}
 	if (waves.mode != null && !WAVE_MODES.includes(waves.mode)) {

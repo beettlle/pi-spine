@@ -190,13 +190,22 @@ Run **after Step A.5 — Clarify** and **before Step B — Slice**. Authoring-on
 | **Steps** | Max **4** implementation steps per task (exclude Testing & Verification / Documentation & Delivery). More steps → split. |
 | **Step numbering** | Number steps sequentially starting at 0 with **no duplicates** (`### Step N:`). `spine tasks validate` rejects duplicate step numbers (see issue #148 / SP-435). |
 | **Two-deliverable test** | If your Steps can be grouped into two clusters with no data dependency between them, split into separate tasks even if the step count is ≤4. The #1 sizing mistake is bundling two independent deliverables in one M task. |
-| **Parallel waves** | Prefer **≤4** M-sized tasks per wave; 8-task mega-waves stall pi workers (see Phase 15 / SP-086–088). |
-| **False deps** | Edge only for **real data deps** (B needs A's output on disk). Preference-order or "nice to finish first" is **not** a dep — it forces size-1 waves and empty parallel lanes. Independent deliverables → same wave + disjoint File Scope. |
+| **Parallel waves** | Prefer **≤4** M-sized tasks per ready-set. Configure `waves.maxTasks` and `waves.mode: "split"` so the planner owns capacity mini-waves; 8-task mega-waves stall pi workers (see Phase 15 / SP-086–088). |
+| **False deps** | Edge only for **real data deps** (B needs A's output on disk). Preference-order, "nice to finish first", or capacity-only edges are **not** deps — they force size-1 waves and empty parallel lanes. Independent deliverables → same ready-set + disjoint File Scope; planner `split` handles capacity. |
 | **Scope** | One deliverable per task; disjoint **File Scope** when tasks can run in parallel. |
 | **IDs** | Use `Next Task ID` from CONTEXT.md; increment after each new task. Greenfield spine projects typically use `SP-###`; Taskplane migrants may keep `TP-###`. |
 | **Waves** | Order via `## Dependencies` and `{tasksRoot}/dependencies.json`. |
 | **Type** | Pick `execute` / matrix / `llm` per [Step 2a](#step-2a-choose-task-type) before writing steps. Deterministic work never needs an LLM worker. |
 | **Review** | Score complexity (below). Level 1 is the code default; Level 0 for execute and docs-only; Level 2 only for security, data-model, or hot shared modules. |
+
+#### Capacity splitting anti-patterns
+
+An oversized topological ready-set is a **planner capacity concern**, not evidence of missing dependency edges. `spine tasks analyze` compares ready-set size with `waves.maxTasks` and explains whether `waves.mode` will split, warn, or fail. Let the engine/planner own mini-wave splitting.
+
+| Anti-pattern | Required path |
+|--------------|---------------|
+| Inventing fake dependencies to force smaller waves | Remove capacity-only edges. Keep true peers independent and configure `waves.maxTasks` with `waves.mode: "split"`; the planner creates ordered mini-waves without changing the dependency graph. |
+| Hand-picking task ID lists as the default mini-wave automation | Use the configured planner `split` path for normal runs. Manual ID picking is a **last resort** only when the required subset cannot be expressed by readiness and capacity config; document that exception explicitly. |
 
 Split evidence (Phase 55: five composite tasks, each split into exactly two children) lives in [references/authoring-evidence.md](references/authoring-evidence.md#two-deliverable-split-phase-55).
 
@@ -230,7 +239,7 @@ External equivalent: [spec-kit `/speckit.analyze`](https://github.com/github/spe
 1. Read drafted task folders, `dependencies.json`, and any `_authoring/{slug}/clarify.md` or `checklist.md`.
 2. Write `{tasksRoot}/_authoring/{slug}/analyze.md` — structural findings, wave recommendations, blocking issues for operator (resolve before batch).
 3. Fix packet issues identified in analyze.md before Step C tracking updates.
-4. After Step C, run **`spine tasks analyze pending`** for deterministic structural checks (wave M-count, explore refs, PROMPT/JSON deps drift).
+4. After Step C, run **`spine tasks analyze pending`** for deterministic structural checks (wave M-count, ready-set size vs `waves.maxTasks` / `waves.mode`, explore refs, PROMPT/JSON deps drift).
 
 ### Step C: Update tracking
 
@@ -638,9 +647,9 @@ Before reporting launch commands:
 - [ ] S/M patch Contract uses scoped `node --test` — not `npm test` or `npm test -- path` ([#141](https://github.com/beettlle/pi-spine/issues/141), SP-522)
 - [ ] Code tasks (File Scope touches `src/**`, `bin/**`, `tests/**`, or `scripts/**`): Contract `testCommand` prefixes project lint/analyze (`npm run lint &&` for pi-spine)
 - [ ] Shared-module behavior change: `rg` old strings in `tests/`; all hit files in `testCommand` or documented for post-integrate `release:check` ([post-integrate-regression-gate.md](../spine-release-operator/references/post-integrate-regression-gate.md))
-- [ ] Plan waves ≤8 tasks when possible — `spine plan` warns when exceeded ([#143](https://github.com/beettlle/pi-spine/issues/143), SP-524)
+- [ ] Ready-set capacity is configured via `waves.maxTasks` / `waves.mode`; `spine tasks analyze` findings are resolved without fake deps or routine manual ID picking ([#402](https://github.com/beettlle/pi-spine/issues/402))
 - [ ] When parallelism is intended: `spine plan` shows `N lanes in parallel` for that wave — or document why overlapping scopes / real deps forced serial collapse ([#193](https://github.com/beettlle/pi-spine/issues/193))
-- [ ] No false deps: edges only for real data dependencies; preference-order edges that force size-1 waves are rejected ([#193](https://github.com/beettlle/pi-spine/issues/193))
+- [ ] No false deps: edges only for real data dependencies; preference-order or capacity-only edges that force size-1 waves are rejected ([#193](https://github.com/beettlle/pi-spine/issues/193))
 - [ ] `### Step N: Testing & Verification` present inside `## Steps` before `## Completion Criteria` (required even for docs-only Review Level 0)
 - [ ] Testing step is scoped: `node --test --test-reporter=dot <files>` for code; `rg -l` hits only for docs-only — no full-suite run in S/M packets
 - [ ] STATUS.md with matching steps (hydration markers where needed)
@@ -674,7 +683,7 @@ Hydration commits (STATUS.md expansions) may happen mid-step for crash recovery.
 - **Testing step required (never omit)** — every task packet needs `### Step N: Testing & Verification` inside `## Steps`, before `## Completion Criteria`. **Do not skip this for docs-only or Review Level 0 tasks** — the worker rejects packets without a Testing step. The step runs the Contract `testCommand` (scoped); for **Size L code deliverables**, also include `testing.testWithCoverage` and a **≥77% line coverage** checkbox (see prompt template). Docs-only and S/M tasks omit the coverage checkbox — post-integrate `release:check` runs the full suite and coverage once per wave.
 - **Documentation in every task** — "Must Update" / "Check If Affected" prevent doc drift.
 - **Concrete deliverables** — name files to create/modify; avoid shortcuttable vague steps.
-- **False deps defeat parallelism** — edge only when B needs A's output; independent work gets disjoint File Scope and no edge. Verify intended parallel waves with `spine plan` (`N lanes in parallel`) before handoff ([#193](https://github.com/beettlle/pi-spine/issues/193)).
+- **False deps defeat parallelism** — edge only when B needs A's output; independent work gets disjoint File Scope and no edge. Never invent dependencies for capacity: planner `waves.mode: "split"` owns mini-waves, and manual ID picking is only a last resort. Verify intended parallel waves with `spine plan` (`N lanes in parallel`) before handoff ([#193](https://github.com/beettlle/pi-spine/issues/193), [#402](https://github.com/beettlle/pi-spine/issues/402)).
 - **Local install** — skill ships with pi-spine; `pi install /path/to/pi-spine -l` loads `./skills`.
 
 ---
