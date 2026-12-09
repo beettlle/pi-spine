@@ -1,6 +1,6 @@
 # SP-924: Status
 
-**Current Step:** 2
+**Current Step:** 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 0
@@ -29,17 +29,17 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Run lint: `npm run lint`
-- [ ] Run typecheck: `npm run typecheck`
-- [ ] Run Contract `testCommand` and confirm exit 0
-- [ ] Fix all failures
+- [x] Run lint: `npm run lint`
+- [x] Run typecheck: `npm run typecheck`
+- [x] Run Contract `testCommand` and confirm exit 0
+- [x] Fix all failures (none occurred)
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] Discoveries logged in STATUS.md
 - [ ] Create `.DONE`
@@ -68,6 +68,7 @@
 | 2026-12-09 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-09 | Step 0 preflight | #392/#393 confirmed open; checklist sections located |
 | 2026-12-09 | Step 1 footprint docs | Added colocated-now/planned-sidecar policy and issue links to checklist |
+| 2026-12-09 | Step 2 verification | `npm run lint`, `npm run typecheck`, and Contract `testCommand` (`true`) all exited 0 |
 
 ---
 
