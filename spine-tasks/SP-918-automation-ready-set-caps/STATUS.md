@@ -1,6 +1,6 @@
 # SP-918: Automation sequence uses ready-set caps — Status
 
-**Current Step:** Step 3: Testing & Verification
+**Current Step:** Step 4: Documentation & Delivery
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -35,15 +35,18 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Contract `testCommand` passing
-- [ ] All failures fixed
+- [x] `npm run lint` green
+- [x] `npm run typecheck` green
+- [x] Contract `testCommand` passing
+- [x] `npm run coverage:check` green — 91.54% in-scope line coverage (77% threshold)
+- [x] All failures fixed
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Must Update docs modified
 - [ ] Discoveries logged
@@ -75,6 +78,8 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-05 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-09 | Contract verification | Lint, both typechecks, and 21 targeted tests passed with `env -u SPINE_IS_WORKER` to emulate host CLI subprocesses |
+| 2026-12-09 | Coverage verification | 3626/3626 tests passed; in-scope line coverage 91.54% (threshold 77%). Initial worker-inherited run failed 60 nested-spawn tests before environment sanitization |
 
 ---
 
