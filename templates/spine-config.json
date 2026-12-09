@@ -48,6 +48,7 @@
   },
   "waves": {
     "maxTasks": 4,
+    "maxWeight": 6,
     "mode": "split"
   },
   "dashboard": {
@@ -86,7 +87,8 @@
   "_examples": {
     "worktreeSetupHook": "scripts/spine-worktree-setup-flutter.sh",
     "_worktreeSetupHookNote": "Optional Flutter: symlink gitignored pubspec assets from SPINE_PROJECT_ROOT into lane worktrees — see docs/adoption/flutter-worktree-guide.md",
-    "_testingScriptsNote": "testing.build/test/testWithCoverage/review may use a relative scripts/*.sh path (validated sandbox, no shell metacharacters); e.g. scripts/run-gate-evidence.sh. testing.review is optional and, when set, runs through the same validated executor and is included in the gate evidence bundle."
+    "_testingScriptsNote": "testing.build/test/testWithCoverage/review may use a relative scripts/*.sh path (validated sandbox, no shell metacharacters); e.g. scripts/run-gate-evidence.sh. testing.review is optional and, when set, runs through the same validated executor and is included in the gate evidence bundle.",
+    "_wavesNote": "waves.maxWeight caps each split ready-set chunk at six weight points by default: S=1, M=2, L=3, XL=4, plus one for review level >=2 and one for full-suite-style testCommand verification. Set maxWeight to null or omit it for count-only splitting; waves.maxTasks still applies. An individually overweight task becomes a singleton chunk."
   },
   "worktreeSetupHook": "",
   "worktreeSetupIgnorePaths": [".venv"],

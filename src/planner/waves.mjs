@@ -7,6 +7,26 @@ import { WAVE_MODES } from '../config/spine-config-schema.mjs';
 import { fileScopesOverlap, findWaveFileScopeOverlaps } from './file-scope.mjs';
 import { deriveMatrixRowId } from './matrix.mjs';
 
+/** Base ready-set packing weights (SP-919 / #406). Unknown sizes use the S weight. */
+export const TASK_SIZE_WEIGHTS = Object.freeze({ S: 1, M: 2, L: 3, XL: 4 });
+
+const HEAVY_VERIFY_COMMAND_RE =
+	/(?:\bcoverage:check\b|\brelease:check\b|\b(?:npm|pnpm|yarn)(?:\s+run)?\s+test\b|\bplaywright\b|\be2e\b)/i;
+
+/**
+ * Resolve a task's deterministic packing weight from plan-time packet signals.
+ * Review levels 2–3 and full-suite-style verification each add one point.
+ *
+ * @param {{ size?: string|null, reviewLevel?: number, testCommand?: string|null }} [task]
+ * @returns {number}
+ */
+export function resolveTaskWeight(task = {}) {
+	const baseWeight = TASK_SIZE_WEIGHTS[task.size] ?? TASK_SIZE_WEIGHTS.S;
+	const reviewBump = task.reviewLevel >= 2 ? 1 : 0;
+	const verifyBump = HEAVY_VERIFY_COMMAND_RE.test(task.testCommand ?? '') ? 1 : 0;
+	return baseWeight + reviewBump + verifyBump;
+}
+
 /**
  * Partition independent tasks within each topological ready-set. Chunking never
  * moves tasks between source waves, so all dependencies remain in earlier waves.

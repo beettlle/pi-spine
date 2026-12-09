@@ -80,7 +80,8 @@ export function buildBatchSizeGuidanceWarning({ tasksRoot, taskIds }) {
 
 	return (
 		`⚠ Batch includes ${formatSizeLabel(mCount, lCount)} (${preview}${suffix}) — ` +
-		"prefer smaller batches for real pi workers; set lanes.stallTimeoutMinutes ≥120"
+		"prefer smaller batches for real pi workers; set lanes.stallTimeoutMinutes ≥120 " +
+		"and waves.maxWeight 6 to split heavy ready-sets by size/review/verify weight"
 	);
 }
 
