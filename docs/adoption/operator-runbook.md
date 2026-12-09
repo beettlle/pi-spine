@@ -1588,6 +1588,10 @@ The "Reject resets the streak" control above is only safe if reset failures cann
 
 **Recovery from `streak_unreliable`:** fix the streak-file I/O problem first (permissions, disk, filesystem locking). The offending `gate.streak_io_failed` event stays in that batch's journal — runtime journals survive archiving — so the auto-approve lock is sticky until the stale runtime journal no longer records an unrecovered reset; clearing it is deliberate operator cleanup after the root cause is fixed, not an automatic reset. Manual `spine gate approve` is never blocked by `streak_unreliable`: the lock only disables posture *auto*-approve, so the land loop keeps working with one extra explicit approval.
 
+#### Unknown required evidence (#361 — SP-930)
+
+Posture auto-approve also fails closed when the required evidence completion marker is missing or unreadable. Missing evidence returns a failed check; an I/O error or malformed check outcome is `unknown` and appends `gate.check_unknown` with the underlying error to the batch journal. Inspect that event and the evidence bundle, fix the collection or filesystem problem, then run `spine gate approve`. This guard applies only to auto-approval, so explicit human approval remains available while the unknown is being investigated.
+
 ---
 
 ## 6. Resume, dismiss, complete

@@ -1,7 +1,7 @@
 # SP-930: Status
 
-**Current Step:** 2
-**Status:** 🔄 In Progress
+**Current Step:** 3
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -28,7 +28,7 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
 - [x] Run lint: `npm run lint`
 - [x] Run typecheck: `npm run typecheck`
@@ -38,10 +38,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⏳ Pending
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -74,6 +74,8 @@
 | 2026-12-09 | Step 2 Contract verification | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --experimental-strip-types --test --test-reporter=dot tests/batch/check-result-gate.test.mjs` exited 0 |
 | 2026-12-09 | Step 2 structural fix | Regression + phase23 structural tests passed 9/9; approval module reduced below 500-line ceiling |
 | 2026-12-09 | Step 2 coverage | Sanitized worker-context `npm run coverage:check` exited 0: 3649/3649 tests; in-scope line coverage 91.66% |
+| 2026-12-09 | Step 3 worker verification | Sanitized worker-context `./scripts/worker-verify.sh` exited 0: typecheck + 3649/3649 stub tests |
+| 2026-12-09 | Step 3 documentation | Documented `gate.check_unknown` diagnosis and manual approval path in the operator runbook |
 
 ---
 
