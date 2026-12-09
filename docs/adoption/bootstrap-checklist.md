@@ -17,6 +17,13 @@ Greenfield and Taskplane migration paths intentionally use different default fol
 
 Both roots use the same packet format (`PROMPT.md`, `STATUS.md`, `dependencies.json`). Completion markers live at `<tasksRoot>/<task-id>/.DONE`. `spine doctor` and `spine plan` read the configured root — mixing folders without updating config will hide tasks.
 
+### Footprint modes: colocated today, sidecar planned
+
+- **pi-spine dogfood:** this repository stays **colocated**, with Spine control-plane paths such as `.spine/` and `spine-tasks/` in the product checkout.
+- **Consumer repositories:** the planned default is **sidecar**, tracked by [#390](https://github.com/beettlle/pi-spine/issues/390) and [#392](https://github.com/beettlle/pi-spine/issues/392). Sidecar will keep task packets, `STATUS.md`, and runtime state outside the product tree under the XDG layout `~/.local/share/spine/<projectId>/`.
+
+**Not shipped yet:** `spine init --mode sidecar` is **not available**; do not use that flag. Current consumer setup remains colocated through `spine init` and the tasks-root options above. Until sidecar init and engine support land ([#392](https://github.com/beettlle/pi-spine/issues/392), [#393](https://github.com/beettlle/pi-spine/issues/393)), follow the [colocated release hygiene](#release-hygiene-colocated-installs) below and [#389](https://github.com/beettlle/pi-spine/issues/389) to keep Spine paths out of release artifacts.
+
 **Upstream authoring (v1.3):** Before your first batch, read [upstream-execution-workflow.md](./upstream-execution-workflow.md) — how PRDs (or optional [zero-pi](https://pi.dev/packages/@gonrocca/zero-pi) explore/plan, or [spec-kit](https://github.com/github/spec-kit) constitution → spec → plan → tasks) become task packets, then `spine tasks validate` → `spine batch start`. pi-spine does not depend on zero-pi or spec-kit.
 
 ---

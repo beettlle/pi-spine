@@ -17,6 +17,7 @@ import {
 	computePendingTasks,
 	detectPostMergeLimboFromResumeSignals,
 	findResumableWave,
+	journalHasTaskTerminalSuccess,
 } from "./resume-validation.mjs";
 import { loadSpineBatchState, readBatchEnginePid, validateBatchState } from "./state.mjs";
 import {
@@ -190,7 +191,20 @@ export function validateMultiTaskResume({ projectRoot, force = false }) {
 
 	const state = loaded.raw;
 	const phase = String(state.phase ?? "");
-	const pendingTasksForResume = computePendingTasks(state);
+	const journalEvents = readJournalEvents(projectRoot, state.batchId);
+	// Journal and classification evidence outrank a stale running cache row (#425).
+	// Keep completed lanes out of handoff pendingTaskIds and the resumable worker set.
+	const pendingTasksForResume = force
+		? computePendingTasks(state).filter((task) => {
+				const status = String(task?.status ?? "").toLowerCase();
+				// Preserve legacy terminal-status / failed-retry and segment-drift eligibility.
+				if (status !== "pending" && status !== "running") return true;
+				return (
+					!isTerminalSuccessForResume(task) &&
+					!journalHasTaskTerminalSuccess(journalEvents, task.taskId)
+				);
+			})
+		: computePendingTasks(state);
 	const failedTasksCount = Number(state.failedTasks ?? 0);
 	const failedPhaseRetryLimbo =
 		phase === "failed" && failedTasksCount === 0 && pendingTasksForResume.length > 0;
@@ -347,7 +361,7 @@ export function validateMultiTaskResume({ projectRoot, force = false }) {
 
 	const pendingTasks = pendingTasksForResume;
 	const pendingWaveMerge =
-		force && (phase === "merge_blocked" || hasPendingWaveMerge(state));
+		force && (phase === "merge_blocked" || hasPendingWaveMergeForResume(state));
 	if (pendingTasks.length < 1 && !postMergeLimbo && !pendingWaveMerge) {
 		return {
 			ok: false,

@@ -56,6 +56,20 @@ export function detectPostMergeLimboFromResumeSignals({
 }
 
 /**
+ * Worker/lane terminal-success evidence for resume, even if the status cache lags.
+ *
+ * @param {object[]} events
+ * @param {string} taskId
+ */
+export function journalHasTaskTerminalSuccess(events, taskId) {
+	return (events ?? []).some(
+		(event) =>
+			(event.type === "lane.completed" || event.type === "task.completed") &&
+			event.taskId === taskId,
+	);
+}
+
+/**
  * @param {object} state
  * @param {object} task
  */
