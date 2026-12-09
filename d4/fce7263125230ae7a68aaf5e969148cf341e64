@@ -1,0 +1,18 @@
+spine-tasks/SP-926-force-resume-heal-ownership-cache/STATUS.md
+  h_2a17159c706ba1 3,22,24-26,31,72
+src/batch/resume-multi.mjs
+  h_2a17159c706ba1 10,23-24,31,44-114,139,171-179
+tests/batch/force-resume-ownership-heal.test.mjs
+  h_2a17159c706ba1 1-197
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d4fce7263125230ae7a68aaf5e969148cf341e64",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
