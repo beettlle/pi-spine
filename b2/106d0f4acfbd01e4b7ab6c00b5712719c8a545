@@ -1,0 +1,36 @@
+coverage/tmp/coverage-55022-1796780201480-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-56026-1796780208257-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-64150-1796780204201-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-65304-1796780204177-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-71193-1796780206040-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-72116-1796780206024-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-76410-1796780207329-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-77107-1796780207313-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-78632-1796780208158-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-79085-1796780208140-0.json
+  h_2a17159c706ba1 1
+spine-tasks/SP-915-diagnose-revise-done-marker/.reviews/0-20261209T013518.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-915-diagnose-revise-done-marker/.reviews/final-20261209T013548.md
+  h_2a17159c706ba1 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b2106d0f4acfbd01e4b7ab6c00b5712719c8a545",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
