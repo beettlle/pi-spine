@@ -1,6 +1,6 @@
 # SP-918: Automation sequence uses ready-set caps — Status
 
-**Current Step:** Step 2: Orchestrate + adoption docs
+**Current Step:** Step 3: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -28,14 +28,14 @@
 ---
 
 ### Step 2: Orchestrate + adoption docs
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Skill + adoption doc primary mitigation updated
+- [x] Skill + adoption doc primary mitigation updated
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Contract `testCommand` passing
 - [ ] All failures fixed
@@ -66,6 +66,7 @@
 | `buildSequencePlan` loads config before `buildPlan`; `runSequence` resolves the release profile and applies release-only fail-closed cap validation. Pending currently inherits default `waves.mode: warn`. | Wire split config at sequence plan construction; keep release validator unchanged | `src/batch/sequence-plan.mjs`, `src/batch/sequence-run.mjs` |
 | GitNexus was 20 commits behind; refreshed before impact analysis. | Completed | `npx gitnexus analyze --index-only` |
 | Contract CLI tests inherit `SPINE_IS_WORKER=1` in a lane, which intentionally blocks the pre-existing real `spine run` alias test. | Run verification with `env -u SPINE_IS_WORKER` to emulate the host CLI; no nested batch spawned | `tests/cli/sequence.test.mjs` |
+| The runbook's pending-sequence section was affected by the behavior change but was not in the initial File Scope map. | Updated one paragraph under advisory File Scope to distinguish automation chunking from release fail-closed caps | `docs/adoption/operator-runbook.md` |
 
 ---
 

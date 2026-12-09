@@ -1198,7 +1198,7 @@ Multi-wave batches: repeat monitor → land loop **between waves** if the plan h
 
 #### Planner wave sequences (`spine run sequence`)
 
-For multi-wave **planner sequences** (chained `batch start` → land loop per wave), use:
+For multi-wave **planner sequences** (chained `batch start` → land loop per wave), use the commands below. Non-release sequences apply the automation profile's planner `waves.mode: split` / `maxTasks: 4`, so oversized pending ready-sets produce one land-loop block per chunk. Release scopes keep the fail-closed four-task wave cap instead of being chunked by automation.
 
 ```bash
 # Dry-run the operator command script per wave
