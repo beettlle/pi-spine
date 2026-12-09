@@ -10,6 +10,7 @@ import { resolveGatePostureConfig } from "../config/gate-posture-config.mjs";
 import { loadSpineConfig } from "../config/spine-config-load.mjs";
 import { writeJsonAtomic } from "../fs/atomic-write.mjs";
 import { makeBlocker } from "./blocker-codes.mjs";
+import { blocksGate, fail, pass, unknown } from "./check-result.mjs";
 import { GATE_CATEGORIES, POSTURES } from "./gate-posture-defaults.mjs";
 import { evaluateGatePosture } from "./gate-posture-evaluate.mjs";
 import {
