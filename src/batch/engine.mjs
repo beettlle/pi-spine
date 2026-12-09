@@ -48,6 +48,8 @@ import {
 } from "./engine-lanes.mjs";
 import { buildEnginePausedResult, rejectNestedBatchStart } from "./batch-guards.mjs";
 import { runWaveVlDispatch } from "./engine-lanes/vl-wave-dispatch.mjs";
+import { collectWaveTaskOutcomes } from "./sequence-waves.mjs";
+import { evaluateWaveStrategy, resolveWaveStrategy } from "./wave-strategies.mjs";
 
 export {
 	assessWaveMergeEligibility,
@@ -147,6 +149,12 @@ export async function startBatch({
 
 	const taskIds = batchPolicy.taskIds;
 	const maxLaneNumber = maxLaneNumberForPlan(effectivePlan);
+	const waveStrategies = new Map(
+		effectivePlan.waves.map((/** @type {{ index: number }} */ wave) => [
+			wave.index,
+			resolveWaveStrategy(config, wave.index),
+		]),
+	);
 
 	if (dryRun) {
 		const waveHint =
@@ -264,6 +272,9 @@ export async function startBatch({
 		let batchAborted = false;
 
 		for (const wave of effectivePlan.waves) {
+			const waveStrategy = /** @type {ReturnType<typeof resolveWaveStrategy>} */ (
+				waveStrategies.get(wave.index)
+			);
 			const pauseAtWave = await adoptPauseIfRequested({ projectRoot, state, batchId });
 			if (pauseAtWave.stop) {
 				return buildEnginePausedResult(batchId);
@@ -321,32 +332,57 @@ export async function startBatch({
 			}
 
 			const mergeEligibility = assessWaveMergeEligibility(state, wave.index);
-			if (!mergeEligibility.ok) {
+			const evaluatedStrategy = evaluateWaveStrategy(
+				collectWaveTaskOutcomes(state, wave.index),
+				waveStrategy,
+			);
+			const strategyDecision = mergeEligibility.forceMerged
+				? { ...evaluatedStrategy, ok: true }
+				: evaluatedStrategy;
+
+			if (
+				(strategyDecision.strategy === "best-effort" || strategyDecision.strategy === "quorum") &&
+				strategyDecision.nonSuccessfulTaskIds.length > 0
+			) {
+				appendJournalEvent(projectRoot, batchId, "batch.wave_strategy_non_success", {
+					waveIndex: wave.index,
+					strategy: strategyDecision.strategy,
+					threshold: strategyDecision.threshold,
+					waveOk: strategyDecision.ok,
+					failedTaskIds: strategyDecision.failedTaskIds,
+					skippedTaskIds: strategyDecision.skippedTaskIds,
+					pendingTaskIds: strategyDecision.pendingTaskIds,
+					nonSuccessfulTaskIds: strategyDecision.nonSuccessfulTaskIds,
+				});
+			}
+
+			if (!strategyDecision.ok) {
+				const message = mergeEligibility.message ?? strategyDecision.message ?? "mixed_outcome";
 				state.endedAt = Date.now();
-				state.lastError = mergeEligibility.message?.slice(0, 500) ?? "mixed_outcome";
+				state.lastError = message.slice(0, 500);
 				transitionPhase(state, "failed", {
 					projectRoot,
 					batchId,
 					extra: {
 						waveIndex: wave.index,
-						failedTaskIds: mergeEligibility.failedTaskIds,
-						pendingTaskIds: mergeEligibility.pendingTaskIds,
+						failedTaskIds: strategyDecision.failedTaskIds,
+						pendingTaskIds: strategyDecision.pendingTaskIds,
 						reason: "mixed_outcome",
 					},
 				});
 				await saveEngineBatchState(projectRoot, state);
 				appendJournalEvent(projectRoot, batchId, "batch.merge_blocked", {
 					waveIndex: wave.index,
-					failedTaskIds: mergeEligibility.failedTaskIds,
-					pendingTaskIds: mergeEligibility.pendingTaskIds,
+					failedTaskIds: strategyDecision.failedTaskIds,
+					pendingTaskIds: strategyDecision.pendingTaskIds,
 				});
 				return {
 					ok: false,
 					exitCode: 1,
 					batchId,
 					error: "mixed_outcome_merge_blocked",
-					failedTaskIds: mergeEligibility.failedTaskIds,
-					output: `${mergeEligibility.message}\n`,
+					failedTaskIds: strategyDecision.failedTaskIds,
+					output: `${message}\n`,
 				};
 			}
 

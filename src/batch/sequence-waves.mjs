@@ -5,9 +5,12 @@
 
 /**
  * @param {object|null|undefined} batchState
+ * @param {number|null} [waveIndex] Restrict collection to this wave; null retains all-task behavior.
  * @returns {{ succeeded: string[], failed: string[], skipped: string[], pending: string[] }}
  */
-export function collectWaveTaskOutcomes(batchState) {
+export function collectWaveTaskOutcomes(batchState, waveIndex = null) {
+	const waveTaskIds =
+		waveIndex === null ? null : new Set(batchState?.wavePlan?.[waveIndex] ?? []);
 	const tasks = batchState?.tasks ?? [];
 	/** @type {string[]} */
 	const succeeded = [];
@@ -20,7 +23,7 @@ export function collectWaveTaskOutcomes(batchState) {
 
 	for (const task of tasks) {
 		const taskId = String(task?.taskId ?? "");
-		if (!taskId) continue;
+		if (!taskId || (waveTaskIds !== null && !waveTaskIds.has(taskId))) continue;
 		const status = String(task?.status ?? "");
 		if (status === "succeeded") succeeded.push(taskId);
 		else if (status === "failed") failed.push(taskId);

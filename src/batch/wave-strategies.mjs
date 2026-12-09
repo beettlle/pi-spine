@@ -128,6 +128,9 @@ export function resolveWaveStrategy(config, waveIndex = null) {
 	if (root.default !== undefined && (root.name !== undefined || root.strategy !== undefined)) {
 		throw new Error("waveStrategy must not combine default with name or strategy");
 	}
+	if (root.name !== undefined && root.strategy !== undefined && root.name !== root.strategy) {
+		throw new Error("waveStrategy must not specify conflicting name and strategy values");
+	}
 
 	let globalRaw;
 	if (root.default !== undefined) {

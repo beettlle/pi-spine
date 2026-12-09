@@ -1,6 +1,6 @@
 # SP-921: Parallel wave failure strategies — Status
 
-**Current Step:** Step 1: Strategy module + config
+**Current Step:** Step 2: Wire wave completion
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-08
 **Review Level:** 1
@@ -19,17 +19,17 @@
 ---
 
 ### Step 1: Strategy module + config
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] wave-strategies.mjs + schema defaults
 
 ---
 
 ### Step 2: Wire wave completion
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
-- [ ] Engine/sequence aggregation uses strategies
-- [ ] Strategy unit tests
+- [x] Engine/sequence aggregation uses strategies
+- [x] Strategy unit tests
 
 ---
 
