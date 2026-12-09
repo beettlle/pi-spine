@@ -1,0 +1,30 @@
+spine-tasks/SP-919-weight-aware-ready-set-packing/STATUS.md
+  h_2a17159c706ba1 3,22,24-25,30,65
+src/config/defaults.mjs
+  h_2a17159c706ba1 8,28,31
+src/config/spine-config-schema.mjs
+  h_2a17159c706ba1 22-23,80-83,112-123
+src/doctor/batch-size-guidance.mjs
+  h_2a17159c706ba1 83-84
+src/planner/index.mjs
+  h_2a17159c706ba1 30,43,69-71,110,114,116
+src/planner/waves.mjs
+  h_2a17159c706ba1 10-29
+templates/spine-config.json
+  h_2a17159c706ba1 51,90-91
+tests/planner/ready-set-chunking.test.mjs
+  h_2a17159c706ba1 22,26,29,34
+tests/planner/ready-set-weight-packing.test.mjs
+  h_2a17159c706ba1 1-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4f207c39f988d30dacd00592bfae953b4e77043c",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
