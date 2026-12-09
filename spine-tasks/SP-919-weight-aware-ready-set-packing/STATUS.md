@@ -1,7 +1,7 @@
 # SP-919: Weight-aware ready-set packing — Status
 
-**Current Step:** Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** 🟢 Ready for Review
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -43,10 +43,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged
-- [ ] `.DONE` created
+- [x] `.DONE` created
 
 ---
 
@@ -72,7 +72,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-05 | Task staged | PROMPT.md and STATUS.md created |
-| 2026-12-09 | Verification | `npm run lint` and `npm run typecheck` passed. Exact Contract testCommand exited 0 with 20 passing focused tests. Additional prompt/review/doctor/wave regression files passed (22 tests). |
+| 2026-12-09 | Verification | `npm run lint` and `npm run typecheck` passed. Exact Contract testCommand exited 0 with 20 passing focused tests. Additional prompt/review/doctor/wave regression files passed (22 tests). Full suite deferred to post-integrate `release:check` as directed. |
 
 ---
 
