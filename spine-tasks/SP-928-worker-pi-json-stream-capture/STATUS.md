@@ -1,7 +1,7 @@
 # SP-928: Status
 
 **Current Step:** 3
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -39,10 +39,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -71,6 +71,7 @@
 | 2026-12-09 | Step 0 preflight | Confirmed #422 whole-session `spawnSync`/`maxBuffer` kill; selected async `spawn` with bounded diagnostic tails and incremental usage parsing |
 | 2026-12-09 | Step 1 stream capture | Regression failed pre-fix with 64 MiB ENOBUFS; async bounded-tail capture now passes >64 MiB success, usage, non-zero, timeout-drain, and error-hint tests |
 | 2026-12-09 | Step 2 Contract verification | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --experimental-strip-types --test --test-reporter=dot tests/batch/worker-pi-json-stream.test.mjs` exited 0 |
+| 2026-12-09 | Coverage gate | With inherited worker/batch env removed, `npm run coverage:check` passed 3636/3636 tests; line coverage 91.65% ≥ 77% |
 
 ---
 
