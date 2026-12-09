@@ -1,6 +1,6 @@
 # SP-921: Parallel wave failure strategies — Status
 
-**Current Step:** Step 2: Wire wave completion
+**Current Step:** Step 3: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-08
 **Review Level:** 1
@@ -26,7 +26,7 @@
 ---
 
 ### Step 2: Wire wave completion
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Engine/sequence aggregation uses strategies
 - [x] Strategy unit tests
@@ -34,7 +34,7 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Contract `testCommand` passing
 - [ ] All failures fixed
