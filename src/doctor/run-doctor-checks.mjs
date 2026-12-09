@@ -38,6 +38,7 @@ import { buildSupervisorConfigDoctorCheck } from "./supervisor.mjs";
 import { buildAttachedOrphanRiskDoctorCheck } from "./attached-orphan-risk.mjs";
 import { buildQuotaRiskDoctorCheck } from "./quota-risk.mjs";
 import { buildEvidenceConfigWarnDoctorChecks } from "./evidence-config-warn.mjs";
+import { buildColocatedReleaseHygieneDoctorCheck } from "./colocated-release-hygiene.mjs";
 import { metricsFilePath, readMetricsLines } from "../batch/metrics.mjs";
 import {
 	buildCheckoutVersionSkewDoctorCheck,
@@ -640,6 +641,14 @@ export function runDoctorChecks(projectRoot = process.cwd()) {
 		// Advisory only (#289): tracked files that also match .gitignore mutate in
 		// lane worktrees and fail DirtyWorktree after PASS; warn with remediation.
 		checks.push(buildTrackedGitignoredDoctorCheck({ projectRoot }));
+
+		// Advisory only (#389): committed colocated control-plane directories need
+		// root-anchored export-ignore rules to stay out of source archives.
+		const releaseHygieneCheck = buildColocatedReleaseHygieneDoctorCheck({
+			projectRoot,
+			config: configResult.config ?? {},
+		});
+		if (releaseHygieneCheck) checks.push(releaseHygieneCheck);
 	}
 
 	const rulesRootPath = path.join(projectRoot, CURSOR_RULES_ROOT_REL);

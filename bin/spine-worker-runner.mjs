@@ -19,7 +19,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
 	assertReviewToolAvailable,
 	readReviewLevel,
@@ -36,6 +36,7 @@ import {
 	writeWorkerDoneMarker,
 } from "../src/batch/worker-output.mjs";
 import {
+	createPiJsonUsageAccumulator,
 	extractTextFromPiJsonStream,
 	sumUsageFromPiJsonStream,
 } from "../src/batch/pi-json-usage.mjs";
@@ -48,13 +49,132 @@ import {
 } from "../src/doctor/pi-extension-conflict.mjs";
 import { PROMPT_THINKING_LEVELS, parseContract, parsePrompt } from "../src/tasks/packet/parse-prompt.mjs";
 
+/** Grace period after a timeout SIGTERM before a hung pi worker receives SIGKILL. */
+const WORKER_PI_KILL_GRACE_MS = 5_000;
+
 /**
- * `pi --mode json` streams the full system prompt (rules + extension tool schemas)
- * as one NDJSON event. Node's spawnSync default maxBuffer is 1 MiB; exceeding it
- * kills the child with ENOBUFS → SIGTERM (exit 143) and truncates stdout mid-event.
- * Keep this well above observed worker system-prompt sizes (multi-MiB with extensions).
+ * Append one child-output chunk while retaining only the trailing diagnostic
+ * budget. NDJSON usage is parsed independently, so dropping older output here
+ * never drops provider usage. Memory is bounded by the capture budget plus the
+ * current chunk (and, in the usage parser, one incomplete NDJSON record).
+ *
+ * @param {string} current
+ * @param {string|Buffer} chunk
+ * @param {number} maxBytes
+ * @returns {string}
  */
-export const WORKER_PI_JSON_MAX_BUFFER = 64 * 1024 * 1024;
+function appendWorkerPiCapture(current, chunk, maxBytes) {
+	const next = current + String(chunk);
+	const encoded = Buffer.from(next, "utf-8");
+	if (encoded.byteLength <= maxBytes) return next;
+	return encoded.subarray(encoded.byteLength - maxBytes).toString("utf-8");
+}
+
+/**
+ * Actionable diagnostics for asynchronous worker spawn/stream failures.
+ * Streaming removes the former whole-session ENOBUFS cap, but an OS-reported
+ * pipe or filesystem failure still gets an explicit recovery path.
+ *
+ * @param {NodeJS.ErrnoException} error
+ * @returns {string}
+ */
+export function formatWorkerPiRuntimeError(error) {
+	if (error?.code === "ENOBUFS") {
+		return (
+			"pi worker output streaming failed with ENOBUFS; no whole-session maxBuffer is configured. " +
+			"Retry the task with noisy pi extensions disabled; if it persists, report the worker output log."
+		);
+	}
+	if (error?.code === "ENOSPC" || error?.code === "EDQUOT") {
+		return (
+			`pi worker failed with ${error.code} (filesystem full or over quota). ` +
+			"Free disk space or raise the worktree filesystem quota, then retry the task."
+		);
+	}
+	return `pi worker failed: ${error?.message ?? String(error)}`;
+}
+
+/**
+ * Run one `pi --mode json` worker without buffering the whole session. stdout
+ * and stderr retain bounded trailing diagnostics; usage is accumulated from
+ * complete NDJSON records as chunks arrive. The close event fires after stdio
+ * drains, so a trailing usage record is persisted even after timeout SIGTERM.
+ *
+ * @param {object} options
+ * @param {string[]} options.piArgs
+ * @param {string} [options.worktreePath]
+ * @param {number} options.timeoutMs
+ * @param {number} options.maxBytes
+ * @returns {Promise<{stdout: string, stderr: string, status: number|null, signal: NodeJS.Signals|null, error?: NodeJS.ErrnoException, usage: {tokensIn?: number, tokensOut?: number, estimatedUsd?: number}}>}
+ */
+export function spawnWorkerPiJson({ piArgs, worktreePath, timeoutMs, maxBytes }) {
+	return new Promise((resolve) => {
+		const child = spawn("pi", piArgs, {
+			cwd: worktreePath || process.cwd(),
+			stdio: ["ignore", "pipe", "pipe"],
+		});
+		const usageAccumulator = createPiJsonUsageAccumulator();
+		let stdout = "";
+		let stderr = "";
+		let timedOut = false;
+		let settled = false;
+		/** @type {NodeJS.ErrnoException|undefined} */
+		let streamError;
+		/** @type {NodeJS.Timeout|undefined} */
+		let killTimer;
+
+		const timer = setTimeout(() => {
+			timedOut = true;
+			child.kill("SIGTERM");
+			killTimer = setTimeout(() => {
+				if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+			}, WORKER_PI_KILL_GRACE_MS);
+		}, timeoutMs);
+
+		/** @param {{status?: number|null, signal?: NodeJS.Signals|null, error?: NodeJS.ErrnoException}} [terminal] */
+		const finish = (terminal = {}) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			clearTimeout(killTimer);
+			resolve({
+				stdout,
+				stderr,
+				status: terminal.status ?? null,
+				signal: terminal.signal ?? null,
+				...(terminal.error ? { error: terminal.error } : {}),
+				usage: usageAccumulator.finish(),
+			});
+		};
+
+		child.stdout?.on("data", (chunk) => {
+			stdout = appendWorkerPiCapture(stdout, chunk, maxBytes);
+			usageAccumulator.push(chunk);
+		});
+		child.stderr?.on("data", (chunk) => {
+			stderr = appendWorkerPiCapture(stderr, chunk, maxBytes);
+		});
+		const handleStreamError = /** @param {NodeJS.ErrnoException} error */ (error) => {
+			streamError ??= error;
+			child.kill("SIGTERM");
+		};
+		child.stdout?.on("error", handleStreamError);
+		child.stderr?.on("error", handleStreamError);
+
+		child.on("error", (error) => finish({ error }));
+		child.on("close", (status, signal) => {
+			if (timedOut) {
+				const error = /** @type {NodeJS.ErrnoException} */ (
+					new Error(`pi worker timed out after ${timeoutMs}ms`)
+				);
+				error.code = "ETIMEDOUT";
+				finish({ status, signal, error });
+				return;
+			}
+			finish({ status, signal, ...(streamError ? { error: streamError } : {}) });
+		});
+	});
+}
 
 /**
  * Actionable hint when pi worker spawn fails on duplicate extension tool registration.
@@ -198,14 +318,15 @@ export function hasWorkerUsage(usage) {
 }
 
 /**
- * Sum provider-reported usage from a pi spawn result's JSON-mode stdout.
- * Delegates to the SP-878 parser: only events pi actually reported are
- * counted; non-JSON output yields `{}` so no usage is ever invented.
+ * Read provider-reported usage from a streaming pi spawn result. The legacy
+ * whole-stdout fallback keeps this helper compatible with existing callers;
+ * non-JSON output yields `{}` so no usage is ever invented.
  *
- * @param {{stdout?: string|null}} result
+ * @param {{stdout?: string|null, usage?: {tokensIn?: number, tokensOut?: number, estimatedUsd?: number}}} result
  * @returns {{tokensIn?: number, tokensOut?: number, estimatedUsd?: number}}
  */
 export function workerUsageFromResult(result) {
+	if (result?.usage && typeof result.usage === "object") return result.usage;
 	const stdout = typeof result?.stdout === "string" ? result.stdout : "";
 	if (stdout.length === 0) return {};
 	return sumUsageFromPiJsonStream(stdout);
@@ -628,16 +749,16 @@ async function runWorkerRunner() {
 	// SP-879 (#338): a sidecar from a previous attempt must never survive into
 	// this attempt's metrics — clear it before pi runs.
 	clearWorkerUsageSidecar(taskFolder);
-	const result = spawnSync("pi", piArgs, {
-		cwd: worktreePath || process.cwd(),
-		encoding: "utf-8",
-		timeout: timeoutMs,
-		maxBuffer: WORKER_PI_JSON_MAX_BUFFER,
+	const result = await spawnWorkerPiJson({
+		piArgs,
+		worktreePath,
+		timeoutMs,
+		maxBytes: resolveWorkerOutputConfig(spineConfig).maxBytes,
 	});
 
 	// SP-879 (#338): persist provider-reported usage before any terminal exit so
 	// success, done-missing, and non-zero paths all carry real spend. The parser
-	// only counts events pi reported; when stdout holds nothing parseable no
+	// only counts events pi reported; when the stream holds nothing parseable no
 	// sidecar is written and no usage is invented (stub/execute never reach here).
 	const usage = workerUsageFromResult(result);
 	persistWorkerUsageSidecar({ taskFolder, usage });
@@ -649,11 +770,8 @@ async function runWorkerRunner() {
 		process.exit(124);
 	}
 
-	if (result.error?.code === "ENOBUFS") {
-		console.error(
-			`pi --mode json stdout exceeded maxBuffer (${WORKER_PI_JSON_MAX_BUFFER} bytes); ` +
-				"raise WORKER_PI_JSON_MAX_BUFFER or shrink worker system prompt (rules/extensions).",
-		);
+	if (result.error) {
+		console.error(formatWorkerPiRuntimeError(result.error));
 		if (piLogText) {
 			process.stdout.write(
 				`\n[pi assistant output]\n${truncateLiveLogBytes(piLogText, resolveWorkerOutputConfig(spineConfig).maxBytes)}\n`,
