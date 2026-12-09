@@ -2,11 +2,12 @@
 
 **Created:** 2026-12-05
 **Amended:** 2026-12-07 (add SP-922 / #423 — customer cost-tracking metrics integrity)
-**Current version:** 2.37.0
+**Current version:** 2.38.0 (`package.json` / tag `v2.38.0` @ `d05d2d8e`)
 **Target version:** v2.38.0
 **Bump type:** minor
 **Profile:** minor
 **Operator approved scope:** yes (2026-12-08 — enh override for full #402+#124; bug floor WARN with #401+#423)
+**Stage status:** OIDC stage **succeeded** 2026-12-09 ([48236740701](https://github.com/beettlle/pi-spine/actions/runs/48236740701)); GitHub Release [v2.38.0](https://github.com/beettlle/pi-spine/releases/tag/v2.38.0). **Awaiting 2FA stage approve** — `npm view pi-spine version` still 2.37.0 until approve.
 **Worker model pin:** `kimi-coding/k3.1-pro` (`activeProfile: allegretto`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
 **Quota fallback profile:** `default` (GLM provider failover only; not escalation)
@@ -133,13 +134,16 @@ Validate: 8 passed, 0 failed. Analyze: 0 blocking (CONTEXT missing `_explore/eng
 ## Publish checklist (Phase 5–6)
 
 - [x] Operator approved scope (`Operator approved scope: yes` — 2026-12-08)
-- [ ] All release-scoped tasks `.DONE` on `main`
-- [ ] Post-integrate `release:check` green after **each wave**
-- [ ] `spine preflight` green
-- [ ] `npm run release:check` green on final `HEAD`
-- [ ] CI workflow green on `HEAD`
-- [ ] `git status` clean
-- [ ] Operator approved publish bump type: **minor**
-- [ ] `npm version minor` + `git push && git push --tags`
-- [ ] `release.yml` succeeded + stage 2FA approved
-- [ ] Post-publish smoke; close #402 after children closed
+- [x] All release-scoped tasks `.DONE` on `main` (SP-915–SP-922)
+- [x] Post-integrate `release:check` green after **each wave**
+- [x] `spine preflight` green
+- [x] `npm run release:check` green on pre-tag `HEAD` (via `npm version` preversion / Phase 5)
+- [x] CI workflow green on tagged commit ([48234818538](https://github.com/beettlle/pi-spine/actions/runs/48234818538) on pre-tag; release job re-verified CI)
+- [x] Operator approved **stage** bump type: **minor** (2026-12-09 — stage only; 2FA deferred)
+- [x] `npm version minor` + `git push && git push --tags` → tag `v2.38.0` @ `d05d2d8e`
+- [x] `release.yml` succeeded ([48236740701](https://github.com/beettlle/pi-spine/actions/runs/48236740701)) — OIDC `npm stage publish` + GitHub Release
+- [ ] **HARD STOP:** maintainer **2FA approve** staged package (`npm stage approve` or npmjs.com Staged Packages)
+- [ ] Confirm `npm view pi-spine version` = `2.38.0`
+- [ ] Post-publish smoke; `npm install -g pi-spine@2.38.0`; update CONTEXT.md release note
+
+**Issues:** release-scoped `Closes` (#124, #401, #403–#407, #423) and epic #402 closed on land (§4.3c).
