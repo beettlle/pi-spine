@@ -1,0 +1,20 @@
+spine-tasks/SP-918-automation-ready-set-caps/STATUS.md
+  h_2a17159c706ba1 3,22,24-26,31,68
+src/batch/sequence-plan.mjs
+  h_2a17159c706ba1 22-30,233-234,236,244-260
+src/cli/sequence.mjs
+  h_2a17159c706ba1 88
+tests/cli/sequence.test.mjs
+  h_2a17159c706ba1 68-102,196-266
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "73ceb9928f1a18d42472b10063cb762c1974b2d6",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
