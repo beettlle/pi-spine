@@ -1,8 +1,8 @@
 # SP-917: Plan output + --wave indexing for chunked ready-sets — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-05
+**Current Step:** Step 1: Plan UX for chunks
+**Status:** 🟡 In Progress
+**Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Required files and paths exist
-- [ ] Dependencies satisfied
+- [x] Required files and paths exist
+- [x] Dependencies satisfied
 
 ---
 
 ### Step 1: Plan UX for chunks
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Sequential indices + chunked-from lines
 - [ ] warn-mode warnings preserved
@@ -61,6 +61,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| SP-916 emits sequential post-chunk `index` values plus `sourceWaveIndex`, `chunkIndex`, and `chunkCount`; plan JSON serializes them unchanged. | Surface chunk metadata in human output; preserve JSON shape. | `src/planner/index.mjs`, `bin/spine-plan.mjs` |
+| `formatPlanHuman` already appends `waveSizeWarnings`; warn-mode behavior needs regression coverage, not restructuring. | Preserve existing warning path. | `src/planner/format-plan.mjs` |
+| Runbook `--wave N` examples are generic and do not assume pre-chunk indices. | No documentation update needed. | `docs/adoption/operator-runbook.md` |
 
 ---
 
