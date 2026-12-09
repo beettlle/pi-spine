@@ -1,0 +1,28 @@
+src/batch/reconcile-stale-engine-pid.mjs
+  s_6e1afd1a4ebe5c::t_ab6f86abb21490 6,51-102
+  s_6e1afd1a4ebe5c::t_e4a471a13c228d 1-5,7-50,103
+src/batch/reconcile-batch-early.mjs
+  s_6e1afd1a4ebe5c::t_a1e064d227a595 1-64
+src/batch/reconcile-batch.mjs
+  s_6e1afd1a4ebe5c::t_3d7e462e664e6b 217-227
+  s_6e1afd1a4ebe5c::t_536e7fd1272a91 89-90,94
+  s_6e1afd1a4ebe5c::t_2cb09395bde700 427
+  s_6e1afd1a4ebe5c::t_72b37c8b2f4db5 9-12
+  s_6e1afd1a4ebe5c::t_8dd43f0a2577f4 65-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7cab23aa830931646f99ac46278831751eeffde2",
+  "prompts": {},
+  "sessions": {
+    "s_6e1afd1a4ebe5c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-224a6b49-77bf-48b3-8e26-66b7472263a0",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
