@@ -149,6 +149,11 @@
     "checkpointWarningMinutes": 10,
     "fileScopeMode": "advisory"
   },
+  "waves": {
+    "maxTasks": 4,
+    "maxWeight": 6,
+    "mode": "split"
+  },
   "integrations": {
     "issues": {
       "provider": "github",

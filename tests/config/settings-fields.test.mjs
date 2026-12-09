@@ -38,6 +38,10 @@ const EXPECTED_PATHS = [
 	"lanes.workerBackend",
 	"review.maxCodeReviewAttempts",
 	"review.maxPlanReviewAttempts",
+	"waveStrategy",
+	"waves.maxTasks",
+	"waves.maxWeight",
+	"waves.mode",
 ];
 
 test("SETTINGS_FIELDS lists editable paths including reviewer per-type pins", () => {
