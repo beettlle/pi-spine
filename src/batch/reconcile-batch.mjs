@@ -61,6 +61,49 @@ import {
 } from "./reconcile-light-cache.mjs";
 
 /**
+ * @param {unknown} value
+ * @returns {number|null}
+ */
+function diagnosePid(value) {
+	const pid = Number(value);
+	return Number.isFinite(pid) && pid > 0 ? pid : null;
+}
+
+/**
+ * Convert the latest stale-owner write rejection into an operator-facing
+ * signal. `onDiskPid` deliberately means top-level `enginePid`; the nested
+ * resilience value stays separate so split PID bookkeeping is visible (#401).
+ *
+ * @param {Array<Record<string, any>>} journalEvents
+ * @param {Record<string, any>} raw
+ */
+function latestStaleEnginePidRefusal(journalEvents, raw) {
+	for (let index = journalEvents.length - 1; index >= 0; index -= 1) {
+		const event = journalEvents[index];
+		if (event?.type !== "batch.state_write_rejected") continue;
+		const payload =
+			event.payload && typeof event.payload === "object" ? event.payload : {};
+		if (payload.reason !== "stale_engine_pid") continue;
+
+		const onDiskPid = diagnosePid(raw.enginePid);
+		const resiliencePid = diagnosePid(raw.resilience?.enginePid);
+		const authoritativePid = diagnosePid(payload.ownerPid) ?? readBatchEnginePid(raw);
+		const pidLabel = (/** @type {number|null} */ pid) => pid == null ? "absent" : String(pid);
+		return {
+			reason: "stale_engine_pid",
+			authoritativePid,
+			onDiskPid,
+			resiliencePid,
+			incomingPhase: String(payload.incomingPhase ?? ""),
+			rejectedCount: Number(payload.rejectedCount ?? 1),
+			timestamp: event.timestamp ?? null,
+			summary: `State write refused (stale_engine_pid): authoritative PID ${pidLabel(authoritativePid)}; on-disk enginePid ${pidLabel(onDiskPid)}; resilience.enginePid ${pidLabel(resiliencePid)}`,
+		};
+	}
+	return null;
+}
+
+/**
  * @param {object} ctx
  * @param {string} ctx.projectRoot
  * @param {object|null} [ctx.batchState]
@@ -244,6 +287,16 @@ export function reconcileBatch(ctx, _lightRetry = false) {
 	if (batch.raw) {
 		syncPersistedClassifications({ projectRoot, state: batch.raw });
 	}
+
+	// Diagnose must include a refusal emitted by reconciliation itself, not only
+	// one from an earlier process. This extra read is limited to verbose/diagnose.
+	if (ctx.verbose && fs.existsSync(journalFile)) {
+		journalEvents = readJournalEvents(projectRoot, batch.batchId);
+		signals.journalEvents = journalEvents;
+		signals.journalHints = extractJournalDiagnosisHints(journalEvents);
+	}
+	const stateWriteRefusal = latestStaleEnginePidRefusal(journalEvents, batch.raw ?? {});
+	if (stateWriteRefusal) signals.stateWriteRefusal = stateWriteRefusal;
 
 	signals.orphanRunning = detectOrphanRunning({
 		phase: batch.phase,
@@ -442,6 +495,10 @@ export function reconcileBatch(ctx, _lightRetry = false) {
 			humanBaseSync,
 		}),
 	);
+
+	if (stateWriteRefusal) {
+		output.background = [...(output.background ?? []), stateWriteRefusal.summary];
+	}
 
 	if (humanBaseSync && (diagnosis === "human_base_diverged" || diagnosis === "integrate_isolated_ok")) {
 		output.headline = humanBaseSync.headline;
