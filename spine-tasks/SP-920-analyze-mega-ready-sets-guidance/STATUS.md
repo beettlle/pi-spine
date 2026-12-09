@@ -1,6 +1,6 @@
 # SP-920: Analyze mega ready-sets + create-spine-tasks guidance — Status
 
-**Current Step:** 0 — Preflight
+**Current Step:** 1 — Analyze ready-set finding
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -11,7 +11,7 @@
 ---
 
 ### Step 0: Preflight
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Required files and paths exist
 - [x] Dependencies satisfied
@@ -19,10 +19,10 @@
 ---
 
 ### Step 1: Analyze ready-set finding
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
-- [ ] Finding vs maxTasks/mode
-- [ ] Tests added
+- [x] Finding vs maxTasks/mode
+- [x] Tests added
 
 ---
 
