@@ -1,6 +1,6 @@
 # SP-926: Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -19,16 +19,16 @@
 ---
 
 ### Step 1: Heal ownership cache
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] On force-resume handoff, sync task rows from journal terminal-success / lane-complete evidence
-- [ ] Clear false `running` + null `endedAt` + false `doneFileFound` for those tasks
-- [ ] Add regression test: diagnose/cache no longer state_drift for healed task
+- [x] On force-resume handoff, sync task rows from journal terminal-success / lane-complete evidence
+- [x] Clear false `running` + null `endedAt` + false `doneFileFound` for those tasks
+- [x] Add regression test: diagnose/cache no longer state_drift for healed task
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] Run lint: `npm run lint`
 - [ ] Run typecheck: `npm run typecheck`
@@ -69,6 +69,7 @@
 | 2026-12-09 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-09 | Started Step 0 — Preflight | Confirming SP-925 pending-set behavior and tracing forced-resume ownership writes |
 | 2026-12-09 | Completed Step 0 — Preflight | Confirmed SP-925 journal filtering; located the multi-task handoff save and recorded LOW-risk impact analysis |
+| 2026-12-09 | Completed Step 1 — Heal ownership cache | Added fail-closed ownership heal and regression coverage; 2 new tests plus 13 related tests passed |
 
 ---
 
