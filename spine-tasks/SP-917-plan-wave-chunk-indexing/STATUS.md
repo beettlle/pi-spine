@@ -1,6 +1,6 @@
 # SP-917: Plan output + --wave indexing for chunked ready-sets — Status
 
-**Current Step:** Step 1: Plan UX for chunks
+**Current Step:** Step 2: Wave scope + batch start
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -19,15 +19,15 @@
 ---
 
 ### Step 1: Plan UX for chunks
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Sequential indices + chunked-from lines
-- [ ] warn-mode warnings preserved
+- [x] Sequential indices + chunked-from lines
+- [x] warn-mode warnings preserved
 
 ---
 
 ### Step 2: Wave scope + batch start
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Post-chunk --wave filtering
 - [ ] Split-fixture tests
