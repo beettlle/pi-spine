@@ -1,6 +1,6 @@
 # SP-928: Status
 
-**Current Step:** 2
+**Current Step:** 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -29,17 +29,17 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Run lint: `npm run lint`
-- [ ] Run typecheck: `npm run typecheck`
-- [ ] Run Contract `testCommand` and confirm exit 0
-- [ ] Fix all failures
+- [x] Run lint: `npm run lint`
+- [x] Run typecheck: `npm run typecheck`
+- [x] Run Contract `testCommand` and confirm exit 0
+- [x] Fix all failures
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] Discoveries logged in STATUS.md
 - [ ] Create `.DONE`
@@ -70,6 +70,7 @@
 | 2026-12-09 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-09 | Step 0 preflight | Confirmed #422 whole-session `spawnSync`/`maxBuffer` kill; selected async `spawn` with bounded diagnostic tails and incremental usage parsing |
 | 2026-12-09 | Step 1 stream capture | Regression failed pre-fix with 64 MiB ENOBUFS; async bounded-tail capture now passes >64 MiB success, usage, non-zero, timeout-drain, and error-hint tests |
+| 2026-12-09 | Step 2 Contract verification | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --experimental-strip-types --test --test-reporter=dot tests/batch/worker-pi-json-stream.test.mjs` exited 0 |
 
 ---
 
