@@ -1,8 +1,8 @@
 # SP-919: Weight-aware ready-set packing — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-05
+**Current Step:** Step 1: Weight model + config
+**Status:** 🟡 In Progress
+**Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Required files and paths exist
-- [ ] Dependencies satisfied
+- [x] Required files and paths exist
+- [x] Dependencies satisfied
 
 ---
 
 ### Step 1: Weight model + config
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Weights + waves.maxWeight
 - [ ] Count-only path when disabled
@@ -61,6 +61,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| 2026-12-09 preflight | `buildPlan` → `partitionReadySets`; ready-sets are task-id sorted. Packets expose `prompt.size`, `prompt.reviewLevel`, and `packet.contract.testCommand`, but `tasksById` drops them. #406 acceptance criteria match PROMPT.md. | `src/planner/index.mjs`, `src/planner/waves.mjs` |
 
 ---
 
