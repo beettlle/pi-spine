@@ -2,11 +2,12 @@
 
 **Created:** 2026-12-09
 **Amended:** 2026-12-09 (M→S split pass: 6→8 S packets)
-**Current version:** 2.38.0
+**Current version:** 2.39.0 (`package.json` / tag `v2.39.0`)
 **Target version:** v2.39.0
 **Bump type:** minor
 **Profile:** minor
 **Operator approved scope:** yes (2026-12-09 — approve release scope; create tasks; M→S split; run through OIDC stage; stop before 2FA)
+**Stage status:** OIDC stage **succeeded** 2026-12-09 ([48290243966](https://github.com/beettlle/pi-spine/actions/runs/48290243966)); GitHub Release [v2.39.0](https://github.com/beettlle/pi-spine/releases/tag/v2.39.0). Stage id `1325c6ea-304d-4fef-85fc-8dc324e9250c` status `validating` — **awaiting 2FA approve**. `npm view pi-spine version` still **2.38.0**.
 **Worker model pin:** `kimi-coding/k3.1-pro` (`activeProfile: allegretto`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
 **Quota fallback profile:** `default` (GLM provider failover only; not escalation)
