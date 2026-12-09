@@ -1,0 +1,16 @@
+spine-tasks/SP-929-check-result-tri-state-type/.reviews/0-20261209T092206.md
+  h_2a17159c706ba1 1-11
+spine-tasks/SP-929-check-result-tri-state-type/.reviews/final-20261209T092247.md
+  h_2a17159c706ba1 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "aa3b27749a3f3f8bc889ce39a9c921710dd13755",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
