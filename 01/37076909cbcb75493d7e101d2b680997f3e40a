@@ -1,0 +1,14 @@
+spine-tasks/SP-928-worker-pi-json-stream-capture/STATUS.md
+  h_2a17159c706ba1 3,32,34-37,42,73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0137076909cbcb75493d7e101d2b680997f3e40a",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
