@@ -1,6 +1,6 @@
 # SP-929: Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -19,15 +19,15 @@
 ---
 
 ### Step 1: Tri-state module
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Add `src/batch/check-result.mjs` with pass/fail/unknown and helpers that treat unknown as non-passing / gate-blocking
-- [ ] Unit tests: unknown never equals pass; serialization/shape stable
+- [x] Add `src/batch/check-result.mjs` with pass/fail/unknown and helpers that treat unknown as non-passing / gate-blocking
+- [x] Unit tests: unknown never equals pass; serialization/shape stable
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] Run lint: `npm run lint`
 - [ ] Run typecheck: `npm run typecheck`
