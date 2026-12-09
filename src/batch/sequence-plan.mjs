@@ -19,6 +19,15 @@ export const SEQUENCE_RELEASE_PROFILE = {
 	manifestDocPath: "docs/release/manifest-v1.10.0-example.md",
 };
 
+/** Everyday pending automation drains oversized ready-sets as planner chunks. */
+export const SEQUENCE_AUTOMATION_PROFILE = {
+	id: "automation",
+	waves: {
+		mode: "split",
+		maxTasks: 4,
+	},
+};
+
 /**
  * @param {string|null|undefined} scope
  * @returns {boolean}
@@ -221,8 +230,10 @@ export function buildSequenceDryRunPlan({
 /**
  * @param {string} projectRoot
  * @param {string} scope
+ * @param {object} [options]
+ * @param {string|null} [options.profile]
  */
-export function buildSequencePlan(projectRoot, scope) {
+export function buildSequencePlan(projectRoot, scope, { profile = null } = {}) {
 	const configResult = loadSpineConfig(projectRoot);
 	const config = configResult.config ?? {};
 	const tasksRoot = resolveTasksRoot(projectRoot, configResult);
@@ -230,5 +241,21 @@ export function buildSequencePlan(projectRoot, scope) {
 		return { ok: false, error: "tasks_root_missing", output: "Tasks root is not configured.\n" };
 	}
 
-	return { ok: true, plan: buildPlan({ scope, config, tasksRoot }), config, tasksRoot };
+	const releaseProfile = resolveSequenceProfile({ scope, profile });
+	const planConfig = releaseProfile
+		? config
+		: {
+				...config,
+				waves: {
+					...(config.waves ?? {}),
+					...SEQUENCE_AUTOMATION_PROFILE.waves,
+				},
+			};
+
+	return {
+		ok: true,
+		plan: buildPlan({ scope, config: planConfig, tasksRoot }),
+		config,
+		tasksRoot,
+	};
 }

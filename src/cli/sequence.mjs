@@ -85,7 +85,7 @@ export function formatSequenceResult(result, json) {
  */
 export async function runSpineSequence({ projectRoot, args = [], spineBin = null }) {
 	const parsed = parseSequenceArgs(args);
-	const built = buildSequencePlan(projectRoot, parsed.scope);
+	const built = buildSequencePlan(projectRoot, parsed.scope, { profile: parsed.profile });
 	if (!built.ok) {
 		const failure = {
 			ok: false,

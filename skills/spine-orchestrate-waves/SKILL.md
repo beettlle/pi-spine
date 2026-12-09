@@ -33,6 +33,7 @@ Invoke explicitly: `/skill:spine-orchestrate-waves`, `/spine-orchestrate pending
 - pi-spine installed (`pi install npm:pi-spine` or local link)
 - `.spine/spine-config.json` present (`spine init` if missing)
 - Tasks decomposed into waves (`spine plan pending` shows wave structure)
+- Ready-set chunking enabled for direct plan/`--wave` loops: `spine settings set waves.mode split` and `spine settings set waves.maxTasks 4` (current init templates default to split; older configs may still warn)
 - Familiarity with [operator-runbook §4 land loop](../../docs/adoption/operator-runbook.md#4-land-loop)
 
 ---
@@ -79,13 +80,13 @@ START
 ## Wave picker algorithm
 
 1. Run `spine plan pending` (or `spine plan all` / explicit task scope).
-   - **Board-driven alternative (SP-889 / #386):** when the operator names an issue-tracker label or milestone (GitHub provider by default), resolve the scope first — `node bin/spine-plan.mjs --issue-label <label> --print-ids` (Mission `Closes`/`Partial` links → pending task IDs, selection only, no auto-start) — then plan that ID list to confirm wave structure.
+   - **Board-driven alternative (SP-889 / #386):** when the operator names an issue-tracker label or milestone (GitHub provider by default), resolve the scope first — `node bin/spine-plan.mjs --issue-label <label> --print-ids` (Mission `Closes`/`Partial` links → pending task IDs, selection only, no auto-start) — then plan that ID list to confirm wave structure. Board selection filters scope; it does **not** replace ready-set chunking.
 2. Parse wave index and task list:
    - **JSON:** `spine plan pending --json` → `waveCount`, per-wave `tasks[]`
    - **Text:** read wave headers from CLI output
 3. Choose **W** = lowest index with pending tasks, unless operator passed `--from-wave N`.
 4. If prior wave landed on `main`, re-run `spine plan` — dependency graph may have shifted.
-5. Prefer **≤4 M-sized tasks per wave**; if plan shows oversized wave, note stall risk but proceed unless operator asked to replan.
+5. Run the next **chunked** plan wave (target **≤4 tasks**). If the plan shows an oversized wave, stop: enable `waves.mode: split` / `waves.maxTasks: 4`, re-run `spine plan`, and use the new post-chunk `--wave` indices. Do **not** warn and proceed with a mega-wave. Hand-picking task IDs is a last resort for constraints the planner cannot express, not the default mitigation.
 
 ---
 
@@ -122,7 +123,7 @@ Increment `WAVE` and repeat until `spine plan pending` shows no remaining waves.
 
 > **Wait liveness (SP-754):** human-mode `spine wait` shows liveness output — a start banner, a `Wait progress:` line per poll (diagnosis, phase, wave, elapsed), and a terminal `Wait matched:` / `Wait timed out` headline. A quiet wait between progress lines is alive, not hung; use `--json` for machine parsing.
 
-**Optional script template:** `spine run sequence pending --attached --dry-run` — execute each printed block with judgment; do **not** chain `--auto-approve-gate` with real pi workers.
+**Chunked sequence script template:** `spine run sequence pending --attached --dry-run` — the non-release automation profile applies planner `waves.mode: split` / `maxTasks: 4` and prints one land-loop block per chunk, even when the repo config still uses `warn`. Execute each printed block with judgment and use the next plan wave after each land loop; do **not** chain `--auto-approve-gate` with real pi workers.
 
 Full reference: [references/outer-loop.md](references/outer-loop.md).
 
@@ -172,6 +173,7 @@ Inspect `.spine/runtime/<batchId>/evidence/`:
 | Expecting workers to call `spine_request_gate` for integrate | Agent drives gate approval from host shell |
 | `--auto-approve-gate` with real pi workers | Per-wave agent loop with explicit gate approval |
 | Starting next wave before land loop completes | Complete integrate + batch complete + post-integrate release:check + push before next wave |
+| Warning about an oversized wave and proceeding, or routinely hand-picking IDs | Enable planner split caps, re-plan, and run the next chunked plan wave; reserve manual IDs for exceptional constraints |
 | Bare full-suite `testCommand` with large output | Scope `testCommand` to relevant test files |
 | `release:check \| tail` for pass/fail | Verify exit code; use `tee` + `${PIPESTATUS[0]}` — see [post-integrate-regression-gate.md](../spine-release-operator/references/post-integrate-regression-gate.md) |
 

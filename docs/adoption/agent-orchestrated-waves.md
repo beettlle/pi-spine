@@ -14,6 +14,7 @@ Run all pending tasks across multiple dependency waves without manual interventi
 
 - pi-spine installed and configured ([bootstrap-checklist.md](./bootstrap-checklist.md))
 - Tasks decomposed into dependency waves (`spine plan pending` shows wave structure)
+- Ready-set chunking enabled for direct plan/`--wave` loops (`waves.mode: split`, `waves.maxTasks: 4`; current init templates default to split)
 - Familiarity with the [land loop](./operator-runbook.md#4-land-loop)
 
 ---
@@ -53,13 +54,29 @@ The engine never auto-approves the integrate gate or pushes to remote — those 
 
 ---
 
+## Ready-set chunking: primary mega-wave mitigation
+
+Run the **next chunked plan wave**, not an oversized wave and not a hand-picked mini-wave. For direct `spine plan` / `spine batch start pending --wave` loops, enable planner split caps once (older configs may still use `warn`):
+
+```bash
+spine settings set waves.mode split
+spine settings set waves.maxTasks 4
+spine plan pending
+```
+
+The planner keeps dependencies ordered and emits consecutive post-chunk wave indices. After each land loop, re-run `spine plan pending` and start the next index. `spine run sequence pending --dry-run` applies the same non-release automation split caps while generating commands, even if the repo config still uses `warn`.
+
+Manual task-ID picking is a **last resort** for constraints the planner cannot express. Board/label selection filters scope; it is not a substitute for chunking.
+
+---
+
 ## Per-wave land loop
 
 Run this sequence once per wave from the consumer repo root:
 
 ```bash
 spine preflight
-WAVE=0    # agent picks the next wave index from plan output
+WAVE=0    # agent picks the next post-chunk wave index from plan output
 
 spine batch start pending --wave $WAVE          # detached — omit --attached
 spine status --diagnose
@@ -77,7 +94,7 @@ spine batch complete
 git push origin main
 ```
 
-Increment `$WAVE` and repeat until `spine plan pending` shows no remaining waves.
+After each land loop, re-run `spine plan pending` and set `$WAVE` to the lowest remaining post-chunk index; landed tasks may renumber the remaining plan. Continue until no waves remain. If a plan still shows an oversized wave, stop and fix the planner split config rather than proceeding or selecting IDs by hand.
 
 > **Wait recipe note:** With SP-683, gate-pending land loops report the taxonomy diagnosis `needs_integrate`, so the default `--until` list above wakes on that diagnosis. The [operator runbook](./operator-runbook.md) documents optional land-loop pseudo-diagnoses (`gate_open`, `needs_approval`, `post_merge_limbo`) as belt-and-suspenders waits when you need finer-grained blocking inside the land loop itself.
 
@@ -91,15 +108,15 @@ Increment `$WAVE` and repeat until `spine plan pending` shows no remaining waves
 - Allows the agent to react to partial wave success
 - Avoids sequence halt issues on merge-blocked waves
 
-**Optional: sequence dry-run as script template.** Generate the command sequence without executing:
+**Chunked sequence dry-run as script template.** Generate one land-loop command block per planner chunk without executing:
 
 ```bash
 spine run sequence pending --attached --dry-run
 ```
 
-The agent can execute each printed block manually with judgment between steps. Use **detached** start for real execution (omit `--attached`).
+The agent can execute each printed block manually with judgment between steps. The non-release automation profile uses planner `waves.mode: split` / `maxTasks: 4` for this sequence plan. Use **detached** start for real execution (omit `--attached`).
 
-**Optional: board-driven wave selection (SP-889 / #386).** When the backlog is tracked with issue-tracker labels or a milestone (GitHub provider by default), derive the wave's task IDs from the board instead of parsing plan output: `node bin/spine-plan.mjs --issue-label wave-a --print-ids` resolves open issues to pending task IDs through Mission `Closes`/`Partial` links (SP-887 parser) and prints the comma-separated list ready for `spine batch start <ids>` / `spine plan "<ids>"`. Selection only — it never starts batches and never polls; the agent still re-runs `spine plan` on those IDs to confirm wave structure before starting. See the [operator runbook](./operator-runbook.md#board-selection-tracker-labelmilestone--pending-task-ids-sp-889--386).
+**Optional: board-driven scope selection (SP-889 / #386).** When the backlog is tracked with issue-tracker labels or a milestone (GitHub provider by default), derive the scope's task IDs from the board instead of parsing plan output: `node bin/spine-plan.mjs --issue-label wave-a --print-ids` resolves open issues to pending task IDs through Mission `Closes`/`Partial` links (SP-887 parser) and prints the comma-separated list ready for `spine batch start <ids>` / `spine plan "<ids>"`. Selection only — it never starts batches and never polls; the agent still re-runs `spine plan` on those IDs to confirm chunked wave structure before starting. See the [operator runbook](./operator-runbook.md#board-selection-tracker-labelmilestone--pending-task-ids-sp-889--386).
 
 **Not recommended for real pi:** `spine run sequence pending --auto-approve-gate --force` bypasses evidence review and is restricted to stub/CI environments by safety gates.
 
@@ -137,6 +154,7 @@ After `spine wait` returns or `spine status --diagnose` reports a non-running st
 | Expecting workers to call `spine_request_gate` for integrate | Workers always receive `not_supported` (FR-SHIP-13) | Agent drives gate approval from the host shell |
 | Using `--auto-approve-gate` with real pi workers | Bypasses evidence review; safety gates block this for real pi | Use per-wave agent loop with explicit gate approval |
 | Starting next wave before land loop completes | Base branch diverges from orch; downstream waves may conflict | Complete `integrate` + `batch complete` + push before next wave |
+| Warning about a mega-wave and proceeding, or routinely hand-picking task IDs | Wide waves stall workers; manual subsets bypass the planner's dependency-aware ready-set chunks | Enable split caps, re-plan, and run the next chunked plan wave; use manual IDs only for exceptional constraints |
 | Bare full-suite `testCommand` with large output | Contract verify exceeds `maxBuffer` (10MB) and fails | Scope `testCommand` to relevant test files |
 
 ---
@@ -148,6 +166,8 @@ After `spine wait` returns or `spine status --diagnose` reports a non-running st
 set -euo pipefail
 
 spine preflight
+spine settings set waves.mode split
+spine settings set waves.maxTasks 4
 
 WAVES=$(spine plan pending --json | jq '.waveCount')
 
