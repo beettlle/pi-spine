@@ -1,0 +1,23 @@
+src/config/settings-fields.mjs
+  s_5cbf57573fa2b6::t_96098ec079d3b6 53-80
+.spine/spine-config.json
+  s_5cbf57573fa2b6::t_c2d34bfd52e073 152-156
+tests/config/settings-fields.test.mjs
+  s_5cbf57573fa2b6::t_ce21203fe19548 41-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e94563210cef0088bf924ec02266c232b495d57a",
+  "prompts": {},
+  "sessions": {
+    "s_5cbf57573fa2b6": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-e403a326-03b1-44fa-8d30-58989473a3ea",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
