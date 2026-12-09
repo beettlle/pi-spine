@@ -1,7 +1,7 @@
 # SP-925: Status
 
-**Current Step:** 0
-**Status:** ⏳ Pending
+**Current Step:** 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⏳ Pending
+**Status:** ✅ Complete
 
-- [ ] Reproduce: lane.completed + force resume still lists that taskId in pendingTaskIds
-- [ ] Map `computePendingTasks` vs journal `lane.completed` / `task.completed`
+- [x] Reproduce: lane.completed + force resume still lists that taskId in pendingTaskIds
+- [x] Map `computePendingTasks` vs journal `lane.completed` / `task.completed`
 
 ---
 
 ### Step 1: Exclude lane-complete from force-resume pending
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] Treat journal lane-complete / terminal-success evidence as non-pending even when cache status lags as `running`
 - [ ] Ensure `batch.resume_handoff_started` / `batch.resumed` pendingTaskIds omit those tasks
