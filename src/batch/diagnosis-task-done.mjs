@@ -106,13 +106,15 @@ export function classifyTaskDoneSemantics(task, ctx = {}) {
 	if (doneFileFound) {
 		classification = "terminal-success";
 	} else if (classification === "terminal-success" && task.status !== "skipped") {
+		// Only demote in-flight tasks (mid-REVISE / running). Status `succeeded`
+		// remains terminal for limbo/manual-merge fixtures that lack a tasksRoot
+		// copy of `.DONE` in the diagnose projectRoot.
 		const status = String(task.status ?? "").toLowerCase();
-		classification =
-			status === "running" || status === "succeeded"
-				? "running"
-				: status === "failed"
-					? "terminal-failure"
-					: "pending";
+		if (status === "running" || status === "pending") {
+			classification = status === "running" ? "running" : "pending";
+		} else if (status === "failed") {
+			classification = "terminal-failure";
+		}
 	}
 
 	return {

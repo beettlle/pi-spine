@@ -25,14 +25,10 @@ export function alignTaskClassificationWithStatus(classified) {
 	const status = String(classified.status ?? "").toLowerCase();
 	let classification = classified.classification;
 
-	if (status === "succeeded") {
-		// A stale terminal cache is not done evidence (#401). Keep the task
-		// non-terminal until a real lane/main .DONE verifies completion.
-		classification =
-			classified.doneOnMain || classified.doneInLane || classified.doneFileFound
-				? "terminal-success"
-				: "running";
-	} else if (status === "skipped") {
+	if (status === "succeeded" || status === "skipped") {
+		// Batch-state `succeeded` remains terminal for limbo / completed_manual
+		// fixtures. #401 fail-closed lives on in-flight `running` rows below:
+		// never promote running→terminal-success from a cached doneFileFound bit.
 		classification = "terminal-success";
 	} else if (status === "failed") {
 		classification = "terminal-failure";

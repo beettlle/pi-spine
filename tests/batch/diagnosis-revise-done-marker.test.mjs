@@ -125,6 +125,29 @@ test("a real .DONE on the integration checkout is sufficient done evidence", asy
 	}
 });
 
+test("status succeeded stays terminal-success without on-disk .DONE (limbo fixtures)", async () => {
+	const projectRoot = await mkdtemp(path.join(os.tmpdir(), "spine-915-limbo-succeeded-"));
+	try {
+		const classified = classifyTaskDoneSemantics(
+			{
+				taskId: TASK_ID,
+				taskFolder: TASK_FOLDER,
+				laneNumber: 1,
+				status: "succeeded",
+				classification: "terminal-success",
+				doneFileFound: true,
+			},
+			classificationContext(projectRoot, "20261205T050136-ed82", path.join(projectRoot, "lane")),
+		);
+		const aligned = alignTaskClassificationWithStatus(classified);
+
+		assert.equal(aligned.doneFileFound, false);
+		assert.equal(aligned.classification, "terminal-success");
+	} finally {
+		await rm(projectRoot, { recursive: true, force: true });
+	}
+});
+
 test("reconcile does not promote task.completed to success when REVISE follows without .DONE", async () => {
 	const projectRoot = await initGitRepo("spine-915-revise-reconcile-");
 	try {

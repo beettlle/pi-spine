@@ -54,6 +54,7 @@ graphify-out/
 !.review/config.toml
 
 # Coverage suite full TAP (written by scripts/run-coverage.mjs; uploaded on CI)
+coverage/
 coverage-run.tap.log
 coverage-err.log
 
