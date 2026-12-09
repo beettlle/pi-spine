@@ -1,7 +1,7 @@
 # SP-927: Status
 
-**Current Step:** 0
-**Status:** ⏳ Pending
+**Current Step:** 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⏳ Pending
+**Status:** ✅ Complete
 
-- [ ] Trace where force resume can change `task.laneNumber` or enqueue the same taskId on another VL
-- [ ] Confirm sticky-lane comments in `resume-multi-queue.mjs`
+- [x] Trace where force resume can change `task.laneNumber` or enqueue the same taskId on another VL
+- [x] Confirm sticky-lane comments in `resume-multi-queue.mjs`
 
 ---
 
 ### Step 1: Refuse cross-lane re-home
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] Keep in-progress tasks bound to their existing lane; do not emit a second `task.started` for the same live attempt
 - [ ] Fail closed or no-op with a clear journal/diagnose signal rather than dual workers
@@ -56,6 +56,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| `executeResumeWave` treats `running` tasks as resumable; `runVlOnSlot` rebinds every slot-binding VL before `runResumedTaskOnLane` journals `task.started`. Only already-complete tasks retain sticky lanes. | Step 1 guards live attempts before queue dispatch. | `src/batch/resume-multi-queue.mjs` |
+| Orphan handoff clears dead worker PIDs but preserves live `lane.workerPid`; a running task with a live sticky-lane worker is a concrete live-attempt signal. | Fail closed instead of restarting or re-homing. | `src/batch/resume-engine.mjs` |
+| GitNexus impact for `executeResumeWave`: LOW; direct caller `resumeMultiTaskBatch`, then `resumeBatch`, with resume concurrency/sequential/integration tests affected. | Run focused neighboring tests in addition to Contract command. | `src/batch/resume-multi-queue.mjs` |
 
 ---
 
