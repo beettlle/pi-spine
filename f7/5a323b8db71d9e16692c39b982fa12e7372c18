@@ -1,0 +1,18 @@
+spine-tasks/SP-917-plan-wave-chunk-indexing/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-917-plan-wave-chunk-indexing/.reviews/0-20261209T032110.md
+  h_2a17159c706ba1 1-11
+spine-tasks/SP-917-plan-wave-chunk-indexing/.reviews/final-20261209T032147.md
+  h_2a17159c706ba1 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f75a323b8db71d9e16692c39b982fa12e7372c18",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
