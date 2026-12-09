@@ -1,0 +1,22 @@
+spine-tasks/SP-919-weight-aware-ready-set-packing/STATUS.md
+  h_2a17159c706ba1 3,30,32-33,38,64,66
+src/planner/index.mjs
+  h_2a17159c706ba1 71
+src/planner/waves.mjs
+  h_2a17159c706ba1 30-63,67,69,72,76-78,89-94,96-110,113,115,120-124,126-130
+src/tasks/packet/validate-prompt.mjs
+  h_2a17159c706ba1 199,203,219
+tests/planner/ready-set-weight-packing.test.mjs
+  h_2a17159c706ba1 58,100-235
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "74dfe2bff1b9d3debcfc3520509fea09176caf3e",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
