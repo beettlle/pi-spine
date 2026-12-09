@@ -1,0 +1,19 @@
+spine-tasks/SP-923-colocated-release-hygiene-doctor/STATUS.md
+  s_5f40f37473bc39::t_1deeb0ad3e85c3 3-4,14,16-18,23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d27e271abe0a49e5ea7c9e8efc280379f10f858d",
+  "prompts": {},
+  "sessions": {
+    "s_5f40f37473bc39": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "c57bf640-c5e8-403b-b8b5-0f557d2d7929",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
