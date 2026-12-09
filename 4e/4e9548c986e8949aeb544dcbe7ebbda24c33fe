@@ -1,0 +1,16 @@
+docs/adoption/agent-orchestrated-waves.md
+  h_2a17159c706ba1 97
+spine-tasks/SP-918-automation-ready-set-caps/STATUS.md
+  h_2a17159c706ba1 3-4,49,51-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4e4e9548c986e8949aeb544dcbe7ebbda24c33fe",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
