@@ -66,6 +66,41 @@ function writeSequenceDependencies(projectRoot) {
 }
 
 /**
+ * @param {string} projectRoot
+ * @param {string[]} taskIds
+ */
+function writeIndependentSequenceTasks(projectRoot, taskIds) {
+	for (const taskId of taskIds) {
+		writeSequenceTask(projectRoot, taskId, taskId.toLowerCase());
+	}
+	fs.writeFileSync(
+		path.join(projectRoot, "spine-tasks", "dependencies.json"),
+		JSON.stringify(
+			{
+				version: 1,
+				tasks: Object.fromEntries(taskIds.map((taskId) => [taskId, []])),
+			},
+			null,
+			2,
+		),
+		"utf-8",
+	);
+}
+
+/**
+ * Force the pre-automation planner behavior so these tests exercise the
+ * sequence profile rather than the init template's split defaults.
+ *
+ * @param {string} projectRoot
+ */
+function writeWarnWaveConfig(projectRoot) {
+	const configPath = path.join(projectRoot, ".spine", "spine-config.json");
+	const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
+	config.waves = { mode: "warn", maxTasks: 99, maxWeight: null };
+	fs.writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`, "utf-8");
+}
+
+/**
  * @param {string[]} argv
  * @param {{ cwd?: string }} [options]
  */
@@ -153,6 +188,77 @@ test("spine run sequence pending --dry-run --json returns structured payload", a
 		assert.equal(payload.waves?.length, 2);
 		assert.ok(Array.isArray(payload.commands));
 		assert.ok(payload.commands.length >= 6);
+	} finally {
+		await destroyGitRepo(projectRoot);
+	}
+});
+
+test("spine run sequence pending --dry-run chunks oversized ready-sets into land loops", async () => {
+	const projectRoot = await initGitRepo("spine-cli-sequence-automation-");
+	const taskIds = ["SP-611", "SP-612", "SP-613", "SP-614", "SP-615"];
+	try {
+		writeIndependentSequenceTasks(projectRoot, taskIds);
+		writeWarnWaveConfig(projectRoot);
+		execFileSync("git", ["add", "-A"], { cwd: projectRoot, stdio: "ignore" });
+		execFileSync("git", ["commit", "-m", "oversized ready-set"], {
+			cwd: projectRoot,
+			stdio: "ignore",
+		});
+
+		const result = runSpine(
+			["sequence", "pending", "--dry-run", "--json", "--skip-preflight"],
+			{ cwd: projectRoot },
+		);
+		assert.equal(result.status, 0, result.stderr || result.stdout);
+		const payload = JSON.parse(result.stdout);
+		assert.deepEqual(
+			payload.waves.map((wave) => wave.taskIds),
+			[taskIds.slice(0, 4), taskIds.slice(4)],
+		);
+		assert.deepEqual(
+			payload.waves.map((wave) => wave.waveIndex),
+			[0, 1],
+		);
+		const batchStarts = payload.commands.filter((command) =>
+			command.startsWith("spine batch start "),
+		);
+		assert.deepEqual(batchStarts, [
+			`spine batch start ${taskIds.slice(0, 4).join(" ")}`,
+			`spine batch start ${taskIds[4]}`,
+		]);
+	} finally {
+		await destroyGitRepo(projectRoot);
+	}
+});
+
+test("release sequence keeps fail-closed caps instead of automation chunking", async () => {
+	const projectRoot = await initGitRepo("spine-cli-sequence-release-cap-");
+	const taskIds = ["SP-621", "SP-622", "SP-623", "SP-624", "SP-625"];
+	try {
+		writeIndependentSequenceTasks(projectRoot, taskIds);
+		writeWarnWaveConfig(projectRoot);
+		execFileSync("git", ["add", "-A"], { cwd: projectRoot, stdio: "ignore" });
+		execFileSync("git", ["commit", "-m", "oversized release ready-set"], {
+			cwd: projectRoot,
+			stdio: "ignore",
+		});
+
+		const result = runSpine(
+			["sequence", taskIds.join(","), "--dry-run", "--skip-preflight"],
+			{ cwd: projectRoot },
+		);
+		assert.equal(result.status, 1, result.stderr || result.stdout);
+		assert.match(result.stdout, /Wave 0: 5 tasks/);
+		assert.match(result.stdout, /max 4 tasks per wave/);
+		assert.doesNotMatch(result.stdout, /spine batch start /);
+
+		const explicitRelease = runSpine(
+			["sequence", "pending", "--profile", "release", "--dry-run", "--skip-preflight"],
+			{ cwd: projectRoot },
+		);
+		assert.equal(explicitRelease.status, 1, explicitRelease.stderr || explicitRelease.stdout);
+		assert.match(explicitRelease.stdout, /Wave 0: 5 tasks/);
+		assert.doesNotMatch(explicitRelease.stdout, /spine batch start /);
 	} finally {
 		await destroyGitRepo(projectRoot);
 	}

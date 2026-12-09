@@ -1,6 +1,6 @@
 # SP-918: Automation sequence uses ready-set caps — Status
 
-**Current Step:** Step 1: Automation profile + dry-run
+**Current Step:** Step 2: Orchestrate + adoption docs
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -19,16 +19,16 @@
 ---
 
 ### Step 1: Automation profile + dry-run
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Automation profile wired to planner split
-- [ ] Dry-run one block per chunk
-- [ ] Release caps unchanged
+- [x] Automation profile wired to planner split
+- [x] Dry-run one block per chunk
+- [x] Release caps unchanged
 
 ---
 
 ### Step 2: Orchestrate + adoption docs
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Skill + adoption doc primary mitigation updated
 
@@ -65,6 +65,7 @@
 | SP-916/SP-917 are present: `buildPlan` emits `sourceWaveIndex`, `chunkIndex`, and `chunkCount`; `resolveSequenceWaves` consumes those chunked wave indices. | Reuse planner output; no planner changes needed | `src/planner/index.mjs`, `src/batch/sequence-plan.mjs` |
 | `buildSequencePlan` loads config before `buildPlan`; `runSequence` resolves the release profile and applies release-only fail-closed cap validation. Pending currently inherits default `waves.mode: warn`. | Wire split config at sequence plan construction; keep release validator unchanged | `src/batch/sequence-plan.mjs`, `src/batch/sequence-run.mjs` |
 | GitNexus was 20 commits behind; refreshed before impact analysis. | Completed | `npx gitnexus analyze --index-only` |
+| Contract CLI tests inherit `SPINE_IS_WORKER=1` in a lane, which intentionally blocks the pre-existing real `spine run` alias test. | Run verification with `env -u SPINE_IS_WORKER` to emulate the host CLI; no nested batch spawned | `tests/cli/sequence.test.mjs` |
 
 ---
 
