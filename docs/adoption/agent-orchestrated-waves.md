@@ -94,7 +94,7 @@ spine batch complete
 git push origin main
 ```
 
-After each land loop, increment `$WAVE`, re-run `spine plan pending`, and continue until no waves remain. If a plan still shows an oversized wave, stop and fix the planner split config rather than proceeding or selecting IDs by hand.
+After each land loop, re-run `spine plan pending` and set `$WAVE` to the lowest remaining post-chunk index; landed tasks may renumber the remaining plan. Continue until no waves remain. If a plan still shows an oversized wave, stop and fix the planner split config rather than proceeding or selecting IDs by hand.
 
 > **Wait recipe note:** With SP-683, gate-pending land loops report the taxonomy diagnosis `needs_integrate`, so the default `--until` list above wakes on that diagnosis. The [operator runbook](./operator-runbook.md) documents optional land-loop pseudo-diagnoses (`gate_open`, `needs_approval`, `post_merge_limbo`) as belt-and-suspenders waits when you need finer-grained blocking inside the land loop itself.
 
