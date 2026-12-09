@@ -1,7 +1,7 @@
 # SP-926: Status
 
-**Current Step:** 0
-**Status:** ⏳ Pending
+**Current Step:** 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⏳ Pending
+**Status:** ✅ Complete
 
-- [ ] Confirm SP-925 behavior: completed tasks absent from pending set
-- [ ] Locate where force-resume handoff writes task ownership rows
+- [x] Confirm SP-925 behavior: completed tasks absent from pending set
+- [x] Locate where force-resume handoff writes task ownership rows
 
 ---
 
 ### Step 1: Heal ownership cache
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] On force-resume handoff, sync task rows from journal terminal-success / lane-complete evidence
 - [ ] Clear false `running` + null `endedAt` + false `doneFileFound` for those tasks
@@ -56,6 +56,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| SP-925 filters `pendingTaskIds` using `journalHasTaskTerminalSuccess`, but the stale rows remain in the state loaded by `resumeMultiTaskBatch`. | Reuse the same journal predicate for the ownership heal so pending-set and cache semantics stay aligned. | `src/batch/resume-multi-validate.mjs`, `src/batch/resume-validation.mjs` |
+| The forced handoff journals in `enforceAttachedEngineSingleOwner`; task/segment ownership is persisted shortly afterward by `resumeMultiTaskBatch`. | Heal before `pendingSegments` and the running-phase save in `resumeMultiTaskBatch`. | `src/batch/attached-runner-reconcile.mjs`, `src/batch/resume-multi.mjs` |
+| GitNexus impact for `resumeMultiTaskBatch`: LOW risk; direct caller `resumeBatch`, one affected module/process. `recordTaskSucceeded` itself remains unchanged. | Proceed with a localized resume-only change and targeted regression coverage. | `src/batch/resume-multi.mjs` |
 
 ---
 
@@ -64,6 +67,8 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-09 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-09 | Started Step 0 — Preflight | Confirming SP-925 pending-set behavior and tracing forced-resume ownership writes |
+| 2026-12-09 | Completed Step 0 — Preflight | Confirmed SP-925 journal filtering; located the multi-task handoff save and recorded LOW-risk impact analysis |
 
 ---
 
