@@ -46,6 +46,10 @@
     "extendGraceOnFileScope": false,
     "autoCommitOnStall": false
   },
+  "waves": {
+    "maxTasks": 4,
+    "mode": "split"
+  },
   "dashboard": {
     "port": 8109
   },

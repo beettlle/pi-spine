@@ -16,12 +16,18 @@ import {
 import { buildGraph, topoWaves } from './graph.mjs';
 import { findCyclePath } from './cycles.mjs';
 import { parseScope } from './scope.mjs';
-import { collectWaveSizeWarnings, formatFileScopeOverlapWarnings, planWaves } from './waves.mjs';
+import {
+	collectWaveSizeWarnings,
+	formatFileScopeOverlapWarnings,
+	partitionReadySets,
+	planWaves,
+} from './waves.mjs';
 import { assertLocCapstoneReadinessForPlan } from '../config/preflight/loc-capstone.mjs';
+import { WAVE_DEFAULTS } from '../config/defaults.mjs';
 import path from 'node:path';
 
 /**
- * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean } }, tasksRoot: string, projectRoot?: string }} args
+ * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean }, waves?: { maxTasks?: number, mode?: 'warn' | 'split' | 'fail' } }, tasksRoot: string, projectRoot?: string }} args
  */
 export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 	if (!tasksRoot) throw new Error('buildPlan requires tasksRoot');
@@ -97,16 +103,27 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 
 	const maxParallel = config.lanes?.maxParallel ?? 1;
 	const queueExcess = config.lanes?.queueExcess ?? true;
+	const maxTasks = config.waves?.maxTasks ?? WAVE_DEFAULTS.maxTasks;
+	const waveMode = config.waves?.mode ?? WAVE_DEFAULTS.mode;
+	const { waves: readySetWaves, waveMetadata } = partitionReadySets({
+		waves,
+		maxTasks,
+		mode: waveMode,
+	});
 
 	const { waves: wavesWithLanes, fileScopeOverlaps } = planWaves({
-		waves,
+		waves: readySetWaves,
 		tasksById,
 		maxParallel,
 		queueExcess,
 	});
+	const emittedWaves = wavesWithLanes.map((wave, index) => ({
+		...wave,
+		...waveMetadata[index],
+	}));
 
 	const overlapWarnings = formatFileScopeOverlapWarnings(fileScopeOverlaps);
-	const waveSizeWarnings = collectWaveSizeWarnings(waves);
+	const waveSizeWarnings = waveMode === 'warn' ? collectWaveSizeWarnings(waves) : [];
 
 	return {
 		generatedAt: new Date().toISOString(),
@@ -115,7 +132,7 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 			taskIds: selectedIdsSorted,
 		},
 		laneConfig: { maxParallel, queueExcess },
-		waves: wavesWithLanes,
+		waves: emittedWaves,
 		tasks: Object.fromEntries(
 			selectedIdsSorted.map((taskId) => [
 				taskId,

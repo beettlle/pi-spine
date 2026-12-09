@@ -19,8 +19,8 @@ import {
 	resolveWorkerOutputConfig,
 } from "./worker-output.mjs";
 import {
+	createPiJsonUsageAccumulator,
 	extractTextFromPiJsonStream,
-	sumUsageFromPiJsonStream,
 } from "./pi-json-usage.mjs";
 import {
 	parseTaskSizeFromFolder,
@@ -308,12 +308,13 @@ export function spawnReviewerPi({
 
 		let stdout = "";
 		let stderr = "";
-		// Raw JSONL capture, bounded like stdout so a chatty reviewer child cannot
-		// grow engine memory without bound. Truncated leading/partial lines are
-		// skipped by the SP-878 parser (it ignores non-JSON records).
-		let jsonStream = "";
+		// Usage is accumulated from complete JSONL records independently of the
+		// bounded human tail, so truncation cannot discard a trailing message_end.
+		const usageAccumulator = createPiJsonUsageAccumulator();
 		let timedOut = false;
 		let settled = false;
+		/** @type {object|null} */
+		let pendingArtifactResult = null;
 		let killTimer = /** @type {NodeJS.Timeout|undefined} */ (undefined);
 
 		/** @param {object} result */
@@ -323,9 +324,10 @@ export function spawnReviewerPi({
 			clearTimeout(timer);
 			clearInterval(pollTimer);
 			clearTimeout(killTimer);
-			// SP-880 / #338: sum provider-reported usage from the JSON stream. Only
-			// finite values pi actually reported appear on the result — never invented.
-			const usage = sumUsageFromPiJsonStream(jsonStream);
+			// SP-880 / #338: only finite values pi actually reported appear on the
+			// result — never invented. SP-922 parses records incrementally so the
+			// bounded human-output tail cannot drop trailing usage.
+			const usage = usageAccumulator.finish();
 			// Every result — including exit 0 — carries capture diagnostics so the
 			// engine can journal them when the reviewer produced no artifact.
 			resolve({
@@ -353,7 +355,7 @@ export function spawnReviewerPi({
 		};
 
 		const checkArtifact = () => {
-			if (settled || !artifactPath) return;
+			if (settled || pendingArtifactResult || !artifactPath) return;
 			if (!isEarlyArtifactHonorAllowed(reviewType, contractVerifyResult)) return;
 
 			const verdict = pollTerminalReviewVerdict({
@@ -364,8 +366,10 @@ export function spawnReviewerPi({
 			});
 			if (!verdict) return;
 
-			terminateHungChild();
-			finish({
+			// The artifact is authoritative, but stdout may still carry the final
+			// message_end. Stop the timeout/polls, terminate the reviewer, and let
+			// the close event finish after stdio has drained.
+			pendingArtifactResult = {
 				spawnFailed: false,
 				exitCode: 0,
 				error: "",
@@ -373,12 +377,15 @@ export function spawnReviewerPi({
 				honorReason: ARTIFACT_READY_HONOR_REASON,
 				artifactPath,
 				verdict,
-			});
+			};
+			clearTimeout(timer);
+			clearInterval(pollTimer);
+			terminateHungChild();
 		};
 
 		child.stdout?.on("data", (chunk) => {
 			stdout = appendBoundedCapture(stdout, chunk, outputConfig.maxBytes);
-			jsonStream = appendBoundedCapture(jsonStream, chunk, outputConfig.maxBytes);
+			usageAccumulator.push(chunk);
 		});
 
 		child.stderr?.on("data", (chunk) => {
@@ -408,6 +415,12 @@ export function spawnReviewerPi({
 
 		child.on("close", (code) => {
 			if (settled) return;
+			// Node emits close after the child's stdio streams have closed, so all
+			// trailing data chunks have reached the incremental usage accumulator.
+			if (pendingArtifactResult) {
+				finish(pendingArtifactResult);
+				return;
+			}
 			if (timedOut) {
 				finish({
 					spawnFailed: true,

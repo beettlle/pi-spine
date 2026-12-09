@@ -1,7 +1,7 @@
 # SP-922: Reviewer usage survives bounded JSONL capture — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Complete
+**Status:** ✅ Done
 **Last Updated:** 2026-12-07
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,42 +11,42 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Required files and paths exist
-- [ ] Shared capture budget / finish() usage path confirmed
+- [x] Required files and paths exist
+- [x] Shared capture budget / finish() usage path confirmed
 
 ---
 
 ### Step 1: Incremental (or separate-budget) usage capture
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Usage survives human-tail truncation
-- [ ] No invented usage when pi reported none
+- [x] Usage survives human-tail truncation
+- [x] No invented usage when pi reported none
 
 ---
 
 ### Step 2: artifact_ready drain + regression test
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Drain wait before artifact_ready finish
-- [ ] Oversized NDJSON regression test
+- [x] Drain wait before artifact_ready finish
+- [x] Oversized NDJSON regression test
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Contract `testCommand` passing
-- [ ] All failures fixed
+- [x] Contract `testCommand` passing
+- [x] All failures fixed
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] `.DONE` created
+- [x] Discoveries logged
+- [x] `.DONE` created
 
 ---
 
@@ -61,6 +61,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Usage was lost because the raw JSONL parser read only the shared bounded tail, and `artifact_ready` could finish before trailing stdout arrived. | Fixed with complete-line incremental totals and close-based early-honor completion; human tails remain bounded and partial records are ignored. | `src/batch/pi-json-usage.mjs`, `src/batch/review-spawn.mjs` |
+| Existing operator-runbook reviewer metrics wording remains accurate, including optional usage and no invented costs. | Checked; no documentation update required. | `docs/adoption/operator-runbook.md` |
 
 ---
 
@@ -69,6 +71,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-07 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-08 | Contract verification | Lint, typecheck, and 37 targeted tests passed; full coverage passed 3,599/3,599 tests at 91.57% lines. |
 
 ---
 

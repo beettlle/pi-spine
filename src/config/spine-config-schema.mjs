@@ -14,6 +14,13 @@ export const DEFAULT_SEQUENCE_POLL_MS = 5_000;
 /** Default dashboard SSE poll interval (wired in SP-453). */
 export const DEFAULT_DASHBOARD_POLL_MS = 2_000;
 
+/** Supported ready-set size policies (SP-916 / #403). */
+export const WAVE_MODES = Object.freeze(["warn", "split", "fail"]);
+
+/** Default maximum ready-set size; omitted wave config retains legacy warn-only behavior. */
+export const DEFAULT_WAVE_MAX_TASKS = 4;
+export const DEFAULT_WAVE_MODE = "warn";
+
 /** Default hard cap for the sequence batch terminal wait (SP-802 / #307). */
 export const DEFAULT_SEQUENCE_MAX_WAIT_MS = 24 * 60 * 60 * 1000;
 
@@ -65,6 +72,48 @@ export function resolveLaneCommitKeepPaths({ config = {} } = {}) {
 		paths.push(trimmed);
 	}
 	return paths;
+}
+
+/**
+ * Validate `waves.maxTasks` and `waves.mode` (SP-916 / #403). Missing values
+ * are valid and receive defaults during config loading; malformed values fail
+ * closed with a field-specific repair hint.
+ *
+ * @param {Record<string, any>} config
+ * @returns {null | { code: string; message: string; suggestedCommand: string }}
+ */
+export function validateWavesConfig(config) {
+	const waves = config?.waves;
+	if (waves == null) {
+		return null;
+	}
+	if (!isPlainObject(waves)) {
+		return {
+			code: "CONFIG_WAVES_INVALID",
+			message: "waves must be an object when set",
+			suggestedCommand: "spine init --force",
+		};
+	}
+	if (
+		waves.maxTasks != null &&
+		(typeof waves.maxTasks !== "number" ||
+			!Number.isInteger(waves.maxTasks) ||
+			waves.maxTasks < 1)
+	) {
+		return {
+			code: "CONFIG_WAVES_INVALID",
+			message: "waves.maxTasks must be a positive integer when set",
+			suggestedCommand: "spine settings set waves.maxTasks 4",
+		};
+	}
+	if (waves.mode != null && !WAVE_MODES.includes(waves.mode)) {
+		return {
+			code: "CONFIG_WAVES_INVALID",
+			message: `waves.mode must be one of ${WAVE_MODES.map((mode) => JSON.stringify(mode)).join(" | ")} when set`,
+			suggestedCommand: 'spine settings set waves.mode "split"',
+		};
+	}
+	return null;
 }
 
 // --- Lanes File Scope mode (SP-906 / #399) ---

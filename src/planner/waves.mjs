@@ -3,8 +3,59 @@
  * Wave planning with file-scope overlap detection and lane serialization (SP-353 / issue #31).
  */
 
+import { WAVE_MODES } from '../config/spine-config-schema.mjs';
 import { fileScopesOverlap, findWaveFileScopeOverlaps } from './file-scope.mjs';
 import { deriveMatrixRowId } from './matrix.mjs';
+
+/**
+ * Partition independent tasks within each topological ready-set. Chunking never
+ * moves tasks between source waves, so all dependencies remain in earlier waves.
+ *
+ * @param {{ waves: string[][], maxTasks: number, mode: 'warn' | 'split' | 'fail' }} args
+ * @returns {{ waves: string[][], waveMetadata: Array<{ sourceWaveIndex: number, chunkIndex: number, chunkCount: number }> }}
+ */
+export function partitionReadySets({ waves, maxTasks, mode }) {
+	if (typeof maxTasks !== 'number' || !Number.isInteger(maxTasks) || maxTasks < 1) {
+		throw new Error('waves.maxTasks must be a positive integer');
+	}
+	if (!WAVE_MODES.includes(mode)) {
+		throw new Error(`waves.mode must be one of ${WAVE_MODES.join(', ')}`);
+	}
+
+	const partitionedWaves = [];
+	const waveMetadata = [];
+	const violations = [];
+
+	for (let sourceWaveIndex = 0; sourceWaveIndex < waves.length; sourceWaveIndex++) {
+		const taskIds = waves[sourceWaveIndex];
+		const oversized = taskIds.length > maxTasks;
+		if (oversized && mode === 'fail') {
+			violations.push({ sourceWaveIndex, taskCount: taskIds.length });
+		}
+
+		const chunkCount = oversized && mode === 'split' ? Math.ceil(taskIds.length / maxTasks) : 1;
+		for (let chunkIndex = 0; chunkIndex < chunkCount; chunkIndex++) {
+			const offset = chunkIndex * maxTasks;
+			partitionedWaves.push(
+				chunkCount === 1 ? [...taskIds] : taskIds.slice(offset, offset + maxTasks),
+			);
+			waveMetadata.push({ sourceWaveIndex, chunkIndex, chunkCount });
+		}
+	}
+
+	if (violations.length > 0) {
+		const lines = [
+			`Wave size cap exceeded (waves.maxTasks: ${maxTasks} tasks per wave):`,
+			...violations.map(
+				({ sourceWaveIndex, taskCount }) => `  Wave ${sourceWaveIndex}: ${taskCount} tasks`,
+			),
+			'Use waves.mode "split" or split the task scope into smaller ready-sets.',
+		];
+		throw new Error(lines.join('\n'));
+	}
+
+	return { waves: partitionedWaves, waveMetadata };
+}
 
 /**
  * @param {string[]} taskScope
