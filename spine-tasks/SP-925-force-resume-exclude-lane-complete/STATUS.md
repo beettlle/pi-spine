@@ -1,6 +1,6 @@
 # SP-925: Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -19,16 +19,16 @@
 ---
 
 ### Step 1: Exclude lane-complete from force-resume pending
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Treat journal lane-complete / terminal-success evidence as non-pending even when cache status lags as `running`
-- [ ] Ensure `batch.resume_handoff_started` / `batch.resumed` pendingTaskIds omit those tasks
-- [ ] Add regression test covering the #425 sequence
+- [x] Treat journal lane-complete / terminal-success evidence as non-pending even when cache status lags as `running`
+- [x] Ensure `batch.resume_handoff_started` / `batch.resumed` pendingTaskIds omit those tasks
+- [x] Add regression test covering the #425 sequence
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] Run lint: `npm run lint`
 - [ ] Run typecheck: `npm run typecheck`
