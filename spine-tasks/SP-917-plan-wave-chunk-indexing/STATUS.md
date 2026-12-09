@@ -1,6 +1,6 @@
 # SP-917: Plan output + --wave indexing for chunked ready-sets — Status
 
-**Current Step:** Step 2: Wave scope + batch start
+**Current Step:** Step 3: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -27,15 +27,15 @@
 ---
 
 ### Step 2: Wave scope + batch start
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Post-chunk --wave filtering
-- [ ] Split-fixture tests
+- [x] Post-chunk --wave filtering
+- [x] Split-fixture tests
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Contract `testCommand` passing
 - [ ] All failures fixed

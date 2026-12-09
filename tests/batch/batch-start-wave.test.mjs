@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { parseBatchArgs } from "../../bin/spine-batch.mjs";
+import { parseBatchArgs, runSpineBatch } from "../../bin/spine-batch.mjs";
 import { buildAttachedBatchStartArgv } from "../../src/batch/detached-start.mjs";
 import { startBatch } from "../../src/batch/engine.mjs";
 import { buildPlan } from "../../src/planner/index.mjs";
@@ -13,6 +13,7 @@ import { destroyGitRepo, initGitRepo } from "../helpers/git-fixture.mjs";
 const TASK_W0A = "TP-601";
 const TASK_W0B = "TP-602";
 const TASK_W1 = "TP-603";
+const CHUNK_TASK_IDS = ["TP-604", "TP-605", "TP-606", "TP-607", "TP-608"];
 
 /**
  * @param {string} projectRoot
@@ -56,6 +57,32 @@ function writeWaveDependencies(projectRoot) {
 		),
 		"utf-8",
 	);
+}
+
+/**
+ * @param {string} projectRoot
+ */
+function writeChunkedWaveFixture(projectRoot) {
+	for (const taskId of CHUNK_TASK_IDS) {
+		writeWaveTask(projectRoot, taskId, `chunk-${taskId.toLowerCase()}`, `src/${taskId}.mjs`);
+	}
+	fs.writeFileSync(
+		path.join(projectRoot, "spine-tasks", "dependencies.json"),
+		JSON.stringify(
+			{
+				version: 1,
+				tasks: Object.fromEntries(CHUNK_TASK_IDS.map((taskId) => [taskId, []])),
+			},
+			null,
+			2,
+		),
+		"utf-8",
+	);
+
+	const configPath = path.join(projectRoot, ".spine", "spine-config.json");
+	const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
+	config.waves = { ...config.waves, mode: "split", maxTasks: 2 };
+	fs.writeFileSync(configPath, JSON.stringify(config, null, 2), "utf-8");
 }
 
 /**
@@ -190,6 +217,39 @@ test("wave-filtered dry-run matches explicit wave task scope dry-run", async () 
 		assert.equal(explicit.ok, true);
 		assert.deepEqual(filtered.taskIds.sort(), explicit.taskIds.sort());
 		assert.deepEqual(filtered.plan.waves[0].taskIds.sort(), explicit.plan.waves[0].taskIds.sort());
+	} finally {
+		await destroyGitRepo(projectRoot);
+	}
+});
+
+test("batch start --wave and --through-wave select only post-chunk task IDs", async () => {
+	const projectRoot = await initGitRepo("spine-batch-chunked-wave-");
+	try {
+		writeChunkedWaveFixture(projectRoot);
+		execCommit(projectRoot, "chunked wave fixture");
+
+		const wave = await runSpineBatch({
+			projectRoot,
+			args: ["start", "pending", "--wave", "1", "--dry-run", "--skip-preflight"],
+			deferAttachedExit: true,
+		});
+		assert.equal(wave.exitCode, 0, wave.output);
+		assert.deepEqual(wave.result.taskIds, CHUNK_TASK_IDS.slice(2, 4));
+		assert.equal(wave.result.plan.waves.length, 1);
+		assert.equal(wave.result.plan.waves[0].sourceWaveIndex, 0);
+		assert.equal(wave.result.plan.waves[0].chunkIndex, 1);
+		assert.equal(wave.result.plan.waves[0].chunkCount, 3);
+		assert.match(wave.result.output, /planner wave 1 of 3/);
+
+		const throughWave = await runSpineBatch({
+			projectRoot,
+			args: ["start", "pending", "--through-wave", "2", "--dry-run", "--skip-preflight"],
+			deferAttachedExit: true,
+		});
+		assert.equal(throughWave.exitCode, 0, throughWave.output);
+		assert.deepEqual(throughWave.result.taskIds, CHUNK_TASK_IDS.slice(4));
+		assert.equal(throughWave.result.plan.waves[0].chunkIndex, 2);
+		assert.match(throughWave.result.output, /planner wave 2 of 3/);
 	} finally {
 		await destroyGitRepo(projectRoot);
 	}

@@ -20,6 +20,45 @@ const SAMPLE_PLAN = {
 	metadata: { tasksSelected: 3 },
 };
 
+const SPLIT_PLAN = {
+	waves: [
+		{
+			index: 0,
+			sourceWaveIndex: 0,
+			chunkIndex: 0,
+			chunkCount: 3,
+			taskIds: ["TP-020"],
+			virtualLaneCount: 1,
+			ticks: [],
+		},
+		{
+			index: 1,
+			sourceWaveIndex: 0,
+			chunkIndex: 1,
+			chunkCount: 3,
+			taskIds: ["TP-021"],
+			virtualLaneCount: 1,
+			ticks: [],
+		},
+		{
+			index: 2,
+			sourceWaveIndex: 0,
+			chunkIndex: 2,
+			chunkCount: 3,
+			taskIds: ["TP-022"],
+			virtualLaneCount: 1,
+			ticks: [],
+		},
+	],
+	tasks: {
+		"TP-020": { taskId: "TP-020", title: "Chunk one", fileScope: ["src/20.mjs"], dependencies: [] },
+		"TP-021": { taskId: "TP-021", title: "Chunk two", fileScope: ["src/21.mjs"], dependencies: [] },
+		"TP-022": { taskId: "TP-022", title: "Chunk three", fileScope: ["src/22.mjs"], dependencies: [] },
+	},
+	scope: { mode: "explicit", taskIds: ["TP-020", "TP-021", "TP-022"] },
+	metadata: { tasksSelected: 3 },
+};
+
 test("resolveWaveTaskIds returns wave task IDs", () => {
 	const wave0 = resolveWaveTaskIds(SAMPLE_PLAN, 0);
 	assert.equal(wave0.ok, true);
@@ -47,6 +86,21 @@ test("resolveWaveTaskIds rejects out-of-range and empty waves", () => {
 	assert.match(emptyWave.output, /has no tasks/);
 });
 
+test("resolveWaveTaskIds addresses split chunks by emitted post-chunk index", () => {
+	const wave1 = resolveWaveTaskIds(SPLIT_PLAN, 1);
+	assert.equal(wave1.ok, true);
+	assert.deepEqual(wave1.taskIds, ["TP-021"]);
+	assert.equal(wave1.waveCount, 3);
+
+	const reordered = {
+		...SPLIT_PLAN,
+		waves: [SPLIT_PLAN.waves[1], SPLIT_PLAN.waves[0], SPLIT_PLAN.waves[2]],
+	};
+	const wave0 = resolveWaveTaskIds(reordered, 0);
+	assert.equal(wave0.ok, true);
+	assert.deepEqual(wave0.taskIds, ["TP-020"]);
+});
+
 test("filterPlanToWave narrows plan to one wave", () => {
 	const filtered = filterPlanToWave(SAMPLE_PLAN, 1);
 	assert.equal(filtered.ok, true);
@@ -57,6 +111,20 @@ test("filterPlanToWave narrows plan to one wave", () => {
 	assert.deepEqual(filtered.plan.scope.taskIds, ["TP-008"]);
 	assert.equal(filtered.plan.metadata.waveFilter, 1);
 	assert.deepEqual(Object.keys(filtered.plan.tasks), ["TP-008"]);
+});
+
+test("filterPlanToWave selects only the requested chunk and retains its provenance", () => {
+	const filtered = filterPlanToWave(SPLIT_PLAN, 1);
+	assert.equal(filtered.ok, true);
+	assert.deepEqual(filtered.taskIds, ["TP-021"]);
+	assert.equal(filtered.plan.waves.length, 1);
+	assert.deepEqual(filtered.plan.scope.taskIds, ["TP-021"]);
+	assert.deepEqual(Object.keys(filtered.plan.tasks), ["TP-021"]);
+	assert.equal(filtered.plan.metadata.waveFilter, 1);
+	assert.equal(filtered.plan.waves[0].index, 0);
+	assert.equal(filtered.plan.waves[0].sourceWaveIndex, 0);
+	assert.equal(filtered.plan.waves[0].chunkIndex, 1);
+	assert.equal(filtered.plan.waves[0].chunkCount, 3);
 });
 
 test("parseBatchStartWaveFilter accepts --wave and --through-wave", () => {

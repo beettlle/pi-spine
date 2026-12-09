@@ -48,6 +48,16 @@ export function parseBatchStartWaveFilter(args) {
 }
 
 /**
+ * Resolve by the emitted post-chunk index, not by a source ready-set or array offset.
+ *
+ * @param {object} plan
+ * @param {number} waveIndex
+ */
+function findPlanWave(plan, waveIndex) {
+	return (plan?.waves ?? []).find((wave) => wave?.index === waveIndex);
+}
+
+/**
  * @param {object} plan
  * @param {number} waveIndex
  */
@@ -63,7 +73,18 @@ export function resolveWaveTaskIds(plan, waveIndex) {
 		};
 	}
 
-	const taskIds = [...(waves[waveIndex]?.taskIds ?? [])];
+	const selectedWave = findPlanWave(plan, waveIndex);
+	if (!selectedWave) {
+		return {
+			ok: /** @type {const} */ (false),
+			error: "wave_missing",
+			waveIndex,
+			waveCount: waves.length,
+			output: `Planner wave ${waveIndex} is missing from plan.`,
+		};
+	}
+
+	const taskIds = [...(selectedWave.taskIds ?? [])];
 	if (taskIds.length === 0) {
 		return {
 			ok: /** @type {const} */ (false),
@@ -89,7 +110,7 @@ export function filterPlanToWave(plan, waveIndex) {
 		return resolved;
 	}
 
-	const selectedWave = plan.waves?.[waveIndex];
+	const selectedWave = findPlanWave(plan, waveIndex);
 	if (!selectedWave) {
 		return {
 			ok: /** @type {const} */ (false),
