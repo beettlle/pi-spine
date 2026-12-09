@@ -1,0 +1,14 @@
+spine-tasks/SP-922-reviewer-usage-bounded-capture/STATUS.md
+  h_2a17159c706ba1 48,64-65,74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fcde43fe2003edea5978eb5e1787328653e3ce97",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
