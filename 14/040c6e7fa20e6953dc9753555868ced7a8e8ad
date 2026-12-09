@@ -1,0 +1,16 @@
+spine-tasks/SP-916-planner-ready-set-chunking/.reviews/0-20261208T235353.md
+  h_2a17159c706ba1 1-9
+spine-tasks/SP-916-planner-ready-set-chunking/.reviews/final-20261208T235419.md
+  h_2a17159c706ba1 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "14040c6e7fa20e6953dc9753555868ced7a8e8ad",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
