@@ -44,7 +44,7 @@ function summarizeWave(wave, rounds) {
 }
 
 /**
- * @param {{ index: number, taskIds: string[], ticks?: Array<{ index: number, lanes: string[][] }> }} wave
+ * @param {{ index: number, taskIds: string[], sourceWaveIndex?: number, chunkIndex?: number, chunkCount?: number, ticks?: Array<{ index: number, lanes: string[][] }> }} wave
  * @param {Record<string, { title?: string|null }>|undefined} tasks
  */
 function formatWaveLines(wave, tasks) {
@@ -64,6 +64,11 @@ function formatWaveLines(wave, tasks) {
 	}
 
 	lines.push(`Wave ${wave.index} · ${summarizeWave(wave, rounds)}`);
+	if (wave.chunkCount > 1) {
+		lines.push(
+			`  Chunked from ready-set ${wave.sourceWaveIndex} · chunk ${wave.chunkIndex + 1} of ${wave.chunkCount}`,
+		);
+	}
 
 	const multiRound = rounds.length > 1;
 	for (const round of rounds) {

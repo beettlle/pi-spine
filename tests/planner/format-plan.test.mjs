@@ -74,3 +74,62 @@ test("formatPlanHuman includes start hints for multi-wave plans", () => {
 	assert.match(output, /Wave 1: spine batch start pending --wave 1/);
 	assert.doesNotMatch(output, /Start: spine batch start TP-043/);
 });
+
+test("formatPlanHuman uses post-chunk indices and JSON retains chunk metadata", () => {
+	const plan = {
+		scope: { mode: "pending" },
+		metadata: { tasksSelected: 6 },
+		laneConfig: { maxParallel: 4 },
+		tasks: {},
+		waves: [
+			{
+				index: 0,
+				sourceWaveIndex: 0,
+				chunkIndex: 0,
+				chunkCount: 2,
+				taskIds: ["TP-001", "TP-002", "TP-003", "TP-004"],
+				ticks: [],
+			},
+			{
+				index: 1,
+				sourceWaveIndex: 0,
+				chunkIndex: 1,
+				chunkCount: 2,
+				taskIds: ["TP-005"],
+				ticks: [],
+			},
+			{
+				index: 2,
+				sourceWaveIndex: 1,
+				chunkIndex: 0,
+				chunkCount: 1,
+				taskIds: ["TP-006"],
+				ticks: [],
+			},
+		],
+	};
+
+	const output = formatPlanHuman(plan);
+	assert.match(output, /Wave 0 · 4 tasks/);
+	assert.match(output, /Wave 1 · 1 task/);
+	assert.match(output, /Wave 2 · 1 task/);
+	assert.match(output, /Chunked from ready-set 0 · chunk 1 of 2/);
+	assert.match(output, /Chunked from ready-set 0 · chunk 2 of 2/);
+	assert.doesNotMatch(output, /Chunked from ready-set 1/);
+	assert.match(output, /Wave 1: spine batch start pending --wave 1/);
+
+	const jsonPlan = JSON.parse(JSON.stringify(plan));
+	assert.deepEqual(jsonPlan.waves.map((wave) => wave.index), [0, 1, 2]);
+	assert.deepEqual(
+		jsonPlan.waves.map(({ sourceWaveIndex, chunkIndex, chunkCount }) => ({
+			sourceWaveIndex,
+			chunkIndex,
+			chunkCount,
+		})),
+		[
+			{ sourceWaveIndex: 0, chunkIndex: 0, chunkCount: 2 },
+			{ sourceWaveIndex: 0, chunkIndex: 1, chunkCount: 2 },
+			{ sourceWaveIndex: 1, chunkIndex: 0, chunkCount: 1 },
+		],
+	);
+});
