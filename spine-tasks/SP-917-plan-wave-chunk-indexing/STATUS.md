@@ -1,7 +1,7 @@
 # SP-917: Plan output + --wave indexing for chunked ready-sets — Status
 
-**Current Step:** Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -43,10 +43,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged
-- [ ] `.DONE` created
+- [x] `.DONE` created
 
 ---
 
@@ -74,6 +74,11 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-05 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-09 | Step 0 | Confirmed SP-916 metadata and existing plan/wave-filter paths. |
+| 2026-12-09 | Step 1 | Added human chunk provenance and JSON/index regression coverage. |
+| 2026-12-09 | Step 2 | Resolved waves by emitted post-chunk index; covered `--wave` and `--through-wave` with a split fixture. |
+| 2026-12-09 | Step 3 | Contract lint/typecheck/18 scoped tests passed; coverage gate passed 3,610 tests at 91.58% in-scope line coverage. |
+| 2026-12-09 | Step 4 | Confirmed no runbook update is needed and completed delivery. |
 
 ---
 
