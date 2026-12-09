@@ -1,0 +1,22 @@
+spine-tasks/SP-919-weight-aware-ready-set-packing/STATUS.md
+  s_d2f7e5b77129af::t_c092736154cdb1 84-85
+spine-tasks/SP-919-weight-aware-ready-set-packing/PROMPT.md
+  s_d2f7e5b77129af::t_40cd68285fdacf 47
+  s_d2f7e5b77129af::t_32befcc81f9637 111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c4df75c4f157f9eef5af4330df7e65c94e8359f0",
+  "prompts": {},
+  "sessions": {
+    "s_d2f7e5b77129af": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-e8142a3b-9b33-461a-a12e-b74f39099ac5",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
