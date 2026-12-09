@@ -1,0 +1,14 @@
+spine-tasks/SP-927-force-resume-no-rehome-in-progress/STATUS.md
+  h_2a17159c706ba1 3,31,33-36,41,63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4e08451e43c38c46aa3c170191c2a848c816473b",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
