@@ -1,0 +1,16 @@
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 1591-1594
+spine-tasks/SP-930-check-result-gate-fail-closed/STATUS.md
+  h_2a17159c706ba1 3-4,31,41,43-44,77-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "651d5e6a37d3057cc5163504f85a449911584327",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
