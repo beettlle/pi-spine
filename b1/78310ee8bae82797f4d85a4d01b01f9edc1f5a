@@ -1,0 +1,16 @@
+spine-tasks/SP-920-analyze-mega-ready-sets-guidance/.reviews/0-20261209T035016.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-920-analyze-mega-ready-sets-guidance/.reviews/final-20261209T035105.md
+  h_2a17159c706ba1 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b178310ee8bae82797f4d85a4d01b01f9edc1f5a",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
