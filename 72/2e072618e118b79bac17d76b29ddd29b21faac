@@ -1,0 +1,25 @@
+.gitignore
+  s_6e1afd1a4ebe5c::t_6ded37e2048584 57
+tests/batch/diagnosis-revise-done-marker.test.mjs
+  s_6e1afd1a4ebe5c::t_d0cbde87f1cf28 128-150
+src/batch/reconcile-classify.mjs
+  s_6e1afd1a4ebe5c::t_abdeec18911352 28-31
+src/batch/diagnosis-task-done.mjs
+  s_6e1afd1a4ebe5c::t_cb25ad870850dc 109-111,113-117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "722e072618e118b79bac17d76b29ddd29b21faac",
+  "prompts": {},
+  "sessions": {
+    "s_6e1afd1a4ebe5c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-224a6b49-77bf-48b3-8e26-66b7472263a0",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
