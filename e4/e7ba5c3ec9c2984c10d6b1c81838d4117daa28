@@ -1,0 +1,29 @@
+src/batch/engine.mjs
+  s_1b683b7bc9e8d2::t_00a79f82ae197f 51-52,152-157,275-277,335-360,362,368-369,376-377,384-385
+src/batch/wave-strategies.mjs
+  s_81b0249c83f4c4::t_aeee80373f8eb4 131-133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e4e7ba5c3ec9c2984c10d6b1c81838d4117daa28",
+  "prompts": {},
+  "sessions": {
+    "s_1b683b7bc9e8d2": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "cefb3857-03f9-480f-85bf-a1eed2310fd9",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_81b0249c83f4c4": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f083337f-fc99-420d-af2f-9ccffd805e92",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
