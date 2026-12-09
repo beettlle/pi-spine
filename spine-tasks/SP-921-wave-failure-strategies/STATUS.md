@@ -1,6 +1,6 @@
 # SP-921: Parallel wave failure strategies — Status
 
-**Current Step:** Step 0: Preflight
+**Current Step:** Step 1: Strategy module + config
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-08
 **Review Level:** 1
@@ -11,7 +11,7 @@
 ---
 
 ### Step 0: Preflight
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Required files and paths exist
 - [x] Dependencies satisfied
@@ -19,9 +19,9 @@
 ---
 
 ### Step 1: Strategy module + config
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
-- [ ] wave-strategies.mjs + schema defaults
+- [x] wave-strategies.mjs + schema defaults
 
 ---
 
