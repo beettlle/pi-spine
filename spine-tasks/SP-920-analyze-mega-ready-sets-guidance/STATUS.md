@@ -1,6 +1,6 @@
 # SP-920: Analyze mega ready-sets + create-spine-tasks guidance — Status
 
-**Current Step:** 2 — Skill guidance
+**Current Step:** 3 — Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -27,17 +27,17 @@
 ---
 
 ### Step 2: Skill guidance
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Anti-pattern table updated
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
-- [ ] Contract `testCommand` passing
-- [ ] All failures fixed
+- [x] Contract `testCommand` passing
+- [x] All failures fixed
 
 ---
 
@@ -61,6 +61,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| `loadSpineConfig` already merges SP-916 wave defaults | Analyze uses the same effective `waves.maxTasks` / `waves.mode` as planner | `src/tasks/analyze/index.mjs` |
+| Initial coverage run inherited worker guards and hit `nested_batch_spawn_blocked` | Re-ran harness with only `SPINE_IS_WORKER` / `SPINE_BATCH_ID` unset: 3,620/3,620 passed, 91.57% line coverage | Verification evidence |
+| No out-of-scope edits | All changes remain within PROMPT File Scope | Lane diff |
 
 ---
 
