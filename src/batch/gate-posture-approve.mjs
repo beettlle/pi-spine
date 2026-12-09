@@ -10,6 +10,10 @@ import { resolveGatePostureConfig } from "../config/gate-posture-config.mjs";
 import { loadSpineConfig } from "../config/spine-config-load.mjs";
 import { writeJsonAtomic } from "../fs/atomic-write.mjs";
 import { makeBlocker } from "./blocker-codes.mjs";
+import {
+	autoApprovalEvidenceBlock,
+	hasExplicitCategoryPostureOptIn,
+} from "./gate-auto-approve-checks.mjs";
 import { GATE_CATEGORIES, POSTURES } from "./gate-posture-defaults.mjs";
 import { evaluateGatePosture } from "./gate-posture-evaluate.mjs";
 import {
@@ -23,6 +27,8 @@ import {
 } from "./gate-posture-streak.mjs";
 import { gateRecordPath, loadGateRecord } from "./gate-evidence-read.mjs";
 import { appendJournalEvent } from "./journal.mjs";
+
+export { hasExplicitCategoryPostureOptIn };
 
 /** @typedef {import("./gate-posture-defaults.mjs").GateCategory} GateCategory */
 /** @typedef {import("./gate-posture-evaluate.mjs").GatePostureEvaluateResult} GatePostureEvaluateResult */
@@ -127,36 +133,6 @@ function saveGateRecord(projectRoot, gate) {
 }
 
 /**
- * True when config explicitly overlays a posture for this category.
- * Integrate auto-approve requires opt-in — bare DEFAULT_POSTURES must not unlock.
- *
- * @param {unknown} config
- * @param {string} category
- * @returns {boolean}
- */
-export function hasExplicitCategoryPostureOptIn(config, category) {
-	if (!config || typeof config !== "object" || Array.isArray(config)) {
-		return false;
-	}
-	const gates = /** @type {{ postures?: unknown }} */ (config).gates;
-	if (!gates || typeof gates !== "object" || Array.isArray(gates)) {
-		return false;
-	}
-	const postures = gates.postures;
-	if (!postures || typeof postures !== "object" || Array.isArray(postures)) {
-		return false;
-	}
-	if (typeof category !== "string" || category.trim() === "" || category === "alwaysBreakOn") {
-		return false;
-	}
-	if (!(category in postures)) {
-		return false;
-	}
-	const entry = /** @type {Record<string, unknown>} */ (postures)[category];
-	return typeof entry === "object" && entry !== null && !Array.isArray(entry);
-}
-
-/**
  * Resolve category stamped on a gate, failing closed to the integrate default.
  *
  * @param {object|null|undefined} gate
@@ -245,6 +221,7 @@ function recordRejectStreakReset(projectRoot, gate, batchId, streakIo) {
  * @param {"human" | "auto"} [ctx.decidedBy]
  * @param {GatePostureEvaluateResult | null} [ctx.postureEvaluation]
  * @param {string} [ctx.synthesis] Optional operator readback note (SP-747 / #280); omitted stays absent.
+ * @param {{ isComplete?: (projectRoot: string, batchId: string) => boolean }} [ctx.evidenceIo]
  */
 export function approveIntegrateGate(ctx) {
 	const { projectRoot, batchId, decidedBy = "human", postureEvaluation = null, synthesis } = ctx;
@@ -279,6 +256,9 @@ export function approveIntegrateGate(ctx) {
 			blockers: [makeBlocker("gate_rejected", error)],
 		};
 	}
+
+	const autoBlock = decidedBy === "auto" ? autoApprovalEvidenceBlock(ctx, gate) : null;
+	if (autoBlock) return autoBlock;
 
 	const actor = decidedBy === "auto" ? "auto" : "human";
 	gate.status = "approved";
@@ -332,6 +312,7 @@ export function approveIntegrateGate(ctx) {
  * @param {string} ctx.batchId
  * @param {ReturnType<typeof loadSpineConfig>["config"]} [ctx.config]
  * @param {readonly string[]} [ctx.tags]
+ * @param {{ isComplete?: (projectRoot: string, batchId: string) => boolean }} [ctx.evidenceIo]
  */
 export function maybeAutoApproveIntegrateGate(ctx) {
 	const { projectRoot, batchId, tags = [] } = ctx;
@@ -406,6 +387,14 @@ export function maybeAutoApproveIntegrateGate(ctx) {
 				gate,
 			};
 		}
+
+		const autoBlock = autoApprovalEvidenceBlock(ctx, gate, {
+			optedIn,
+			category,
+			consecutiveApprovals,
+			gate,
+		});
+		if (autoBlock) return autoBlock;
 
 		const approved = approveIntegrateGate({
 			projectRoot,

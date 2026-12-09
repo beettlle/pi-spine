@@ -7,6 +7,7 @@ import { loadSpineConfig } from "../config/spine-config-load.mjs";
 import { DEFAULT_TASKS_ROOT } from "../config/spine-init-constants.mjs";
 import { resolveTasksRoot } from "../config/spine-preflight-lib.mjs";
 import { assessWaveMergeEligibility } from "./engine-scope.mjs";
+import { classifyTaskDoneSemantics } from "./diagnosis-task-done.mjs";
 import { mergeWaveLanesToOrch } from "./engine-lanes/merge.mjs";
 import { recordResumePhaseTransition } from "./resume-common.mjs";
 import { appendJournalEvent, readJournalEvents } from "./journal.mjs";
@@ -19,12 +20,15 @@ import {
 	waveTasksAllTerminal,
 } from "./merge/wave-merge-state.mjs";
 import { prepareOrphanResumeHandoff, terminateStaleDetachedEngine } from "./resume-engine.mjs";
+import { journalHasTaskTerminalSuccess } from "./resume-validation.mjs";
+import { laneDoneMarkerReadyForPromote } from "./journal-rebuild.mjs";
 import {
 	countPendingSegments,
 	failBatchFromEngineError,
 	loadSpineBatchState,
 	recordBatchEnginePid,
 	refreshLaneHeartbeatsOnResume,
+	recordTaskSucceeded,
 	saveSpineBatchState,
 } from "./state.mjs";
 import { executeResumeWave, resetFailedTasksForForceResume } from "./resume-multi-lanes.mjs";
@@ -36,6 +40,77 @@ export {
 	findResumableWave,
 	validateMultiTaskResume,
 } from "./resume-multi-validate.mjs";
+
+/**
+ * Heal stale non-terminal ownership rows before a forced resume handoff.
+ *
+ * SP-925 uses journal terminal-success evidence to keep completed tasks out of
+ * the pending set. Apply that same evidence to the cache in the same handoff:
+ * task + segment status, endedAt, and success counters must agree before the
+ * resuming engine schedules more work. `.DONE` remains fail-closed: only a
+ * marker on main or committed on the task's lane branch sets doneFileFound.
+ *
+ * @param {object} params
+ * @param {string} params.projectRoot
+ * @param {object} params.state
+ * @param {object[]} params.journalEvents
+ * @param {string|null} [params.tasksRoot]
+ * @returns {{ reconciled: boolean, taskIds: string[] }}
+ */
+export function healForceResumeOwnershipCache({
+	projectRoot,
+	state,
+	journalEvents = [],
+	tasksRoot = null,
+}) {
+	const batchId = String(state?.batchId ?? "");
+	if (!state || typeof state !== "object" || !batchId) {
+		return { reconciled: false, taskIds: [] };
+	}
+
+	/** @type {string[]} */
+	const healedTaskIds = [];
+	for (const task of state.tasks ?? []) {
+		const status = String(task?.status ?? "").toLowerCase();
+		if (status !== "pending" && status !== "running") continue;
+		if (!journalHasTaskTerminalSuccess(journalEvents, task.taskId)) continue;
+
+		const terminalEvent = [...journalEvents].reverse().find(
+			(event) =>
+				(event.type === "lane.completed" || event.type === "task.completed") &&
+				event.taskId === task.taskId,
+		);
+		const terminalTimestamp = Date.parse(String(terminalEvent?.timestamp ?? ""));
+		const classified = classifyTaskDoneSemantics(task, {
+			tasksRoot,
+			projectRoot,
+			batchId,
+			lanes: state.lanes ?? [],
+		});
+		const doneFileFound =
+			classified.doneOnMain === true ||
+			laneDoneMarkerReadyForPromote({
+				projectRoot,
+				batchId,
+				task,
+				lanes: state.lanes ?? [],
+				classified,
+			});
+
+		if (
+			!recordTaskSucceeded(state, task.taskId, {
+				doneFileFound,
+				endedAt: Number.isFinite(terminalTimestamp) ? terminalTimestamp : Date.now(),
+				exitReason: "done",
+			})
+		) {
+			continue;
+		}
+		healedTaskIds.push(task.taskId);
+	}
+
+	return { reconciled: healedTaskIds.length > 0, taskIds: healedTaskIds };
+}
 
 /**
  * @param {object} params
@@ -61,7 +136,7 @@ export async function resumeMultiTaskBatch({ projectRoot, force = false, resumeC
 	const configResult = loadSpineConfig(projectRoot);
 	const config = configResult.config ?? {};
 	const tasksRootRel = config.paths?.tasksRoot ?? DEFAULT_TASKS_ROOT;
-	resolveTasksRoot(projectRoot, configResult);
+	const tasksRoot = resolveTasksRoot(projectRoot, configResult);
 
 	if (phase === "failed" && force) {
 		resetFailedTasksForForceResume({ state, pendingTasks: check.pendingTasks });
@@ -92,6 +167,15 @@ export async function resumeMultiTaskBatch({ projectRoot, force = false, resumeC
 		orphanResume: check.orphanResume,
 		engineConfirmedDead: check.engineConfirmedDead,
 	});
+
+	if (resumeForced) {
+		healForceResumeOwnershipCache({
+			projectRoot,
+			state,
+			journalEvents: readJournalEvents(projectRoot, batchId),
+			tasksRoot,
+		});
+	}
 
 	const pendingSegments = countPendingSegments(state);
 
