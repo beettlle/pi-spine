@@ -1,6 +1,6 @@
 # SP-923: Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -20,7 +20,7 @@
 ---
 
 ### Step 1: Doctor advisory
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
 - [x] Implement `buildColocatedReleaseHygieneDoctorCheck` returning `ok: true` with `warning: true` when tracked spine surfaces lack matching `export-ignore`
 - [x] Include `suggestedCommand` or detail with sample `.gitattributes` lines and checklist link
@@ -30,12 +30,12 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
-- [ ] Run lint: `npm run lint`
-- [ ] Run typecheck: `npm run typecheck`
-- [ ] Run Contract `testCommand` and confirm exit 0
-- [ ] Fix all failures
+- [x] Run lint: `npm run lint`
+- [x] Run typecheck: `npm run typecheck`
+- [x] Run Contract `testCommand` and confirm exit 0
+- [x] Fix all failures
 
 ---
 

@@ -27,7 +27,7 @@ const FIXED_SURFACES = [".spine", ".worktrees", ".review"];
  * is colocated with the project. External tasks roots need no archive rule.
  *
  * @param {string} projectRoot
- * @param {object} config
+ * @param {{ paths?: { tasksRoot?: string } }} config
  * @returns {string | null}
  */
 function colocatedTasksRoot(projectRoot, config) {
@@ -123,7 +123,7 @@ function hasRootAnchoredExportIgnore(lines, surface) {
  *
  * @param {object} options
  * @param {string} options.projectRoot
- * @param {object} [options.config] Effective spine config.
+ * @param {{ paths?: { tasksRoot?: string } }} [options.config] Effective spine config.
  * @returns {ColocatedReleaseHygieneDoctorCheck | null}
  */
 export function buildColocatedReleaseHygieneDoctorCheck({ projectRoot, config = {} }) {
