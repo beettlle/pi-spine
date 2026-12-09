@@ -1,7 +1,7 @@
 # SP-923: Status
 
-**Current Step:** 0
-**Status:** ⏳ Pending
+**Current Step:** 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,16 +11,16 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⏳ Pending
+**Status:** ✅ Complete
 
-- [ ] Read #389 remaining AC and SP-911 docs section (read-only)
-- [ ] Find how other advisory doctor checks register in `run-doctor-checks.mjs`
-- [ ] Decide detection: tracked paths + missing root-anchored `export-ignore` (warn, never fail)
+- [x] Read #389 remaining AC and SP-911 docs section (read-only)
+- [x] Find how other advisory doctor checks register in `run-doctor-checks.mjs`
+- [x] Decide detection: tracked paths + missing root-anchored `export-ignore` (warn, never fail)
 
 ---
 
 ### Step 1: Doctor advisory
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] Implement `buildColocatedReleaseHygieneDoctorCheck` returning `ok: true` with `warning: true` when tracked spine surfaces lack matching `export-ignore`
 - [ ] Include `suggestedCommand` or detail with sample `.gitattributes` lines and checklist link
