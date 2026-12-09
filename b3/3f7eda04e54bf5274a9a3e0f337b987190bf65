@@ -1,0 +1,16 @@
+spine-tasks/SP-919-weight-aware-ready-set-packing/.reviews/0-20261209T032002.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-919-weight-aware-ready-set-packing/.reviews/final-20261209T032026.md
+  h_2a17159c706ba1 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b33f7eda04e54bf5274a9a3e0f337b987190bf65",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
