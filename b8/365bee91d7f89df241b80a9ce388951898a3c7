@@ -1,0 +1,18 @@
+spine-tasks/SP-920-analyze-mega-ready-sets-guidance/STATUS.md
+  h_2a17159c706ba1 3,14,22,24-25
+src/tasks/analyze/index.mjs
+  h_2a17159c706ba1 17,224-262,483-486
+tests/tasks/analyze-ready-set.test.mjs
+  h_2a17159c706ba1 1-132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b8365bee91d7f89df241b80a9ce388951898a3c7",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
