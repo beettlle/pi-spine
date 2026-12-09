@@ -1,7 +1,7 @@
 # SP-921: Parallel wave failure strategies — Status
 
 **Current Step:** Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-08
 **Review Level:** 1
 **Review Counter:** 0
@@ -42,10 +42,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] `.DONE` created
+- [x] Discoveries logged
+- [x] `.DONE` created
 
 ---
 
@@ -70,6 +70,9 @@
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-08 | Focused strategy tests | PASS — 13 tests |
+| 2026-12-08 | Existing engine/sequence regression tests | PASS |
+| 2026-12-08 | Contract `testCommand` | PASS — lint, typecheck, and 13 focused tests |
 | 2026-12-05 | Task staged | PROMPT.md and STATUS.md created |
 
 ---
