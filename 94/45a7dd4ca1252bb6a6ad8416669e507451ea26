@@ -1,0 +1,18 @@
+spine-tasks/SP-930-check-result-gate-fail-closed/STATUS.md
+  h_2a17159c706ba1 3,14,22,24-26,59-61,71
+src/batch/gate-posture-approve.mjs
+  h_2a17159c706ba1 25-29,246-327,335-336,372-378,431,507-517,523
+tests/batch/check-result-gate.test.mjs
+  h_2a17159c706ba1 1-147
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9445a7dd4ca1252bb6a6ad8416669e507451ea26",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
