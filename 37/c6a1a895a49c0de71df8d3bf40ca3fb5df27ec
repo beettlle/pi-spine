@@ -1,0 +1,18 @@
+spine-tasks/SP-925-force-resume-exclude-lane-complete/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-925-force-resume-exclude-lane-complete/.reviews/0-20261209T084250.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-925-force-resume-exclude-lane-complete/.reviews/final-20261209T084334.md
+  h_2a17159c706ba1 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "37c6a1a895a49c0de71df8d3bf40ca3fb5df27ec",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
