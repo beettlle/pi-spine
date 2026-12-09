@@ -73,6 +73,8 @@ After `engine_orphaned`, `worker_orphaned`, `worker_done_missing`, or `state_dri
 3. `engine_orphaned` or `worker_orphaned` with dead PIDs → run the **`suggestedCommand`** (usually `spine batch retry <id>`). **No `batch pause` first** — retry reconciles orphan `running` tasks to `failed` and journals `task.failed` / `lane.died` when missing (SP-315). Then detached `spine batch resume --force` (or `resume --attached` only in a persistent human TTY). `worker_done_missing` → `spine batch retry <id>` only (worker already exited — do not use orphan-resume paths). When journal shows `batch.resumed` + `worker.rules_selected` with both PIDs dead, diagnosis upgrades to `engine_orphaned` — follow `suggestedCommand` (detached `resume --force` when tasks are terminal-success; otherwise retry / attached only for human TTY).
 4. Never hand-edit `.spine/batch-state.json`
 
+**Live-worker forced-resume guard (#426):** if a running task's sticky lane still has a live worker, `resume --force` fails closed with `live_task_resume_blocked` and journals `task.resume_rehome_blocked` rather than moving the task to another lane or emitting a second `task.started`. Wait for the original worker to finish, or stop it deliberately before resuming again; do not start a replacement lane while that worker still owns the attempt.
+
 ---
 
 ## 1. Install
