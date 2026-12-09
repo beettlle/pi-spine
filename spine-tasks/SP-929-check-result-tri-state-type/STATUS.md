@@ -1,7 +1,7 @@
 # SP-929: Status
 
-**Current Step:** 0
-**Status:** ⏳ Pending
+**Current Step:** 3
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,36 +11,36 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⏳ Pending
+**Status:** ✅ Complete
 
-- [ ] Confirm no existing CheckResult module
-- [ ] Define exported helpers: constructors + `isPassing` / `blocksGate` semantics
+- [x] Confirm no existing CheckResult module
+- [x] Define exported helpers: constructors + `isPassing` / `blocksGate` semantics
 
 ---
 
 ### Step 1: Tri-state module
-**Status:** ⏳ Pending
+**Status:** ✅ Complete
 
-- [ ] Add `src/batch/check-result.mjs` with pass/fail/unknown and helpers that treat unknown as non-passing / gate-blocking
-- [ ] Unit tests: unknown never equals pass; serialization/shape stable
+- [x] Add `src/batch/check-result.mjs` with pass/fail/unknown and helpers that treat unknown as non-passing / gate-blocking
+- [x] Unit tests: unknown never equals pass; serialization/shape stable
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⏳ Pending
+**Status:** ✅ Complete
 
-- [ ] Run lint: `npm run lint`
-- [ ] Run typecheck: `npm run typecheck`
-- [ ] Run Contract `testCommand` and confirm exit 0
-- [ ] Fix all failures
+- [x] Run lint: `npm run lint`
+- [x] Run typecheck: `npm run typecheck`
+- [x] Run Contract `testCommand` and confirm exit 0
+- [x] Fix all failures
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⏳ Pending
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -55,6 +55,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Only explicit `pass` is passing; `fail`, `unknown`, and malformed results block gates. `unknown` requires a non-empty underlying error. | Implemented fail-closed semantics | `src/batch/check-result.mjs` |
+| Initial coverage run inherited `SPINE_IS_WORKER=1` and triggered nested-batch guards. Rerun without that harness variable passed 3,643 tests with 91.58% line coverage. | Environment corrected; no product change needed | `STATUS.md` |
 
 ---
 
@@ -63,6 +65,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-09 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-09 | Tri-state module delivered | Contract command, coverage gate, and worker verification passed |
 
 ---
 
