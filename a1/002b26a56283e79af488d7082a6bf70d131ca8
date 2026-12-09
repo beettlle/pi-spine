@@ -1,0 +1,20 @@
+spine-tasks/SP-917-plan-wave-chunk-indexing/STATUS.md
+  h_2a17159c706ba1 3,30,32-33,38
+src/planner/wave-scope.mjs
+  h_2a17159c706ba1 50-59,76-87,113
+tests/batch/batch-start-wave.test.mjs
+  h_2a17159c706ba1 6,16,62-87,225-257
+tests/planner/wave-scope.test.mjs
+  h_2a17159c706ba1 23-61,89-103,116-129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a1002b26a56283e79af488d7082a6bf70d131ca8",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
