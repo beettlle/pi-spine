@@ -1,0 +1,14 @@
+spine-tasks/SP-919-weight-aware-ready-set-packing/STATUS.md
+  h_2a17159c706ba1 3,38,40-41,46,48,75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f104eae18061cd27ac8cb12b33036b95d906a7fd",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
