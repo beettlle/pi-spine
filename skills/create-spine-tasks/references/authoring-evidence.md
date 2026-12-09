@@ -18,12 +18,14 @@ Every superseded composite task split into exactly two children because it bundl
 
 ## Mega-wave stalls (Phase 13 / Phase 15)
 
-Eight Phase-13 tasks in one batch (`SP-064`…`SP-085`) caused parallel pi stalls; 8-task waves stalled again in Phase 15 (SP-086–088). Prefer:
+Eight Phase-13 tasks in one batch (`SP-064`…`SP-085`) caused parallel pi stalls; 8-task waves stalled again in Phase 15 (SP-086–088). These incidents motivate automated ready-set chunking in epic [#402](https://github.com/beettlle/pi-spine/issues/402): keep dependency readiness separate from dispatch/integrate capacity. Prefer:
 
 | Instead of | Use |
 |------------|-----|
-| One batch with 8 M tasks | Wave A: 4 tasks → land → Wave B: 4 tasks |
+| One batch with 8 M tasks | `waves.maxTasks: 4` + `waves.mode: "split"` → planner emits ordered mini-waves without fake dependency edges |
 | One L task "refactor engine + resume + tests" | SP-074 engine scope, SP-076 resume DRY, SP-078 tests (deps) |
+
+`spine tasks analyze` reports ready-sets above the configured cap and distinguishes planner `split` from `warn` / `fail`. Manual task-ID picking remains a last-resort exception, not the default response to this evidence.
 
 ## Review Level recalibration (token-cost audit, Oct 2026)
 

@@ -1,6 +1,6 @@
 # SP-920: Analyze mega ready-sets + create-spine-tasks guidance — Status
 
-**Current Step:** 1 — Analyze ready-set finding
+**Current Step:** 2 — Skill guidance
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -19,7 +19,7 @@
 ---
 
 ### Step 1: Analyze ready-set finding
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Finding vs maxTasks/mode
 - [x] Tests added
@@ -27,9 +27,9 @@
 ---
 
 ### Step 2: Skill guidance
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
-- [ ] Anti-pattern table updated
+- [x] Anti-pattern table updated
 
 ---
 
