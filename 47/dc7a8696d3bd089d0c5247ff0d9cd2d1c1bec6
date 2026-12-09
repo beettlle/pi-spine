@@ -1,0 +1,14 @@
+spine-tasks/SP-929-check-result-tri-state-type/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "47dc7a8696d3bd089d0c5247ff0d9cd2d1c1bec6",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
