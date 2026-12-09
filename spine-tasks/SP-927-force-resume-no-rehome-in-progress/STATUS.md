@@ -1,7 +1,7 @@
 # SP-927: Status
 
 **Current Step:** 3
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -38,10 +38,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -61,6 +61,7 @@
 | GitNexus impact for `executeResumeWave`: LOW; direct caller `resumeMultiTaskBatch`, then `resumeBatch`, with resume concurrency/sequential/integration tests affected. | Run focused neighboring tests in addition to Contract command. | `src/batch/resume-multi-queue.mjs` |
 | The regression failed before the fix because forced resume returned success after dispatching the live task; with the guard it returns `live_task_resume_blocked`, journals `task.resume_rehome_blocked`, preserves lane 2, and leaves only the original `task.started`. | Step 1 complete; proceed to Contract verification. | `tests/batch/force-resume-no-rehome.test.mjs` |
 | Verification: lint, typecheck, and exact Contract `testCommand` exited 0. Twenty-eight neighboring resume tests passed with `SPINE_IS_WORKER` unset; their initial two nested-batch failures were inherited worker-environment guards. Configured coverage gate passed 3,644/3,644 tests with 91.66% line coverage (77% threshold). | Step 2 complete. | `src/batch/resume-multi-queue.mjs`, `tests/batch/force-resume-no-rehome.test.mjs` |
+| The operator runbook's orphan-recovery guidance is affected by the new fail-closed error. Added live-worker remediation outside the initial File Scope map under advisory mode; no other documentation updates are required. | Documented `live_task_resume_blocked` and `task.resume_rehome_blocked`; do not start a replacement lane while the original worker lives. | `docs/adoption/operator-runbook.md` |
 
 ---
 
