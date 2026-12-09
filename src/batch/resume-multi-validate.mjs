@@ -196,8 +196,9 @@ export function validateMultiTaskResume({ projectRoot, force = false }) {
 	// Keep completed lanes out of handoff pendingTaskIds and the resumable worker set.
 	const pendingTasksForResume = force
 		? computePendingTasks(state).filter((task) => {
-				// An explicitly failed task remains force-resumable even with stale done/journal evidence.
-				if (String(task?.status ?? "").toLowerCase() === "failed") return true;
+				const status = String(task?.status ?? "").toLowerCase();
+				// Preserve legacy terminal-status / failed-retry and segment-drift eligibility.
+				if (status !== "pending" && status !== "running") return true;
 				return (
 					!isTerminalSuccessForResume(task) &&
 					!journalHasTaskTerminalSuccess(journalEvents, task.taskId)
