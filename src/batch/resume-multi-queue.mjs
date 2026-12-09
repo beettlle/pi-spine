@@ -30,7 +30,8 @@
  * `task.laneNumber === lane.laneNumber`, so a re-run task rebinds to its
  * dispatch slot before the run persists state (SP-903 pattern). Already
  * complete tasks keep their sticky lane — their committed evidence lives on
- * that lane's branch.
+ * that lane's branch. Running tasks with a live sticky-lane worker fail closed
+ * instead of being re-homed or started twice (#426).
  */
 
 import path from "node:path";
@@ -58,6 +59,7 @@ import {
 	VL_SLOT_CONFLICT_WAIT_EVENT,
 } from "./engine-lanes/vl-slot-dispatch.mjs";
 import { resolveWorkerBackend } from "../config/worker-backend.mjs";
+import { isProcessAlive } from "../process/liveness.mjs";
 
 /**
  * Build resume VL queue entries for one wave and run them through the
@@ -208,6 +210,43 @@ export async function executeResumeWave({
 
 		if (!isTaskResumable(state, task)) {
 			continue;
+		}
+
+		// A paused/failed force handoff can leave the original lane worker alive
+		// even after its engine is terminated. Rebinding that running task to a VL
+		// slot would start a second worker while the original still owns the
+		// attempt (#426). Orphan handoff has already cleared dead worker PIDs, so a
+		// live sticky-lane PID is positive evidence that resume must fail closed.
+		const workerPid = Number(stickyLane.workerPid);
+		if (
+			String(task.status ?? "").toLowerCase() === "running" &&
+			Number.isFinite(workerPid) &&
+			workerPid > 0 &&
+			isProcessAlive(workerPid)
+		) {
+			appendJournalEvent(projectRoot, batchId, "task.resume_rehome_blocked", {
+				taskId,
+				laneNumber: stickyLane.laneNumber,
+				laneId: stickyLane.laneId,
+				waveIndex,
+				workerPid,
+				reason: "live_in_progress_worker",
+			});
+			const output =
+				`Task ${taskId} is still running on lane ${stickyLane.laneNumber} with live worker PID ${workerPid}. ` +
+				"Refusing to re-home it or start a second worker. Wait for the original worker to finish, or stop it before resuming again.\n";
+			return {
+				ok: false,
+				result: {
+					ok: false,
+					exitCode: 1,
+					batchId,
+					taskId,
+					laneNumber: stickyLane.laneNumber,
+					error: "live_task_resume_blocked",
+					output,
+				},
+			};
 		}
 
 		// Resumable task: greedy-pack into the first VL whose scopes overlap
