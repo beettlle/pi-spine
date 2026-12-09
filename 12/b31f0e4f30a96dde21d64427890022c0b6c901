@@ -1,0 +1,18 @@
+skills/create-spine-tasks/SKILL.md
+  h_2a17159c706ba1 193-194,201-209,242,650,652,686
+skills/create-spine-tasks/references/authoring-evidence.md
+  h_2a17159c706ba1 21,25,28-29
+spine-tasks/SP-920-analyze-mega-ready-sets-guidance/STATUS.md
+  h_2a17159c706ba1 3,22,30,32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "12b31f0e4f30a96dde21d64427890022c0b6c901",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
