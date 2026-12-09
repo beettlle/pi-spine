@@ -22,10 +22,10 @@
 ### Step 1: Doctor advisory
 **Status:** 🔄 In Progress
 
-- [ ] Implement `buildColocatedReleaseHygieneDoctorCheck` returning `ok: true` with `warning: true` when tracked spine surfaces lack matching `export-ignore`
-- [ ] Include `suggestedCommand` or detail with sample `.gitattributes` lines and checklist link
-- [ ] Register in `run-doctor-checks.mjs`; skip when no colocated spine surfaces are tracked
-- [ ] Add unit tests for warn / no-warn cases
+- [x] Implement `buildColocatedReleaseHygieneDoctorCheck` returning `ok: true` with `warning: true` when tracked spine surfaces lack matching `export-ignore`
+- [x] Include `suggestedCommand` or detail with sample `.gitattributes` lines and checklist link
+- [x] Register in `run-doctor-checks.mjs`; skip when no colocated spine surfaces are tracked
+- [x] Add unit tests for warn / no-warn cases
 
 ---
 
