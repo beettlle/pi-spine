@@ -68,7 +68,7 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 			folderName: path.basename(discoveredTask.folderPath),
 			size: prompt.size ?? null,
 			reviewLevel: prompt.reviewLevel ?? 0,
-			testCommand: packet.contract?.testCommand ?? null,
+			testCommand: packet.validation.contract?.testCommand ?? null,
 		};
 	}
 

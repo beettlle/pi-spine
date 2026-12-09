@@ -55,7 +55,7 @@ async function planWeightedTasks(tasks, waves) {
 			writeWeightedTask(tasksRoot, id, options);
 		}
 		return await buildPlan({
-			scope: { mode: 'all', explicitTaskIds: [] },
+			scope: tasks.map((task) => task.id),
 			tasksRoot,
 			projectRoot: process.cwd(),
 			config: { waves },
@@ -96,4 +96,140 @@ test('task weights use size baselines and deterministic review/verify bumps', ()
 		5,
 	);
 	assert.equal(resolveTaskWeight({ size: null }), 1);
+});
+
+test('template default budget splits four L tasks into two deterministic chunks', async () => {
+	const plan = await planWeightedTasks(
+		[
+			{ id: 'WT-004', size: 'L' },
+			{ id: 'WT-002', size: 'L' },
+			{ id: 'WT-001', size: 'L' },
+			{ id: 'WT-003', size: 'L' },
+		],
+		TEMPLATE.waves,
+	);
+
+	assert.deepEqual(
+		plan.waves.map((wave) => wave.taskIds),
+		[
+			['WT-001', 'WT-002'],
+			['WT-003', 'WT-004'],
+		],
+	);
+	assert.deepEqual(
+		plan.waves.map(({ sourceWaveIndex, chunkIndex, chunkCount }) => ({
+			sourceWaveIndex,
+			chunkIndex,
+			chunkCount,
+		})),
+		[
+			{ sourceWaveIndex: 0, chunkIndex: 0, chunkCount: 2 },
+			{ sourceWaveIndex: 0, chunkIndex: 1, chunkCount: 2 },
+		],
+	);
+});
+
+test('omitted and null maxWeight preserve count-only splitting', async () => {
+	const tasks = Array.from({ length: 5 }, (_, index) => ({
+		id: `WT-10${index}`,
+		size: 'L',
+	}));
+	const expected = [
+		['WT-100', 'WT-101', 'WT-102', 'WT-103'],
+		['WT-104'],
+	];
+
+	for (const maxWeight of [undefined, null]) {
+		const waves = { maxTasks: 4, mode: 'split' };
+		if (maxWeight !== undefined) waves.maxWeight = maxWeight;
+		const plan = await planWeightedTasks(tasks, waves);
+		assert.deepEqual(
+			plan.waves.map((wave) => wave.taskIds),
+			expected,
+		);
+	}
+});
+
+test('weighted next-fit is deterministic and respects both caps', () => {
+	const tasksById = {
+		'WT-001': { size: 'L' },
+		'WT-002': { size: 'S' },
+		'WT-003': { size: 'M' },
+		'WT-004': { size: 'L' },
+		'WT-005': { size: 'M' },
+		'WT-006': { size: 'S' },
+	};
+	const forward = ['WT-001', 'WT-002', 'WT-003', 'WT-004', 'WT-005', 'WT-006'];
+	const reversed = [...forward].reverse();
+	const args = { tasksById, maxTasks: 3, maxWeight: 4, mode: 'split' };
+	const first = partitionReadySets({ ...args, waves: [forward] });
+	const second = partitionReadySets({ ...args, waves: [reversed] });
+
+	assert.deepEqual(first, second);
+	assert.deepEqual(first.waves, [
+		['WT-001', 'WT-002'],
+		['WT-003'],
+		['WT-004'],
+		['WT-005', 'WT-006'],
+	]);
+	assert.ok(first.waves.every((chunk) => chunk.length <= 3));
+});
+
+test('weighted packing still closes chunks at maxTasks before the weight cap', () => {
+	const taskIds = ['WT-001', 'WT-002', 'WT-003', 'WT-004', 'WT-005'];
+	const tasksById = Object.fromEntries(taskIds.map((taskId) => [taskId, { size: 'S' }]));
+	const result = partitionReadySets({
+		waves: [taskIds],
+		tasksById,
+		maxTasks: 2,
+		maxWeight: 100,
+		mode: 'split',
+	});
+	assert.deepEqual(result.waves, [
+		['WT-001', 'WT-002'],
+		['WT-003', 'WT-004'],
+		['WT-005'],
+	]);
+});
+
+test('review and heavy verify bumps flow from task packets into packing', async () => {
+	const plan = await planWeightedTasks(
+		[
+			{ id: 'WT-001', size: 'S', reviewLevel: 2, testCommand: 'npm test' },
+			{ id: 'WT-002', size: 'S', reviewLevel: 2, testCommand: 'npm test' },
+		],
+		{ maxTasks: 4, maxWeight: 4, mode: 'split' },
+	);
+	assert.deepEqual(
+		plan.waves.map((wave) => wave.taskIds),
+		[['WT-001'], ['WT-002']],
+	);
+});
+
+test('an individually overweight task remains as a singleton chunk', () => {
+	const result = partitionReadySets({
+		waves: [['WT-002', 'WT-001']],
+		tasksById: {
+			'WT-001': { size: 'L', reviewLevel: 3, testCommand: 'npm test' },
+			'WT-002': { size: 'S' },
+		},
+		maxTasks: 4,
+		maxWeight: 3,
+		mode: 'split',
+	});
+	assert.deepEqual(result.waves, [['WT-001'], ['WT-002']]);
+});
+
+test('fail mode reports weight cap violations', () => {
+	assert.throws(
+		() =>
+			partitionReadySets({
+				waves: [['WT-001', 'WT-002']],
+				tasksById: { 'WT-001': { size: 'L' }, 'WT-002': { size: 'L' } },
+				maxTasks: 4,
+				maxWeight: 4,
+				mode: 'fail',
+			}),
+		/Wave size\/weight cap exceeded[\s\S]*Wave 0: 2 tasks; weight 6/,
+	);
 });

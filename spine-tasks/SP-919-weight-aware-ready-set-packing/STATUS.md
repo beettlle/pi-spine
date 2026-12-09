@@ -1,6 +1,6 @@
 # SP-919: Weight-aware ready-set packing — Status
 
-**Current Step:** Step 2: Deterministic packing
+**Current Step:** Step 3: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -27,15 +27,15 @@
 ---
 
 ### Step 2: Deterministic packing
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Dual-cap packing
-- [ ] Four L tasks not co-chunked
+- [x] Dual-cap packing
+- [x] Four L tasks not co-chunked
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Contract `testCommand` passing
 - [ ] All failures fixed
@@ -61,8 +61,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
-| 2026-12-09 preflight | `buildPlan` → `partitionReadySets`; ready-sets are task-id sorted. Packets expose `prompt.size`, `prompt.reviewLevel`, and `packet.contract.testCommand`, but `tasksById` drops them. #406 acceptance criteria match PROMPT.md. | `src/planner/index.mjs`, `src/planner/waves.mjs` |
+| 2026-12-09 preflight | `buildPlan` → `partitionReadySets`; ready-sets are task-id sorted. Size is on `prompt.size`; review level is parsed by `validatePrompt`; testCommand is on `validation.contract`. `tasksById` initially drops all three signals. #406 acceptance criteria match PROMPT.md. | `src/planner/index.mjs`, `src/planner/waves.mjs` |
 | 2026-12-09 weight model | Advisory-scope `src/planner/index.mjs` now forwards size/review/testCommand signals. Legacy defaults use `maxWeight: null`; the new-config template uses budget 6. Focused tests confirm count-only behavior remains unchanged. | `src/planner/index.mjs`, `src/config/*`, `templates/spine-config.json`, `src/doctor/batch-size-guidance.mjs` |
+| 2026-12-09 packing | Deterministic next-fit honors both caps; overweight tasks become singletons. Integration testing corrected two metadata paths: review level is now exposed additively by `validatePrompt`, and testCommand comes from `packet.validation.contract`. Advisory-scope validator change is required for plan-time review weights. | `src/planner/waves.mjs`, `src/tasks/packet/validate-prompt.mjs`, `tests/planner/ready-set-weight-packing.test.mjs` |
 
 ---
 

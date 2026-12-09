@@ -196,10 +196,11 @@ export function validatePrompt(markdown, options = {}) {
 	errors.push(...contractValidation.errors);
 
 	const warnings = [...contractValidation.warnings];
+	const reviewLevel = parseReviewLevel(markdown);
 	warnings.push(
 		...collectExecuteReviewLevelWarnings({
 			type: structure.prompt.type,
-			reviewLevel: parseReviewLevel(markdown),
+			reviewLevel,
 		}),
 	);
 
@@ -215,7 +216,7 @@ export function validatePrompt(markdown, options = {}) {
 		ok: errors.length === 0,
 		errors,
 		warnings,
-		prompt: structure.prompt,
+		prompt: { ...structure.prompt, reviewLevel },
 		contract,
 	};
 }
