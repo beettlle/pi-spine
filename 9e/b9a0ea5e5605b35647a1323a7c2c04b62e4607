@@ -1,0 +1,20 @@
+docs/adoption/agent-orchestrated-waves.md
+  h_2a17159c706ba1 17,57-72,79,97,111,117,119,157,169-170
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 1201
+skills/spine-orchestrate-waves/SKILL.md
+  h_2a17159c706ba1 36,83,89,126,176
+spine-tasks/SP-918-automation-ready-set-caps/STATUS.md
+  h_2a17159c706ba1 3,31,33,38,69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9eb9a0ea5e5605b35647a1323a7c2c04b62e4607",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
