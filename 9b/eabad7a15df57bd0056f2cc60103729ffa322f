@@ -1,0 +1,16 @@
+spine-tasks/SP-918-automation-ready-set-caps/.reviews/0-20261209T044729.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-918-automation-ready-set-caps/.reviews/final-20261209T044801.md
+  h_2a17159c706ba1 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9beabad7a15df57bd0056f2cc60103729ffa322f",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
