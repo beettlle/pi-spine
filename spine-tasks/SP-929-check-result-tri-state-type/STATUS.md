@@ -1,7 +1,7 @@
 # SP-929: Status
 
 **Current Step:** 3
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -37,10 +37,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -55,6 +55,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Only explicit `pass` is passing; `fail`, `unknown`, and malformed results block gates. `unknown` requires a non-empty underlying error. | Implemented fail-closed semantics | `src/batch/check-result.mjs` |
+| Initial coverage run inherited `SPINE_IS_WORKER=1` and triggered nested-batch guards. Rerun without that harness variable passed 3,643 tests with 91.58% line coverage. | Environment corrected; no product change needed | `STATUS.md` |
 
 ---
 
@@ -63,6 +65,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-09 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-09 | Tri-state module delivered | Contract command, coverage gate, and worker verification passed |
 
 ---
 
