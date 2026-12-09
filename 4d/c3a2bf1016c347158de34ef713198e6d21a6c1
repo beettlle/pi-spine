@@ -1,0 +1,16 @@
+spine-tasks/SP-930-check-result-gate-fail-closed/.reviews/0-20261209T103941.md
+  h_2a17159c706ba1 1-12
+spine-tasks/SP-930-check-result-gate-fail-closed/.reviews/final-20261209T104006.md
+  h_2a17159c706ba1 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4dc3a2bf1016c347158de34ef713198e6d21a6c1",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
