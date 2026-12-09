@@ -1,0 +1,52 @@
+coverage/tmp/coverage-25209-1796778658963-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-25261-1796778682911-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-26105-1796778660451-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-26252-1796778660578-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-27839-1796778662411-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-27959-1796778662506-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-30270-1796778665281-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-30363-1796778665260-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-30516-1796778665610-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-30604-1796778665904-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-30854-1796778666179-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-31779-1796778667285-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-31862-1796778667376-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-34174-1796778670140-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-34225-1796778670123-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-34622-1796778670447-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-34777-1796778670701-0.json
+  h_2a17159c706ba1 1
+coverage/tmp/coverage-34911-1796778670964-0.json
+  h_2a17159c706ba1 1
+spine-tasks/SP-921-wave-failure-strategies/.reviews/0-20261209T002254.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-921-wave-failure-strategies/.reviews/final-20261209T010333.md
+  h_2a17159c706ba1 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ae8a79e38ac30f25435905100f50dee88ec53372",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
