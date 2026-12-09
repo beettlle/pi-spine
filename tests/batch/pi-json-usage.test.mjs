@@ -18,7 +18,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { extractTextFromPiJsonStream, sumUsageFromPiJsonStream } from "../../src/batch/pi-json-usage.mjs";
+import {
+	createPiJsonUsageAccumulator,
+	extractTextFromPiJsonStream,
+	sumUsageFromPiJsonStream,
+} from "../../src/batch/pi-json-usage.mjs";
 
 const FIXTURES = path.join(process.cwd(), "tests/fixtures/pi-json-stream");
 
@@ -69,6 +73,41 @@ test("accepts an array of records identically to whole-text input", () => {
 	const fromText = sumUsageFromPiJsonStream(text);
 	const fromLines = sumUsageFromPiJsonStream(text.split("\n"));
 	assert.deepEqual(fromLines, fromText);
+});
+
+test("incremental accumulator matches whole-stream totals across arbitrary chunk boundaries", () => {
+	const text = readFixture("sample-run.jsonl");
+	const expected = sumUsageFromPiJsonStream(text);
+	for (const chunkSize of [1, 7, 64, text.length]) {
+		const accumulator = createPiJsonUsageAccumulator();
+		for (let offset = 0; offset < text.length; offset += chunkSize) {
+			accumulator.push(text.slice(offset, offset + chunkSize));
+		}
+		assert.deepEqual(accumulator.finish(), expected);
+	}
+});
+
+test("incremental accumulator ignores an incomplete trailing JSONL record", () => {
+	const accumulator = createPiJsonUsageAccumulator();
+	accumulator.push(
+		'{"type":"message_end","message":{"role":"assistant","usage":{"input":7,"output":3,"cost":{"total":0.5}}}}\n',
+	);
+	accumulator.push('{"type":"message_end","message":{"role":"assistant","usage":{"input":999');
+	assert.deepEqual(accumulator.finish(), { tokensIn: 7, tokensOut: 3, estimatedUsd: 0.5 });
+});
+
+test("incremental accumulator accepts Buffer chunks and reports no usage when none arrived", () => {
+	const empty = createPiJsonUsageAccumulator();
+	empty.push(Buffer.from('{"type":"session_started"}\n'));
+	assert.deepEqual(empty.finish(), {});
+
+	const accumulator = createPiJsonUsageAccumulator();
+	accumulator.push(
+		Buffer.from(
+			'{"type":"message_end","message":{"role":"assistant","usage":{"input":2,"output":1,"cost":{"total":0.25}}}}\n',
+		),
+	);
+	assert.deepEqual(accumulator.finish(), { tokensIn: 2, tokensOut: 1, estimatedUsd: 0.25 });
 });
 
 test("accepts iterable chunks with embedded newlines and CRLF framing", () => {

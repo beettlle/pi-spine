@@ -188,6 +188,30 @@ function accumulateEvent(event, totals) {
 	}
 }
 
+function createUsageTotals() {
+	return {
+		tokensIn: 0,
+		tokensOut: 0,
+		estimatedUsd: 0,
+		sawTokensIn: false,
+		sawTokensOut: false,
+		sawUsd: false,
+	};
+}
+
+/**
+ * @param {ReturnType<typeof createUsageTotals>} totals
+ * @returns {PiJsonUsageTotals}
+ */
+function buildUsageResult(totals) {
+	/** @type {PiJsonUsageTotals} */
+	const result = {};
+	if (totals.sawTokensIn) result.tokensIn = totals.tokensIn;
+	if (totals.sawTokensOut) result.tokensOut = totals.tokensOut;
+	if (totals.sawUsd) result.estimatedUsd = totals.estimatedUsd;
+	return result;
+}
+
 /**
  * Sum usage from a `pi --mode json` (JSONL) stream.
  *
@@ -202,23 +226,41 @@ function accumulateEvent(event, totals) {
  */
 export function sumUsageFromPiJsonStream(input) {
 	assertStreamInput(input);
-	const totals = {
-		tokensIn: 0,
-		tokensOut: 0,
-		estimatedUsd: 0,
-		sawTokensIn: false,
-		sawTokensOut: false,
-		sawUsd: false,
-	};
+	const totals = createUsageTotals();
 	for (const event of iterEvents(input)) {
 		accumulateEvent(event, totals);
 	}
-	/** @type {PiJsonUsageTotals} */
-	const result = {};
-	if (totals.sawTokensIn) result.tokensIn = totals.tokensIn;
-	if (totals.sawTokensOut) result.tokensOut = totals.tokensOut;
-	if (totals.sawUsd) result.estimatedUsd = totals.estimatedUsd;
-	return result;
+	return buildUsageResult(totals);
+}
+
+/**
+ * Incrementally sum usage while a child process emits an NDJSON stream.
+ * Complete lines are parsed and released as they arrive, so usage capture does
+ * not depend on a bounded human-output tail. A trailing partial line is kept
+ * only until its newline arrives and is deliberately ignored by `finish()`.
+ *
+ * @returns {{ push: (chunk: string|Buffer) => void, finish: () => PiJsonUsageTotals }}
+ */
+export function createPiJsonUsageAccumulator() {
+	const totals = createUsageTotals();
+	let partial = "";
+	return {
+		push(chunk) {
+			partial += String(chunk);
+			let newlineIndex = partial.indexOf("\n");
+			while (newlineIndex !== -1) {
+				const record = partial.slice(0, newlineIndex);
+				partial = partial.slice(newlineIndex + 1);
+				for (const event of iterEvents(record)) {
+					accumulateEvent(event, totals);
+				}
+				newlineIndex = partial.indexOf("\n");
+			}
+		},
+		finish() {
+			return buildUsageResult(totals);
+		},
+	};
 }
 
 /**

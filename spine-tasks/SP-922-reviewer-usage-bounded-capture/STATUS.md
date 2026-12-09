@@ -1,7 +1,7 @@
 # SP-922: Reviewer usage survives bounded JSONL capture — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 2: artifact_ready drain + regression test
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-12-07
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,23 +11,23 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Required files and paths exist
-- [ ] Shared capture budget / finish() usage path confirmed
+- [x] Required files and paths exist
+- [x] Shared capture budget / finish() usage path confirmed
 
 ---
 
 ### Step 1: Incremental (or separate-budget) usage capture
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Usage survives human-tail truncation
-- [ ] No invented usage when pi reported none
+- [x] Usage survives human-tail truncation
+- [x] No invented usage when pi reported none
 
 ---
 
 ### Step 2: artifact_ready drain + regression test
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Drain wait before artifact_ready finish
 - [ ] Oversized NDJSON regression test
