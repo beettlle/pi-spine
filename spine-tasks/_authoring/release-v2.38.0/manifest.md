@@ -7,7 +7,7 @@
 **Bump type:** minor
 **Profile:** minor
 **Operator approved scope:** yes (2026-12-08 — enh override for full #402+#124; bug floor WARN with #401+#423)
-**Stage status:** OIDC stage **succeeded** 2026-12-09 ([48236740701](https://github.com/beettlle/pi-spine/actions/runs/48236740701)); GitHub Release [v2.38.0](https://github.com/beettlle/pi-spine/releases/tag/v2.38.0). **Awaiting 2FA stage approve** — `npm view pi-spine version` still 2.37.0 until approve.
+**Stage status:** OIDC stage **succeeded** 2026-12-09 ([48236740701](https://github.com/beettlle/pi-spine/actions/runs/48236740701)); GitHub Release [v2.38.0](https://github.com/beettlle/pi-spine/releases/tag/v2.38.0). **2FA approved** stage id `c4e37c8c-91b0-45f4-9377-3e40dc81e491`; `npm view pi-spine version` = **2.38.0**; post-publish smoke OK; global `spine` prints 2.38.0.
 **Worker model pin:** `kimi-coding/k3.1-pro` (`activeProfile: allegretto`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
 **Quota fallback profile:** `default` (GLM provider failover only; not escalation)
@@ -142,8 +142,10 @@ Validate: 8 passed, 0 failed. Analyze: 0 blocking (CONTEXT missing `_explore/eng
 - [x] Operator approved **stage** bump type: **minor** (2026-12-09 — stage only; 2FA deferred)
 - [x] `npm version minor` + `git push && git push --tags` → tag `v2.38.0` @ `d05d2d8e`
 - [x] `release.yml` succeeded ([48236740701](https://github.com/beettlle/pi-spine/actions/runs/48236740701)) — OIDC `npm stage publish` + GitHub Release
-- [ ] **HARD STOP:** maintainer **2FA approve** staged package (`npm stage approve` or npmjs.com Staged Packages)
-- [ ] Confirm `npm view pi-spine version` = `2.38.0`
-- [ ] Post-publish smoke; `npm install -g pi-spine@2.38.0`; update CONTEXT.md release note
+- [x] Maintainer **2FA approve** staged package (`c4e37c8c-91b0-45f4-9377-3e40dc81e491`) — published successfully
+- [x] Confirm `npm view pi-spine version` = `2.38.0`
+- [x] Post-publish smoke OK (`/tmp/pi-spine-v238-post-publish-smoke.log`); `npm install -g pi-spine@2.38.0`; CONTEXT.md release note updated 2026-12-09
 
-**Issues:** release-scoped `Closes` (#124, #401, #403–#407, #423) and epic #402 closed on land (§4.3c).
+**Published:** 2026-12-09 — tag `v2.38.0` @ `d05d2d8e`; Release [48236740701](https://github.com/beettlle/pi-spine/actions/runs/48236740701); GitHub [v2.38.0](https://github.com/beettlle/pi-spine/releases/tag/v2.38.0); stage approve `c4e37c8c-91b0-45f4-9377-3e40dc81e491`; smoke OK.
+
+**Issues:** release-scoped `Closes` (#124, #401, #403–#407, #423) and epic #402 **CLOSED** on land (§4.3c).
