@@ -1,0 +1,58 @@
+spine-tasks/SP-923-colocated-release-hygiene-doctor/PROMPT.md
+  s_8b0144bda19357::t_51667ce81d2240 1-6,8-107
+  s_8b0144bda19357::t_78770057776574 7
+spine-tasks/SP-926-force-resume-heal-ownership-cache/STATUS.md
+  s_8b0144bda19357::t_51667ce81d2240 1-78
+spine-tasks/SP-929-check-result-tri-state-type/STATUS.md
+  s_8b0144bda19357::t_51667ce81d2240 1-77
+spine-tasks/SP-930-check-result-gate-fail-closed/PROMPT.md
+  s_8b0144bda19357::t_51667ce81d2240 1-105
+spine-tasks/SP-926-force-resume-heal-ownership-cache/PROMPT.md
+  s_8b0144bda19357::t_51667ce81d2240 1-106
+spine-tasks/SP-924-docs-footprint-policy-sidecar-planned/STATUS.md
+  s_8b0144bda19357::t_51667ce81d2240 1-79
+spine-tasks/SP-927-force-resume-no-rehome-in-progress/PROMPT.md
+  s_8b0144bda19357::t_51667ce81d2240 1-105
+spine-tasks/SP-927-force-resume-no-rehome-in-progress/STATUS.md
+  s_8b0144bda19357::t_51667ce81d2240 1-78
+spine-tasks/SP-928-worker-pi-json-stream-capture/PROMPT.md
+  s_8b0144bda19357::t_51667ce81d2240 1-105
+spine-tasks/SP-924-docs-footprint-policy-sidecar-planned/PROMPT.md
+  s_8b0144bda19357::t_708eb5e14713c1 76
+  s_8b0144bda19357::t_51667ce81d2240 1-75,77-100
+spine-tasks/CONTEXT.md
+  s_8b0144bda19357::t_6aa365ea93061a 3,5
+spine-tasks/SP-928-worker-pi-json-stream-capture/STATUS.md
+  s_8b0144bda19357::t_51667ce81d2240 1-79
+spine-tasks/SP-923-colocated-release-hygiene-doctor/STATUS.md
+  s_8b0144bda19357::t_51667ce81d2240 1-5,7-80
+  s_8b0144bda19357::t_a407c29ea06520 6
+spine-tasks/_authoring/release-v2.39.0/manifest.md
+  s_8b0144bda19357::t_9f85a654fb9a0e 4,9,13,19,27-30,32-33,41-43,51-58,60,68-73,75,82-84,93-99,105-107,114,116-117,119,121-122
+spine-tasks/SP-925-force-resume-exclude-lane-complete/STATUS.md
+  s_8b0144bda19357::t_51667ce81d2240 1-78
+spine-tasks/dependencies.json
+  s_8b0144bda19357::t_51667ce81d2240 3,2313-2327
+spine-tasks/SP-929-check-result-tri-state-type/PROMPT.md
+  s_8b0144bda19357::t_51667ce81d2240 1-101
+spine-tasks/SP-930-check-result-gate-fail-closed/STATUS.md
+  s_8b0144bda19357::t_51667ce81d2240 1-78
+spine-tasks/SP-925-force-resume-exclude-lane-complete/PROMPT.md
+  s_8b0144bda19357::t_51667ce81d2240 1-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "15b61a186014065866631e070610c33bfcbd5263",
+  "prompts": {},
+  "sessions": {
+    "s_8b0144bda19357": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-236f1fb5-02e6-4756-9d25-aaeed78450c7",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
