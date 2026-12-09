@@ -1,6 +1,6 @@
 # SP-928: Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -19,17 +19,17 @@
 ---
 
 ### Step 1: Stream capture + docs
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Replace whole-session spawnSync maxBuffer dependency for worker pi json
-- [ ] Keep usage sidecar persistence and non-zero/timeout exit semantics
-- [ ] Add regression test proving oversized session output no longer fails solely via ENOBUFS maxBuffer
-- [ ] Add a short operator-runbook note for the new capture behavior / remaining env knobs
+- [x] Replace whole-session spawnSync maxBuffer dependency for worker pi json
+- [x] Keep usage sidecar persistence and non-zero/timeout exit semantics
+- [x] Add regression test proving oversized session output no longer fails solely via ENOBUFS maxBuffer
+- [x] Add a short operator-runbook note for the new capture behavior / remaining env knobs
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] Run lint: `npm run lint`
 - [ ] Run typecheck: `npm run typecheck`
@@ -57,6 +57,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Equivalent non-`maxBuffer` path uses async `spawn`, bounded in-memory diagnostic tails, and incremental usage; no raw capture file or session-size env cap | Implemented | `bin/spine-worker-runner.mjs` |
+| Advisory File Scope edit removes obsolete `WORKER_PI_JSON_MAX_BUFFER` import/assertion after deleting the unused constant | Required to keep existing suite aligned | `tests/agents/worker-runner.test.mjs` |
+| GitNexus `impact` returned `UNKNOWN` (lane unindexed; runner symbols absent from main index); text search found only that external constant reference | Documented; blast radius checked by search and worker regression suites | `bin/spine-worker-runner.mjs` |
 
 ---
 
@@ -66,6 +69,7 @@
 |-----------|--------|---------|
 | 2026-12-09 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-09 | Step 0 preflight | Confirmed #422 whole-session `spawnSync`/`maxBuffer` kill; selected async `spawn` with bounded diagnostic tails and incremental usage parsing |
+| 2026-12-09 | Step 1 stream capture | Regression failed pre-fix with 64 MiB ENOBUFS; async bounded-tail capture now passes >64 MiB success, usage, non-zero, timeout-drain, and error-hint tests |
 
 ---
 
