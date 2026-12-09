@@ -4,7 +4,7 @@
  */
 
 /**
- * @param {object|null|undefined} batchState
+ * @param {{ wavePlan?: string[][], tasks?: Array<{ taskId?: string, status?: string }> } | null | undefined} batchState
  * @param {number|null} [waveIndex] Restrict collection to this wave; null retains all-task behavior.
  * @returns {{ succeeded: string[], failed: string[], skipped: string[], pending: string[] }}
  */
@@ -36,8 +36,8 @@ export function collectWaveTaskOutcomes(batchState, waveIndex = null) {
 
 /**
  * @param {object} [params]
- * @param {object|null} [params.startResult]
- * @param {object|null} [params.reconciliation]
+ * @param {{ error?: string } | null} [params.startResult]
+ * @param {{ phase?: string, signals?: { raw?: { phase?: string, lastError?: string } } } | null} [params.reconciliation]
  */
 export function isMergeBlockedBatchOutcome({ startResult = null, reconciliation = null } = {}) {
 	if (startResult?.error === "mixed_outcome_merge_blocked") return true;
@@ -63,7 +63,7 @@ export function buildSequenceSatisfiedTaskIds(doneOnMainTaskIds = [], priorOutco
 
 /**
  * @param {object} params
- * @param {object} params.plan
+ * @param {{ tasks?: Record<string, { dependencies?: string[] }> }} params.plan
  * @param {string[]} params.waveTaskIds
  * @param {Set<string>} params.satisfiedTaskIds
  */

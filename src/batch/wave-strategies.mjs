@@ -153,8 +153,9 @@ export function resolveWaveStrategy(config, waveIndex = null) {
 	}
 	if (!Object.hasOwn(waves, String(waveIndex))) return globalStrategy;
 
+	const waveOverride = Array.isArray(waves) ? waves[waveIndex] : waves[String(waveIndex)];
 	return normalizeWaveStrategy(
-		waves[waveIndex],
+		waveOverride,
 		`waveStrategy.waves[${JSON.stringify(String(waveIndex))}]`,
 		globalStrategy.threshold ?? root.threshold,
 	);
