@@ -1,8 +1,8 @@
 # SP-915: Diagnose fail-closed mid-REVISE done markers — Status
 
-**Current Step:** 2
+**Current Step:** 4
 **Status:** 🟡 In Progress
-**Last Updated:** 2026-12-05
+**Last Updated:** 2026-12-08
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -29,7 +29,7 @@
 ---
 
 ### Step 2: Surface stale_engine_pid in diagnose
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] When a batch-state write is refused with `stale_engine_pid`, emit a diagnose signal/headline naming authoritative vs on-disk PID
 - [x] Add regression tests covering mid-REVISE false success and the refusal signal
@@ -37,12 +37,12 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Run lint: `npm run lint`
-- [ ] Run typecheck: `npm run typecheck`
-- [ ] Run Contract `testCommand` and confirm exit 0
-- [ ] Fix all failures
+- [x] Run lint: `npm run lint`
+- [x] Run typecheck: `npm run typecheck`
+- [x] Run Contract `testCommand` and confirm exit 0
+- [x] Fix all failures
 
 ---
 
@@ -84,6 +84,10 @@
 | 2026-12-08 | Step 1 outcomes | New SP-915 regression file: 5 tests pass; no-marker REVISE stays running, configured lane/main markers verify done, live resilience PID stays authoritative |
 | 2026-12-08 | Step 1 complete | Commit `40f4d966`; related reconcile/classification/status-json suites exited 0 |
 | 2026-12-08 | Step 2 outcomes | Six SP-915 tests pass; same-pass refusal shows authoritative/top-level/resilience PIDs in human and JSON diagnose; related guard/drift/diagnosis suites exit 0 after terminal fixture correction |
+| 2026-12-08 | Step 2 complete | Commit `a4dbcdb7`; no operator-runbook change required because existing headlines and recovery commands remain unchanged |
+| 2026-12-08 | Verification | `npm run lint` exited 0 with zero warnings |
+| 2026-12-08 | Verification | `npm run typecheck` exited 0 for both tsconfig projects |
+| 2026-12-08 | Step 3 complete | Full Contract `testCommand` exited 0: lint, both typechecks, and all six SP-915 regression tests passed |
 
 ---
 
