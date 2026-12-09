@@ -1,0 +1,14 @@
+spine-tasks/SP-917-plan-wave-chunk-indexing/STATUS.md
+  h_2a17159c706ba1 3,38,40-41,46,48,67-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8717be43bad90b4a37b8af3951e346bdb15ccc6b",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
