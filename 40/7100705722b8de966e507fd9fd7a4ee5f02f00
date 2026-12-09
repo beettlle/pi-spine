@@ -1,0 +1,20 @@
+spine-tasks/SP-923-colocated-release-hygiene-doctor/STATUS.md
+  h_2a17159c706ba1 25-28
+src/doctor/colocated-release-hygiene.mjs
+  h_2a17159c706ba1 1-166
+src/doctor/run-doctor-checks.mjs
+  h_2a17159c706ba1 41,644-651
+tests/doctor/colocated-release-hygiene.test.mjs
+  h_2a17159c706ba1 1-178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "407100705722b8de966e507fd9fd7a4ee5f02f00",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
