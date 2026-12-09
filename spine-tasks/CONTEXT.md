@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-09 (v2.38.0 **published** — npm `pi-spine@2.38.0` / tag `v2.38.0` @ `d05d2d8e`; Release [48236740701](https://github.com/beettlle/pi-spine/actions/runs/48236740701); stage `c4e37c8c-91b0-45f4-9377-3e40dc81e491` 2FA-approved; smoke OK; #124+#401+#402–#407+#423 CLOSED; Next → SP-923)
+**Last Updated:** 2026-12-09 (v2.39.0 release packets SP-923–SP-930 staged; Next → SP-931)
 **Status:** Active
-**Next Task ID:** SP-923
+**Next Task ID:** SP-931
 
 ---
 
