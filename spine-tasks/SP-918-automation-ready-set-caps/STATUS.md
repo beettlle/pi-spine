@@ -1,8 +1,8 @@
 # SP-918: Automation sequence uses ready-set caps — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-05
+**Current Step:** Step 1: Automation profile + dry-run
+**Status:** 🟡 In Progress
+**Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Required files and paths exist
-- [ ] Dependencies satisfied
+- [x] Required files and paths exist
+- [x] Dependencies satisfied
 
 ---
 
 ### Step 1: Automation profile + dry-run
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Automation profile wired to planner split
 - [ ] Dry-run one block per chunk
@@ -62,6 +62,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| SP-916/SP-917 are present: `buildPlan` emits `sourceWaveIndex`, `chunkIndex`, and `chunkCount`; `resolveSequenceWaves` consumes those chunked wave indices. | Reuse planner output; no planner changes needed | `src/planner/index.mjs`, `src/batch/sequence-plan.mjs` |
+| `buildSequencePlan` loads config before `buildPlan`; `runSequence` resolves the release profile and applies release-only fail-closed cap validation. Pending currently inherits default `waves.mode: warn`. | Wire split config at sequence plan construction; keep release validator unchanged | `src/batch/sequence-plan.mjs`, `src/batch/sequence-run.mjs` |
+| GitNexus was 20 commits behind; refreshed before impact analysis. | Completed | `npx gitnexus analyze --index-only` |
 
 ---
 
