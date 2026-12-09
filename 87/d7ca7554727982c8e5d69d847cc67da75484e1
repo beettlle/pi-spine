@@ -1,0 +1,18 @@
+spine-tasks/SP-923-colocated-release-hygiene-doctor/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-923-colocated-release-hygiene-doctor/.reviews/0-20261209T080032.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-923-colocated-release-hygiene-doctor/.reviews/final-20261209T080109.md
+  h_2a17159c706ba1 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "87d7ca7554727982c8e5d69d847cc67da75484e1",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
