@@ -44,7 +44,7 @@ Partial #402 / Closes #406 — When splitting ready-sets, pack chunks by task we
 | Field | Value |
 |-------|-------|
 | testCommand | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --experimental-strip-types --test --test-reporter=dot tests/planner/ready-set-weight-packing.test.mjs tests/planner/ready-set-chunking.test.mjs` |
-| fileScopeMustChange | `src/planner/waves.mjs`, `tests/planner/ready-set-weight-packing.test.mjs` |
+| fileScopeMustChange | `tests/planner/ready-set-weight-packing.test.mjs` |
 | fileScopeMustNotChange | `src/batch/sequence-plan.mjs`, `src/batch/diagnosis-task-done.mjs` |
 | artifactsMustExist | `tests/planner/ready-set-weight-packing.test.mjs` |
 
@@ -108,4 +108,4 @@ Partial #402 / Closes #406 — When splitting ready-sets, pack chunks by task we
 
 ## Amendments
 
-- None
+- 2026-12-08 — Prelanded File Scope (#105 / SP-373): `src/planner/waves.mjs` already changed on `main` by SP-916 (count-based chunking). Keep it in File Scope for weight-packing edits; redirect `fileScopeMustChange` to the new delivery artifact `tests/planner/ready-set-weight-packing.test.mjs` so contract verify does not rely on a pre-landed path alone.

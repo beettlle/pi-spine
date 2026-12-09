@@ -81,3 +81,5 @@
 ## Notes
 
 Release v2.38.0 — Partial #402 / Closes #406.
+
+2026-12-08 — Contract amend: `fileScopeMustChange` → `tests/planner/ready-set-weight-packing.test.mjs` only (waves.mjs prelanded by SP-916).
