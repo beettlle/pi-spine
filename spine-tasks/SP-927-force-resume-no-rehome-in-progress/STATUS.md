@@ -1,6 +1,6 @@
 # SP-927: Status
 
-**Current Step:** 2
+**Current Step:** 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
@@ -28,17 +28,17 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Run lint: `npm run lint`
-- [ ] Run typecheck: `npm run typecheck`
-- [ ] Run Contract `testCommand` and confirm exit 0
-- [ ] Fix all failures
+- [x] Run lint: `npm run lint`
+- [x] Run typecheck: `npm run typecheck`
+- [x] Run Contract `testCommand` and confirm exit 0
+- [x] Fix all failures
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] Discoveries logged in STATUS.md
 - [ ] Create `.DONE`
@@ -60,6 +60,7 @@
 | Orphan handoff clears dead worker PIDs but preserves live `lane.workerPid`; a running task with a live sticky-lane worker is a concrete live-attempt signal. | Fail closed instead of restarting or re-homing. | `src/batch/resume-engine.mjs` |
 | GitNexus impact for `executeResumeWave`: LOW; direct caller `resumeMultiTaskBatch`, then `resumeBatch`, with resume concurrency/sequential/integration tests affected. | Run focused neighboring tests in addition to Contract command. | `src/batch/resume-multi-queue.mjs` |
 | The regression failed before the fix because forced resume returned success after dispatching the live task; with the guard it returns `live_task_resume_blocked`, journals `task.resume_rehome_blocked`, preserves lane 2, and leaves only the original `task.started`. | Step 1 complete; proceed to Contract verification. | `tests/batch/force-resume-no-rehome.test.mjs` |
+| Verification: lint, typecheck, and exact Contract `testCommand` exited 0. Twenty-eight neighboring resume tests passed with `SPINE_IS_WORKER` unset; their initial two nested-batch failures were inherited worker-environment guards. Configured coverage gate passed 3,644/3,644 tests with 91.66% line coverage (77% threshold). | Step 2 complete. | `src/batch/resume-multi-queue.mjs`, `tests/batch/force-resume-no-rehome.test.mjs` |
 
 ---
 
