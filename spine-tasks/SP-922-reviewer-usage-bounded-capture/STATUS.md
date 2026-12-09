@@ -1,7 +1,7 @@
 # SP-922: Reviewer usage survives bounded JSONL capture — Status
 
-**Current Step:** Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** ✅ Done
 **Last Updated:** 2026-12-07
 **Review Level:** 1
 **Review Counter:** 0
@@ -43,10 +43,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged
-- [ ] `.DONE` created
+- [x] `.DONE` created
 
 ---
 
