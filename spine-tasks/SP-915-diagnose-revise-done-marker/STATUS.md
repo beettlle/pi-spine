@@ -1,7 +1,7 @@
 # SP-915: Diagnose fail-closed mid-REVISE done markers — Status
 
-**Current Step:** 4
-**Status:** 🟡 In Progress
+**Current Step:** None
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-08
 **Review Level:** 1
 **Review Counter:** 0
@@ -47,10 +47,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] `.DONE` created
+- [x] Discoveries logged
+- [x] `.DONE` created
 
 ---
 
@@ -88,6 +88,8 @@
 | 2026-12-08 | Verification | `npm run lint` exited 0 with zero warnings |
 | 2026-12-08 | Verification | `npm run typecheck` exited 0 for both tsconfig projects |
 | 2026-12-08 | Step 3 complete | Full Contract `testCommand` exited 0: lint, both typechecks, and all six SP-915 regression tests passed |
+| 2026-12-08 | Additional broad verification | `./scripts/worker-verify.sh` exceeded the 1200s tool timeout; its remaining process later exited. Visible failures were in out-of-scope salvage, sequence, router, provider, and cleanup tests; no SP-915 test failure was visible. Full-suite verification remains deferred to post-integrate `release:check` per task instruction |
+| 2026-12-08 | Step 4 complete | Contract `testCommand` re-run exited 0; discoveries current; `.DONE` ready |
 
 ---
 
