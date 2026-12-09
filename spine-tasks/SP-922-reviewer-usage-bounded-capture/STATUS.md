@@ -1,6 +1,6 @@
 # SP-922: Reviewer usage survives bounded JSONL capture — Status
 
-**Current Step:** Step 2: artifact_ready drain + regression test
+**Current Step:** Step 3: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-07
 **Review Level:** 1
@@ -27,15 +27,15 @@
 ---
 
 ### Step 2: artifact_ready drain + regression test
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Drain wait before artifact_ready finish
-- [ ] Oversized NDJSON regression test
+- [x] Drain wait before artifact_ready finish
+- [x] Oversized NDJSON regression test
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Contract `testCommand` passing
 - [ ] All failures fixed

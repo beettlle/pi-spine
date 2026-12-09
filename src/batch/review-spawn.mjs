@@ -313,6 +313,8 @@ export function spawnReviewerPi({
 		const usageAccumulator = createPiJsonUsageAccumulator();
 		let timedOut = false;
 		let settled = false;
+		/** @type {object|null} */
+		let pendingArtifactResult = null;
 		let killTimer = /** @type {NodeJS.Timeout|undefined} */ (undefined);
 
 		/** @param {object} result */
@@ -353,7 +355,7 @@ export function spawnReviewerPi({
 		};
 
 		const checkArtifact = () => {
-			if (settled || !artifactPath) return;
+			if (settled || pendingArtifactResult || !artifactPath) return;
 			if (!isEarlyArtifactHonorAllowed(reviewType, contractVerifyResult)) return;
 
 			const verdict = pollTerminalReviewVerdict({
@@ -364,8 +366,10 @@ export function spawnReviewerPi({
 			});
 			if (!verdict) return;
 
-			terminateHungChild();
-			finish({
+			// The artifact is authoritative, but stdout may still carry the final
+			// message_end. Stop the timeout/polls, terminate the reviewer, and let
+			// the close event finish after stdio has drained.
+			pendingArtifactResult = {
 				spawnFailed: false,
 				exitCode: 0,
 				error: "",
@@ -373,7 +377,10 @@ export function spawnReviewerPi({
 				honorReason: ARTIFACT_READY_HONOR_REASON,
 				artifactPath,
 				verdict,
-			});
+			};
+			clearTimeout(timer);
+			clearInterval(pollTimer);
+			terminateHungChild();
 		};
 
 		child.stdout?.on("data", (chunk) => {
@@ -408,6 +415,12 @@ export function spawnReviewerPi({
 
 		child.on("close", (code) => {
 			if (settled) return;
+			// Node emits close after the child's stdio streams have closed, so all
+			// trailing data chunks have reached the incremental usage accumulator.
+			if (pendingArtifactResult) {
+				finish(pendingArtifactResult);
+				return;
+			}
 			if (timedOut) {
 				finish({
 					spawnFailed: true,
