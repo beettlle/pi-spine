@@ -1,7 +1,7 @@
 # SP-928: Status
 
-**Current Step:** 0
-**Status:** ⏳ Pending
+**Current Step:** 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-09
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⏳ Pending
+**Status:** ✅ Complete
 
-- [ ] Confirm spawnSync maxBuffer kill path and usage sidecar dependencies
-- [ ] Choose stream-to-file or spawn+incremental parse without whole-session RAM buffer
+- [x] Confirm spawnSync maxBuffer kill path and usage sidecar dependencies
+- [x] Choose stream-to-file or spawn+incremental parse without whole-session RAM buffer
 
 ---
 
 ### Step 1: Stream capture + docs
-**Status:** ⏳ Pending
+**Status:** 🔄 In Progress
 
 - [ ] Replace whole-session spawnSync maxBuffer dependency for worker pi json
 - [ ] Keep usage sidecar persistence and non-zero/timeout exit semantics
@@ -65,6 +65,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-09 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-09 | Step 0 preflight | Confirmed #422 whole-session `spawnSync`/`maxBuffer` kill; selected async `spawn` with bounded diagnostic tails and incremental usage parsing |
 
 ---
 
