@@ -1,0 +1,16 @@
+docs/adoption/bootstrap-checklist.md
+  h_2a17159c706ba1 27-28
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 158-176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a645a6475c41e1133be51403dddaa4ed835e2bfd",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
