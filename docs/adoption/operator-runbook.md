@@ -155,6 +155,25 @@ Glob-triggered language packs match PROMPT **File Scope** via micromatch. Empty 
 
 **Journal audit:** batch journal events `worker.rules_selected` list `paths`, `mode`, and cap metadata per worker spawn.
 
+### 1.2 Footprint modes: where packets and STATUS.md live (issue #395)
+
+**Shipped today — colocated (default):** `spine init` writes the control plane next to product code. Task packets live at `<tasksRoot>/<task-id>/` (default root `spine-tasks/`, overridable — see [Absolute path overrides](#absolute-path-overrides-pathstaskstroot--pathsdataroot)), each holding `PROMPT.md`, `STATUS.md`, and `dependencies.json`. The completion marker lands at `<tasksRoot>/<task-id>/.DONE`. See the [bootstrap checklist tasks-root decision](./bootstrap-checklist.md#tasks-root-decision) for picking a root.
+
+**Planned — sidecar (consumer default after [#392](https://github.com/beettlle/pi-spine/issues/392)):** task packets, `STATUS.md`, and spine runtime state move **outside the product tree** under the XDG data layout `~/.local/share/spine/<projectId>/`. `<projectId>` identifies the consumer repo, so multiple repos can share one spine data home without interleaving packets. This keeps `STATUS.md` and batch state out of release artifacts instead of relying on the colocated strip-before-ship hygiene in [#389](https://github.com/beettlle/pi-spine/issues/389).
+
+> **Not shipped yet:** `spine init --mode sidecar` **does not exist** — do not use that flag. Until sidecar init and engine support land ([#392](https://github.com/beettlle/pi-spine/issues/392), [#393](https://github.com/beettlle/pi-spine/issues/393)), stay colocated. Footprint strategy and locked decisions: epic [#390](https://github.com/beettlle/pi-spine/issues/390).
+
+#### Absolute path overrides (`paths.tasksRoot` / `paths.dataRoot`)
+
+| Field | Shipped today | Planned under [#392](https://github.com/beettlle/pi-spine/issues/392) |
+|-------|---------------|-----------------------------------------------------------------------|
+| `paths.tasksRoot` in `.spine/spine-config.json` | ✅ Accepts absolute paths (stored/used as-is) or relative paths (resolved against the project root) | Becomes the sidecar override: point it at `~/.local/share/spine/<projectId>/` once the engine resolves XDG defaults |
+| `SPINE_TASKS_ROOT` env var | ✅ Maps to `paths.tasksRoot`; absolute values accepted as-is, relative values must stay inside the project root (`..` rejected) | Same semantics; env wins over file for one-shot commands |
+| `spine init --tasks-root` CLI flag | ⚠️ **Relative-only today** — init rejects absolute paths; configure an absolute root after init via config or env | Sidecar mode flag (`--mode sidecar`) sets the XDG default for you |
+| `paths.dataRoot` | ❌ **Not in the shipped config schema** — setting it has no effect | Planned: absolute override for spine runtime/state data (batch state, metrics, reports) under the sidecar layout |
+
+Precedence: `SPINE_TASKS_ROOT` env > `paths.tasksRoot` file config > init default `spine-tasks/`. `spine doctor` and `spine plan` read the resolved root — a root that moved without updating config makes tasks disappear from the board rather than error, so run `spine doctor` after any override change.
+
 ---
 
 ## 2. Task validation and preflight
