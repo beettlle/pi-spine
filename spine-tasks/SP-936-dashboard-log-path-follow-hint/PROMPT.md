@@ -45,7 +45,7 @@ Closes #348 — Always show the expected worker live-log path for a lane with a 
 | Field | Value |
 |-------|-------|
 | testCommand | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --experimental-strip-types --test --test-reporter=dot tests/dashboard/snapshot-lanes.test.mjs tests/dashboard/ui-contract.test.mjs` |
-| fileScopeMustChange | `src/dashboard/view.mjs`, `src/dashboard/public/dashboard.js`, `tests/dashboard/ui-contract.test.mjs` |
+| fileScopeMustChange | `src/dashboard/view.mjs` |
 | fileScopeMustNotChange | `src/batch/**`, `bin/**` |
 
 ## Steps
@@ -96,3 +96,10 @@ Closes #348 — Always show the expected worker live-log path for a lane with a 
 - Re-litigate empty-log reason copy beyond wiring shared fields
 - Change `spine lane logs` CLI behavior
 - Modify `.spine/`, `AGENTS.md`, `CLAUDE.md`, or `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149))
+
+## Amendments
+
+### Amendment 1 — 2026-12-11
+
+**Issue:** Preflight prelanded-file-scope warn — `dashboard.js` / `ui-contract.test.mjs` already changed on main by SP-935.
+**Resolution:** Keep those paths in File Scope. Prove SP-936 via `src/dashboard/view.mjs` (`expectedLogRef` / `logCommand` on the detail model).
