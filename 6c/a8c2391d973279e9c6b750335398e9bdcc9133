@@ -1,0 +1,62 @@
+spine-tasks/_authoring/release-v2.40.0/manifest.md
+  s_e45b7d5387474b::t_e4abb6b67ac8f6 82-86,89
+  s_cc67d613231e57::t_1964e61dea27d6 1-7,9-81,87-88,90-131
+  s_e45b7d5387474b::t_455d2c39734e75 8
+spine-tasks/SP-932-docs-395-sidecar-status-location/PROMPT.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-91
+spine-tasks/SP-931-dogfood-gitattributes-export-ignore/STATUS.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-74
+spine-tasks/SP-933-untrack-coverage-policy-test/PROMPT.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-61
+spine-tasks/SP-931-dogfood-gitattributes-export-ignore/PROMPT.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-88
+spine-tasks/SP-932-docs-395-sidecar-status-location/STATUS.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-76
+spine-tasks/SP-933-untrack-coverage-policy-test/STATUS.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-58
+spine-tasks/SP-934-dashboard-lane-occupancy-revise/PROMPT.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-96
+spine-tasks/SP-935-dashboard-empty-log-reasons/STATUS.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-77
+spine-tasks/SP-936-dashboard-log-path-follow-hint/PROMPT.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-98
+spine-tasks/SP-936-dashboard-log-path-follow-hint/STATUS.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-77
+spine-tasks/SP-937-bump-pi-coding-agent-1-9-1/PROMPT.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-89
+spine-tasks/SP-935-dashboard-empty-log-reasons/PROMPT.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-97
+spine-tasks/CONTEXT.md
+  s_e45b7d5387474b::t_2f14ba703ff1b6 3,5,2817-2842
+  s_e45b7d5387474b::t_a9906945222f7b 2843-2844
+spine-tasks/SP-937-bump-pi-coding-agent-1-9-1/STATUS.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-76
+spine-tasks/dependencies.json
+  s_e45b7d5387474b::t_2f14ba703ff1b6 3,2327-2338
+spine-tasks/SP-934-dashboard-lane-occupancy-revise/STATUS.md
+  s_e45b7d5387474b::t_42bdefe1d57c88 1-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6ca8c2391d973279e9c6b750335398e9bdcc9133",
+  "prompts": {},
+  "sessions": {
+    "s_cc67d613231e57": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-d2b4a0b5-060d-44c5-9d87-f0984ce95386",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_e45b7d5387474b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-070f796d-8678-411f-91e1-f848b0cd8f94",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
