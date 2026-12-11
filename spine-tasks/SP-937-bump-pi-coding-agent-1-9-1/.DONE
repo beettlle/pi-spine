@@ -1,0 +1,9 @@
+SP-937 complete.
+
+- Lockfile resolves @earendil-works/pi-coding-agent@1.9.1 (was 1.8.0); package.json range ^1.5.2 unchanged (satisfies 1.9.1; clean install verified)
+- Contract testCommand (npm run lint && npm run typecheck && node bin/spine.mjs --version): exit 0
+- doctor: "pi version supported (>= 0.80.0)", bundled pi 1.9.1 — PATH skew eliminated
+- npm audit: 0 high/critical before and after; 2 low minimatch (GHSA-3924-r96c-gp9w) persist — advisory covers >=1.8.0 incl. 1.9.1 (pins minimatch 11.0.9 exactly); plain `npm audit fix` rejected because it downgrades pi-tui/pi-telemetry 1.9.1 → 1.7.0
+- No majors touched: typescript 6.0.3, @types/node ^22, typebox 1.3.34
+- Full suite (SPINE_WORKER_STUB=1, SPINE_IS_WORKER unset): 3649/3649 pass, 0 fail. Note: worker-verify.sh inside a worker session fails spine-run tests due to SP-482 nested-spawn guard env leak (documented in STATUS Discoveries); not a code regression.
+- Commits: 30dddfe4 (Steps 0-1), 5a340361 (Step 2), 0e795d3e (Step 3)
