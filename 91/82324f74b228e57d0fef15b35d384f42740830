@@ -1,0 +1,19 @@
+.gitattributes
+  s_e45b7d5387474b::t_4f3bcda7d7ec77 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9182324f74b228e57d0fef15b35d384f42740830",
+  "prompts": {},
+  "sessions": {
+    "s_e45b7d5387474b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-070f796d-8678-411f-91e1-f848b0cd8f94",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
