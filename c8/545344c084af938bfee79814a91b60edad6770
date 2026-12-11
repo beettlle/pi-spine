@@ -1,0 +1,18 @@
+spine-tasks/SP-937-bump-pi-coding-agent-1-9-1/.DONE
+  h_2a17159c706ba1 1-9
+spine-tasks/SP-937-bump-pi-coding-agent-1-9-1/.reviews/0-20261211T225420.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-937-bump-pi-coding-agent-1-9-1/.reviews/final-20261211T225453.md
+  h_2a17159c706ba1 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c8545344c084af938bfee79814a91b60edad6770",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
