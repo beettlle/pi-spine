@@ -294,6 +294,23 @@ export function buildLaneThroughputSummaryModel(summary) {
 }
 
 /**
+ * Copyable follow command for streaming a lane's worker log (SP-936 / #348).
+ * Appends `--task <id>` when a running task is known so the stream targets
+ * that worker's log.
+ *
+ * @param {object|null|undefined} lane
+ * @returns {string | null}
+ */
+export function buildLaneLogCommand(lane) {
+	const laneNumber = lane?.laneNumber;
+	if (laneNumber == null) return null;
+	let command = `spine lane logs --lane ${laneNumber} --follow`;
+	const runningTaskId = lane?.runningTaskId;
+	if (runningTaskId) command += ` --task ${runningTaskId}`;
+	return command;
+}
+
+/**
  * @param {object} lane
  */
 export function buildLaneDetailModel(lane) {
@@ -307,6 +324,8 @@ export function buildLaneDetailModel(lane) {
 		logTail: lane?.logTail ?? [],
 		workerLogRef: lane?.workerLogRef ?? null,
 		emptyLogReason: lane?.emptyLogReason ?? null,
+		expectedLogRef: lane?.expectedLogRef ?? null,
+		logCommand: buildLaneLogCommand(lane),
 	};
 }
 

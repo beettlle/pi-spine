@@ -1,0 +1,6 @@
+SP-936 complete — all completion criteria met.
+
+- View model exposes `expectedLogRef` + `logCommand` for running lanes (snapshot-lanes.mjs `expectedLiveLogRef`, view.mjs `buildLaneLogCommand`)
+- UI renders expected ref + copyable `spine lane logs --lane N --follow [--task <id>]` chip (dashboard.js, reuses action-chip copy pattern); 10-line tail kept
+- Tests: 5 new (snapshot-lanes ×3, ui-contract ×2); Contract testCommand exit 0 (lint + typecheck + both dashboard test files)
+- worker-verify.sh full-suite failures are SP-482 nested-batch-guard environmental (SPINE_IS_WORKER=1); 0 dashboard failures
