@@ -1,0 +1,14 @@
+spine-tasks/SP-932-docs-395-sidecar-status-location/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,22,24-27,32,34-35,58-60,69-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fc6e133d4fc05bf9467bacbc8e7d72ccd0a22cba",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
