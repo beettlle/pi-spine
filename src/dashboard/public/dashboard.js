@@ -370,6 +370,19 @@ function renderLanes(lanes, laneTableSummary, tailActivity, expandedLaneId) {
 	}
 }
 
+/**
+ * Copy for empty Worker log states (SP-935 / #347). Reason codes come from
+ * `resolveEmptyLogReason` via the snapshot/view model; "No log output" stays
+ * as the fallback for unknown or missing codes.
+ * @type {Record<string, string>}
+ */
+const EMPTY_LOG_REASON_MESSAGES = {
+	streaming_disabled:
+		"No Worker log — live streaming is disabled (lanes.streamWorkerOutputLive) and no output was retained.",
+	no_output_yet: "Worker log has no output yet.",
+	log_missing: "No Worker log — expected log file is missing or output was not retained.",
+};
+
 /** @param {ReturnType<typeof buildDashboardViewModel>["lanes"][number]} lane */
 function renderLaneDetailPanel(lane) {
 	const panel = document.createElement("div");
@@ -412,7 +425,8 @@ function renderLaneDetailPanel(lane) {
 	if (!logLines.length) {
 		const empty = document.createElement("p");
 		empty.className = "empty-hint";
-		empty.textContent = "No log output";
+		empty.textContent =
+			EMPTY_LOG_REASON_MESSAGES[lane.detail?.emptyLogReason ?? ""] ?? "No log output";
 		logSection.appendChild(empty);
 	} else {
 		const pre = document.createElement("pre");

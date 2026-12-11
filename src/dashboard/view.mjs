@@ -306,6 +306,7 @@ export function buildLaneDetailModel(lane) {
 		})),
 		logTail: lane?.logTail ?? [],
 		workerLogRef: lane?.workerLogRef ?? null,
+		emptyLogReason: lane?.emptyLogReason ?? null,
 	};
 }
 
