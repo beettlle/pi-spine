@@ -1,0 +1,18 @@
+spine-tasks/SP-934-dashboard-lane-occupancy-revise/.DONE
+  h_2a17159c706ba1 1-10
+spine-tasks/SP-934-dashboard-lane-occupancy-revise/.reviews/0-20261211T220903.md
+  h_2a17159c706ba1 1-9
+spine-tasks/SP-934-dashboard-lane-occupancy-revise/.reviews/final-20261211T220930.md
+  h_2a17159c706ba1 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "56bb5667b8d97e62e1856181caa0ca18cf23dcd8",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
