@@ -14,6 +14,7 @@ import {
 	buildJournalLaneFilterOptions,
 	buildJournalModel,
 	buildLaneDetailModel,
+	buildLaneLogCommand,
 	buildLaneTableModel,
 	buildLaneTableSummaryModel,
 	buildTailActivityModel,
@@ -788,6 +789,46 @@ test("buildLaneDetailModel exposes recent events and log tail", () => {
 	assert.equal(unknownDetail.emptyLogReason, null);
 });
 
+test("buildLaneDetailModel exposes expectedLogRef and logCommand (SP-936 / #348)", () => {
+	const runningDetail = buildLaneDetailModel({
+		laneNumber: 2,
+		runningTaskId: "TP-9",
+		logTail: [],
+		workerLogRef: null,
+		emptyLogReason: "no_output_yet",
+		expectedLogRef: ".spine/runtime/b1/lanes/lane-2/worker-live-TP-9.log",
+	});
+	assert.equal(
+		runningDetail.expectedLogRef,
+		".spine/runtime/b1/lanes/lane-2/worker-live-TP-9.log",
+	);
+	assert.equal(
+		runningDetail.logCommand,
+		"spine lane logs --lane 2 --follow --task TP-9",
+	);
+
+	// No running task: command stays lane-scoped, expectedLogRef null.
+	const idleDetail = buildLaneDetailModel({ laneNumber: 1, logTail: [] });
+	assert.equal(idleDetail.expectedLogRef, null);
+	assert.equal(idleDetail.logCommand, "spine lane logs --lane 1 --follow");
+
+	// Unknown lane number → no command.
+	assert.equal(buildLaneDetailModel({ logTail: [] }).logCommand, null);
+});
+
+test("buildLaneLogCommand shapes the follow command (SP-936)", () => {
+	assert.equal(
+		buildLaneLogCommand({ laneNumber: 3, runningTaskId: "TP-2" }),
+		"spine lane logs --lane 3 --follow --task TP-2",
+	);
+	assert.equal(
+		buildLaneLogCommand({ laneNumber: 3 }),
+		"spine lane logs --lane 3 --follow",
+	);
+	assert.equal(buildLaneLogCommand(null), null);
+	assert.equal(buildLaneLogCommand({ runningTaskId: "TP-2" }), null);
+});
+
 test("dashboard.js renders the three empty Worker log reasons (SP-935 / #347)", () => {
 	const dashboardJs = fs.readFileSync(path.join(PUBLIC_DIR, "dashboard.js"), "utf-8");
 	assert.match(dashboardJs, /EMPTY_LOG_REASON_MESSAGES/);
@@ -809,6 +850,22 @@ test("dashboard.js renders the three empty Worker log reasons (SP-935 / #347)", 
 	assert.doesNotMatch(renderPanelMatch[0], /\.innerHTML/);
 	assert.match(renderPanelMatch[0], /textContent/);
 	assert.match(renderPanelMatch[0], /No log output/);
+});
+
+test("dashboard.js renders expected log ref and copyable follow command (SP-936 / #348)", () => {
+	const dashboardJs = fs.readFileSync(path.join(PUBLIC_DIR, "dashboard.js"), "utf-8");
+	assert.match(dashboardJs, /expectedLogRef/);
+	assert.match(dashboardJs, /logCommand/);
+	assert.match(dashboardJs, /Expected: \$\{lane\.detail\.expectedLogRef\}/);
+	assert.match(dashboardJs, /Follow logs/);
+	assert.match(dashboardJs, /Copy command: \$\{logCommand\}/);
+	assert.match(dashboardJs, /handleChipCopy\(cmdBtn, logCommand\)/);
+	// No innerHTML in the panel renderer (SP-935 contract carries over).
+	const renderPanelMatch = dashboardJs.match(
+		/function renderLaneDetailPanel[\s\S]*?(?=\nfunction |\n\/\*\* @param)/,
+	);
+	assert.ok(renderPanelMatch, "renderLaneDetailPanel function found");
+	assert.doesNotMatch(renderPanelMatch[0], /\.innerHTML/);
 });
 
 test("buildLaneTableModel includes lane detail on each row", () => {

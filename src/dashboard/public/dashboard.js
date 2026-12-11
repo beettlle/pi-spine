@@ -420,6 +420,31 @@ function renderLaneDetailPanel(lane) {
 		logRef.className = "lane-detail-log-ref";
 		logRef.textContent = lane.detail.workerLogRef;
 		logSection.appendChild(logRef);
+	} else if (lane.detail?.expectedLogRef) {
+		// SP-936: surface the expected live-log path before the file exists.
+		const logRef = document.createElement("p");
+		logRef.className = "lane-detail-log-ref";
+		logRef.textContent = `Expected: ${lane.detail.expectedLogRef}`;
+		logSection.appendChild(logRef);
+	}
+	const logCommand = lane.detail?.logCommand ?? null;
+	if (logCommand) {
+		// SP-936: copyable `spine lane logs --follow` hint, same chip copy flow.
+		const cmdBtn = document.createElement("button");
+		cmdBtn.type = "button";
+		cmdBtn.className = "action-chip lane-detail-log-command";
+		cmdBtn.setAttribute("aria-label", `Copy command: ${logCommand}`);
+		const labelEl = document.createElement("span");
+		labelEl.className = "action-chip-label";
+		labelEl.textContent = "Follow logs";
+		const cmdEl = document.createElement("span");
+		cmdEl.className = "action-chip-command";
+		cmdEl.textContent = logCommand;
+		cmdBtn.append(labelEl, cmdEl);
+		cmdBtn.addEventListener("click", () => {
+			void handleChipCopy(cmdBtn, logCommand);
+		});
+		logSection.appendChild(cmdBtn);
 	}
 	const logLines = lane.detail?.logTail ?? [];
 	if (!logLines.length) {

@@ -594,8 +594,24 @@ export function resolveEmptyLogReason({ resolved, hasTail, streamWorkerOutputLiv
 	return hasRunningTask ? "no_output_yet" : "log_missing";
 }
 
+/**
+ * Expected worker live-log ref for the running task, even before the file
+ * exists (SP-936 / #348). Null when the lane has no running task or the
+ * batchId is unknown.
+ *
+ * @param {string|null|undefined} batchId
+ * @param {number} laneNumber
+ * @param {string|null|undefined} runningTaskId
+ * @returns {string | null}
+ */
+export function expectedLiveLogRef(batchId, laneNumber, runningTaskId) {
+	if (!batchId || !runningTaskId) return null;
+	return workerLiveLogRef(batchId, laneNumber, runningTaskId);
+}
+
 export function buildLaneLogTail(projectRoot, batchId, laneNumber, activeTaskIds, taskIds, options = {}) {
-	const { streamWorkerOutputLive = false, hasRunningTask = false } = options;
+	const { streamWorkerOutputLive = false, hasRunningTask = false, runningTaskId = null } = options;
+	const expectedLogRef = expectedLiveLogRef(batchId, laneNumber, runningTaskId);
 	const resolved = resolveLaneWorkerLog(projectRoot, batchId, laneNumber, activeTaskIds, taskIds);
 	if (!resolved) {
 		return {
@@ -607,6 +623,7 @@ export function buildLaneLogTail(projectRoot, batchId, laneNumber, activeTaskIds
 				streamWorkerOutputLive,
 				hasRunningTask,
 			}),
+			expectedLogRef,
 		};
 	}
 	const logTail = readLogFileTailLines(resolved.path, LANE_LOG_TAIL_LINES);
@@ -619,6 +636,7 @@ export function buildLaneLogTail(projectRoot, batchId, laneNumber, activeTaskIds
 			streamWorkerOutputLive,
 			hasRunningTask,
 		}),
+		expectedLogRef,
 	};
 }
 
@@ -678,7 +696,11 @@ export function buildLaneRows({
 						lane.laneNumber,
 						activeTaskIds,
 						lane.taskIds ?? [],
-						{ streamWorkerOutputLive, hasRunningTask: runningTaskId != null },
+						{
+							streamWorkerOutputLive,
+							hasRunningTask: runningTaskId != null,
+							runningTaskId,
+						},
 					)
 				: {
 						logTail: [],
@@ -689,6 +711,7 @@ export function buildLaneRows({
 							streamWorkerOutputLive,
 							hasRunningTask: runningTaskId != null,
 						}),
+						expectedLogRef: expectedLiveLogRef(batchId, lane.laneNumber, runningTaskId),
 					};
 		return {
 			laneId: lane.laneId ?? `lane-${lane.laneNumber}`,
@@ -725,6 +748,7 @@ export function buildLaneRows({
 			logTail: logDetail.logTail,
 			workerLogRef: logDetail.workerLogRef,
 			emptyLogReason: logDetail.emptyLogReason ?? null,
+			expectedLogRef: logDetail.expectedLogRef ?? null,
 		};
 	});
 }
