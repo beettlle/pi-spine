@@ -1,0 +1,19 @@
+spine-tasks/SP-936-dashboard-log-path-follow-hint/PROMPT.md
+  s_e45b7d5387474b::t_2ce8335cbd9cd9 48,99-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b29f9551c5b58ad0d12e71bf32d05409d4ca2416",
+  "prompts": {},
+  "sessions": {
+    "s_e45b7d5387474b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-070f796d-8678-411f-91e1-f848b0cd8f94",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
