@@ -1,7 +1,7 @@
 # SP-932: docs #395 Partial sidecar STATUS location — Status
 
-**Current Step:** Step 3 — Documentation & Delivery
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** ✅ Done — Ready for Review
 **Last Updated:** 2026-12-11
 **Review Level:** 0
 **Review Counter:** 0
@@ -37,10 +37,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] Create .DONE
+- [x] Discoveries logged
+- [x] Create .DONE
 
 ---
 
@@ -69,6 +69,7 @@
 | 2026-12-11 | Step 0 preflight | #392 OPEN confirmed; runbook insertion point chosen |
 | 2026-12-11 | Step 1 docs | runbook §1.2 added; checklist cross-link; committed a645a647 |
 | 2026-12-11 | Step 2 verify | doc-adjacent tests 10/10 pass; contract exit 0 |
+| 2026-12-11 | Step 3 done | Completion criteria met; `.DONE` created |
 
 ---
 
