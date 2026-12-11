@@ -58,6 +58,7 @@
 | `expectedLogRef` computed in snapshot layer (needs `batchId`); `logCommand` computed in view layer from `laneNumber`+`runningTaskId` | Implemented | `src/dashboard/snapshot-lanes.mjs` (`expectedLiveLogRef`), `src/dashboard/view.mjs` (`buildLaneLogCommand`) |
 | Copyable command reuses existing `action-chip`/`handleChipCopy` pattern; no CSS change needed | Implemented | `src/dashboard/public/dashboard.js` |
 | Expected ref shown only when `workerLogRef` is absent (file exists → real ref wins); `--task` appended only when a running task exists | Implemented | `src/dashboard/view.mjs`, `src/dashboard/public/dashboard.js` |
+| `./scripts/worker-verify.sh` full-stub suite fails 121 tests inside the worker session — all in batch/adoption suites, blocked by the SP-482 nested-batch guard (`SPINE_IS_WORKER=1`, log: "Nested batch start blocked"); 0 dashboard failures. Contract `testCommand` (the task gate) exits 0; full suite runs at post-integrate release:check | Environmental, no action | `/tmp/worker-verify-sp936.log` |
 
 ## Execution Log
 
