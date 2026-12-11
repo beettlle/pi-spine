@@ -368,6 +368,7 @@ export {
 	resolveLaneActivityPhase,
 	resolveLaneAlert,
 	resolveLaneHeartbeatMeta,
+	resolveLaneReviseReworkTaskId,
 	resolveLaneWorkerLog,
 	truncateWorktreePath,
 } from "./snapshot-lanes.mjs";
