@@ -1,0 +1,14 @@
+spine-tasks/SP-936-dashboard-log-path-follow-hint/STATUS.md
+  h_2a17159c706ba1 61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f4f78574c8950193941817f45d486e812ea76be0",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
