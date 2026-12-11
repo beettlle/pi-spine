@@ -1,0 +1,20 @@
+spine-tasks/SP-935-dashboard-empty-log-reasons/PROMPT.md
+  s_e45b7d5387474b::t_f0bcfb182a73df 47
+  s_e45b7d5387474b::t_8caa5c66d5ab47 98-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "13393b586ba1fe605dabd1ba74f0392c732f294b",
+  "prompts": {},
+  "sessions": {
+    "s_e45b7d5387474b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-070f796d-8678-411f-91e1-f848b0cd8f94",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
