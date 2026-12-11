@@ -1,0 +1,18 @@
+spine-tasks/SP-936-dashboard-log-path-follow-hint/.DONE
+  h_2a17159c706ba1 1-6
+spine-tasks/SP-936-dashboard-log-path-follow-hint/.reviews/0-20261211T235642.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-936-dashboard-log-path-follow-hint/.reviews/final-20261211T235715.md
+  h_2a17159c706ba1 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0fff8f8661e40dfcedc985bf0f4925aa9006bb25",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
