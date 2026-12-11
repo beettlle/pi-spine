@@ -1,0 +1,31 @@
+docs/adoption/bootstrap-checklist.md
+  s_e45b7d5387474b::t_49423dfb7b968d 27-28
+docs/adoption/operator-runbook.md
+  s_8b0144bda19357::t_70ac1fcc814d72 158-176
+spine-tasks/SP-932-docs-395-sidecar-status-location/STATUS.md
+  s_e45b7d5387474b::t_4aea4eb597a6d0 3-4,14,16-17,22,24-27,32,34-35,40,42-43,58-60,69-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "75c2b6da303a685a74dea11ce9a75e3387fea113",
+  "prompts": {},
+  "sessions": {
+    "s_8b0144bda19357": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-236f1fb5-02e6-4756-9d25-aaeed78450c7",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_e45b7d5387474b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-070f796d-8678-411f-91e1-f848b0cd8f94",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
