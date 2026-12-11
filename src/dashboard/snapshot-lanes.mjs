@@ -35,6 +35,7 @@ const ACTIVITY_PHASE_LABELS = {
 	launching: "launching",
 	worker: "worker",
 	verifying: "verifying",
+	subprocess: "subprocess",
 	plan_review: "plan review",
 	code_review: "code review",
 	final_review: "final review",
@@ -76,7 +77,68 @@ export function heartbeatAgeSeconds(lastHeartbeatAt, now = Date.now()) {
 	return Math.max(0, Math.floor((now - ts) / 1000));
 }
 
-export function classifyLaneStatus({ lane, classifiedTasks, stallConfig, now = Date.now(), diagnosis = null, conflictWaitActive = false }) {
+/**
+ * Journal-derived REVISE-rework occupancy (SP-934 / #400).
+ *
+ * After a REVISE verdict the engine removes `.DONE` and re-invokes the worker
+ * on the same lane, but batch-state status can still read `succeeded`
+ * (task.completed is a journal hint that REVISE may follow) and the task can
+ * sit outside the snapshot's current-wave slice. This helper reads journal
+ * truth instead: the newest decisive review/lifecycle event for the lane.
+ *
+ * Newest lane-scoped decisive event:
+ * - `review.started` → open review cycle owns the lane → occupied.
+ * - `review.completed` verdict REVISE → rework worker owns the lane → occupied.
+ * - `lane.completed` phase `*_rework` → rework finished, re-review imminent → occupied.
+ * - terminal signals (APPROVE/PASS verdict, review.failed / review.exhausted,
+ *   task.completed, plain lane.completed, lane.committed) → not occupied.
+ *
+ * Heartbeats and other non-decisive events are skipped while walking
+ * backwards. The resolved task id must be one of the lane's assigned tasks so
+ * a stale or rebound event cannot leak occupancy across lanes.
+ *
+ * @param {object} params
+ * @param {number} params.laneNumber
+ * @param {Array<string | number>} [params.laneTaskIds]
+ * @param {Array<object>} [params.journalEvents]
+ * @returns {string | null} Occupying task id while an open REVISE pipeline holds the lane, else null.
+ */
+export function resolveLaneReviseReworkTaskId({ laneNumber, laneTaskIds = [], journalEvents = [] }) {
+	const assigned = new Set((laneTaskIds ?? []).map(String));
+	const events = journalEvents ?? [];
+	for (let i = events.length - 1; i >= 0; i -= 1) {
+		const event = events[i];
+		const type = event.type;
+		if (type === "lane.heartbeat" || type === "lane.slot_conflict_wait") continue;
+		if (!laneEventMatches(laneNumber, event)) continue;
+
+		if (type === "review.started" || type === "review.completed") {
+			const taskId = journalEventTaskId(event);
+			if (!taskId || !assigned.has(String(taskId))) continue; // stale / other-task event
+			if (type === "review.completed") {
+				const payload = event.payload && typeof event.payload === "object" ? event.payload : {};
+				return String(payload.verdict ?? "").toUpperCase() === "REVISE" ? String(taskId) : null;
+			}
+			return String(taskId); // open review cycle — lane occupied by this task
+		}
+		if (type === "review.failed" || type === "review.exhausted") return null;
+		if (type === "task.completed" || type === "lane.committed") return null;
+		if (type === "lane.completed") {
+			const payload = event.payload && typeof event.payload === "object" ? event.payload : {};
+			const phase = payload.phase;
+			if (phase === "plan_rework" || phase === "code_rework" || phase === "final_rework") {
+				const taskId = journalEventTaskId(event);
+				if (taskId && assigned.has(String(taskId))) return String(taskId);
+			}
+			return null;
+		}
+		// task.started / metrics / other events do not decide occupancy — keep
+		// walking backwards to the newest decisive lifecycle signal.
+	}
+	return null;
+}
+
+export function classifyLaneStatus({ lane, classifiedTasks, stallConfig, now = Date.now(), diagnosis = null, conflictWaitActive = false, reviseReworkTaskId = null }) {
 	const taskIds = lane.taskIds ?? [];
 	const tasks = classifiedTasks.filter((task) => taskIds.includes(task.taskId));
 
@@ -98,18 +160,25 @@ export function classifyLaneStatus({ lane, classifiedTasks, stallConfig, now = D
 			const status = String(task.status ?? "").toLowerCase();
 			return status === "succeeded" || status === "skipped";
 		});
-	if (allDone) return "completed";
+	// SP-934 (#400): an open REVISE pipeline on the lane is live work even when
+	// batch-state status drifted terminal (task.completed is a journal hint
+	// REVISE may follow). Skip the completed short-circuits; the stall logic
+	// below still reports stale once rework heartbeats stop.
+	const reviseActive = reviseReworkTaskId != null;
+	if (!reviseActive && allDone) return "completed";
 
-	const hasActive = tasks.some(
-		(task) => task.classification === "running" || task.classification === "pending",
-	);
+	const hasActive =
+		reviseActive ||
+		tasks.some(
+			(task) => task.classification === "running" || task.classification === "pending",
+		);
 	if (!hasActive) return "completed";
 
 	// SP-901 (#327/#358): a free slot whose ready work is blocked only by a
 	// file-scope conflict is not live "running" and not "stale" (nothing is
 	// hung — progress resumes when the conflicting VL settles). Diagnosed
 	// lanes keep their batch-level status above.
-	if (conflictWaitActive) return "conflict_wait";
+	if (!reviseActive && conflictWaitActive) return "conflict_wait";
 
 	let referenceMs = null;
 	if (lane.lastHeartbeatAt != null) {
@@ -137,23 +206,43 @@ export function classifyLaneStatus({ lane, classifiedTasks, stallConfig, now = D
 	return "running";
 }
 
-export function computeActiveTaskIdsForLane({ lane, classifiedTasks, currentWaveTaskIds }) {
-	const runningTaskId = computeRunningTaskIdForLane({ lane, classifiedTasks, currentWaveTaskIds });
+export function computeActiveTaskIdsForLane({ lane, classifiedTasks, currentWaveTaskIds, journalEvents }) {
+	const runningTaskId = computeRunningTaskIdForLane({ lane, classifiedTasks, currentWaveTaskIds, journalEvents });
 	const queuedTaskIds = computeQueuedTaskIdsForLane({ lane, classifiedTasks, currentWaveTaskIds });
 	if (runningTaskId) return [runningTaskId, ...queuedTaskIds];
 	return [...queuedTaskIds];
 }
 
-export function computeRunningTaskIdForLane({ lane, classifiedTasks, currentWaveTaskIds }) {
-	if (!currentWaveTaskIds?.length) return null;
-	const waveSet = new Set(currentWaveTaskIds.map(String));
-	const running = classifiedTasks.find(
+export function computeRunningTaskIdForLane({ lane, classifiedTasks, currentWaveTaskIds, journalEvents }) {
+	if (currentWaveTaskIds?.length) {
+		const waveSet = new Set(currentWaveTaskIds.map(String));
+		const running = classifiedTasks.find(
+			(task) =>
+				task.laneNumber === lane.laneNumber &&
+				waveSet.has(task.taskId) &&
+				(task.classification === "running" || task.status === "running"),
+		);
+		if (running) return running.taskId;
+	}
+	// SP-934 (#400) occupancy honesty: batch-state can disagree with the
+	// journal mid-REVISE — status may still read "succeeded" while the rework
+	// worker owns the lane, and the task may sit outside the wave slice.
+	// Fall back to (1) any running-status task assigned to the lane, then
+	// (2) journal-derived REVISE-rework occupancy.
+	const laneTaskIds = lane.taskIds ?? [];
+	const assignedSet = laneTaskIds.length ? new Set(laneTaskIds.map(String)) : null;
+	const laneRunning = classifiedTasks.find(
 		(task) =>
 			task.laneNumber === lane.laneNumber &&
-			waveSet.has(task.taskId) &&
+			(assignedSet === null || assignedSet.has(String(task.taskId))) &&
 			(task.classification === "running" || task.status === "running"),
 	);
-	return running?.taskId ?? null;
+	if (laneRunning) return laneRunning.taskId;
+	return resolveLaneReviseReworkTaskId({
+		laneNumber: lane.laneNumber,
+		laneTaskIds,
+		journalEvents,
+	});
 }
 
 export function computeQueuedTaskIdsForLane({
@@ -342,6 +431,12 @@ export function resolveLaneActivityPhase({
 	if (heartbeatMeta.workerPhase === "verify") {
 		return { activityPhase: "verifying", activityPhaseLabel: ACTIVITY_PHASE_LABELS.verifying };
 	}
+	// SP-934 (#400): a long gate subprocess (xcodebuild, spine-gate-*) owns the
+	// lane — never read as the generic worker phase. The heartbeat column
+	// surfaces the command via enrichLaneRowsWithSubprocessHeartbeat.
+	if (heartbeatMeta.workerPhase === "subprocess") {
+		return { activityPhase: "subprocess", activityPhaseLabel: ACTIVITY_PHASE_LABELS.subprocess };
+	}
 
 	const activeTasks = (classifiedTasks ?? []).filter((task) => activeIds.has(String(task.taskId)));
 	if (activeTasks.some((task) => task.classification === "pending")) {
@@ -508,14 +603,19 @@ export function buildLaneRows({
 	return (lanes ?? []).map((lane) => {
 		const heartbeatMeta = resolveLaneHeartbeatMeta(lane.laneNumber, journalEvents);
 		const heartbeatAgeSecondsValue = heartbeatAgeSeconds(lane.lastHeartbeatAt, now);
-		const runningTaskId = computeRunningTaskIdForLane({ lane, classifiedTasks, currentWaveTaskIds });
+		const reviseReworkTaskId = resolveLaneReviseReworkTaskId({
+			laneNumber: lane.laneNumber,
+			laneTaskIds: lane.taskIds ?? [],
+			journalEvents,
+		});
+		const runningTaskId = computeRunningTaskIdForLane({ lane, classifiedTasks, currentWaveTaskIds, journalEvents });
 		const queuedTaskIds = computeQueuedTaskIdsForLane({
 			lane,
 			classifiedTasks,
 			currentWaveTaskIds,
 			laneTaskIds: lane.taskIds ?? [],
 		});
-		const activeTaskIds = computeActiveTaskIdsForLane({ lane, classifiedTasks, currentWaveTaskIds });
+		const activeTaskIds = computeActiveTaskIdsForLane({ lane, classifiedTasks, currentWaveTaskIds, journalEvents });
 		const conflictWait = resolveLaneConflictWait(lane.laneNumber, journalEvents);
 		const activity = resolveLaneActivityPhase({
 			laneNumber: lane.laneNumber,
@@ -547,9 +647,11 @@ export function buildLaneRows({
 				now,
 				diagnosis,
 				conflictWaitActive: conflictWait.active,
+				reviseReworkTaskId,
 			}),
 			activeTaskIds,
 			runningTaskId,
+			reviseReworkTaskId,
 			queuedTaskIds,
 			activityPhase: activity.activityPhase,
 			activityPhaseLabel: activity.activityPhaseLabel,

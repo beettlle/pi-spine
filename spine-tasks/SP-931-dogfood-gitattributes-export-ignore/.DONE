@@ -1,0 +1,1 @@
+SP-931 complete: .gitattributes added with 4 root-anchored export-ignore entries (/.spine/, /spine-tasks/, /.worktrees/, /.review/) per docs/adoption/bootstrap-checklist.md. Contract testCommand (true) exit 0; git archive smoke clean; doctor now reports colocated release hygiene as passing. Commits: 9182324f (Step 1), 37c19a8f (Steps 2-3).

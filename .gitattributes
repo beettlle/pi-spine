@@ -1,0 +1,5 @@
+# keep spine control-plane out source archives
+/.spine/ export-ignore
+/spine-tasks/ export-ignore
+/.worktrees/ export-ignore
+/.review/ export-ignore
