@@ -24,6 +24,8 @@ Both roots use the same packet format (`PROMPT.md`, `STATUS.md`, `dependencies.j
 
 **Not shipped yet:** `spine init --mode sidecar` is **not available**; do not use that flag. Current consumer setup remains colocated through `spine init` and the tasks-root options above. Until sidecar init and engine support land ([#392](https://github.com/beettlle/pi-spine/issues/392), [#393](https://github.com/beettlle/pi-spine/issues/393)), follow the [colocated release hygiene](#release-hygiene-colocated-installs) below and [#389](https://github.com/beettlle/pi-spine/issues/389) to keep Spine paths out of release artifacts.
 
+Packet/`STATUS.md` locations under each mode and the absolute `paths.tasksRoot` / `paths.dataRoot` override semantics: [operator-runbook § Footprint modes](./operator-runbook.md#12-footprint-modes-where-packets-and-statusmd-live-issue-395).
+
 **Upstream authoring (v1.3):** Before your first batch, read [upstream-execution-workflow.md](./upstream-execution-workflow.md) — how PRDs (or optional [zero-pi](https://pi.dev/packages/@gonrocca/zero-pi) explore/plan, or [spec-kit](https://github.com/github/spec-kit) constitution → spec → plan → tasks) become task packets, then `spine tasks validate` → `spine batch start`. pi-spine does not depend on zero-pi or spec-kit.
 
 ---
