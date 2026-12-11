@@ -7,7 +7,7 @@
 **Profile:** minor
 **Operator approved scope:** yes (2026-12-11 — approve release scope)
 **Worker model pin:** `kimi-coding/k3.1-pro` (`activeProfile: allegretto`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
-**Agent pin override:** none
+**Agent pin override:** yes (2026-12-11, kimi-coding weekly 100% + workers exited `failed` / `.DONE` missing without `quota_exhausted` classification, so auto `quotaFallbackProfile` hop did not fire; set `agents.activeProfile` → `default` / zai for remaining wave-0 retries — failover not escalation; restore `allegretto` after wave land or release)
 **Quota fallback profile:** `default` (GLM provider failover only; not escalation)
 **Content escalate profile:** `gemini4`
 
