@@ -1,6 +1,6 @@
 # SP-937: bump pi-coding-agent to 1.9.1 — Status
 
-**Current Step:** Step 2 — Testing & Verification
+**Current Step:** Step 3 — Documentation & Delivery
 **Status:** 🟡 In Execution
 **Last Updated:** 2026-12-11
 **Review Level:** 1
@@ -27,18 +27,19 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] lint
-- [ ] typecheck
-- [ ] Contract testCommand
+- [x] lint
+- [x] typecheck
+- [x] Contract testCommand
+- [x] doctor pi version supported (bundled pi 1.9.1; PATH skew eliminated)
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
-- [ ] Discoveries logged
+- [x] Discoveries logged
 - [ ] Create .DONE
 
 ---
@@ -57,6 +58,8 @@
 | Latest published is 1.10.0; task targets 1.9.1 (PATH pi alignment) | Pinned lockfile to 1.9.1; package.json range kept at ^1.5.2 (1.9.1 satisfies it; no tightening needed for clean install) | `package-lock.json` |
 | Audit delta: 2 low minimatch (GHSA-3924-r96c-gp9w) persists under 1.9.1 — advisory range >=1.8.0 covers 1.9.1, which pins minimatch exactly at 11.0.9; 0 high/critical before and after | Accepted residual; `npm audit fix` rejected — its plan downgrades @earendil-works/pi-tui and pi-telemetry 1.9.1 → 1.7.0, reintroducing the peer skew this task eliminates | `package-lock.json` |
 | Lockfile re-resolve refreshed transitive deps (patch/minor only, same majors; e.g. googleapis 3.972.x→3.972.x+1, 3.1185.0→3.1188.0) | Accepted; no majors touched (typescript 6.0.3, @types/node ^22, typebox 1.3.34 unchanged) | `package-lock.json` |
+| Step 2 verification: lint exit 0; typecheck exit 0; Contract `testCommand` (lint && typecheck && spine --version) exit 0; doctor "✅ pi version supported (>= 0.80.0)" with bundled pi 1.9.1 — PATH skew eliminated, no mismatch | All green | — |
+| CONTEXT.md "Check If Affected": SP-937 row already exists (Phase 109, status Staged); PROMPT defers the release note to the release flow | No edit made | `spine-tasks/CONTEXT.md` |
 
 ---
 
@@ -67,6 +70,7 @@
 | 2026-12-11 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-11 | Step 0 preflight | Resolved 1.8.0 (dev); audit baseline 2 low (minimatch GHSA-3924-r96c-gp9w via pi-coding-agent >=1.8.0), 0 high/critical |
 | 2026-12-11 | Step 1 bump | Lockfile resolves 1.9.1 (`npm install --save-dev --save-exact` then restored ^1.5.2 range; package.json byte-identical to HEAD); audit re-run: 2 low unchanged, 0 high/critical |
+| 2026-12-11 | Step 2 verify | lint/typecheck/Contract testCommand all exit 0; doctor reports pi version supported (bundled pi 1.9.1) |
 
 ---
 
