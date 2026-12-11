@@ -1,0 +1,26 @@
+spine-tasks/SP-935-dashboard-empty-log-reasons/STATUS.md
+  h_2a17159c706ba1 3-5,14,16-17,22,24-26,58-60,69-70
+src/dashboard/public/dashboard.js
+  h_2a17159c706ba1 373-385,428-429
+src/dashboard/snapshot-lanes.mjs
+  h_2a17159c706ba1 572-598,601-610,612,614,616-621,637,681,683-692,727
+src/dashboard/snapshot.mjs
+  h_2a17159c706ba1 286
+src/dashboard/view.mjs
+  h_2a17159c706ba1 309
+tests/dashboard/snapshot-lanes.test.mjs
+  h_2a17159c706ba1 2-4,7,14,227-381
+tests/dashboard/ui-contract.test.mjs
+  h_2a17159c706ba1 779-811
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d4c7a2a1e245114a674cbc6455d93fc08e89eaa6",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
