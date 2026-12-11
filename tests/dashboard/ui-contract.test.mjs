@@ -776,6 +776,39 @@ test("buildLaneDetailModel exposes recent events and log tail", () => {
 	assert.equal(detail.recentEvents.length, 1);
 	assert.equal(detail.logTail.length, 2);
 	assert.match(detail.workerLogRef ?? "", /worker-live-TP-1\.log/);
+	// SP-935: empty-log reason is passed through (null when the tail is non-empty).
+	assert.equal(detail.emptyLogReason, null);
+	const emptyDetail = buildLaneDetailModel({
+		logTail: [],
+		workerLogRef: null,
+		emptyLogReason: "streaming_disabled",
+	});
+	assert.equal(emptyDetail.emptyLogReason, "streaming_disabled");
+	const unknownDetail = buildLaneDetailModel({ logTail: [] });
+	assert.equal(unknownDetail.emptyLogReason, null);
+});
+
+test("dashboard.js renders the three empty Worker log reasons (SP-935 / #347)", () => {
+	const dashboardJs = fs.readFileSync(path.join(PUBLIC_DIR, "dashboard.js"), "utf-8");
+	assert.match(dashboardJs, /EMPTY_LOG_REASON_MESSAGES/);
+	assert.match(dashboardJs, /streaming_disabled/);
+	assert.match(dashboardJs, /no_output_yet/);
+	assert.match(dashboardJs, /log_missing/);
+	assert.match(
+		dashboardJs,
+		/live streaming is disabled \(lanes\.streamWorkerOutputLive\) and no output was retained/,
+	);
+	assert.match(dashboardJs, /Worker log has no output yet\./);
+	assert.match(dashboardJs, /expected log file is missing or output was not retained\./);
+	assert.match(dashboardJs, /emptyLogReason/);
+	// Copy is rendered via textContent (no innerHTML) and falls back to the legacy hint.
+	const renderPanelMatch = dashboardJs.match(
+		/function renderLaneDetailPanel[\s\S]*?(?=\nfunction |\n\/\*\* @param)/,
+	);
+	assert.ok(renderPanelMatch, "renderLaneDetailPanel function found");
+	assert.doesNotMatch(renderPanelMatch[0], /\.innerHTML/);
+	assert.match(renderPanelMatch[0], /textContent/);
+	assert.match(renderPanelMatch[0], /No log output/);
 });
 
 test("buildLaneTableModel includes lane detail on each row", () => {

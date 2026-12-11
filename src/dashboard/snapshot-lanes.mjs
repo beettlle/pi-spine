@@ -569,14 +569,56 @@ export function resolveLaneWorkerLog(projectRoot, batchId, laneNumber, activeTas
 	return newest ? { path: newest.path, ref: newest.ref } : null;
 }
 
-export function buildLaneLogTail(projectRoot, batchId, laneNumber, activeTaskIds, taskIds) {
+/**
+ * Discriminate why a lane's Worker log is empty (SP-935 / #347).
+ *
+ * Empty-state reason codes:
+ * - `streaming_disabled`: live streaming is off (`lanes.streamWorkerOutputLive`
+ *   unset/false) and no retained output log exists — nothing will stream.
+ * - `no_output_yet`: streaming is enabled (or the log file already exists) but
+ *   no bytes have been emitted yet.
+ * - `log_missing`: streaming is enabled but the expected log file is absent —
+ *   e.g. output was not retained for a succeeded worker.
+ *
+ * @param {object} params
+ * @param {{ path: string, ref: string } | null} params.resolved Result of {@link resolveLaneWorkerLog}.
+ * @param {boolean} params.hasTail Whether the resolved log produced any tail lines.
+ * @param {boolean} [params.streamWorkerOutputLive]
+ * @param {boolean} [params.hasRunningTask]
+ * @returns {string | null} Reason code, or null when the log tail is non-empty.
+ */
+export function resolveEmptyLogReason({ resolved, hasTail, streamWorkerOutputLive = false, hasRunningTask = false }) {
+	if (hasTail) return null;
+	if (resolved) return "no_output_yet";
+	if (!streamWorkerOutputLive) return "streaming_disabled";
+	return hasRunningTask ? "no_output_yet" : "log_missing";
+}
+
+export function buildLaneLogTail(projectRoot, batchId, laneNumber, activeTaskIds, taskIds, options = {}) {
+	const { streamWorkerOutputLive = false, hasRunningTask = false } = options;
 	const resolved = resolveLaneWorkerLog(projectRoot, batchId, laneNumber, activeTaskIds, taskIds);
 	if (!resolved) {
-		return { logTail: [], workerLogRef: null };
+		return {
+			logTail: [],
+			workerLogRef: null,
+			emptyLogReason: resolveEmptyLogReason({
+				resolved: null,
+				hasTail: false,
+				streamWorkerOutputLive,
+				hasRunningTask,
+			}),
+		};
 	}
+	const logTail = readLogFileTailLines(resolved.path, LANE_LOG_TAIL_LINES);
 	return {
-		logTail: readLogFileTailLines(resolved.path, LANE_LOG_TAIL_LINES),
+		logTail,
 		workerLogRef: resolved.ref,
+		emptyLogReason: resolveEmptyLogReason({
+			resolved,
+			hasTail: logTail.length > 0,
+			streamWorkerOutputLive,
+			hasRunningTask,
+		}),
 	};
 }
 
@@ -592,6 +634,7 @@ export function buildLaneRows({
 	batchId = null,
 	now = Date.now(),
 	diagnosis = null,
+	streamWorkerOutputLive = false,
 }) {
 	const throughputByLane = deriveLanesThroughput({
 		lanes,
@@ -635,8 +678,18 @@ export function buildLaneRows({
 						lane.laneNumber,
 						activeTaskIds,
 						lane.taskIds ?? [],
+						{ streamWorkerOutputLive, hasRunningTask: runningTaskId != null },
 					)
-				: { logTail: [], workerLogRef: null };
+				: {
+						logTail: [],
+						workerLogRef: null,
+						emptyLogReason: resolveEmptyLogReason({
+							resolved: null,
+							hasTail: false,
+							streamWorkerOutputLive,
+							hasRunningTask: runningTaskId != null,
+						}),
+					};
 		return {
 			laneId: lane.laneId ?? `lane-${lane.laneNumber}`,
 			laneNumber: lane.laneNumber,
@@ -671,6 +724,7 @@ export function buildLaneRows({
 			recentEvents,
 			logTail: logDetail.logTail,
 			workerLogRef: logDetail.workerLogRef,
+			emptyLogReason: logDetail.emptyLogReason ?? null,
 		};
 	});
 }

@@ -283,6 +283,7 @@ export function buildDashboardSnapshot(projectRoot) {
 				batchId: reconciliation.batchId,
 				now,
 				diagnosis: reconciliation.diagnosis,
+				streamWorkerOutputLive: config?.lanes?.streamWorkerOutputLive === true,
 			}),
 			resolveRunningTaskTitles(projectRoot, config?.paths?.tasksRoot ?? null, batch?.tasks),
 		),

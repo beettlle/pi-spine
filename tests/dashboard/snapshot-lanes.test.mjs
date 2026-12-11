@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import {
+	buildLaneLogTail,
 	buildLaneRows,
 	classifyLaneStatus,
 	computeActiveTaskIdsForLane,
 	computeQueuedTaskIdsForLane,
 	computeRunningTaskIdForLane,
 	resolveLaneConflictWait,
+	resolveEmptyLogReason,
 } from "../../src/dashboard/snapshot-lanes.mjs";
 import { resolveStallConfig } from "../../src/batch/heartbeat.mjs";
 
@@ -218,4 +223,159 @@ test("classifyLaneStatus: conflict-wait is distinguishable from stale (stuck)", 
 
 	assert.equal(classifyLaneStatus(params), "stale");
 	assert.equal(classifyLaneStatus({ ...params, conflictWaitActive: true }), "conflict_wait");
+});
+
+// --- SP-935: empty Worker log reason discrimination (#347) ---
+
+function makeLaneRuntime(batchId) {
+	const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), "spine-empty-log-"));
+	const laneDir = path.join(projectRoot, ".spine", "runtime", batchId, "lanes", "lane-1");
+	fs.mkdirSync(laneDir, { recursive: true });
+	return { projectRoot, laneDir };
+}
+
+test("resolveEmptyLogReason maps the three empty Worker log states (SP-935)", () => {
+	// Non-empty tail → no reason.
+	assert.equal(
+		resolveEmptyLogReason({ resolved: { path: "/x", ref: "ref" }, hasTail: true }),
+		null,
+	);
+	// (1) Live streaming disabled, nothing retained.
+	assert.equal(
+		resolveEmptyLogReason({ resolved: null, hasTail: false, streamWorkerOutputLive: false }),
+		"streaming_disabled",
+	);
+	// (2) Streaming enabled, no output yet (file exists but empty, or running worker
+	// whose live log has not been created yet).
+	assert.equal(
+		resolveEmptyLogReason({ resolved: { path: "/x", ref: "ref" }, hasTail: false }),
+		"no_output_yet",
+	);
+	assert.equal(
+		resolveEmptyLogReason({
+			resolved: null,
+			hasTail: false,
+			streamWorkerOutputLive: true,
+			hasRunningTask: true,
+		}),
+		"no_output_yet",
+	);
+	// (3) Streaming enabled but expected log file missing / not retained.
+	assert.equal(
+		resolveEmptyLogReason({
+			resolved: null,
+			hasTail: false,
+			streamWorkerOutputLive: true,
+			hasRunningTask: false,
+		}),
+		"log_missing",
+	);
+});
+
+test("buildLaneLogTail: streaming disabled with no retained output → streaming_disabled (SP-935)", () => {
+	const batchId = "batch-empty-disabled";
+	const { projectRoot } = makeLaneRuntime(batchId);
+	try {
+		const tail = buildLaneLogTail(projectRoot, batchId, 1, ["TP-1"], ["TP-1"], {
+			streamWorkerOutputLive: false,
+		});
+		assert.deepEqual(tail.logTail, []);
+		assert.equal(tail.workerLogRef, null);
+		assert.equal(tail.emptyLogReason, "streaming_disabled");
+	} finally {
+		fs.rmSync(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("buildLaneLogTail: live log exists but empty → no_output_yet (SP-935)", () => {
+	const batchId = "batch-empty-live";
+	const { projectRoot, laneDir } = makeLaneRuntime(batchId);
+	try {
+		fs.writeFileSync(path.join(laneDir, "worker-live-TP-1.log"), "", "utf-8");
+		const tail = buildLaneLogTail(projectRoot, batchId, 1, ["TP-1"], ["TP-1"], {
+			streamWorkerOutputLive: true,
+			hasRunningTask: true,
+		});
+		assert.deepEqual(tail.logTail, []);
+		assert.match(tail.workerLogRef ?? "", /worker-live-TP-1\.log/);
+		assert.equal(tail.emptyLogReason, "no_output_yet");
+	} finally {
+		fs.rmSync(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("buildLaneLogTail: streaming on, no file, worker running → no_output_yet (SP-935)", () => {
+	const batchId = "batch-empty-running";
+	const { projectRoot } = makeLaneRuntime(batchId);
+	try {
+		const tail = buildLaneLogTail(projectRoot, batchId, 1, ["TP-1"], ["TP-1"], {
+			streamWorkerOutputLive: true,
+			hasRunningTask: true,
+		});
+		assert.deepEqual(tail.logTail, []);
+		assert.equal(tail.emptyLogReason, "no_output_yet");
+	} finally {
+		fs.rmSync(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("buildLaneLogTail: streaming on, no file, no running worker → log_missing (SP-935)", () => {
+	const batchId = "batch-empty-missing";
+	const { projectRoot } = makeLaneRuntime(batchId);
+	try {
+		const tail = buildLaneLogTail(projectRoot, batchId, 1, ["TP-1"], ["TP-1"], {
+			streamWorkerOutputLive: true,
+			hasRunningTask: false,
+		});
+		assert.deepEqual(tail.logTail, []);
+		assert.equal(tail.workerLogRef, null);
+		assert.equal(tail.emptyLogReason, "log_missing");
+	} finally {
+		fs.rmSync(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("buildLaneLogTail: non-empty tail carries no reason code (SP-935)", () => {
+	const batchId = "batch-nonempty";
+	const { projectRoot, laneDir } = makeLaneRuntime(batchId);
+	try {
+		fs.writeFileSync(path.join(laneDir, "worker-live-TP-1.log"), "line-1\nline-2", "utf-8");
+		const tail = buildLaneLogTail(projectRoot, batchId, 1, ["TP-1"], ["TP-1"]);
+		assert.deepEqual(tail.logTail, ["line-1", "line-2"]);
+		assert.equal(tail.emptyLogReason, null);
+	} finally {
+		fs.rmSync(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("buildLaneRows threads emptyLogReason onto lane rows (SP-935)", () => {
+	const batchId = "batch-empty-rows";
+	const { projectRoot } = makeLaneRuntime(batchId);
+	try {
+		// Default (config flag not passed): streaming treated as disabled.
+		const rowsDefault = buildLaneRows({
+			lanes: [{ laneNumber: 1, laneId: "lane-1", taskIds: ["TP-1"] }],
+			classifiedTasks: [],
+			stallConfig: resolveStallConfig({}),
+			projectRoot,
+			batchId,
+		});
+		assert.equal(rowsDefault[0].emptyLogReason, "streaming_disabled");
+
+		// Streaming enabled with a running task but no bytes yet → no_output_yet.
+		const rowsRunning = buildLaneRows({
+			lanes: [{ laneNumber: 1, laneId: "lane-1", taskIds: ["TP-1"] }],
+			classifiedTasks: [
+				{ taskId: "TP-1", laneNumber: 1, status: "running", classification: "running" },
+			],
+			stallConfig: resolveStallConfig({}),
+			currentWaveTaskIds: ["TP-1"],
+			projectRoot,
+			batchId,
+			streamWorkerOutputLive: true,
+		});
+		assert.equal(rowsRunning[0].emptyLogReason, "no_output_yet");
+	} finally {
+		fs.rmSync(projectRoot, { recursive: true, force: true });
+	}
 });
