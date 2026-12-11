@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-09 (v2.39.0 **published** — npm `pi-spine@2.39.0` / tag `v2.39.0` @ `6ee1339c`; Release [48290243966](https://github.com/beettlle/pi-spine/actions/runs/48290243966); stage `1325c6ea-304d-4fef-85fc-8dc324e9250c` 2FA-approved; smoke OK; #389+#422+#425+#426 CLOSED; #361+#395 Partial left OPEN; Next → SP-931)
+**Last Updated:** 2026-12-11 (v2.40.0 release authoring — scope approved; packets SP-931–SP-937 staged; Next → SP-938)
 **Status:** Active
-**Next Task ID:** SP-931
+**Next Task ID:** SP-938
 
 ---
 
@@ -2812,6 +2812,34 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 | **P1** | Agent prompt improvements (worker/reviewer/supervisor) | 12 | **Staged (SP-062–069)** |
 
 
+
+
+### Phase 109 — Release v2.40.0: dogfood hygiene + dashboard occupancy/log UX + pi-coding-agent 1.9.1
+
+**Authoring:** 2026-12-11 · Manifest: [`spine-tasks/_authoring/release-v2.40.0/manifest.md`](_authoring/release-v2.40.0/manifest.md). Scope approved 2026-12-11. Worker pin: `kimi-coding/k3.1-pro` (`allegretto`). Empty pending backlog / empty `bug` label backlog — bug quota filled with doctor hygiene + dashboard correctness (operator override).
+
+| SP-* | Summary | Size | Issue | Status |
+|------|---------|------|-------|--------|
+| SP-931 | Dogfood `.gitattributes` export-ignore | S | hygiene (#389 follow) | Staged |
+| SP-932 | Docs: #395 Partial — sidecar STATUS location + overrides | S | #395 Partial | Staged |
+| SP-933 | Untrack tracked+gitignored coverage policy test | S | doctor hygiene | Staged |
+| SP-934 | Dashboard: lane occupancy during REVISE / long verify | S | #400 Partial | Staged |
+| SP-935 | Dashboard: discriminate empty Worker log reasons | S | #347 Closes | Staged |
+| SP-936 | Dashboard: expected log path + `lane logs --follow` hint | S | #348 Closes | Staged |
+| SP-937 | Bump `@earendil-works/pi-coding-agent` → 1.9.1 | S | dep drift | Staged |
+
+**Release scope ID:** `SP-931,SP-932,SP-933,SP-934,SP-935,SP-936,SP-937`
+
+**Phase 109 exit criteria:**
+
+- [x] Operator approved release scope (2026-12-11)
+- [ ] Packets committed; Phase 4 execute waves
+- [ ] All SP-931–SP-937 `.DONE` and integrated on `main`
+- [ ] Post-integrate `release:check` green each wave; CI green on final HEAD
+- [ ] #347/#348 CLOSED after land; #395/#400 remain Partial/open as scoped
+- [ ] Operator approved publish → bump minor → v2.40.0
+
+**Deferred:** #361 remaining; #339/#341/#360; sidecar epic #390–#396; OpsSink #413–#427; typescript 7 / `@types/node` 26.
 
 
 ### Phase 108 — Release v2.36.0: VL→slot-pool (#358) + barrier honesty (#327) + dashboard port fallback (#388)
