@@ -1,0 +1,10 @@
+SP-934 complete — dashboard lane occupancy honesty during REVISE/verify.
+
+Lane work (commits 902ec066, 46ca61fd):
+- src/dashboard/snapshot-lanes.mjs: resolveLaneReviseReworkTaskId (journal-derived REVISE-rework occupancy), computeRunningTaskIdForLane fallbacks (lane-assigned running status outside wave slice, then journal REVISE signal), classifyLaneStatus reviseActive override with stall-then-stale semantics, subprocess activity phase.
+- src/dashboard/snapshot.mjs: re-export resolveLaneReviseReworkTaskId.
+- tests/dashboard/snapshot-lane-phase.test.mjs: 12 new tests (#400 repro, REVISE occupancy, wave-slice fallback, subprocess phase, no-false-positive, stall).
+
+Verification: lint ✓ · typecheck ✓ · Contract testCommand exit 0 (34/34) · tests/dashboard 147/147 · full suite regression delta 0 (60 pre-existing failures identical on base 54581193 and HEAD).
+
+Reviews: Review Level 1 — engine runs plan + final review after .DONE.
