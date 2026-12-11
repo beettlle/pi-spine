@@ -1,0 +1,18 @@
+src/dashboard/snapshot-lanes.mjs
+  h_2a17159c706ba1 38,80-141,163-174,181,209-210,216-234,237,240-245,434-439,606-611,618,650,654
+src/dashboard/snapshot.mjs
+  h_2a17159c706ba1 371
+tests/dashboard/snapshot-lane-phase.test.mjs
+  h_2a17159c706ba1 4-6,9,283-492
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "902ec066a98b31fc4e5849d21bcacefa6fd34ca4",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
