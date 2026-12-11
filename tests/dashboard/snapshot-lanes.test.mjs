@@ -379,3 +379,85 @@ test("buildLaneRows threads emptyLogReason onto lane rows (SP-935)", () => {
 		fs.rmSync(projectRoot, { recursive: true, force: true });
 	}
 });
+
+test("buildLaneLogTail exposes expectedLogRef before the live file exists (SP-936)", () => {
+	const batchId = "batch-expected-ref";
+	const { projectRoot } = makeLaneRuntime(batchId);
+	try {
+		// Streaming on, running worker, no file yet → expected ref is still surfaced.
+		const tail = buildLaneLogTail(projectRoot, batchId, 1, ["TP-1"], ["TP-1"], {
+			streamWorkerOutputLive: true,
+			hasRunningTask: true,
+			runningTaskId: "TP-1",
+		});
+		assert.deepEqual(tail.logTail, []);
+		assert.equal(tail.workerLogRef, null);
+		assert.equal(tail.emptyLogReason, "no_output_yet");
+		assert.match(
+			tail.expectedLogRef ?? "",
+			/\.spine\/runtime\/batch-expected-ref\/lanes\/lane-1\/worker-live-TP-1\.log$/,
+		);
+
+		// No running task → no expected ref.
+		const idle = buildLaneLogTail(projectRoot, batchId, 1, ["TP-1"], ["TP-1"], {
+			streamWorkerOutputLive: true,
+			hasRunningTask: false,
+			runningTaskId: null,
+		});
+		assert.equal(idle.expectedLogRef, null);
+	} finally {
+		fs.rmSync(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("buildLaneLogTail exposes expectedLogRef alongside an existing resolved ref (SP-936)", () => {
+	const batchId = "batch-expected-live";
+	const { projectRoot, laneDir } = makeLaneRuntime(batchId);
+	try {
+		fs.writeFileSync(path.join(laneDir, "worker-live-TP-1.log"), "line-1", "utf-8");
+		const tail = buildLaneLogTail(projectRoot, batchId, 1, ["TP-1"], ["TP-1"], {
+			streamWorkerOutputLive: true,
+			hasRunningTask: true,
+			runningTaskId: "TP-1",
+		});
+		assert.deepEqual(tail.logTail, ["line-1"]);
+		assert.match(tail.workerLogRef ?? "", /worker-live-TP-1\.log/);
+		assert.match(tail.expectedLogRef ?? "", /worker-live-TP-1\.log/);
+	} finally {
+		fs.rmSync(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("buildLaneRows threads expectedLogRef onto lane rows (SP-936)", () => {
+	const batchId = "batch-expected-rows";
+	const { projectRoot } = makeLaneRuntime(batchId);
+	try {
+		const rowsRunning = buildLaneRows({
+			lanes: [{ laneNumber: 1, laneId: "lane-1", taskIds: ["TP-1"] }],
+			classifiedTasks: [
+				{ taskId: "TP-1", laneNumber: 1, status: "running", classification: "running" },
+			],
+			stallConfig: resolveStallConfig({}),
+			currentWaveTaskIds: ["TP-1"],
+			projectRoot,
+			batchId,
+			streamWorkerOutputLive: true,
+		});
+		assert.match(
+			rowsRunning[0].expectedLogRef ?? "",
+			/\.spine\/runtime\/batch-expected-rows\/lanes\/lane-1\/worker-live-TP-1\.log$/,
+		);
+
+		// Idle lane (no classified tasks) → no expected ref.
+		const rowsIdle = buildLaneRows({
+			lanes: [{ laneNumber: 1, laneId: "lane-1", taskIds: ["TP-1"] }],
+			classifiedTasks: [],
+			stallConfig: resolveStallConfig({}),
+			projectRoot,
+			batchId,
+		});
+		assert.equal(rowsIdle[0].expectedLogRef, null);
+	} finally {
+		fs.rmSync(projectRoot, { recursive: true, force: true });
+	}
+});
