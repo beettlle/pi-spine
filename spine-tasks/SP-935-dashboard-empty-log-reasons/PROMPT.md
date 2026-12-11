@@ -44,7 +44,7 @@ Closes #347 — Discriminate empty Worker log states in the dashboard lane detai
 | Field | Value |
 |-------|-------|
 | testCommand | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --experimental-strip-types --test --test-reporter=dot tests/dashboard/snapshot-lanes.test.mjs tests/dashboard/ui-contract.test.mjs` |
-| fileScopeMustChange | `src/dashboard/snapshot-lanes.mjs`, `src/dashboard/public/dashboard.js`, `tests/dashboard/ui-contract.test.mjs` |
+| fileScopeMustChange | `src/dashboard/public/dashboard.js`, `tests/dashboard/ui-contract.test.mjs` |
 | fileScopeMustNotChange | `src/batch/**`, `bin/**` |
 
 ## Steps
@@ -95,3 +95,10 @@ Closes #347 — Discriminate empty Worker log states in the dashboard lane detai
 - Add log-path / `spine lane logs --follow` UI (SP-936)
 - Change occupancy phase logic beyond what is needed to pass through empty reasons
 - Modify `.spine/`, `AGENTS.md`, `CLAUDE.md`, or `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149))
+
+## Amendments
+
+### Amendment 1 — 2026-12-11
+
+**Issue:** Preflight prelanded-file-scope warn — `src/dashboard/snapshot-lanes.mjs` already changed on main by SP-934 (occupancy), so listing it in `fileScopeMustChange` risks a false prelanded contract path.
+**Resolution:** Keep `snapshot-lanes.mjs` in File Scope (worker still edits empty-reason plumbing there). Drop it from `fileScopeMustChange`; prove delivery via `dashboard.js` + `ui-contract.test.mjs` which still need empty-log reason copy/tests.
