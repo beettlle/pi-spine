@@ -49,10 +49,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] Create `.DONE`
+- [x] Discoveries logged
+- [x] Create `.DONE`
 
 ---
 
@@ -67,6 +67,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| No test outside the scoped Contract run asserts product-template body content (other rg hits assert tail hints, tool handlers, fixture data, or a path string) | Recorded — scoped run sufficient | STATUS Execution Log, Step 3 rg scan |
+| `docs/adoption/operator-runbook.md` describes engine behaviors that remain true; does not quote old worker template wording | Not affected — no edit needed | STATUS Execution Log, Step 3 verification |
+| Coverage gate not applicable: no application code changed; Contract names no coverage command | Recorded | STATUS Execution Log, Step 3 verification |
 
 ---
 
@@ -75,6 +78,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-12 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-12 | Completion criteria checked | Packaged + dogfood orders match the 7-step algorithm; worker not instructed to call `spine_review_step`; drift and worker-prompt tests pass; Contract verified (exit 0). |
 | 2026-12-12 | Step 0 preflight | Drift test requires: `spine_review_step`, `spine_report_progress`, `in-worker calls are skipped`, `lane.checkpoint_warning\|stall grace`, `77%`, `engine runs`, `after .DONE`, `exit immediately`; doesNotMatch `--type plan\|type=plan`, `run **final review** before`. Doctor drift check = prefix match (CRLF-normalized). Dogfood copy = template + `## Project additions (pi-spine)` block. |
 | 2026-12-12 | Step 1 template rewrite | 7-step algorithm (read once → resume → File Scope branch → step loop → before `.DONE` → context limit → REVISE); front matter + FR-WORK-08 comment kept byte-identical; dropped review-level tables, Level 3 row, `scripts/worker-verify.sh`, issue-ticket refs (SP-194/195/695/482/190, #399, v1.1), duplicated order-of-operations section. |
 | 2026-12-12 | Step 2 sync | Dogfood copy rebuilt = new template + existing additions block; `startsWith` prefix verified. Drift test rewritten: locks `spine_report_progress`, stall checkpoint, 77%, engine-owned review, `.DONE` exit; every body mention of `spine_review_step` must be prohibition/engine context; forbids `worker-verify` re-hardcoding. Scoped run: 20/20 pass. |
