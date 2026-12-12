@@ -1,8 +1,8 @@
 # SP-945: Reviewer five-gate rubric — Status
 
 **Current Step:** Complete
-**Status:** ✅ All steps complete — .DONE created
-**Last Updated:** 2026-12-12
+**Status:** ✅ All steps complete — final-review REVISE feedback addressed; .DONE recreated
+**Last Updated:** 2026-12-12 (post-final-review revision)
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -32,10 +32,10 @@
 ---
 
 ### Step 2: Sync dogfood copy and tests
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] `.spine/agents/reviewer.md` starts with the packaged template
-- [ ] Drift tests require five-gate order and final verdicts
+- [x] `.spine/agents/reviewer.md` starts with the packaged template
+- [x] Drift tests require five-gate order and final verdicts
 
 ---
 
@@ -61,6 +61,8 @@
 
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
+| 1 | Plan | 0 | APPROVE | `.reviews/0-20261212T210609.md` |
+| 2 | Final | — | REVISE | `.reviews/final-20261212T210634.md` |
 
 ---
 
@@ -80,6 +82,8 @@
 |-----------|--------|---------|
 | 2026-12-12 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-12 | Operator amendment | After SP-944, `testCommand` also requires five-gate tokens in both reviewer templates and a five-gate lock in the drift tests |
+| 2026-12-12 | Final review | REVISE — Gate 5 (Packet): Step 2 left `🟡 In Progress` with unchecked boxes although the work landed in `6f2761b3`; all other gates (Contract, Scope, Do NOT/Completion, Tests) passed |
+| 2026-12-12 | REVISE fix | Step 2 marked ✅ Complete with checkboxes checked; Contract `testCommand` re-run in foreground, exit 0; `.DONE` recreated |
 
 ---
 
