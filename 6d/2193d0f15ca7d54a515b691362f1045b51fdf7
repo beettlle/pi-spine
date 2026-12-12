@@ -1,0 +1,19 @@
+spine-tasks/SP-943-bump-pi-coding-agent-1-10-0/.DONE
+  s_246461a5199f0f::t_02578d4018a744 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6d2193d0f15ca7d54a515b691362f1045b51fdf7",
+  "prompts": {},
+  "sessions": {
+    "s_246461a5199f0f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-24f081d6-4956-4b10-8fa4-88eb36ec863d",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
