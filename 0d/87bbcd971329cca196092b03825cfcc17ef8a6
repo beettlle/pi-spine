@@ -1,0 +1,14 @@
+spine-tasks/SP-941-doctor-rules-manifest-stale-detail/STATUS.md
+  h_2a17159c706ba1 3-4,42,45,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0d87bbcd971329cca196092b03825cfcc17ef8a6",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
