@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-11 (v2.40.0 release authoring — scope approved; packets SP-931–SP-937 staged; Next → SP-938)
+**Last Updated:** 2026-12-12 (v2.40.0 **staged** — npm OIDC stage id `1d56b1fd-ccb3-4789-87ed-9646c7cf4095`; tag `v2.40.0` @ `500f052f`; Release [48910478945](https://github.com/beettlle/pi-spine/actions/runs/48910478945); awaiting 2FA approve; Next → SP-938)
 **Status:** Active
 **Next Task ID:** SP-938
 
@@ -2820,24 +2820,24 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
-| SP-931 | Dogfood `.gitattributes` export-ignore | S | hygiene (#389 follow) | Staged |
-| SP-932 | Docs: #395 Partial — sidecar STATUS location + overrides | S | #395 Partial | Staged |
-| SP-933 | Untrack tracked+gitignored coverage policy test | S | doctor hygiene | Staged |
-| SP-934 | Dashboard: lane occupancy during REVISE / long verify | S | #400 Partial | Staged |
-| SP-935 | Dashboard: discriminate empty Worker log reasons | S | #347 Closes | Staged |
-| SP-936 | Dashboard: expected log path + `lane logs --follow` hint | S | #348 Closes | Staged |
-| SP-937 | Bump `@earendil-works/pi-coding-agent` → 1.9.1 | S | dep drift | Staged |
+| SP-931 | Dogfood `.gitattributes` export-ignore | S | hygiene (#389 follow) | Done |
+| SP-932 | Docs: #395 Partial — sidecar STATUS location + overrides | S | #395 Partial | Done |
+| SP-933 | Untrack tracked+gitignored coverage policy test | S | doctor hygiene | Done |
+| SP-934 | Dashboard: lane occupancy during REVISE / long verify | S | #400 Partial | Done |
+| SP-935 | Dashboard: discriminate empty Worker log reasons | S | #347 Closes | Done — closed |
+| SP-936 | Dashboard: expected log path + `lane logs --follow` hint | S | #348 Closes | Done — closed |
+| SP-937 | Bump `@earendil-works/pi-coding-agent` → 1.9.1 | S | dep drift | Done |
 
 **Release scope ID:** `SP-931,SP-932,SP-933,SP-934,SP-935,SP-936,SP-937`
 
 **Phase 109 exit criteria:**
 
 - [x] Operator approved release scope (2026-12-11)
-- [ ] Packets committed; Phase 4 execute waves
-- [ ] All SP-931–SP-937 `.DONE` and integrated on `main`
-- [ ] Post-integrate `release:check` green each wave; CI green on final HEAD
-- [ ] #347/#348 CLOSED after land; #395/#400 remain Partial/open as scoped
-- [ ] Operator approved publish → bump minor → v2.40.0
+- [x] Packets committed; Phase 4 execute waves
+- [x] All SP-931–SP-937 `.DONE` and integrated on `main`
+- [x] Post-integrate `release:check` green each wave; CI green on version commit `500f052f`
+- [x] #347/#348 CLOSED after land; #395/#400 remain Partial/open as scoped
+- [x] Operator approved publish → bump minor → v2.40.0 staged (awaiting 2FA; npm still 2.39.0 until approve)
 
 **Deferred:** #361 remaining; #339/#341/#360; sidecar epic #390–#396; OpsSink #413–#427; typescript 7 / `@types/node` 26.
 

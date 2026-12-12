@@ -6,6 +6,8 @@
 **Bump type:** minor
 **Profile:** minor
 **Operator approved scope:** yes (2026-12-11 — approve release scope)
+**Operator approved publish:** yes (2026-12-11 — approve publish; bump **minor**)
+**Stage status:** OIDC stage **succeeded** 2026-12-12 ([48910478945](https://github.com/beettlle/pi-spine/actions/runs/48910478945)); GitHub Release [v2.40.0](https://github.com/beettlle/pi-spine/releases/tag/v2.40.0). Stage id `1d56b1fd-ccb3-4789-87ed-9646c7cf4095` **awaiting 2FA approve**. `npm view pi-spine version` is still **2.39.0** until approve — stage is not publish.
 **Worker model pin:** `kimi-coding/k3.1-pro` (`activeProfile: allegretto`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** yes (2026-12-11, kimi weekly 100% + unclassified `failed` exits; temporary `activeProfile` → `default`/zai; **restored `allegretto` 2026-12-11 after all release waves landed**)
 **Quota fallback profile:** `default` (GLM provider failover only; not escalation)
@@ -122,10 +124,10 @@ Dashboard cluster serialized: SP-934 → SP-935 → SP-936 (shared `src/dashboar
 - [x] Post-integrate `release:check` green after **each wave**
 - [x] `spine preflight` green (dirty only during pin restore; clean after commit)
 - [x] `npm run release:check` green on final `HEAD` (log `/tmp/pi-spine-release-check.log`; 3663 pass; 91.73% cov)
-- [ ] CI workflow green on `HEAD`
-- [ ] `git status` clean (at publish bump)
-- [ ] Operator approved publish bump type: **minor**
-- [ ] `npm version minor` + `git push && git push --tags`
-- [ ] `release.yml` stage succeeded
+- [x] CI workflow green on version commit `500f052f` ([48909504234](https://github.com/beettlle/pi-spine/actions/runs/48909504234))
+- [x] `git status` clean (at publish bump)
+- [x] Operator approved publish bump type: **minor**
+- [x] `npm version minor` → `2.40.0` / tag `v2.40.0` + `git push origin main` then `git push origin v2.40.0` (CI waited green before tag push)
+- [x] `release.yml` stage succeeded ([48910478945](https://github.com/beettlle/pi-spine/actions/runs/48910478945)); stage id `1d56b1fd-ccb3-4789-87ed-9646c7cf4095`
 - [ ] Maintainer 2FA approve staged package; `npm view pi-spine version` = 2.40.0
 - [ ] Post-publish smoke OK; global `spine` → 2.40.0
