@@ -39,7 +39,7 @@
 - [ ] No `v1.1.0` / `MIT (intended)`
 - [ ] README relative links resolve
 - [ ] Scoped README tests or "no tests assert product README content"
-- [ ] Contract `testCommand` exit 0
+- [ ] Contract `testCommand` exit 0 (Node check: no `v1.1.0` / `MIT (intended)` in README.md)
 
 ---
 
@@ -70,6 +70,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-11 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-12 | Operator amendment | After SP-938 landed, `testCommand` now fails while stale status/license text remains so Level 0 cannot pass on a pre-landed README |
 
 ---
 

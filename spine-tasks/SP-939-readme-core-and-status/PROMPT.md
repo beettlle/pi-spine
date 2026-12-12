@@ -38,7 +38,7 @@ Finish the `README.md` rewrite below the SP-938 landing block. Explain wave, lan
 
 | Field | Value |
 |-------|-------|
-| testCommand | `true` |
+| testCommand | `node -e "const s=require('fs').readFileSync('README.md','utf8'); if (s.includes('v1.1.0')) { console.error('README still has stale status text'); process.exit(1); } if (s.includes('MIT (intended)')) { console.error('README still has stale license text'); process.exit(1); }"` |
 | fileScopeMustChange | `README.md` |
 | fileScopeMustNotChange | `src/**`, `bin/**`, `docs/**` |
 | artifactsMustExist | `README.md` |
@@ -102,3 +102,7 @@ Finish the `README.md` rewrite below the SP-938 landing block. Explain wave, lan
 - Modify `.spine/`, `AGENTS.md`, `CLAUDE.md`, or `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149))
 
 ## Amendments (Added During Execution)
+
+### Amendment 1 — 2026-12-12
+**Issue:** SP-938 already changed `README.md` on `main`, so preflight warned `prelanded-file-scope`. Review Level 0 plus `testCommand: true` would let a worker pass contract without rewriting the remainder if must-change is treated as pre-landed.
+**Resolution:** Keep `fileScopeMustChange: README.md` for the remainder rewrite. Replace `testCommand: true` with a Node check that fails while `v1.1.0` or `MIT (intended)` remain in `README.md`.
