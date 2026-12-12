@@ -40,7 +40,7 @@ Add a fixed five-gate rubric to `templates/agents/reviewer.md`: Contract, then S
 
 | Field | Value |
 |-------|-------|
-| testCommand | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --experimental-strip-types --test --test-reporter=dot tests/agents/template-drift.test.mjs tests/doctor/agent-template-drift.test.mjs` |
+| testCommand | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --experimental-strip-types --test --test-reporter=dot tests/agents/template-drift.test.mjs tests/doctor/agent-template-drift.test.mjs && node -e "const fs=require('fs');for(const p of['templates/agents/reviewer.md','.spine/agents/reviewer.md']){if(!fs.readFileSync(p,'utf8').includes('five-gate'))process.exit(1)}if(!fs.readFileSync('tests/agents/template-drift.test.mjs','utf8').includes('five-gate'))process.exit(1)"` |
 | fileScopeMustChange | `templates/agents/reviewer.md`, `.spine/agents/reviewer.md`, `tests/agents/template-drift.test.mjs` |
 | fileScopeMustNotChange | `templates/agents/worker.md`, `src/**` |
 
@@ -110,3 +110,7 @@ Add a fixed five-gate rubric to `templates/agents/reviewer.md`: Contract, then S
 - Expand task scope
 
 ## Amendments (Added During Execution)
+
+### Amendment 1 — 2026-12-12
+**Issue:** SP-944 already changed `tests/agents/template-drift.test.mjs` on `main`, so preflight warned `prelanded-file-scope`. That must-change path could pass as pre-landed even if the worker never added the five-gate assertions.
+**Resolution:** Keep the original lint/typecheck/scoped tests. Append a Node check that both reviewer templates and the drift test file contain the `five-gate` lock string so a pre-landed test file cannot satisfy the contract.

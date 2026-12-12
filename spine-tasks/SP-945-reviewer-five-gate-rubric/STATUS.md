@@ -76,6 +76,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-12 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-12 | Operator amendment | After SP-944, `testCommand` also requires five-gate tokens in both reviewer templates and a five-gate lock in the drift tests |
 
 ---
 
