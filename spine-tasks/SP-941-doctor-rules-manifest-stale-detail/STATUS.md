@@ -1,7 +1,7 @@
 # SP-941: doctor stale rules-manifest detail — Status
 
-**Current Step:** Step 3 — Documentation & Delivery
-**Status:** 🟡 In Progress (Step 3)
+**Current Step:** Complete — all steps done
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-11
 **Review Level:** 1
 **Review Counter:** 0
@@ -39,10 +39,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged
-- [ ] Create `.DONE`
+- [x] Create `.DONE`
 
 ---
 
@@ -61,6 +61,7 @@
 | New count-preserving detail format: `stale (first drift: <relPath>: <field>)`; count-changing format keeps counts and appends drift. Field order mirrors `fingerprintRulesManifest` payload (rulesRoot → rules → excluded → warnings) | Implemented | `src/doctor/rules-manifest.mjs` |
 | `gitnexus_detect_changes` returned `partial: true` (test file unmapped by index); 0 affected processes; all changed symbols confined to `buildRulesManifestDoctorCheck` detail branch — consistent with LOW upstream impact | Reviewed, no action | Step 1 commit |
 | First drift reports the first differing field in payload order — e.g. a rule with both `spineClass` and `alwaysApply` drift names `spineClass` first | Behavior note, covered by tests | `tests/doctor/rules-manifest.test.mjs` |
+| Full-suite `scripts/worker-verify.sh` shows 60 failures (3607 pass) — all batch-engine integration tests (startBatch/adoption/detached). Verified pre-existing: `tests/adoption/fixture-batch.test.mjs` and `tests/batch/batch-start-superseded-guard.test.mjs` fail identically at lane base `9d0abb69`. Scoped Contract testCommand exits 0; full suite runs post-integrate `release:check` per PROMPT | Pre-existing, out of scope | worker-verify + base-commit A/B run |
 
 ---
 
