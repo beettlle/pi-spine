@@ -1,0 +1,14 @@
+spine-tasks/SP-939-readme-core-and-status/STATUS.md
+  h_2a17159c706ba1 37,39-42,47,62-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "167598db8059ea17f2c85518677e5cede48230b7",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
