@@ -1,7 +1,7 @@
 # SP-938: README first screen, install, and quick start — Status
 
-**Current Step:** 3
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-12
 **Review Level:** 0
 **Review Counter:** 0
@@ -40,10 +40,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged
-- [ ] Create `.DONE`
+- [x] Create `.DONE`
 
 ---
 
@@ -73,6 +73,7 @@
 | 2026-12-12 | Step 0 preflight | version 2.40.0 (package.json), MIT (LICENSE), research + README opening read |
 | 2026-12-12 | Step 1 rewrite | README lines 1–77 replaced: badges, value line, pitch, who-it-is-for, install + prerequisites, 5-step quick start |
 | 2026-12-12 | Step 2 verification | old lead gone, install before command tables, no README-content tests, testCommand exit 0 |
+| 2026-12-12 | Step 3 delivery | STATUS finalized, `.DONE` created; completion criteria met (what/who/how first screen, CLI-accurate commands, lower half intact for SP-939, contract verified) |
 
 ---
 
