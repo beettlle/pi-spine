@@ -1,0 +1,1 @@
+SP-943 complete — pi-coding-agent 1.9.1 → 1.10.0 (lockfile-only). All steps complete per STATUS.md. Contract testCommand exit 0 on amended contract (Amendment 1); worker-verify.sh exit 0 (typecheck clean, 3667/3667 stub tests). Plan review APPROVE (.reviews/0-20261212T193754.md). No new high/critical audit findings (0 high/critical, 2 pre-existing low).
