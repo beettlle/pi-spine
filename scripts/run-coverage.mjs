@@ -48,6 +48,9 @@ const quietTap =
 function runCoverageSuite(testGlobs, options = {}) {
 	const coverageIncludes = options.coverageIncludes ?? COVERAGE_INCLUDES;
 	const nodeArgs = [
+		// Node 26 maps stripped TypeScript coverage through source maps. Without
+		// this flag, slash-commands.ts reports ~19.90% even when owning suites run.
+		"--enable-source-maps",
 		"--experimental-strip-types",
 		"--experimental-test-coverage",
 		...coverageIncludes.flatMap((pattern) => ["--test-coverage-include", pattern]),
