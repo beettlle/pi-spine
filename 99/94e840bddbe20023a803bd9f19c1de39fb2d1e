@@ -1,0 +1,61 @@
+README.md
+  s_2766f000982ac2::t_e1f9630501a12e 4-6,8,10,12,14,16,22-23,26-30,32,36-69
+spine-tasks/SP-938-readme-first-screen/.DONE
+  s_2766f000982ac2::t_cfaacc9197693f 1
+spine-tasks/SP-938-readme-first-screen/STATUS.md
+  s_2766f000982ac2::t_1e0a85ab0bdee8 3-5,14,16-17,22,24-28,33,35-38,43,45-46,61-64,73-76
+spine-tasks/SP-941-doctor-rules-manifest-stale-detail/.DONE
+  s_2766f000982ac2::t_8fddf56f716e9b 1-3
+spine-tasks/SP-941-doctor-rules-manifest-stale-detail/.reviews/0-20261212T192407.md
+  s_2766f000982ac2::t_4e3083bfceb945 1-8
+spine-tasks/SP-941-doctor-rules-manifest-stale-detail/.reviews/final-20261212T192440.md
+  s_2766f000982ac2::t_b4d10d5d1f1829 1-8
+spine-tasks/SP-941-doctor-rules-manifest-stale-detail/STATUS.md
+  s_2766f000982ac2::t_e4693e7fede626 3-4,14,16-17,22,24-26,31,33-37,42,44-45,60-64
+spine-tasks/SP-942-dashboard-vl-waiter-reason/.reviews/0-20261212T192044.md
+  s_2766f000982ac2::t_1690a929b1fa41 1-9
+spine-tasks/SP-942-dashboard-vl-waiter-reason/.reviews/final-20261212T192123.md
+  s_2766f000982ac2::t_2613be6f226d74 1-21
+spine-tasks/SP-942-dashboard-vl-waiter-reason/STATUS.md
+  s_2766f000982ac2::t_2665ba8e1a3e4e 3-5,14,16-17,22,24-27,32,34-37,42,44-45,60-64,73-76,89-90
+spine-tasks/SP-943-bump-pi-coding-agent-1-10-0/.DONE
+  s_2766f000982ac2::t_5ff1ae8b713d71 1
+spine-tasks/SP-943-bump-pi-coding-agent-1-10-0/.reviews/0-20261212T193754.md
+  s_2766f000982ac2::t_6f51d0d28b5044 1-8
+spine-tasks/SP-943-bump-pi-coding-agent-1-10-0/.reviews/final-20261212T195032.md
+  s_2766f000982ac2::t_49ed71e1438304 1-8
+spine-tasks/SP-943-bump-pi-coding-agent-1-10-0/STATUS.md
+  s_2766f000982ac2::t_f6130b8fe8e63b 3-5,14,16-17,22,24-25,30,32-35,40,42-43,51,55-58,63-66,75-84
+src/dashboard/public/dashboard.js
+  s_2766f000982ac2::t_5d84f5883bdac5 177-180,182-183,198-199,201-207,290,303
+src/dashboard/snapshot-lanes.mjs
+  s_2766f000982ac2::t_eae0f2186f1ef7 272-345,737-745,764-772,824-826,830
+src/dashboard/view.mjs
+  s_2766f000982ac2::t_3384440e7434be 379-381
+src/doctor/rules-manifest.mjs
+  s_2766f000982ac2::t_37a25aba0a5393 86-202,234-242,248
+tests/dashboard/snapshot-lane-phase.test.mjs
+  s_2766f000982ac2::t_8c57b9dcc0d29a 258-262,268-269
+tests/dashboard/snapshot-lanes.test.mjs
+  s_2766f000982ac2::t_8b39cb9b2ded07 15,86-154,179-182,210-235
+tests/dashboard/ui-contract.test.mjs
+  s_2766f000982ac2::t_495e08e18650d8 251-274,444-463
+tests/doctor/rules-manifest.test.mjs
+  s_2766f000982ac2::t_24cd83f355f171 11,81-217
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9994e840bddbe20023a803bd9f19c1de39fb2d1e",
+  "prompts": {},
+  "sessions": {
+    "s_2766f000982ac2": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-a61e658b-d7c4-40b2-b334-60a1aea95cc4",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
