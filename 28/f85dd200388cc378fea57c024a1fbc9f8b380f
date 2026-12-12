@@ -1,0 +1,29 @@
+spine-tasks/SP-945-reviewer-five-gate-rubric/.reviews/0-20261212T210609.md
+  s_580f7a7a0ce137::t_34dbbe607f4af9 1-16
+spine-tasks/SP-945-reviewer-five-gate-rubric/.reviews/final-20261212T210634.md
+  s_2b6fe8a17932e7::t_222799c4a3acf8 1-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "28f85dd200388cc378fea57c024a1fbc9f8b380f",
+  "prompts": {},
+  "sessions": {
+    "s_2b6fe8a17932e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92c865a6-6cdd-4398-867b-de432322e42f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_580f7a7a0ce137": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f56917ee-dd95-494e-9368-40480b3dfb2f",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
