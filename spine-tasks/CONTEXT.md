@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-12 (v2.41.0 packets authored — README SP-938 split into S+S; waiting operator approval before Phase 4; Next → SP-944)
+**Last Updated:** 2026-12-12 (v2.41.0 scope expanded — SP-944–SP-946 worker/reviewer standing orders; waiting operator approval before Phase 4; Next → SP-947)
 **Status:** Active
-**Next Task ID:** SP-944
+**Next Task ID:** SP-947
 
 ---
 
@@ -2814,9 +2814,9 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 
 
-### Phase 110 — Release v2.41.0: README landing rewrite + doctor/dashboard UX + pi-coding-agent 1.10.0
+### Phase 110 — Release v2.41.0: README landing rewrite + doctor/dashboard UX + pi-coding-agent 1.10.0 + worker/reviewer standing orders
 
-**Authoring:** 2026-12-12 · Manifest: [`spine-tasks/_authoring/release-v2.41.0/manifest.md`](_authoring/release-v2.41.0/manifest.md). Scope **not** approved for development. Worker pin: `kimi-coding/k3.1-pro` (`allegretto`). Empty pending backlog / empty `bug` label backlog — remaining bugs are doctor stale-detail UX + #400 waiter callout (operator override still required). Original M README (manifest SP-938) split into SP-938 first screen + SP-939 remainder. Rules-manifest **sync** is operator hygiene on `main` (`spine rules sync`), not a worker packet — workers cannot edit `.spine/`.
+**Authoring:** 2026-12-12 · Manifest: [`spine-tasks/_authoring/release-v2.41.0/manifest.md`](_authoring/release-v2.41.0/manifest.md). Scope **not** approved for development. Worker pin: `kimi-coding/k3.1-pro` (`allegretto`). Empty pending backlog / empty `bug` label backlog — remaining bugs are doctor stale-detail UX + #400 waiter callout (operator override still required). Original M README (manifest SP-938) split into SP-938 first screen + SP-939 remainder. SP-944–SP-946 added as operator-requested standing-order work (docs-bucket override). Rules-manifest **sync** is operator hygiene on `main` (`spine rules sync`), not a worker packet — workers cannot edit `.spine/` except the agent copies listed in SP-944/SP-945 File Scope.
 
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
@@ -2826,21 +2826,24 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 | SP-941 | Doctor stale rules-manifest detail names drifted fields | S | doctor UX | Ready |
 | SP-942 | Dashboard: VL serialized-waiter reason | S | #400 Partial | Ready |
 | SP-943 | Bump `@earendil-works/pi-coding-agent` → 1.10.0 | S | dep drift | Ready |
+| SP-944 | Tighten worker standing orders | S | operator request (no issue) | Ready |
+| SP-945 | Reviewer five-gate rubric | S | operator request (no issue) | Ready |
+| SP-946 | Align authoring docs with engine-owned review | S | operator request (no issue) | Ready |
 
-**Release scope ID:** `SP-938,SP-939,SP-940,SP-941,SP-942,SP-943`
+**Release scope ID:** `SP-938,SP-939,SP-940,SP-941,SP-942,SP-943,SP-944,SP-945,SP-946`
 
 **Phase 110 exit criteria:**
 
 - [ ] Operator approved release scope / development start
 - [ ] Packets committed; Phase 4 execute waves
-- [ ] All SP-938–SP-943 `.DONE` and integrated on `main`
+- [ ] All SP-938–SP-946 `.DONE` and integrated on `main`
 - [ ] Post-integrate `release:check` green each wave; CI green on version commit
 - [ ] #400 remains Partial/open as scoped
 - [ ] Operator approved publish → bump minor → v2.41.0
 
 **Deferred:** #395 remaining; #361 remaining; #339/#341/#360; sidecar epic #390–#396; OpsSink #413–#427; typescript 7 / `@types/node` 26.
 
-**Operator hygiene (not a packet):** `spine rules sync` on `main` after worker waves, because Do NOT bans `.spine/`.
+**Operator hygiene (not a packet):** `spine rules sync` on `main` after worker waves, because Do NOT bans `.spine/` except the SP-944/SP-945 agent copies.
 
 
 ### Phase 109 — Release v2.40.0: dogfood hygiene + dashboard occupancy/log UX + pi-coding-agent 1.9.1
