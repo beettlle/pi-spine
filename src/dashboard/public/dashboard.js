@@ -174,10 +174,13 @@ function formatRunningCell(taskId, title) {
 	return title ? `▶ ${taskId} — ${title}` : `▶ ${taskId}`;
 }
 
-/** @param {string[]} taskIds */
-function formatQueuedCell(taskIds) {
+/** Queued cell text. Appends the serialized-waiter reason (SP-942 / #400
+ * item 2) so pending overlap-packed work explains what blocks it. */
+/** @param {string[]} taskIds @param {string|null|undefined} waitReason */
+function formatQueuedCell(taskIds, waitReason) {
 	if (!taskIds?.length) return "—";
-	return taskIds.map((id) => `○ ${id}`).join(", ");
+	const ids = taskIds.map((id) => `○ ${id}`).join(", ");
+	return waitReason ? `${ids} — ${waitReason}` : ids;
 }
 
 /**
@@ -192,12 +195,16 @@ function runningCellAriaLabel(taskId, title) {
 	return title ? `Running task ${taskId} — ${title}` : `Running task ${taskId}`;
 }
 
-/** @param {string[]} taskIds */
-function queuedCellAriaLabel(taskIds) {
+/** @param {string[]} taskIds @param {string|null|undefined} waitReason */
+function queuedCellAriaLabel(taskIds, waitReason) {
 	const count = taskIds?.length ?? 0;
-	if (count === 0) return "No tasks waiting in lane queue";
-	if (count === 1) return "1 task waiting in lane queue";
-	return `${count} tasks waiting in lane queue`;
+	const base =
+		count === 0
+			? "No tasks waiting in lane queue"
+			: count === 1
+				? "1 task waiting in lane queue"
+				: `${count} tasks waiting in lane queue`;
+	return waitReason ? `${base} — ${waitReason}` : base;
 }
 
 /** @param {HTMLElement} td @param {string} text @param {string} className @param {string} ariaLabel */
@@ -280,7 +287,7 @@ function renderLanes(lanes, laneTableSummary, tailActivity, expandedLaneId) {
 				? runningTitleById.get(String(lane.runningTaskId))
 				: undefined;
 		const runningText = formatRunningCell(lane.runningTaskId, runningTitle);
-		const queuedText = formatQueuedCell(lane.queuedTaskIds ?? []);
+		const queuedText = formatQueuedCell(lane.queuedTaskIds ?? [], lane.queuedWaitReason);
 		const cellSpecs = [
 			{ text: lane.laneId, className: "", ariaLabel: null },
 			{ text: statusLabel, className: `lane-status-${lane.status}`, ariaLabel: null, statusCell: true },
@@ -293,7 +300,7 @@ function renderLanes(lanes, laneTableSummary, tailActivity, expandedLaneId) {
 			{
 				text: queuedText,
 				className: "lane-task-queued",
-				ariaLabel: queuedCellAriaLabel(lane.queuedTaskIds ?? []),
+				ariaLabel: queuedCellAriaLabel(lane.queuedTaskIds ?? [], lane.queuedWaitReason),
 			},
 			{ text: (lane.taskIds ?? []).join(", ") || "—", className: "", ariaLabel: null },
 			{ text: displayHeartbeat(lane), className: "", ariaLabel: null },
