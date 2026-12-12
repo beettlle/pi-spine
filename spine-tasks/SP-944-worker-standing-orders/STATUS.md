@@ -1,6 +1,6 @@
 # SP-944: Tighten worker standing orders — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🔄 Executing
 **Last Updated:** 2026-12-12
 **Review Level:** 1
@@ -19,19 +19,19 @@
 ---
 
 ### Step 1: Rewrite packaged worker standing orders
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] 7-step algorithm replaces the body
-- [ ] Front matter and customization comment kept
-- [ ] No in-worker `spine_review_step`; engine reviews after `.DONE`
-- [ ] Verify and coverage come from Contract / Testing step
-- [ ] `spine_report_progress` and stall-grace rules remain
-- [ ] ≥77% coverage rule remains when Contract or Testing step requires it
+- [x] 7-step algorithm replaces the body
+- [x] Front matter and customization comment kept
+- [x] No in-worker `spine_review_step`; engine reviews after `.DONE`
+- [x] Verify and coverage come from Contract / Testing step
+- [x] `spine_report_progress` and stall-grace rules remain
+- [x] ≥77% coverage rule remains when Contract or Testing step requires it
 
 ---
 
 ### Step 2: Sync dogfood copy and tests
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] `.spine/agents/worker.md` starts with the packaged template
 - [ ] Drift tests match the rewritten template
