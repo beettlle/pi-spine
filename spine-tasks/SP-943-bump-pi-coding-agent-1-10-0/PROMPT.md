@@ -38,7 +38,7 @@ Bump `@earendil-works/pi-coding-agent` from **1.9.1** to **1.10.0** in the lockf
 |-------|-------|
 | testCommand | `npm run lint && npm run typecheck && node bin/spine.mjs --version` |
 | fileScopeMustChange | `package-lock.json` |
-| fileScopeMustNotChange | `src/**`, `bin/**` |
+| fileScopeMustNotChange | `README.md`, `src/dashboard/**`, `bin/**` |
 
 ## Steps
 
@@ -90,3 +90,7 @@ Bump `@earendil-works/pi-coding-agent` from **1.9.1** to **1.10.0** in the lockf
 - Modify `.spine/`, `AGENTS.md`, `CLAUDE.md`, or `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149))
 
 ## Amendments (Added During Execution)
+
+### Amendment 1 — 2026-12-12
+**Issue:** Wave 0 serialized SP-941 then SP-943 on lane-2. `fileScopeMustNotChange: src/**` failed contract verify on SP-941's already-committed `src/doctor/rules-manifest.mjs` even though SP-943 only changed the lockfile. Contract template: must-not-change is a parallel-lane guard, not a same-lane isolation list.
+**Resolution:** Replace `src/**` with parallel-lane product paths for this wave (`README.md`, `src/dashboard/**`) and keep `bin/**`.
