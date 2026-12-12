@@ -1,0 +1,20 @@
+.cursor/rules/spine-task-authoring.mdc
+  h_2a17159c706ba1 71,75-80,139-148
+docs/PRD.md
+  h_2a17159c706ba1 413,972,1004,1226,1228-1233,1235,1244-1246,1248
+skills/create-spine-tasks/SKILL.md
+  h_2a17159c706ba1 330,376,640-646
+spine-tasks/SP-946-authoring-review-doc-align/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,22,24-27,32,34-36,59-62,71-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a3886dd8b3611b58fbaa0a368d0f4c2f285f3d29",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
