@@ -1,8 +1,8 @@
 # SP-938: README first screen, install, and quick start — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-11
+**Current Step:** 1
+**Status:** 🟡 In Progress
+**Last Updated:** 2026-12-12
 **Review Level:** 0
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read research outline and current README opening
-- [ ] Confirm package version and MIT license
+- [x] Read research outline and current README opening
+- [x] Confirm package version and MIT license
 
 ---
 
 ### Step 1: First-screen rewrite
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Title, one-sentence value line, functional badges
 - [ ] Short pitch and audience / when-not-to-use
