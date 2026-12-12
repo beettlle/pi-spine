@@ -1,0 +1,16 @@
+spine-tasks/SP-943-bump-pi-coding-agent-1-10-0/.reviews/0-20261212T193754.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-943-bump-pi-coding-agent-1-10-0/STATUS.md
+  h_2a17159c706ba1 51,55-58,84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "356b63fe2fcd341e7f785532b289d61bc3e8772c",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
