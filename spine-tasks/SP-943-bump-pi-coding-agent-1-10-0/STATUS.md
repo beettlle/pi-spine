@@ -1,6 +1,6 @@
 # SP-943: bump pi-coding-agent to 1.10.0 — Status
 
-**Current Step:** Step 2 — Testing & Verification
+**Current Step:** Step 3 — Documentation & Delivery
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-12
 **Review Level:** 1
@@ -27,12 +27,12 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] lint
-- [ ] typecheck
-- [ ] Contract testCommand
-- [ ] doctor pi version supported
+- [x] lint
+- [x] typecheck
+- [x] Contract testCommand
+- [x] doctor pi version supported
 
 ---
 
@@ -68,6 +68,8 @@
 | 2026-12-12 | Registry check | 1.10.0 = dist-tags.latest; `^1.5.2` range already allows it — no package.json range change expected. |
 | 2026-12-12 | Step 1 bump | `npm install` + `npm update @earendil-works/pi-coding-agent` → lockfile 1.9.1 → 1.10.0. `package.json` untouched (range `^1.5.2`, peer `*` kept). Diff is lockfile-only. |
 | 2026-12-12 | Step 1 audit delta | Still 0 high/critical, 2 low — unchanged. Low minimatch advisory persists: 1.10.0 (latest) still depends on minimatch 11.0.9 (advisory range 11.0.6–11.0.9); upstream fix pending. `npm audit fix --force` not used. |
+| 2026-12-12 | Step 2 verification | `npm run lint` exit 0; `npm run typecheck` exit 0; Contract testCommand (`npm run lint && npm run typecheck && node bin/spine.mjs --version`) exit 0. |
+| 2026-12-12 | Step 2 doctor | `node bin/spine.mjs doctor` exit 0: pi installed (1.9.1, PATH — advisory mismatch OK), pi version supported (>= 0.80.0). |
 
 ---
 
