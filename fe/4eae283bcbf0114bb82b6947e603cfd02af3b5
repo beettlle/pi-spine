@@ -1,0 +1,20 @@
+.spine/spine-config.json
+  s_29d8f330fe90ed::t_f67e9e1a785cdd 137
+  s_29d8f330fe90ed::t_b863f36f03d48f 18,41,139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fe4eae283bcbf0114bb82b6947e603cfd02af3b5",
+  "prompts": {},
+  "sessions": {
+    "s_29d8f330fe90ed": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "398e6831-8371-43d7-8a02-b64afa83a323",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
