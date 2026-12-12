@@ -1,0 +1,23 @@
+spine-tasks/SP-939-readme-core-and-status/STATUS.md
+  s_2766f000982ac2::t_d11c3ddefd9a6e 42
+  s_2766f000982ac2::t_0b0a9a1773ab9c 73
+spine-tasks/SP-939-readme-core-and-status/PROMPT.md
+  s_2766f000982ac2::t_61e1e9633d3ebb 41
+  s_2766f000982ac2::t_6ad133d9819f13 105-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c2f19678ec7b31eb6b3a77168745df46878a54fc",
+  "prompts": {},
+  "sessions": {
+    "s_2766f000982ac2": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-a61e658b-d7c4-40b2-b334-60a1aea95cc4",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
