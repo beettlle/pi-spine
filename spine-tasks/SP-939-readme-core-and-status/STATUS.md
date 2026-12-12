@@ -1,8 +1,8 @@
 # SP-939: README core ideas, tables, status, and license — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-11
+**Current Step:** Step 1 — Remainder rewrite
+**Status:** 🟡 In Progress
+**Last Updated:** 2026-12-12
 **Review Level:** 0
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,25 +11,25 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] SP-938 first-screen content present
-- [ ] Stale remainder sections located
+- [x] SP-938 first-screen content present
+- [x] Stale remainder sections located
 
 ---
 
 ### Step 1: Remainder rewrite
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Core ideas in plain language
-- [ ] Short command tables + quick-reference link
-- [ ] Honest limits after the explanation
-- [ ] Short Taskplane migration
-- [ ] Audience documentation map
-- [ ] Current status; no v1.1.0
-- [ ] MIT license link; no "MIT (intended)"
-- [ ] Best-of-N note or dropped
-- [ ] No invented metrics
+- [x] Core ideas in plain language
+- [x] Short command tables + quick-reference link
+- [x] Honest limits after the explanation
+- [x] Short Taskplane migration
+- [x] Audience documentation map
+- [x] Current status; no v1.1.0
+- [x] MIT license link; no "MIT (intended)"
+- [x] Best-of-N note or dropped
+- [x] No invented metrics
 
 ---
 
