@@ -1,0 +1,16 @@
+package-lock.json
+  h_2a17159c706ba1 489-491,495-496,503-505,512-513,529-531,542-544,548-553,709-711,715,723-725,733-735,743-745
+spine-tasks/SP-943-bump-pi-coding-agent-1-10-0/STATUS.md
+  h_2a17159c706ba1 3,22,24-25,69-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "493d4a845b24cb70107baecb5ed0c5e7dd9c9b55",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
