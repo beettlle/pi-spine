@@ -1,0 +1,14 @@
+spine-tasks/SP-945-reviewer-five-gate-rubric/.DONE
+  h_2a17159c706ba1 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "db25d7cf7824c49a79c1b3de15cfb0f8c0ceba73",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
