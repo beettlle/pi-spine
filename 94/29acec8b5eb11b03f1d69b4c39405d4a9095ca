@@ -1,0 +1,21 @@
+spine-tasks/SP-941-doctor-rules-manifest-stale-detail/.DONE
+  s_2b6fe8a17932e7::t_29a67b692ee00a 1-3
+spine-tasks/SP-941-doctor-rules-manifest-stale-detail/.reviews/0-20261212T192407.md
+  s_2b6fe8a17932e7::t_4407fb707910c6 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9429acec8b5eb11b03f1d69b4c39405d4a9095ca",
+  "prompts": {},
+  "sessions": {
+    "s_2b6fe8a17932e7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "92c865a6-6cdd-4398-867b-de432322e42f",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
