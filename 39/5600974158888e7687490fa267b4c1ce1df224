@@ -1,0 +1,19 @@
+scripts/run-coverage.mjs
+  s_2766f000982ac2::t_50b07fff5fa559 51-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "395600974158888e7687490fa267b4c1ce1df224",
+  "prompts": {},
+  "sessions": {
+    "s_2766f000982ac2": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-a61e658b-d7c4-40b2-b334-60a1aea95cc4",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
