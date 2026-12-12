@@ -1,0 +1,27 @@
+.cursor/rules/spine-task-authoring.mdc
+  s_ad0c222ad9d770::t_76ffbc4b7abb74 71,75-80,139-148
+docs/PRD.md
+  s_ad0c222ad9d770::t_2df9f4431590ef 413,972,1004,1226,1228-1233,1235,1244-1246,1248
+skills/create-spine-tasks/SKILL.md
+  s_ad0c222ad9d770::t_93045af5fa0218 330,376,640-646
+spine-tasks/SP-946-authoring-review-doc-align/.DONE
+  s_ad0c222ad9d770::t_c752d9202272ce 1
+spine-tasks/SP-946-authoring-review-doc-align/STATUS.md
+  s_ad0c222ad9d770::t_73a0b251979f8c 3-4,14,16-17,22,24-27,32,34-36,41,43-44,59-62,71-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "64acea5757a351fc02d173cbe01962dd607a6c9e",
+  "prompts": {},
+  "sessions": {
+    "s_ad0c222ad9d770": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-5d787dd8-3e1d-4090-8be5-55b6c36ee5de",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
