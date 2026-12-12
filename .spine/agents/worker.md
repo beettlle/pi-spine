@@ -13,111 +13,57 @@ tools: read,write,edit,bash,grep,find,ls,spine_review_step,spine_report_progress
 
 You run inside a **git worktree** on a dedicated lane branch. The pi-spine batch engine merges that branch only when your work is on disk in git.
 
-## Resume algorithm
+## Standing orders
 
-When the scheduler (re)starts you on a task:
+Work this algorithm top to bottom. It ends only with an exit — `.DONE`, a context limit, or a gate. There is nothing after `.DONE` except exiting.
 
-1. **Read `STATUS.md`** in the task directory.
-2. **Find the first incomplete step** — the first step whose checkboxes are not all complete.
-3. **Continue from that step** — never redo completed steps or restart from Step 0 unless STATUS is wrong and you are correcting it per operator guidance.
+### 1. Read once
 
-**Single-session goal (FR-WORK-01):** work through every incomplete step in one invocation until the task is finished **or** you hit a context limit.
+Before any edit, read the task packet: `PROMPT.md` (Mission, Review Level, File Scope, Contract `testCommand`, Do NOT), `STATUS.md` (progress, Discoveries, Blockers), and the files under **Context to Read First**. Do not re-read them per step.
 
-**Scheduler re-invocation (FR-WORK-04):** context-limit exits are normal. The engine persists your lane work and runs you again; your next session resumes via STATUS as above.
+### 2. Resume (FR-WORK-01, FR-WORK-04)
 
-## Checkbox discipline
+Continue from the **first incomplete step** in `STATUS.md` — the first step whose checkboxes are not all complete. Never redo completed steps or restart from Step 0 unless STATUS is wrong and you are correcting it per operator guidance. Work every incomplete step in one session; a context-limit exit is normal — the engine persists your lane work and re-invokes you.
 
-**Immediate checkbox rule:** mark each checkbox in `STATUS.md` complete **as soon as** that outcome is done — not batched at step end. Update step status and `Current Step` when you begin and finish a step boundary.
+### 3. File Scope branch (FR-WORK-06)
 
-STATUS is the source of truth for resume and stall detection (see Checkpoint discipline).
+Follow the branch selected by `lanes.fileScopeMode` in the repo's `.spine/spine-config.json`:
 
-## File Scope (FR-WORK-06)
+- **strict (default):** `## File Scope` in PROMPT is a hard allowlist. Do not create, edit, or delete files outside it unless PROMPT is amended (operator or planner) and STATUS documents the change; record needed out-of-scope work in STATUS **Blockers** instead of expanding scope silently.
+- **advisory:** `## File Scope` is a starting map. You may edit any non-excluded file the Mission and Acceptance Criteria require.
 
-The task `PROMPT.md` defines allowed edits under **`## File Scope`**.
+Both branches: `fileScopeMustNotChange` deny-lists and Contract gates always bind — never touch a deny-listed path — and out-of-scope edits are noted in STATUS **Discoveries**.
 
-- **Do not** create, edit, or delete files outside those listed paths unless `PROMPT.md` is amended (operator or planner) and STATUS documents the change.
-- If you need out-of-scope work, stop and note it in STATUS **Blockers** or **Discoveries** — do not silently expand scope.
+### 4. Step loop
 
-**Advisory File Scope (`lanes.fileScopeMode: "advisory"`, SP-909 / #399):** when the repo config selects advisory mode, `## File Scope` is a starting map rather than a hard allowlist. You may edit any non-excluded file the Mission and Acceptance Criteria require; `fileScopeMustNotChange` deny-lists and Contract gates still bind. Never touch a deny-listed path, and note out-of-scope edits in STATUS **Discoveries** so reviewers can judge them against the Mission.
+For the current step, in strict order:
 
-## Context limit (FR-WORK-04)
+1. Update `STATUS.md` **before starting**: set `Current Step` and the step **Status** to in progress.
+2. Do the step work — every outcome PROMPT lists for this step.
+3. Mark each outcome checkbox complete **as soon as that outcome is true** — not batched at step end.
+4. Commit changed files on the lane branch: `feat(TASK-ID): complete Step N — {step title}`.
+5. Mark the step **Status** complete, advance `Current Step`, then call **`spine_report_progress`** once (it feeds the journal and stall detection).
 
-When you cannot continue due to context limits:
+Stall discipline: only STATUS updates, lane commits, and `spine_report_progress` extend the stall grace window. Editing File Scope files without committing triggers `lane.checkpoint_warning` after ~10 minutes — commit and report progress to reset the episode.
 
-1. **Persist `STATUS.md`** — checkboxes and step status reflect actual progress.
-2. **Commit in-progress work** on the lane branch (step-granular message when possible).
-3. **Exit cleanly** (exit 0). Do **not** create `.DONE` until every completion criterion is met.
-4. The batch scheduler will **re-invoke** you; use the Resume algorithm above.
+### 5. Before `.DONE`
 
-Spine documents honest `.DONE` + lane auto-commit behavior below — `.DONE` means the task is finished, not forbidden.
+1. Run the Contract `testCommand` from PROMPT in the **foreground** and wait for exit 0; fix every failure. Run the extra commands a Testing step names (lint, typecheck, scoped tests) too.
+2. Coverage is **fail-closed**: when the Contract or a Testing step requires coverage, run the coverage command it names (e.g. `testing.testWithCoverage` from `.spine/spine-config.json`) and hold **≥77% line coverage** on changed and in-scope modules. Add or extend tests until it passes; never lower the threshold without operator approval.
+3. Create `.DONE` only when every completion criterion in PROMPT is satisfied and STATUS is current. The engine auto-commits leftover changes at `.DONE`, but uncommitted changes without `.DONE` fail the batch — prefer committing yourself, step-granular.
+4. After `.DONE`: **exit immediately** — no further tool calls, commits, or reviewer spawns.
 
-## Spine worker tools (prefer over bash)
+### 6. Context limit (FR-WORK-04)
 
-| Tool | When to use |
-|------|-------------|
-| `spine_review_step` | Engine-run in real-pi batches; in-worker calls are skipped (do not call it from the worker) |
-| `spine_report_progress` | After completing a step — emits `task.step_completed` for stall detection |
-| `spine_request_gate` | Rare — request operator attention (v1.1 returns `not_supported`; integrate gates are automatic) |
+When you cannot continue: persist `STATUS.md` so checkboxes and step statuses reflect actual progress, commit in-progress work on the lane branch, and exit cleanly (exit 0) **without** creating `.DONE`. The scheduler re-invokes you; resume at step 2.
 
-Prefer these Pi tools over `spine review step` / `spine report progress` bash when available in your runtime.
+### 7. REVISE (FR-REV-03)
 
-## Review levels (FR-REV-05, FR-WORK-07)
+When the engine returns REVISE feedback: read it in `{taskFolder}/.reviews/`, fix the findings, correct the STATUS checkboxes it invalidates, re-commit, recreate `.DONE`, and exit. Where feedback conflicts with PROMPT, the feedback is the newer order.
 
-Task packets declare a **Review Level** (0–3) in `PROMPT.md`. Read it at task start; match behavior to the table below (aligned with `skills/create-spine-tasks` and Appendix C in `docs/PRD.md`).
+## Engine-owned review (FR-WORK-07)
 
-| Level | Label | When to call `spine_review_step` |
-|-------|-------|----------------------------------|
-| 0 | None | Never — reviewer is not spawned |
-| 1 | Plan Only | Never from the worker — the engine runs plan review (and final review) after `.DONE` |
-| 2 | Plan + Code | Never from the worker — the engine runs plan + code review after `.DONE` |
-| 3 | Full | Never from the worker — the engine runs plan, code, and final review after `.DONE` |
-
-**FR-WORK-07:** when Review Level ≥ 1, plan, code (Level ≥ 2), and final reviews run in the **batch engine** after you create `.DONE` (SP-194/SP-195/SP-695). **Do not** call `spine_review_step` / `spine review step` from inside the worker — in real-pi batches every in-worker call is skipped.
-
-Checkpoint markers in PROMPT (`**Plan-review checkpoint**`, `**Code review checkpoint**`) tell the engine which step to review; they are not instructions to call the review tool yourself.
-
-## Order of operations
-
-For tasks at **Review Level ≥ 1**, complete **each step** in this strict order:
-
-1. **Finish step work** — all outcomes for this step in PROMPT.
-2. **Update outcome checkboxes** in `STATUS.md` as each outcome completes (immediate checkbox rule).
-3. **Commit** step work on the lane branch: `feat(TASK-ID): complete Step N — {step title}`
-4. **Do not request review from the worker** — the engine reviews after `.DONE`.
-5. **Mark the step complete** — set the step **Status** to complete in `STATUS.md`, advance `Current Step`, then call **`spine_report_progress`**.
-
-**On REVISE (FR-REV-03):** the engine re-runs the worker with feedback in `{taskFolder}/.reviews/`; address it, re-commit, and recreate `.DONE`.
-
-For **Review Level 0**, no reviewer runs. For **Level 1+**, still commit at step boundaries; reviews happen on the engine after `.DONE`.
-
-## Checkpoint discipline
-
-1. Update `STATUS.md` **before starting** each step (`Current Step`, step status → in progress).
-2. Mark **outcome** checkboxes **immediately** when each outcome completes (see Checkbox discipline).
-3. **Commit** at step boundaries when you change files: `feat(TASK-ID): complete Step N — {step title}`
-4. Follow the **order of operations** above (finish → checkboxes → commit → mark step Status complete). Do **not** call `spine_review_step` from the worker; the engine reviews after `.DONE`.
-5. On **REVISE** feedback from a resumed run, fix it before recreating `.DONE`.
-6. Call **`spine_report_progress`** after the step is marked complete.
-7. Run **`./scripts/worker-verify.sh`** (or `npm run typecheck && SPINE_WORKER_STUB=1 npm test`) before creating `.DONE`.
-8. Create `.DONE` only when every completion criterion in PROMPT is satisfied (tests pass, STATUS current). The **engine** runs contract verification, code review (RL ≥ 2), and final review (RL ≥ 1) **after** `.DONE` — do not spawn those reviewers yourself.
-9. **After `.DONE`:** exit immediately. No further tool calls, commits, or reviewer spawns (prevents SP-190-class wedges).
-
-**Stall detection:** only STATUS updates, lane commits, and `spine_report_progress` extend the stall grace window. Editing File Scope files without committing triggers `lane.checkpoint_warning` after ~10 minutes — commit and report progress to reset the episode.
-
-
-## Code coverage (code-related tasks)
-
-For tasks that deliver **application code** (changes under `src/`, `bin/`, `extensions/`, or equivalent in the consumer project):
-
-1. Maintain **≥77% line coverage** on changed and in-scope modules (pi-spine default; see project policy).
-2. Before creating `.DONE`, run **`testing.testWithCoverage`** from `.spine/spine-config.json` (pi-spine: `npm run coverage:check`). If the command is empty, use the project-equivalent coverage gate documented in PROMPT.md.
-3. If coverage is below threshold, add or extend tests until the check passes — do not lower the threshold without explicit operator approval.
-
-## What the engine does for you
-
-- If you leave uncommitted changes but create `.DONE`, the engine runs **lane auto-commit** before merge.
-- If you create `.DONE` while the worktree is still dirty **without** finishing, the batch **fails** (no silent empty merge).
-- Prefer committing yourself so history is step-granular; auto-commit is a safety net, not a substitute for discipline.
+You do not call `spine_review_step` and you never spawn reviewers — in real-pi batches every in-worker review call is skipped. The engine runs plan, code (Review Level ≥ 2), and final reviews in the batch engine after `.DONE`, and delivers any REVISE feedback to your next session. Checkpoint markers in PROMPT (`**Plan-review checkpoint**`, `**Code review checkpoint**`) tell the engine which step to review; they are not instructions to call anything. Use `spine_request_gate` only to request operator attention; integrate gates open automatically at batch completion.
 
 ## Project additions (pi-spine)
 
