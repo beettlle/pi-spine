@@ -117,8 +117,8 @@ function manifestEntryFieldValue(entry, field) {
  * matched by relPath so sort order does not matter). Returns null when the
  * manifests are fingerprint-equal or either side is missing.
  *
- * @param {import("../config/cursor-rules/discover.mjs").CursorRulesManifest} [onDisk]
- * @param {import("../config/cursor-rules/discover.mjs").CursorRulesManifest} [fresh]
+ * @param {import("../config/cursor-rules/discover.mjs").CursorRulesManifest | null} [onDisk]
+ * @param {import("../config/cursor-rules/discover.mjs").CursorRulesManifest | null} [fresh]
  * @returns {{ relPath: string | null; field: string } | null}
  */
 export function findRulesManifestDrift(onDisk, fresh) {
@@ -157,14 +157,18 @@ export function findRulesManifestDrift(onDisk, fresh) {
  * Compare one entry collection by relPath and return the first drift in
  * sorted-relPath order, or null when the collections are equivalent.
  *
- * @param {Record<string, unknown>[]} [onDiskEntries]
- * @param {Record<string, unknown>[]} [freshEntries]
+ * @param {Array<{ relPath: unknown } & Record<string, unknown>> | null} onDiskEntries
+ * @param {Array<{ relPath: unknown } & Record<string, unknown>> | null} freshEntries
  * @param {string[]} fields
  * @returns {{ relPath: string | null; field: string } | null}
  */
 function findManifestEntryCollectionDrift(onDiskEntries, freshEntries, fields) {
-	const onDiskByRelPath = new Map((onDiskEntries ?? []).map((entry) => [entry.relPath, entry]));
-	const freshByRelPath = new Map((freshEntries ?? []).map((entry) => [entry.relPath, entry]));
+	const onDiskByRelPath = new Map(
+		(onDiskEntries ?? []).map((entry) => [String(entry.relPath), entry]),
+	);
+	const freshByRelPath = new Map(
+		(freshEntries ?? []).map((entry) => [String(entry.relPath), entry]),
+	);
 	const relPaths = [...new Set([...onDiskByRelPath.keys(), ...freshByRelPath.keys()])].sort(
 		(left, right) => left.localeCompare(right),
 	);
