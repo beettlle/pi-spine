@@ -1,7 +1,7 @@
 # SP-939: README core ideas, tables, status, and license — Status
 
-**Current Step:** Step 1 — Remainder rewrite
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-12
 **Review Level:** 0
 **Review Counter:** 0
@@ -44,7 +44,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
+
+- [x] Discoveries logged
+- [x] Create `.DONE`
 
 ---
 
@@ -71,6 +74,9 @@
 |-----------|--------|---------|
 | 2026-12-11 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-12 | Operator amendment | After SP-938 landed, `testCommand` now fails while stale status/license text remains so Level 0 cannot pass on a pre-landed README |
+| 2026-12-12 | Step 1 complete | Remainder rewritten: core-ideas list, honest-limits table, audience doc map, badge-based status, MIT license link (commit 12c944cf) |
+| 2026-12-12 | Step 2 complete | No stale text, 11/11 relative links resolve, no tests assert product README content, contract exit 0 (commit 167598db) |
+| 2026-12-12 | Step 3 complete | Discoveries logged, `.DONE` created |
 
 ---
 
