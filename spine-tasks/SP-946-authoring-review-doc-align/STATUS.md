@@ -1,7 +1,7 @@
 # SP-946: Align authoring docs with engine-owned review — Status
 
-**Current Step:** Step 3 — Documentation & Delivery
-**Status:** 🟡 In Progress
+**Current Step:** Complete — all steps done
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-12
 **Review Level:** 0
 **Review Counter:** 0
@@ -38,10 +38,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] Create `.DONE`
+- [x] Discoveries logged
+- [x] Create `.DONE`
 
 ---
 
@@ -70,6 +70,7 @@
 | 2026-12-12 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-12 | Step 0 preflight | SP-944/SP-945 `.DONE` present; stale maps and authoring lines catalogued |
 | 2026-12-12 | Steps 1–2 edits + verification | Three docs aligned; `rg` sweep clean; Contract `true` exit 0 |
+| 2026-12-12 | Step 3 delivery | Discoveries logged; `.DONE` created |
 
 ---
 
