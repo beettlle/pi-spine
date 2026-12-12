@@ -106,11 +106,28 @@ preflight → plan waves → batch start (worktree lanes)
     → gate approve → integrate → main
 ```
 
-Waves serialize dependency groups; lanes parallelize disjoint file scopes within a wave. See **[EXECUTION-FLOW-DIAGRAMS.md](docs/EXECUTION-FLOW-DIAGRAMS.md)** and **[EXECUTION-FLOW.md](docs/EXECUTION-FLOW.md)** for lifecycle detail.
+A batch moves through the stages above; these are the pieces it is built from:
 
-## Best-of-N (dev script)
+- **Task packet** — a folder in `spine-tasks/` with `PROMPT.md` (the worker's instructions and allowed file scope), `STATUS.md` (its checkpoint state), and optional `dependencies.json`. The worker checks off outcomes as they complete, commits at step boundaries, and writes `.DONE` only when the packet's acceptance criteria are met.
+- **Wave** — a dependency group. `spine plan` orders packets topologically, and a wave starts only after every packet it depends on is done.
+- **Lane** — one git worktree and branch per concurrent task. Lanes get disjoint file scopes, so parallel workers cannot collide on the same files; finished lanes merge into the batch's `orch` branch.
+- **Review** — packets declare a review level (0–3); at declared checkpoints the engine spawns a cross-model reviewer (the reviewer model can differ from the worker model) that can send work back with feedback before it proceeds.
+- **Gate** — the human decision before anything reaches `main`. `spine gate status` shows each lane's test and review evidence; `spine gate approve` opens integrate, and `spine integrate` merges the orch branch into `main`.
+- **Journal** — an append-only log of every orchestration event (step progress, lane health, gate decisions). Resume, debugging, and audits read from it instead of from session memory.
+- **Dashboard** — a local, read-only SSE view of wave progress, lanes, the gate, and the journal tail (`spine dashboard`, default port 8109).
 
-`scripts/best-of-n.mjs` runs the same prompt through multiple pi models in parallel worktrees — for comparing outputs, not production batches. Git checkout only; not shipped on npm. See **[docs/QUICK-REFERENCE.md](docs/QUICK-REFERENCE.md)** (dev scripts) and `scripts/best-of-n.mjs`.
+For the full lifecycle, see **[EXECUTION-FLOW.md](docs/EXECUTION-FLOW.md)** and **[EXECUTION-FLOW-DIAGRAMS.md](docs/EXECUTION-FLOW-DIAGRAMS.md)**.
+
+## Honest limits
+
+pi-spine is operator-driven orchestration, not autonomous supervision.
+
+| Limit | What that means in practice |
+|-------|-----------------------------|
+| Nothing lands without a human | The engine stops at the gate; `spine gate approve` is a person's decision, never an automatic merge. |
+| No conversational supervisor | There is no supervisor-mail channel for nudging workers mid-task; diagnosis comes from `spine status --diagnose`, the dashboard, and the journal. |
+| The optional supervisor only watches | `agents.supervisor` (default off) spawns a monitor that polls batch health and journals events — it does not approve gates, integrate, or retry tasks. |
+| pi sessions only | pi-spine orchestrates the pi coding agent; routing work to Cursor, Codex, or other harnesses is out of scope. |
 
 ## Migrating from Taskplane
 
@@ -123,21 +140,20 @@ Do **not** run Taskplane and pi-spine batches on the same repo concurrently. See
 
 ## Project status
 
-**v1.1.0** on [npm](https://www.npmjs.com/package/pi-spine) and [pi.dev](https://pi.dev/packages/pi-spine). API may still evolve in patch releases; see git tags and **[docs/release/](docs/release/)**.
+Actively released: see the npm badge at the top of this page, run `npm view pi-spine version`, or browse the [GitHub releases](https://github.com/beettlle/pi-spine/releases). Release notes and per-version proofs live in **[docs/release/](docs/release/)**.
 
 CI runs on every push and PR: typecheck, tests, coverage, and CLI smoke checks — see **[.github/workflows/ci.yml](.github/workflows/ci.yml)** and **[npm-publish.md](docs/release/npm-publish.md)**.
 
 ## Documentation
 
-| Document | Purpose |
-|----------|---------|
-| [docs/PRD.md](docs/PRD.md) | Product requirements and implementation contract |
-| [docs/QUICK-REFERENCE.md](docs/QUICK-REFERENCE.md) | Operator command reference |
-| [docs/EXECUTION-FLOW.md](docs/EXECUTION-FLOW.md) | Batch lifecycle and scheduling |
-| [docs/adoption/why-pi-spine.md](docs/adoption/why-pi-spine.md) | Positioning vs Taskplane, Babysitter, pi-conductor (archived) |
-| [docs/adoption/operator-runbook.md](docs/adoption/operator-runbook.md) | Daily operator procedures |
-| [docs/adoption/bootstrap-checklist.md](docs/adoption/bootstrap-checklist.md) | First-time setup |
+| Audience | Start here | Then |
+|----------|------------|------|
+| New user | [bootstrap-checklist.md](docs/adoption/bootstrap-checklist.md) | [Why pi-spine?](docs/adoption/why-pi-spine.md) · [QUICK-REFERENCE.md](docs/QUICK-REFERENCE.md) |
+| Operator | [operator-runbook.md](docs/adoption/operator-runbook.md) | [EXECUTION-FLOW.md](docs/EXECUTION-FLOW.md) · [EXECUTION-FLOW-DIAGRAMS.md](docs/EXECUTION-FLOW-DIAGRAMS.md) · [QUICK-REFERENCE.md](docs/QUICK-REFERENCE.md) |
+| Contributor | [docs/INDEX.md](docs/INDEX.md) | [PRD.md](docs/PRD.md) |
+
+Contributors: `scripts/best-of-n.mjs` compares one prompt across several pi models in parallel worktrees — a git-checkout dev script, not shipped on npm (see [QUICK-REFERENCE.md](docs/QUICK-REFERENCE.md), dev scripts).
 
 ## License
 
-MIT (intended).
+[MIT](LICENSE).
