@@ -1,0 +1,44 @@
+spine-tasks/_authoring/release-v2.41.0/manifest.md
+  s_db0d3aea52d3b4::t_ef4471025422ce 234
+  s_db0d3aea52d3b4::t_ba79623cd1601f 32,35,39-41
+  s_db0d3aea52d3b4::t_b66a8f2af9f640 113,116,125-128,130,132,134,137-139
+  s_db0d3aea52d3b4::t_329be7ff4745b1 67-69,71
+  s_db0d3aea52d3b4::t_6a56cb0f274e38 160
+  s_db0d3aea52d3b4::t_b4a7060502ed7b 20-22
+  s_db0d3aea52d3b4::t_e81d456909ee31 77,81-83,86
+  s_db0d3aea52d3b4::t_4f44d5f1d46abc 209-210
+  s_db0d3aea52d3b4::t_cce2332a7e6a40 100-102,105
+spine-tasks/SP-944-worker-standing-orders/STATUS.md
+  s_db0d3aea52d3b4::t_cae530995000bc 1-89
+spine-tasks/CONTEXT.md
+  s_db0d3aea52d3b4::t_ed4d61b94a3f5d 3,5
+  s_db0d3aea52d3b4::t_f43c8b620833ad 2817,2819,2829-2831,2833,2839,2846
+spine-tasks/SP-945-reviewer-five-gate-rubric/PROMPT.md
+  s_db0d3aea52d3b4::t_845ef771db6c02 1-112
+spine-tasks/SP-946-authoring-review-doc-align/STATUS.md
+  s_db0d3aea52d3b4::t_df292c4bac8843 1-78
+spine-tasks/SP-945-reviewer-five-gate-rubric/STATUS.md
+  s_db0d3aea52d3b4::t_755486db0fca73 1-90
+spine-tasks/SP-944-worker-standing-orders/PROMPT.md
+  s_db0d3aea52d3b4::t_3218ea5a9f50c5 1-110
+spine-tasks/SP-946-authoring-review-doc-align/PROMPT.md
+  s_db0d3aea52d3b4::t_7601ffd56b8730 1-102
+spine-tasks/dependencies.json
+  s_db0d3aea52d3b4::t_b56cf065450cb1 2348-2356
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ea4e9919c1d624fb8c40c8024324d8425ab73838",
+  "prompts": {},
+  "sessions": {
+    "s_db0d3aea52d3b4": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5b629b1c-fee3-49ab-8354-186123617f63",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
