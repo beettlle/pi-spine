@@ -7,7 +7,7 @@
 **Profile:** minor
 **Operator approved scope:** yes (2026-12-11 — approve release scope)
 **Worker model pin:** `kimi-coding/k3.1-pro` (`activeProfile: allegretto`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
-**Agent pin override:** yes (2026-12-11, kimi-coding weekly 100% + workers exited `failed` / `.DONE` missing without `quota_exhausted` classification, so auto `quotaFallbackProfile` hop did not fire; set `agents.activeProfile` → `default` / zai for remaining wave-0 retries — failover not escalation; restore `allegretto` after wave land or release)
+**Agent pin override:** yes (2026-12-11, kimi weekly 100% + unclassified `failed` exits; temporary `activeProfile` → `default`/zai; **restored `allegretto` 2026-12-11 after all release waves landed**)
 **Quota fallback profile:** `default` (GLM provider failover only; not escalation)
 **Content escalate profile:** `gemini4`
 
@@ -118,7 +118,7 @@ Dashboard cluster serialized: SP-934 → SP-935 → SP-936 (shared `src/dashboar
 
 ## Publish checklist (Phase 5–6)
 
-- [ ] All release-scoped tasks `.DONE` on `main`
+- [x] All release-scoped tasks `.DONE` on `main`
 - [ ] Post-integrate `release:check` green after **each wave**
 - [ ] `spine preflight` green
 - [ ] `npm run release:check` green on final `HEAD`
