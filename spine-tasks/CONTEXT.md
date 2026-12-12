@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-12 (v2.40.0 **staged** — npm OIDC stage id `1d56b1fd-ccb3-4789-87ed-9646c7cf4095`; tag `v2.40.0` @ `500f052f`; Release [48910478945](https://github.com/beettlle/pi-spine/actions/runs/48910478945); awaiting 2FA approve; Next → SP-938)
+**Last Updated:** 2026-12-12 (v2.41.0 packets authored — README SP-938 split into S+S; waiting operator approval before Phase 4; Next → SP-944)
 **Status:** Active
-**Next Task ID:** SP-938
+**Next Task ID:** SP-944
 
 ---
 
@@ -2812,6 +2812,35 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 | **P1** | Agent prompt improvements (worker/reviewer/supervisor) | 12 | **Staged (SP-062–069)** |
 
 
+
+
+### Phase 110 — Release v2.41.0: README landing rewrite + doctor/dashboard UX + pi-coding-agent 1.10.0
+
+**Authoring:** 2026-12-12 · Manifest: [`spine-tasks/_authoring/release-v2.41.0/manifest.md`](_authoring/release-v2.41.0/manifest.md). Scope **not** approved for development. Worker pin: `kimi-coding/k3.1-pro` (`allegretto`). Empty pending backlog / empty `bug` label backlog — remaining bugs are doctor stale-detail UX + #400 waiter callout (operator override still required). Original M README (manifest SP-938) split into SP-938 first screen + SP-939 remainder. Rules-manifest **sync** is operator hygiene on `main` (`spine rules sync`), not a worker packet — workers cannot edit `.spine/`.
+
+| SP-* | Summary | Size | Issue | Status |
+|------|---------|------|-------|--------|
+| SP-938 | README first screen: pitch, install, quick start | S | README gap (no issue) | Ready |
+| SP-939 | README remainder: core ideas, tables, status, license | S | README gap (no issue) | Ready |
+| SP-940 | Docs nav sync after README rewrite | S | README follow-through | Ready |
+| SP-941 | Doctor stale rules-manifest detail names drifted fields | S | doctor UX | Ready |
+| SP-942 | Dashboard: VL serialized-waiter reason | S | #400 Partial | Ready |
+| SP-943 | Bump `@earendil-works/pi-coding-agent` → 1.10.0 | S | dep drift | Ready |
+
+**Release scope ID:** `SP-938,SP-939,SP-940,SP-941,SP-942,SP-943`
+
+**Phase 110 exit criteria:**
+
+- [ ] Operator approved release scope / development start
+- [ ] Packets committed; Phase 4 execute waves
+- [ ] All SP-938–SP-943 `.DONE` and integrated on `main`
+- [ ] Post-integrate `release:check` green each wave; CI green on version commit
+- [ ] #400 remains Partial/open as scoped
+- [ ] Operator approved publish → bump minor → v2.41.0
+
+**Deferred:** #395 remaining; #361 remaining; #339/#341/#360; sidecar epic #390–#396; OpsSink #413–#427; typescript 7 / `@types/node` 26.
+
+**Operator hygiene (not a packet):** `spine rules sync` on `main` after worker waves, because Do NOT bans `.spine/`.
 
 
 ### Phase 109 — Release v2.40.0: dogfood hygiene + dashboard occupancy/log UX + pi-coding-agent 1.9.1
