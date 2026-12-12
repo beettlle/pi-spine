@@ -1,0 +1,18 @@
+.spine/agents/worker.md
+  h_2a17159c706ba1 16,18,20,22,24,26,28,30,32-33,35,37,39,41-45,47,49,51-54,56,58,60,62,64,66
+spine-tasks/SP-944-worker-standing-orders/STATUS.md
+  h_2a17159c706ba1 3,34,36-37,42,79-80
+tests/agents/template-drift.test.mjs
+  h_2a17159c706ba1 17-23,29-43,46,51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "16ff88294f27100642e63a9d45021694404dc87f",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
