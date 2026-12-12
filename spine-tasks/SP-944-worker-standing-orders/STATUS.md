@@ -1,7 +1,7 @@
 # SP-944: Tighten worker standing orders — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1
+**Status:** 🔄 Executing
 **Last Updated:** 2026-12-12
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read current worker template, dogfood copy, and drift tests
-- [ ] Note strings the drift tests currently require
+- [x] Read current worker template, dogfood copy, and drift tests
+- [x] Note strings the drift tests currently require
 
 ---
 
 ### Step 1: Rewrite packaged worker standing orders
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] 7-step algorithm replaces the body
 - [ ] Front matter and customization comment kept
@@ -75,6 +75,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-12 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-12 | Step 0 preflight | Drift test requires: `spine_review_step`, `spine_report_progress`, `in-worker calls are skipped`, `lane.checkpoint_warning\|stall grace`, `77%`, `engine runs`, `after .DONE`, `exit immediately`; doesNotMatch `--type plan\|type=plan`, `run **final review** before`. Doctor drift check = prefix match (CRLF-normalized). Dogfood copy = template + `## Project additions (pi-spine)` block. |
 
 ---
 
