@@ -1,1 +1,1 @@
-SP-945 complete: five-gate rubric landed in reviewer templates, drift tests enforce order, Contract exit 0.
+SP-945 complete. Five-gate rubric landed in templates/agents/reviewer.md, dogfood copy synced byte-for-byte, drift tests require PASS/REVISE/REPLAN plus five-gate order. Final-review REVISE feedback (Gate 5: stale Step 2 status in STATUS.md) addressed in 28f85dd2; Contract testCommand re-run in foreground, exit 0.
