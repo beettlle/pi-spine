@@ -1,0 +1,23 @@
+spine-tasks/SP-945-reviewer-five-gate-rubric/PROMPT.md
+  s_2766f000982ac2::t_8ad72f24e477cd 116
+  s_2766f000982ac2::t_d164d59f9a4abe 43
+  s_2766f000982ac2::t_346bacca1e441b 113-115
+spine-tasks/SP-945-reviewer-five-gate-rubric/STATUS.md
+  s_2766f000982ac2::t_96912299a90751 79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1287de1537afe89b39916dbbe2ca83939a6a59b4",
+  "prompts": {},
+  "sessions": {
+    "s_2766f000982ac2": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-a61e658b-d7c4-40b2-b334-60a1aea95cc4",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
