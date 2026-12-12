@@ -1,0 +1,14 @@
+spine-tasks/SP-946-authoring-review-doc-align/.DONE
+  h_2a17159c706ba1 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2fea590f59cf950b20245ec690d4257cc70a3db5",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
