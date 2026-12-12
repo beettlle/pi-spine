@@ -1,78 +1,72 @@
 # pi-spine
 
 [![CI](https://github.com/beettlle/pi-spine/actions/workflows/ci.yml/badge.svg)](https://github.com/beettlle/pi-spine/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/pi-spine.svg)](https://www.npmjs.com/package/pi-spine)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D22.19.0-blue)](https://nodejs.org/)
 
-**Orchestration spine for long-running pi development.**
+**pi-spine runs parallel, multi-day coding-agent batches on a real git repo — isolated worktree lanes, checkpointed workers, and a human gate before anything lands on `main`.**
 
-pi-spine is a [pi](https://pi.dev) package for parallel, multi-day agent batches on real codebases. It combines Taskplane-style task packets, Babysitter-grade audit history, and ~~pi-conductor~~-inspired human gates in one pi-native flow — **compose, don't merge** the best patterns into a single pi-native spine.
+AI coding agents break down at scale in four predictable ways: a long session loses context halfway through a task, agents running in parallel collide on the same files, a crashed batch resumes without showing what already happened, and finished work merges without evidence it ever passed anything. pi-spine answers each one: task packets (`PROMPT.md` + `STATUS.md`) keep every worker on-script, dependency waves plus one git worktree per lane keep parallel agents in disjoint file scopes, an append-only journal makes every resume auditable, and a human gate blocks the merge until tests and reviews show real evidence.
 
-| pi-spine is | pi-spine is not |
-|-------------|-----------------|
-| A pi extension + CLI (`spine`) for batch orchestration | A replacement for pi itself |
-| Compatible with Taskplane `PROMPT.md` / `STATUS.md` packets | A fork of Taskplane |
-| An append-only **orchestration journal** for control-plane events | A full Babysitter process-definition engine |
-| **Human gates** before integrate/merge | A clone of ~~pi-conductor's~~ external control-plane DB (archived upstream) |
-| Worktree-isolated parallel lanes | Cross-harness routing (Cursor, Codex, etc.) in v1 |
+## Who it is for
 
-## Feature summary
+pi-spine is for operators who already use the [pi](https://pi.dev) coding agent and need more than one agent session on the same repo — a feature sweep across many files, a release cycle of small fixes, a refactor that must survive review before it lands.
 
-- **Taskplane-compatible tasks** — `PROMPT.md`, `STATUS.md`, `dependencies.json`
-- **Dependency waves** — topological scheduling with parallel lanes
-- **Git worktree isolation** — one lane per worktree; orch branch for integration
-- **STATUS-first workers** — checkpoint discipline and step-boundary commits
-- **Cross-model review** — reviewer model configurable separately from worker
-- **Orchestration journal** — JSONL event log for debugging and resume context
-- **Human gates** — approve or reject integrate with test/build evidence
-- **Local dashboard** — batch, lane, and gate visibility (SSE)
-- **`create-spine-tasks` skill** — decompose PRDs into `spine-tasks/` packets (local install)
-
-## Inspired by
-
-pi-spine builds on ideas from [Taskplane](https://pi.dev/packages/taskplane), [Babysitter](https://github.com/a5c-ai/babysitter), and [pi-conductor](https://www.npmjs.com/package/@feniix/pi-conductor) (archived). For comparisons, trade-offs, and when to use each tool alone, see **[Why pi-spine?](docs/adoption/why-pi-spine.md)**.
-
-## Honest limits
-
-pi-spine ships operator-driven batch monitoring, not autonomous supervision.
-
-| Out of scope | What to use instead |
-|--------------|---------------------|
-| **Supervisor mail** — conversational nudges between orchestrator and workers | `spine status --diagnose`, dashboard diagnosis banner |
-| **Autonomous monitor agent** — background session polling batch health | CLI + dashboard surfaces; human operator runs suggested commands |
-
-Primary monitor surfaces: **`spine status --diagnose`**, **`spine dashboard`** / `/spine-dashboard`, and the **[operator runbook](docs/adoption/operator-runbook.md)**. The `.spine/agents/supervisor.md` template documents this no-agent reality; the batch engine does not spawn it.
-
-## Prerequisites
-
-| Dependency | Minimum | Required |
-|------------|---------|----------|
-| [Node.js](https://nodejs.org/) | ≥ 22.19.0 (`engines.node`) | Yes |
-| [pi](https://pi.dev) coding agent | ≥ 0.80.0 (`pi.minPiVersion`) | Yes |
-| Git (worktree support) | — | Yes |
-
-These are the Wave A floors ([#285](https://github.com/beettlle/pi-spine/issues/285)). `spine doctor` **warns** when the installed pi is below `pi.minPiVersion` ("pi version supported"). The optional peer `@earendil-works/pi-coding-agent` is developed and tested against `^1.0.1` (pinned in `devDependencies`; the `peerDependencies` range stays `*`).
+Stay on plain pi — or on [Taskplane](https://pi.dev/packages/taskplane) — if you run one agent session at a time or want merges with no human in the loop. pi-spine keeps Taskplane's packet format and adds worktree lanes, cross-model review, and human gates; the full comparison (including [Babysitter](https://github.com/a5c-ai/babysitter) and the archived pi-conductor) is in **[Why pi-spine?](docs/adoption/why-pi-spine.md)**.
 
 ## Install
 
 ```bash
 pi install npm:pi-spine
-# or: npm install -g pi-spine
+# or install the CLI globally:
+npm install -g pi-spine
 ```
 
-For git/path development installs, see **[local-install.md](docs/adoption/local-install.md)**. After install, `spine doctor` warns when a stale global `spine` on PATH does not match your checkout.
+| Dependency | Minimum | Notes |
+|------------|---------|-------|
+| [Node.js](https://nodejs.org/) | ≥ 22.19.0 | `engines.node` in `package.json` |
+| [pi](https://pi.dev) coding agent | ≥ 0.80.0 | `pi.minPiVersion` in `package.json` |
+| Git | worktree support | each lane runs in its own worktree |
 
-| Doc | Purpose |
-|-----|---------|
-| [bootstrap-checklist.md](docs/adoption/bootstrap-checklist.md) | First-time consumer setup |
-| [operator-runbook.md](docs/adoption/operator-runbook.md) | Daily operator procedures |
-| [cursor-rules-discovery.md](docs/design/cursor-rules-discovery.md) | Contributor Cursor rules (contributors) |
+`spine doctor` warns when pi is older than the supported floor or when a stale global `spine` on PATH shadows your install. For git or path installs during development, see **[local-install.md](docs/adoption/local-install.md)**.
 
 ## Quick start
 
-1. **Install and init** — `pi install npm:pi-spine` then `cd my-project && spine init && spine doctor`
-2. **Plan and preflight** — `spine preflight && spine plan all` (pi: `/spine-plan all`)
-3. **Start a batch** — `spine batch start pending` (pi: `/spine pending`)
-4. **Monitor** — `spine status --diagnose` (pi: `/spine-status`)
-5. **Land on main** — `spine gate status` → `spine gate approve` → `spine integrate` (pi: `/spine-gate` → `/spine-integrate`)
+Tasks are staged in `spine-tasks/` — decompose a PRD into packets with the `create-spine-tasks` skill. First-time repo setup: **[bootstrap checklist](docs/adoption/bootstrap-checklist.md)**.
+
+1. **Check your install.**
+   ```bash
+   spine init && spine doctor
+   ```
+   You should see `All checks passed!` — Node, git, pi, and your `.spine/` config all validate.
+
+2. **Preflight before starting.**
+   ```bash
+   spine preflight
+   ```
+   All required checks pass (exit 0); anything that would block a batch start is named so you can fix it first.
+
+3. **Preview the plan.**
+   ```bash
+   spine plan all
+   ```
+   You should see dependency waves — tasks grouped so a wave only runs work whose dependencies are already done — with the lanes assigned to each wave.
+
+4. **Start the batch.**
+   ```bash
+   spine batch start pending
+   ```
+   Workers start on worktree lanes in dependency order and work through their packets to `.DONE`.
+
+5. **Diagnose, then land.**
+   ```bash
+   spine status --diagnose
+   spine gate status       # review the evidence the lanes produced
+   spine gate approve      # open integrate once the evidence holds
+   spine integrate         # merge the orch branch into main
+   ```
+   `--diagnose` prints a reconciled batch picture plus the suggested next action. The gate lists test and review evidence per lane; after approval, integrate merges the orch branch into `main`.
 
 Full command reference: **[docs/QUICK-REFERENCE.md](docs/QUICK-REFERENCE.md)**.
 

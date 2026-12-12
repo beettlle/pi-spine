@@ -255,11 +255,18 @@ test("buildLaneRows: conflict-wait lane row is distinguishable from live worker 
 	assert.equal(rows[0].conflictWaitDetail.slot, 1);
 	assert.equal(rows[0].conflictWaitDetail.reason, "scope_conflict");
 	assert.deepEqual(rows[0].conflictWaitDetail.runningVlIds, ["vl-1"]);
+	// SP-942 (#400 item 2): the overlap waiter names the single running
+	// blocker's task, not just an unexplained queue count.
+	assert.equal(rows[0].queuedWaitReason, "waiting on TP-002 (overlapping File Scope)");
+	assert.equal(rows[0].queuedWaitBlockedBy, "TP-002");
+	assert.equal(rows[0].queuedWaitCause, "scope_overlap");
 
 	assert.equal(rows[1].status, "running");
 	assert.equal(rows[1].activityPhase, "worker");
 	assert.equal(rows[1].conflictWait, false);
 	assert.equal(rows[1].conflictWaitDetail, null);
+	// Disjoint parallel worker lane: busy with nothing queued — no waiter copy.
+	assert.equal(rows[1].queuedWaitReason, null);
 });
 
 test("buildLaneRows: fully idle lane with stale conflict-wait signal stays honest idle", () => {

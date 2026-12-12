@@ -12,6 +12,7 @@ import {
 	computeRunningTaskIdForLane,
 	resolveLaneConflictWait,
 	resolveEmptyLogReason,
+	resolveQueuedWaitReason,
 } from "../../src/dashboard/snapshot-lanes.mjs";
 import { resolveStallConfig } from "../../src/batch/heartbeat.mjs";
 
@@ -82,6 +83,75 @@ test("computeQueuedTaskIdsForLane returns pending tasks in lane.taskIds order", 
 	);
 });
 
+// SP-942 (#400 item 2): serialized-waiter reason.
+
+test("resolveQueuedWaitReason: no queued tasks or no blocker → null", () => {
+	assert.equal(resolveQueuedWaitReason({ queuedTaskIds: [], runningTaskId: "TP-2" }), null);
+	assert.equal(
+		resolveQueuedWaitReason({ queuedTaskIds: ["TP-3"], runningTaskId: null, conflictWaitDetail: null }),
+		null,
+	);
+});
+
+test("resolveQueuedWaitReason: busy VL serial queue names the running blocker", () => {
+	assert.deepEqual(
+		resolveQueuedWaitReason({ queuedTaskIds: ["TP-3", "TP-4"], runningTaskId: "TP-2" }),
+		{
+			waitReason: "waiting on TP-2 (overlapping File Scope)",
+			blockedByTaskId: "TP-2",
+			waitCause: "vl_serial_queue",
+		},
+	);
+});
+
+test("resolveQueuedWaitReason: single running lane attributes the overlap blocker", () => {
+	assert.deepEqual(
+		resolveQueuedWaitReason({
+			queuedTaskIds: ["TP-3"],
+			runningTaskId: null,
+			conflictWaitDetail: { blockedByOverlap: [{ vlId: "vl-2", overlapsWith: "vl-1" }] },
+			otherRunningTaskIds: ["TP-1"],
+		}),
+		{
+			waitReason: "waiting on TP-1 (overlapping File Scope)",
+			blockedByTaskId: "TP-1",
+			waitCause: "scope_overlap",
+		},
+	);
+});
+
+test("resolveQueuedWaitReason: ambiguous running lanes degrade to the blocking VL id", () => {
+	assert.deepEqual(
+		resolveQueuedWaitReason({
+			queuedTaskIds: ["TP-3"],
+			runningTaskId: null,
+			conflictWaitDetail: { blockedByOverlap: [{ vlId: "vl-2", overlapsWith: "vl-1" }] },
+			otherRunningTaskIds: ["TP-1", "TP-9"],
+		}),
+		{
+			waitReason: "waiting on vl-1 (overlapping File Scope)",
+			blockedByTaskId: null,
+			waitCause: "scope_overlap",
+		},
+	);
+});
+
+test("resolveQueuedWaitReason: unknown blocker degrades to the bare overlap reason", () => {
+	assert.deepEqual(
+		resolveQueuedWaitReason({
+			queuedTaskIds: ["TP-3"],
+			runningTaskId: null,
+			conflictWaitDetail: { blockedByOverlap: [{ vlId: null, overlapsWith: null }] },
+			otherRunningTaskIds: [],
+		}),
+		{
+			waitReason: "waiting on overlapping File Scope work",
+			blockedByTaskId: null,
+			waitCause: "scope_overlap",
+		},
+	);
+});
+
 test("buildLaneRows exposes runningTaskId, queuedTaskIds, and deprecated activeTaskIds union", () => {
 	const stallConfig = resolveStallConfig({});
 	const rows = buildLaneRows({
@@ -106,6 +176,10 @@ test("buildLaneRows exposes runningTaskId, queuedTaskIds, and deprecated activeT
 	assert.equal(rows[0].runningTaskId, "TP-002");
 	assert.deepEqual(rows[0].queuedTaskIds, ["TP-003", "TP-004"]);
 	assert.deepEqual(rows[0].activeTaskIds, ["TP-002", "TP-003", "TP-004"]);
+	// SP-942: the serialized waiter names its blocking task, not just a count.
+	assert.equal(rows[0].queuedWaitReason, "waiting on TP-002 (overlapping File Scope)");
+	assert.equal(rows[0].queuedWaitBlockedBy, "TP-002");
+	assert.equal(rows[0].queuedWaitCause, "vl_serial_queue");
 });
 
 test("buildLaneRows exposes activeTaskIds separate from batch assignment", () => {
@@ -131,6 +205,32 @@ test("buildLaneRows exposes activeTaskIds separate from batch assignment", () =>
 	assert.deepEqual(rows[1].activeTaskIds, ["TP-003"]);
 	assert.equal(rows[1].runningTaskId, null);
 	assert.deepEqual(rows[1].queuedTaskIds, ["TP-003"]);
+});
+
+test("buildLaneRows: disjoint-scope busy lane and reasonless queue get no false waiter reason (SP-942)", () => {
+	const stallConfig = resolveStallConfig({});
+	const rows = buildLaneRows({
+		lanes: [
+			{ laneNumber: 1, laneId: "lane-1", taskIds: ["TP-001", "TP-002"], lastHeartbeatAt: Date.now() },
+			{ laneNumber: 2, laneId: "lane-2", taskIds: ["TP-003"], lastHeartbeatAt: Date.now() },
+		],
+		classifiedTasks: [
+			{ taskId: "TP-001", laneNumber: 1, status: "succeeded", classification: "terminal-success" },
+			{ taskId: "TP-002", laneNumber: 1, status: "running", classification: "running" },
+			{ taskId: "TP-003", laneNumber: 2, status: "pending", classification: "pending" },
+		],
+		stallConfig,
+		currentWaveTaskIds: ["TP-002", "TP-003"],
+	});
+
+	// Lane 1: disjoint parallel work, busy with nothing queued — no reason.
+	assert.deepEqual(rows[0].queuedTaskIds, []);
+	assert.equal(rows[0].queuedWaitReason, null);
+	// Lane 2: queued with nothing running and no active conflict-wait — no reason.
+	assert.deepEqual(rows[1].queuedTaskIds, ["TP-003"]);
+	assert.equal(rows[1].queuedWaitReason, null);
+	assert.equal(rows[1].queuedWaitBlockedBy, null);
+	assert.equal(rows[1].queuedWaitCause, null);
 });
 
 test("buildLaneRows attaches per-lane throughput stats from journal", () => {
