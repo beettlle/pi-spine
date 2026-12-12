@@ -1,0 +1,19 @@
+README.md
+  s_111c1a2239d55e::t_f5488f2a8402ba 4-6,8,10,12,14,16,22-23,26-30,32,36-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "15f3c8d8e68a5e3b9703b8f8105ab3339ab590c6",
+  "prompts": {},
+  "sessions": {
+    "s_111c1a2239d55e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-22f751d6-9ac5-43d1-979e-351171d5bba0",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
