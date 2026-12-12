@@ -1,0 +1,14 @@
+spine-tasks/SP-938-readme-first-screen/STATUS.md
+  h_2a17159c706ba1 3,22,24-28,33,35-38,43,45,61-64,73-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "99a97ed26fa3356e8d9db7fb5f70658bd4d6f11d",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
