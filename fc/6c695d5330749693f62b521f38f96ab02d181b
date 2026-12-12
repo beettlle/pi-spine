@@ -1,0 +1,21 @@
+src/doctor/rules-manifest.mjs
+  s_111c1a2239d55e::t_24418e54fbda16 86-198,230-238,244
+tests/doctor/rules-manifest.test.mjs
+  s_111c1a2239d55e::t_749dcbedfb589b 11,81-217
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fc6c695d5330749693f62b521f38f96ab02d181b",
+  "prompts": {},
+  "sessions": {
+    "s_111c1a2239d55e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-22f751d6-9ac5-43d1-979e-351171d5bba0",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
