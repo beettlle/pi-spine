@@ -1,0 +1,14 @@
+spine-tasks/SP-945-reviewer-five-gate-rubric/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,22,24-30,35,43,45-48,53,71-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8bd8d8a114d20b1df5b1e378dd5c5ead363f636a",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
