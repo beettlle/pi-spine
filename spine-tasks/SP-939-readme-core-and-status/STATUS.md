@@ -34,20 +34,17 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] No `v1.1.0` / `MIT (intended)`
-- [ ] README relative links resolve
-- [ ] Scoped README tests or "no tests assert product README content"
-- [ ] Contract `testCommand` exit 0 (Node check: no `v1.1.0` / `MIT (intended)` in README.md)
+- [x] No `v1.1.0` / `MIT (intended)`
+- [x] README relative links resolve
+- [x] Scoped README tests or "no tests assert product README content"
+- [x] Contract `testCommand` exit 0 (Node check: no `v1.1.0` / `MIT (intended)` in README.md)
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
-
-- [ ] Discoveries logged
-- [ ] Create `.DONE`
+**Status:** 🟡 In Progress
 
 ---
 
@@ -62,6 +59,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Old README's honest-limits framing ("no autonomous monitor agent") is outdated: supervisor is now an opt-in read-only monitor (`agents.supervisor.enabled`, default `false`) that journals events but never approves gates, integrates, or retries (PRD FR-SHIP-11; operator-runbook §Supervisor opt-in) | Limits table written to current behavior | README.md §Honest limits |
+| No tests assert product README content — all `README.md` hits in `tests/` are fixtures, file-scope pattern tests, or temp-project setup | Step 2 checkbox resolved with recorded phrase | tests/ (verified 2026-12-12) |
+| `docs/INDEX.md`, `docs/README.md` (SP-940 scope) and `docs/adoption/why-pi-spine.md` not touched — no README link targets are wrong | Per PROMPT Do NOT | — |
 
 ---
 
