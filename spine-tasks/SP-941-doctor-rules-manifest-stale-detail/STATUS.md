@@ -1,7 +1,7 @@
 # SP-941: doctor stale rules-manifest detail — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 2 — Testing & Verification
+**Status:** 🟡 In Progress (Step 2)
 **Last Updated:** 2026-12-11
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,19 +11,19 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Count-preserving stale case reproduced
-- [ ] Current count-only detail confirmed
+- [x] Count-preserving stale case reproduced
+- [x] Current count-only detail confirmed
 
 ---
 
 ### Step 1: Name the drift
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Stale detail names drifted relPath/field
-- [ ] Warning code and suggested command unchanged
-- [ ] Unit test added
+- [x] Stale detail names drifted relPath/field
+- [x] Warning code and suggested command unchanged
+- [x] Unit test added
 
 ---
 

@@ -83,6 +83,119 @@ export function evaluateRulesManifestState(
 	};
 }
 
+/** Rule entry fields compared for drift, in fingerprint payload order. */
+const RULE_ENTRY_DRIFT_FIELDS = [
+	"spineClass",
+	"alwaysApply",
+	"description",
+	"globs",
+	"parseStatus",
+	"warnings",
+];
+
+/** Excluded entry fields compared for drift, in fingerprint payload order. */
+const EXCLUDED_ENTRY_DRIFT_FIELDS = ["reason", "spineClass"];
+
+/**
+ * Normalize one manifest entry field for comparison, matching how
+ * `fingerprintRulesManifest` payload-serializes it.
+ *
+ * @param {Record<string, unknown>} entry
+ * @param {string} field
+ */
+function manifestEntryFieldValue(entry, field) {
+	if (field === "warnings") {
+		return entry.warnings ?? [];
+	}
+	return entry[field] ?? null;
+}
+
+/**
+ * Find the first semantic drift between two manifests. Comparison order and
+ * field normalization mirror the `fingerprintRulesManifest` payload
+ * (rulesRoot, then rules, then excluded, then top-level warnings; entries
+ * matched by relPath so sort order does not matter). Returns null when the
+ * manifests are fingerprint-equal or either side is missing.
+ *
+ * @param {import("../config/cursor-rules/discover.mjs").CursorRulesManifest} [onDisk]
+ * @param {import("../config/cursor-rules/discover.mjs").CursorRulesManifest} [fresh]
+ * @returns {{ relPath: string | null; field: string } | null}
+ */
+export function findRulesManifestDrift(onDisk, fresh) {
+	if (!onDisk || !fresh) {
+		return null;
+	}
+	if (JSON.stringify(onDisk.rulesRoot ?? null) !== JSON.stringify(fresh.rulesRoot ?? null)) {
+		return { relPath: null, field: "rulesRoot" };
+	}
+
+	const rulesDrift = findManifestEntryCollectionDrift(
+		onDisk.rules,
+		fresh.rules,
+		RULE_ENTRY_DRIFT_FIELDS,
+	);
+	if (rulesDrift) {
+		return rulesDrift;
+	}
+
+	const excludedDrift = findManifestEntryCollectionDrift(
+		onDisk.excluded,
+		fresh.excluded,
+		EXCLUDED_ENTRY_DRIFT_FIELDS,
+	);
+	if (excludedDrift) {
+		return excludedDrift;
+	}
+
+	if (JSON.stringify(onDisk.warnings ?? []) !== JSON.stringify(fresh.warnings ?? [])) {
+		return { relPath: null, field: "warnings" };
+	}
+	return null;
+}
+
+/**
+ * Compare one entry collection by relPath and return the first drift in
+ * sorted-relPath order, or null when the collections are equivalent.
+ *
+ * @param {Record<string, unknown>[]} [onDiskEntries]
+ * @param {Record<string, unknown>[]} [freshEntries]
+ * @param {string[]} fields
+ * @returns {{ relPath: string | null; field: string } | null}
+ */
+function findManifestEntryCollectionDrift(onDiskEntries, freshEntries, fields) {
+	const onDiskByRelPath = new Map((onDiskEntries ?? []).map((entry) => [entry.relPath, entry]));
+	const freshByRelPath = new Map((freshEntries ?? []).map((entry) => [entry.relPath, entry]));
+	const relPaths = [...new Set([...onDiskByRelPath.keys(), ...freshByRelPath.keys()])].sort(
+		(left, right) => left.localeCompare(right),
+	);
+
+	for (const relPath of relPaths) {
+		const onDiskEntry = onDiskByRelPath.get(relPath);
+		const freshEntry = freshByRelPath.get(relPath);
+		if (!onDiskEntry || !freshEntry) {
+			return { relPath, field: onDiskEntry ? "removed" : "added" };
+		}
+		for (const field of fields) {
+			if (
+				JSON.stringify(manifestEntryFieldValue(onDiskEntry, field)) !==
+				JSON.stringify(manifestEntryFieldValue(freshEntry, field))
+			) {
+				return { relPath, field };
+			}
+		}
+	}
+	return null;
+}
+
+/**
+ * Format one drift finding for the doctor detail string.
+ *
+ * @param {{ relPath: string | null; field: string }} drift
+ */
+function formatRulesManifestDrift(drift) {
+	return drift.relPath ? `${drift.relPath}: ${drift.field}` : drift.field;
+}
+
 /**
  * @param {string} projectRoot
  */
@@ -114,12 +227,21 @@ export function buildRulesManifestDoctorCheck(projectRoot) {
 	if (state.stale) {
 		const onDisk = state.manifest ? rulesManifestSummary(state.manifest) : { rules: 0, excluded: 0 };
 		const fresh = state.freshManifest ? rulesManifestSummary(state.freshManifest) : onDisk;
+		const drift = findRulesManifestDrift(state.manifest, state.freshManifest);
+		const countsPart = `on disk: ${onDisk.rules} rules; rescan: ${fresh.rules} rules`;
+		const driftPart = drift ? `first drift: ${formatRulesManifestDrift(drift)}` : null;
+		// Count-preserving drift reads as a false stale warning; name the drifted
+		// rule/field instead of repeating identical counts (SP-941).
+		const detail =
+			driftPart && onDisk.rules === fresh.rules
+				? `stale (${driftPart})`
+				: `stale (${countsPart}${driftPart ? `; ${driftPart}` : ""})`;
 		return {
 			label: ".spine/rules-manifest.json fresh",
 			ok: true,
 			warning: true,
 			code: RULES_MANIFEST_STALE,
-			detail: `stale (on disk: ${onDisk.rules} rules; rescan: ${fresh.rules} rules)`,
+			detail,
 			suggestedCommand: "spine rules sync",
 		};
 	}
