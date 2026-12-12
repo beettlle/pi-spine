@@ -410,7 +410,7 @@ The engine replaces the in-wave tick barrier with slot-pool dispatch (`src/batch
 | FR-WORK-04 | On context limit: persist STATUS, commit, exit 0; scheduler re-invokes worker | 0 |
 | FR-WORK-05 | Worker receives tiered context: PROMPT, STATUS, config `referenceDocs`/`standards`, and when `.cursor/rules/` exists auto-selected Cursor rules from committed manifest + PROMPT File Scope (micromatch glob match); `config.standards` **appends** after auto-selection; default profile includes `taskplane-worker-cursor.mdc`; 32 KiB byte cap on injected docs | 0 |
 | FR-WORK-06 | Worker must not edit files outside `## File Scope` without PROMPT amendment | 0 |
-| FR-WORK-07 | Worker calls `spine_review_step` when review level > 0 | 0 |
+| FR-WORK-07 | Engine-owned review: the batch engine runs plan, code (Level ≥ 2), and final reviews **after the worker creates `.DONE`**; workers do not call `spine_review_step` (in-worker calls are skipped, SP-278) | 0 |
 | FR-WORK-08 | Project overrides compose with base prompt in `.spine/agents/worker.md` | 0 |
 | FR-WORK-09 | Worker emits checkpoint heartbeat to journal every completed step (or every 10 min during long steps) | 3 |
 | FR-WORK-10 | Monitor compares STATUS checkboxes to filesystem signals before stall kill (e.g. new files in File Scope) | 3 |
@@ -969,7 +969,7 @@ Golden fixtures: 3 sample packets (S/M/L complexity) in `test/fixtures/taskplane
 
 1. Read `STATUS.md` before any work; treat as authoritative progress.
 2. Execute next incomplete step from `PROMPT.md`; one step at a time.
-3. After each step: update STATUS checkboxes, commit, call `spine_review_step` if level > 0.
+3. After each step: update STATUS checkboxes, commit, call `spine_report_progress`. Review is engine-owned (FR-WORK-07): the engine runs plan/code/final reviews after `.DONE`; workers do not call `spine_review_step`.
 4. On context pressure: flush STATUS, commit partial step if needed, exit cleanly.
 5. On completion: run testing step commands (`testing.test`, and `testing.testWithCoverage` for code-related work), create `.DONE`, report via `spine_report_progress`.
 6. Never edit files outside File Scope.
@@ -1001,7 +1001,7 @@ name: worker
 
 | Tool | Purpose |
 |------|---------|
-| `spine_review_step` | Spawn reviewer for current step |
+| `spine_review_step` | Review entry point (Pi tool); engine-owned — workers must not call it, in-worker calls return `skipped` (SP-278) |
 | `spine_report_progress` | Emit structured progress to journal |
 | `spine_request_gate` | Request manual gate (rare; integrate gate is automatic) |
 
@@ -1223,16 +1223,16 @@ Configurable: `lanes.stallTimeoutMinutes` (default 60), `lanes.stallGraceAfterPr
 
 ### Appendix C: Review Levels
 
-Task packets declare a **Review Level** (0–3) in `PROMPT.md`. The level controls when pi-spine spawns a cross-model reviewer at step boundaries.
+Task packets declare a **Review Level** (0–3) in `PROMPT.md`. The level controls which reviews the batch engine runs **after the worker creates `.DONE`** (FR-WORK-07). Workers never invoke reviews themselves.
 
-| Level | Label | Spine behavior | Worker / reviewer actions |
-|-------|-------|----------------|---------------------------|
-| 0 | None | No `spine_review_step` | Worker completes steps without review; reviewer not spawned |
-| 1 | Plan Only | Plan review before each step (or checkpoint marker) | Worker calls `spine_review_step` with `--type plan`; reviewer validates approach before implementation |
-| 2 | Plan + Code | Plan + code review at step boundaries | Worker calls `spine_review_step` for plan and code; reviewer inspects diff and tests |
-| 3 | Full | Plan + code + test review | Worker calls `spine_review_step` for plan, code, and test coverage; reviewer verifies tests and coverage gates |
+| Level | Label | Engine reviews after `.DONE` (real pi) | Use for |
+|-------|-------|----------------------------------------|---------|
+| 0 | None | None | `Type: execute`, docs-only, trivial config |
+| 1 | Plan Only | Plan + final | Default for code tasks |
+| 2 | Plan + Code | Plan + code + final | Security, data-model / migration, hot shared modules |
+| 3 | Full | Same as Level 2 (`isReviewTypeRequired` treats 3 like 2) | Unused — do not assign; no extra review type exists |
 
-Workers invoke **`spine_review_step`** (Pi tool) or the CLI equivalent: `spine review step --step N [--type plan|code]`.
+The engine — not the worker — spawns reviewers. Workers do not call **`spine_review_step`**; in-worker calls are skipped in real-pi batches (SP-278). Checkpoint markers in PROMPT (`**Plan-review checkpoint**`, `**Code review checkpoint**`) tell the engine which step to review; they are not worker tool calls.
 
 #### Complexity scoring (task authoring)
 
@@ -1241,11 +1241,11 @@ When creating tasks, score four dimensions (0–2 each): **Blast radius**, **Pat
 | Total score | Review level |
 |-------------|--------------|
 | 0–1 | 0 |
-| 2–3 | 1 |
-| 4–5 | 2 |
-| 6–8 | 3 |
+| 2–5 | 1 |
+| 6–8 | 2 |
+| Security = 2 or Reversibility = 2 | 2 regardless of sum |
 
-Full dimension rubric lives in `skills/create-spine-tasks/SKILL.md`. Individual steps may override the task-level level with checkpoint markers (e.g. `**Plan-review checkpoint**`, `**Code review checkpoint**`).
+Level 3 is unused; do not assign it. Full dimension rubric and rationale live in `skills/create-spine-tasks/SKILL.md` (one review-level map — PRD and authoring rules must not invent another). Individual steps may override the task-level level with checkpoint markers (e.g. `**Plan-review checkpoint**`, `**Code review checkpoint**`).
 
 ---
 

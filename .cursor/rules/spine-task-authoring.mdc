@@ -68,14 +68,16 @@ Folder name must match PROMPT heading ID (FR-TASK-01): `# Task: SP-042 — slug 
 
 ## Review level rubric
 
-Score each dimension **0–2** (blast radius, pattern novelty, security, reversibility). Sum → level:
+Score each dimension **0–2** (blast radius, pattern novelty, security, reversibility). Sum → level (one map — the `create-spine-tasks` skill is authoritative; do not invent another):
 
 | Sum | Review level |
 |-----|----------------|
-| 0–1 | 0 — None (trivial doc/config only) |
-| 2–3 | 1 — Plan before code |
-| 4–5 | 2 — Plan + code review |
-| 6–8 | 3 — Plan + code + test review |
+| 0–1 | 0 — None (execute, docs-only, trivial config) |
+| 2–5 | 1 — Plan + final (default for code tasks) |
+| 6–8 | 2 — Plan + code + final (security, data-model/migration, hot shared modules) |
+| Security = 2 or Reversibility = 2 | 2 regardless of sum |
+
+Level 3 is unused — do not assign it. The batch engine runs plan, code (Level ≥ 2), and final reviews **after the worker creates `.DONE`**; workers do not call `spine_review_step`, and packets must not note per-step review calls.
 
 Document level and score in PROMPT under `## Review Level`.
 
@@ -133,6 +135,16 @@ Document level and score in PROMPT under `## Review Level`.
 - [ ] File scopes disjoint for parallel wave mates
 - [ ] No `.DONE`, `.reviews/`, runtime `.spine/` edits
 - [ ] Handoff path to `PROMPT.md` reported
+
+### Clarity checks (packet readability gates)
+
+- [ ] Mission names **one deliverable** — two independent deliverable clusters mean split into two packets
+- [ ] `## Do NOT` present when the task is adjacent to engine-owned paths (`.spine/`, `AGENTS.md`, `CLAUDE.md`, `.gitnexus/`, `templates/agents/**`)
+- [ ] `## File Scope` disjoint for wave mates — overlap forces serial lanes; document intentional overlap as a dependency instead
+- [ ] Contract lists `testCommand` plus must-change paths (`fileScopeMustChange`, and `fileScopeMustNotChange` for adjacent engine paths)
+- [ ] One outcome per checkbox — checkboxes are verifiable outcomes, not procedure lists
+- [ ] Completion Criteria checkable from disk state and test/verification output — no unverifiable "looks correct" criteria
+- [ ] No per-step `spine_review_step` calls or review notes — the engine reviews after `.DONE` (FR-WORK-07)
 
 ## Anti-patterns (CRIT)
 
