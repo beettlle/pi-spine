@@ -1,0 +1,21 @@
+package-lock.json
+  s_b1fc487801d2ec::t_2c7a8df4e5aaab 3,9
+package.json
+  s_b1fc487801d2ec::t_5b7daf5a69dc37 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "920b093281a7d643caa7f7e1658e6dfb4e1752e3",
+  "prompts": {},
+  "sessions": {
+    "s_b1fc487801d2ec": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-5d8d6df4-ee1a-4c6e-a05b-294c97f906df",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
