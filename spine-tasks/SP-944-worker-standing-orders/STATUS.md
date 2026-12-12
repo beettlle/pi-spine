@@ -1,6 +1,6 @@
 # SP-944: Tighten worker standing orders — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🔄 Executing
 **Last Updated:** 2026-12-12
 **Review Level:** 1
@@ -31,15 +31,15 @@
 ---
 
 ### Step 2: Sync dogfood copy and tests
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] `.spine/agents/worker.md` starts with the packaged template
-- [ ] Drift tests match the rewritten template
+- [x] `.spine/agents/worker.md` starts with the packaged template
+- [x] Drift tests match the rewritten template
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Lint and typecheck
 - [ ] Scoped template/drift tests
@@ -76,6 +76,8 @@
 |-----------|--------|---------|
 | 2026-12-12 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-12 | Step 0 preflight | Drift test requires: `spine_review_step`, `spine_report_progress`, `in-worker calls are skipped`, `lane.checkpoint_warning\|stall grace`, `77%`, `engine runs`, `after .DONE`, `exit immediately`; doesNotMatch `--type plan\|type=plan`, `run **final review** before`. Doctor drift check = prefix match (CRLF-normalized). Dogfood copy = template + `## Project additions (pi-spine)` block. |
+| 2026-12-12 | Step 1 template rewrite | 7-step algorithm (read once → resume → File Scope branch → step loop → before `.DONE` → context limit → REVISE); front matter + FR-WORK-08 comment kept byte-identical; dropped review-level tables, Level 3 row, `scripts/worker-verify.sh`, issue-ticket refs (SP-194/195/695/482/190, #399, v1.1), duplicated order-of-operations section. |
+| 2026-12-12 | Step 2 sync | Dogfood copy rebuilt = new template + existing additions block; `startsWith` prefix verified. Drift test rewritten: locks `spine_report_progress`, stall checkpoint, 77%, engine-owned review, `.DONE` exit; every body mention of `spine_review_step` must be prohibition/engine context; forbids `worker-verify` re-hardcoding. Scoped run: 20/20 pass. |
 
 ---
 

@@ -14,21 +14,41 @@ import {
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const WORKER_TEMPLATE = path.join(PACKAGE_ROOT, "templates/agents/worker.md");
 
-test("worker.md documents spine tools, stall checkpoint, and coverage policy", () => {
+/** Template body after the YAML front matter (front matter lists tool names, not orders). */
+function workerTemplateBody() {
+	const lines = fs.readFileSync(WORKER_TEMPLATE, "utf-8").split("\n");
+	return lines.slice(lines.indexOf("---", 1) + 1).join("\n");
+}
+
+test("worker.md documents progress reporting, stall checkpoint, and coverage policy", () => {
 	const text = fs.readFileSync(WORKER_TEMPLATE, "utf-8");
-	assert.match(text, /spine_review_step/);
 	assert.match(text, /spine_report_progress/);
-	assert.match(text, /in-worker calls are skipped/i);
 	assert.doesNotMatch(text, /--type plan|type=plan/i);
 	assert.match(text, /lane\.checkpoint_warning|stall grace/i);
 	assert.match(text, /77%/);
+	// Verify/coverage stay Contract-driven (SP-944): the hardcoded verify script stays gone.
+	assert.doesNotMatch(text, /worker-verify/);
 });
 
-test("worker.md documents engine-owned code and final review after .DONE", () => {
+test("worker.md forbids in-worker review: every spine_review_step mention is a prohibition or engine context", () => {
+	const body = workerTemplateBody();
+	const reviewLines = body.split("\n").filter((line) => line.includes("spine_review_step"));
+	assert.ok(reviewLines.length > 0, "worker.md should state the spine_review_step policy");
+	for (const line of reviewLines) {
+		assert.match(
+			line,
+			/not call|never call|skipped|engine/i,
+			`spine_review_step mention outside a prohibition or engine context: ${line.trim()}`,
+		);
+	}
+});
+
+test("worker.md documents engine-owned review after .DONE and .DONE exit discipline", () => {
 	const text = fs.readFileSync(WORKER_TEMPLATE, "utf-8");
 	assert.match(text, /engine runs/i);
 	assert.match(text, /after.*\.DONE|after `.DONE`/i);
 	assert.match(text, /exit immediately/i);
+	assert.match(text, /only when every completion criterion/i);
 	assert.doesNotMatch(text, /run \*\*final review\*\* before/i);
 });
 
