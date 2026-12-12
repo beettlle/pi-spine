@@ -1,0 +1,68 @@
+spine-tasks/SP-941-doctor-rules-manifest-stale-detail/PROMPT.md
+  s_f92197bca5fcdd::t_5e55d07b67cee1 1-61,63-95
+  s_f92197bca5fcdd::t_a65594fae4f80a 62
+spine-tasks/SP-938-readme-first-screen/STATUS.md
+  s_f92197bca5fcdd::t_63d820b63a7d77 1-80
+spine-tasks/_authoring/release-v2.41.0/manifest.md
+  s_f92197bca5fcdd::t_925198ef8ed351 129
+  s_f92197bca5fcdd::t_274a941c3533b9 20
+  s_f92197bca5fcdd::t_19a0ae404a9263 57-61,66-69,73-75,78
+  s_f92197bca5fcdd::t_ef05256445a0ce 86-92
+  s_f92197bca5fcdd::t_ca1a682fd2a0a5 1-19,21-29,32,34,36,38-56,62-65,70-72,76-77,79-85,93-100,117,122-128,130-188,192-195,197-224
+  s_f92197bca5fcdd::t_66d0923654a48a 189-191
+  s_f92197bca5fcdd::t_6c21732dd17c13 30-31,33,35,37
+  s_f92197bca5fcdd::t_8cd6621315a3de 101-116,118-121
+  s_f92197bca5fcdd::t_61264aea820791 196
+spine-tasks/SP-941-doctor-rules-manifest-stale-detail/STATUS.md
+  s_f92197bca5fcdd::t_2fba8cddf6199b 1-34,36-79
+  s_f92197bca5fcdd::t_28834f1eaa663b 35
+spine-tasks/SP-942-dashboard-vl-waiter-reason/STATUS.md
+  s_f92197bca5fcdd::t_5be0013219b63c 1-79
+spine-tasks/SP-940-docs-nav-readme-sync/STATUS.md
+  s_f92197bca5fcdd::t_d19da6b582c346 1-78
+spine-tasks/SP-943-bump-pi-coding-agent-1-10-0/PROMPT.md
+  s_f92197bca5fcdd::t_a61794b0641bf0 1-92
+spine-tasks/CONTEXT.md
+  s_f92197bca5fcdd::t_41e57dbcf4d775 3,5
+  s_f92197bca5fcdd::t_659d396722bb76 2817-2845
+spine-tasks/SP-938-readme-first-screen/PROMPT.md
+  s_f92197bca5fcdd::t_447b0fd3f22cf7 27
+  s_f92197bca5fcdd::t_39b70a559506c3 1-26,28-103
+spine-tasks/SP-942-dashboard-vl-waiter-reason/PROMPT.md
+  s_f92197bca5fcdd::t_dceb3e05df2d16 28
+  s_f92197bca5fcdd::t_9943a61645d4fa 42
+  s_f92197bca5fcdd::t_1379410ae8f522 1-27,29-41,43-48,51-104
+  s_f92197bca5fcdd::t_0e2d7fbcf58b18 49-50
+spine-tasks/SP-939-readme-core-and-status/PROMPT.md
+  s_f92197bca5fcdd::t_87fac2100bc41a 22
+  s_f92197bca5fcdd::t_aaf8950481876a 1-21,23-104
+spine-tasks/_authoring/release-v2.41.0/readme-research.md
+  s_f92197bca5fcdd::t_2a7491b9b5a7ca 1-113
+spine-tasks/SP-940-docs-nav-readme-sync/PROMPT.md
+  s_f92197bca5fcdd::t_e8a3cb3d09824e 1-94
+spine-tasks/SP-943-bump-pi-coding-agent-1-10-0/STATUS.md
+  s_f92197bca5fcdd::t_08f2a7be55ff5a 1-77
+spine-tasks/SP-939-readme-core-and-status/STATUS.md
+  s_f92197bca5fcdd::t_524bc46a6bde3b 1-84
+spine-tasks/dependencies.json
+  s_f92197bca5fcdd::t_1aa49d0cb84419 2338-2348
+spine-tasks/_authoring/release-v2.41.0/intake-snapshot-20261212.md
+  s_f92197bca5fcdd::t_98e1fbf013b833 5,9-279
+  s_f92197bca5fcdd::t_90111426015bfa 1-4,6-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b10511000305165f37ee875ce4bd7ec4057186ce",
+  "prompts": {},
+  "sessions": {
+    "s_f92197bca5fcdd": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-6fdcdf03-6232-4f08-8562-9057e9dd6353",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
