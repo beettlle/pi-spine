@@ -248,6 +248,30 @@ test("buildLaneTableModel exposes throughput columns for lanes", () => {
 	assert.equal(rows[0].throughput.rateDisplay, "1.3 tasks/hr");
 });
 
+test("buildLaneTableModel passes through the serialized-waiter reason (SP-942 / #400)", () => {
+	const snapshot = {
+		lanes: [
+			{
+				laneId: "lane-1",
+				runningTaskId: "TP-1",
+				queuedTaskIds: ["TP-2"],
+				queuedWaitReason: "waiting on TP-1 (overlapping File Scope)",
+				queuedWaitBlockedBy: "TP-1",
+				queuedWaitCause: "vl_serial_queue",
+			},
+			{ laneId: "lane-2", runningTaskId: null, queuedTaskIds: [] },
+		],
+	};
+	const rows = buildLaneTableModel(snapshot);
+	assert.equal(rows[0].queuedWaitReason, "waiting on TP-1 (overlapping File Scope)");
+	assert.equal(rows[0].queuedWaitBlockedBy, "TP-1");
+	assert.equal(rows[0].queuedWaitCause, "vl_serial_queue");
+	// Absent reason stays null — no invented waiter copy.
+	assert.equal(rows[1].queuedWaitReason, null);
+	assert.equal(rows[1].queuedWaitBlockedBy, null);
+	assert.equal(rows[1].queuedWaitCause, null);
+});
+
 test("buildLaneTableSummaryModel aggregates when multiple lanes present", () => {
 	const snapshot = {
 		lanes: [
@@ -415,6 +439,26 @@ test("dashboard.js uses terminal outcome for completed lane styling, not cumulat
 	assert.match(renderLanesSource, /lane\.status === "completed"/);
 	assert.match(renderLanesSource, /lane\.activityPhase === "failed"/);
 	assert.doesNotMatch(renderLanesSource, /failedCount > 0 \|\| lane\.activityPhase === "failed"/);
+});
+
+test("dashboard.js queued cell renders the serialized-waiter reason (SP-942 / #400)", () => {
+	const dashboardJs = fs.readFileSync(path.join(PUBLIC_DIR, "dashboard.js"), "utf-8");
+	assert.match(dashboardJs, /function formatQueuedCell\(taskIds, waitReason\)/);
+	assert.match(dashboardJs, /function queuedCellAriaLabel\(taskIds, waitReason\)/);
+	const renderLanesMatch = dashboardJs.match(
+		/function renderLanes[\s\S]*?(?=\n\/\*\* @param \{ReturnType<typeof buildDashboardViewModel>\["journal"\]\})/,
+	);
+	assert.ok(renderLanesMatch, "renderLanes function found");
+	const renderLanesSource = renderLanesMatch[0];
+	// Visible copy and accessible label both carry the blocking-task reason.
+	assert.match(
+		renderLanesSource,
+		/formatQueuedCell\(lane\.queuedTaskIds \?\? \[\], lane\.queuedWaitReason\)/,
+	);
+	assert.match(
+		renderLanesSource,
+		/queuedCellAriaLabel\(lane\.queuedTaskIds \?\? \[\], lane\.queuedWaitReason\)/,
+	);
 });
 
 test("retry-then-succeed completed lane keeps failedCount metric but terminal activity is not failed", () => {

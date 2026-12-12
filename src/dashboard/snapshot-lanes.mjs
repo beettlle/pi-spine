@@ -269,6 +269,80 @@ export function computeQueuedTaskIdsForLane({
 	return assignmentOrder.filter((taskId) => pendingIds.has(String(taskId))).map(String);
 }
 
+/**
+ * Operator-facing wait reason for a lane's queued tasks (SP-942 / #400 item 2).
+ *
+ * Pending tasks serialized behind a busy VL must not render as an unexplained
+ * queue count. Two honest reasons exist:
+ *
+ * 1. `vl_serial_queue` — the lane's VL is busy: a task is running on this lane
+ *    and the queued tasks wait behind it in the same serial queue (overlap
+ *    packing puts overlapping File Scope hints on one VL, #399/#400). The
+ *    blocking task id is exactly the running task.
+ * 2. `scope_overlap` — a free slot cannot take this lane's queued VL because
+ *    its scopes overlap a running VL (`lane.slot_conflict_wait` payload,
+ *    SP-897). The blocking task id is attributed only when exactly one other
+ *    lane holds a running task: with a single running VL, the conflicting
+ *    scope must live there. Ambiguous or unknown blockers degrade to the
+ *    blocking VL id, then the bare overlap reason — never a guessed task id.
+ *
+ * Disjoint-scope parallel lanes (running with nothing queued, or queued with
+ * nothing running and no active conflict-wait) get `null` — no false reason.
+ *
+ * @param {object} params
+ * @param {Array<string | number>} [params.queuedTaskIds] Queued task ids for the lane row.
+ * @param {string | number | null} [params.runningTaskId] Running task on this lane.
+ * @param {{ blockedByOverlap?: Array<{ vlId?: string | number | null, overlapsWith?: string | number | null }> } | null} [params.conflictWaitDetail] Formatted `lane.slot_conflict_wait` payload (SP-897).
+ * @param {Array<string | number | null>} [params.otherRunningTaskIds] Running task ids on the other lanes.
+ * @returns {{ waitReason: string, blockedByTaskId: string | null, waitCause: "vl_serial_queue" | "scope_overlap" } | null}
+ */
+export function resolveQueuedWaitReason({
+	queuedTaskIds = [],
+	runningTaskId = null,
+	conflictWaitDetail = null,
+	otherRunningTaskIds = [],
+}) {
+	if (!Array.isArray(queuedTaskIds) || queuedTaskIds.length === 0) return null;
+	if (runningTaskId != null) {
+		const blockedByTaskId = String(runningTaskId);
+		return {
+			waitReason: `waiting on ${blockedByTaskId} (overlapping File Scope)`,
+			blockedByTaskId,
+			waitCause: "vl_serial_queue",
+		};
+	}
+	const blockedByOverlap = Array.isArray(conflictWaitDetail?.blockedByOverlap)
+		? conflictWaitDetail.blockedByOverlap
+		: [];
+	if (blockedByOverlap.length === 0) return null;
+	const uniqueOtherRunning = [
+		...new Set((otherRunningTaskIds ?? []).filter((id) => id != null).map(String)),
+	];
+	if (uniqueOtherRunning.length === 1) {
+		const blockedByTaskId = uniqueOtherRunning[0];
+		return {
+			waitReason: `waiting on ${blockedByTaskId} (overlapping File Scope)`,
+			blockedByTaskId,
+			waitCause: "scope_overlap",
+		};
+	}
+	const blockingVlId =
+		blockedByOverlap.map((entry) => entry?.overlapsWith ?? entry?.vlId ?? null).find((id) => id != null) ??
+		null;
+	if (blockingVlId != null) {
+		return {
+			waitReason: `waiting on ${blockingVlId} (overlapping File Scope)`,
+			blockedByTaskId: null,
+			waitCause: "scope_overlap",
+		};
+	}
+	return {
+		waitReason: "waiting on overlapping File Scope work",
+		blockedByTaskId: null,
+		waitCause: "scope_overlap",
+	};
+}
+
 export function laneEventMatches(laneNumber, event) {
 	const laneId = `lane-${laneNumber}`;
 	const payload = event.payload && typeof event.payload === "object" ? event.payload : {};
@@ -660,6 +734,15 @@ export function buildLaneRows({
 		metricsLines,
 		now,
 	});
+	// SP-942 (#400 item 2): pre-pass so overlap waiters can attribute the
+	// blocking task — with exactly one running lane, the conflicting scope
+	// must live on it.
+	const runningTaskIdByLane = new Map(
+		(lanes ?? []).map((lane) => [
+			lane.laneNumber,
+			computeRunningTaskIdForLane({ lane, classifiedTasks, currentWaveTaskIds, journalEvents }),
+		]),
+	);
 
 	return (lanes ?? []).map((lane) => {
 		const heartbeatMeta = resolveLaneHeartbeatMeta(lane.laneNumber, journalEvents);
@@ -678,6 +761,15 @@ export function buildLaneRows({
 		});
 		const activeTaskIds = computeActiveTaskIdsForLane({ lane, classifiedTasks, currentWaveTaskIds, journalEvents });
 		const conflictWait = resolveLaneConflictWait(lane.laneNumber, journalEvents);
+		const conflictWaitDetail = formatConflictWaitDetail(conflictWait);
+		const queuedWait = resolveQueuedWaitReason({
+			queuedTaskIds,
+			runningTaskId,
+			conflictWaitDetail,
+			otherRunningTaskIds: [...runningTaskIdByLane.entries()]
+				.filter(([laneNumber]) => laneNumber !== lane.laneNumber)
+				.map(([, taskId]) => taskId),
+		});
 		const activity = resolveLaneActivityPhase({
 			laneNumber: lane.laneNumber,
 			activeTaskIds,
@@ -729,10 +821,13 @@ export function buildLaneRows({
 			runningTaskId,
 			reviseReworkTaskId,
 			queuedTaskIds,
+			queuedWaitReason: queuedWait?.waitReason ?? null,
+			queuedWaitBlockedBy: queuedWait?.blockedByTaskId ?? null,
+			queuedWaitCause: queuedWait?.waitCause ?? null,
 			activityPhase: activity.activityPhase,
 			activityPhaseLabel: activity.activityPhaseLabel,
 			conflictWait: conflictWait.active,
-			conflictWaitDetail: formatConflictWaitDetail(conflictWait),
+			conflictWaitDetail,
 			taskIds: lane.taskIds ?? [],
 			heartbeatAgeSeconds: heartbeatAgeSecondsValue,
 			heartbeatKind: heartbeatMeta.heartbeatKind,
