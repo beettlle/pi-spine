@@ -61,6 +61,23 @@ test("reviewer.md documents final PASS REVISE REPLAN verdicts", () => {
 	assert.match(text, /--type final|final verdict/i);
 });
 
+test("reviewer.md documents the five-gate rubric in fixed order (SP-945)", () => {
+	const reviewerTemplate = path.join(PACKAGE_ROOT, "templates/agents/reviewer.md");
+	const text = fs.readFileSync(reviewerTemplate, "utf-8");
+	assert.match(text, /five-gate/);
+	const section = text.match(/## Five-gate rubric[\s\S]*?(?=\n## )/)?.[0];
+	assert.ok(section, "reviewer.md should contain a Five-gate rubric section");
+	const gateOrder = ["Contract", "Scope", "Do NOT and Completion Criteria", "Tests", "Packet"];
+	let cursor = 0;
+	for (const gate of gateOrder) {
+		const at = section.indexOf(gate, cursor);
+		assert.ok(at >= 0, `five-gate rubric is missing or out of order: ${gate}`);
+		cursor = at + gate.length;
+	}
+	assert.match(text, /Line coverage alone is not PASS/);
+	assert.match(text, /PASS is forbidden/);
+});
+
 test("worker-prompt tail aligns with worker.md commit and review conventions", () => {
 	const commitHint = buildCommitBoundaryHint("SP-064");
 	assert.match(commitHint, /feat\(SP-064\): complete Step N/);
