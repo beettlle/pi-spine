@@ -1,0 +1,16 @@
+spine-tasks/SP-944-worker-standing-orders/STATUS.md
+  h_2a17159c706ba1 3,22,24-29,34
+templates/agents/worker.md
+  h_2a17159c706ba1 16,18,20,22,24,26,28,30,32-33,35,37,39,41-45,47,49,51-54,56,58,60,62,64,66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "75cbfab44481a3629cdae367aefc2de1e2117ae9",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
