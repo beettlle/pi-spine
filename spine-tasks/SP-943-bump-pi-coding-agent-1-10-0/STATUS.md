@@ -48,8 +48,13 @@
 
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
+| 0 | Plan | 0 | APPROVE | .reviews/0-20261212T193754.md |
 
 ---
+
+## Retry Note (2026-12-12)
+
+First `.DONE` run failed engine contract verify: original `fileScopeMustNotChange: src/**` tripped on SP-941's same-lane commits (`src/doctor/rules-manifest.mjs`), not on SP-943 changes (lockfile-only). Engine synced Amendment 1 into PROMPT.md (parallel-lane product paths: `README.md`, `src/dashboard/**`, `bin/**`) before retry. Post-amendment re-verification: Contract testCommand exit 0; `worker-verify.sh` (SPINE_IS_WORKER unset) exit 0, typecheck clean + 3667/3667 stub tests. Lockfile still resolves 1.10.0; no product changes needed. `.DONE` recreated.
 
 ## Discoveries
 
@@ -76,6 +81,7 @@
 | 2026-12-12 | Step 2 doctor | `node bin/spine.mjs doctor` exit 0: pi installed (1.9.1, PATH — advisory mismatch OK), pi version supported (>= 0.80.0). |
 | 2026-12-12 | Step 3 worker-verify | `./scripts/worker-verify.sh` exit 0: typecheck clean + 3667/3667 stub tests pass. First run showed 2 failures in tests/spine-run.test.mjs — caused by session `SPINE_IS_WORKER=1` env triggering the nested-batch-spawn guard (SP-482) in spawned `spine run`/`batch start`; re-run with `SPINE_IS_WORKER`/`SPINE_WORKER_RUNNER` unset passes. Environment artifact, unrelated to bump. |
 | 2026-12-12 | Step 3 delivery | `.DONE` created; docs: Must Update = None; README owned by SP-938/SP-939 (untouched). |
+| 2026-12-12 | Retry after contract fix | Engine plan review APPROVE (Step 0); contract amended (Amendment 1). Re-ran Contract testCommand (exit 0) + worker-verify.sh (exit 0, 3667/3667) against amended contract; `.DONE` recreated. |
 
 ---
 
