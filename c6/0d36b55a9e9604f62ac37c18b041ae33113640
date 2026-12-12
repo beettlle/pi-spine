@@ -1,0 +1,30 @@
+spine-tasks/SP-936-dashboard-log-path-follow-hint/.DONE
+  h_2a17159c706ba1 1-6
+spine-tasks/SP-936-dashboard-log-path-follow-hint/.reviews/0-20261211T235642.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-936-dashboard-log-path-follow-hint/.reviews/final-20261211T235715.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-936-dashboard-log-path-follow-hint/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,22,24-26,31,33-35,40,42-43,58-61,68-71
+src/dashboard/public/dashboard.js
+  h_2a17159c706ba1 423-447
+src/dashboard/snapshot-lanes.mjs
+  h_2a17159c706ba1 597-611,613-614,626,639,699-703,714,751
+src/dashboard/view.mjs
+  h_2a17159c706ba1 296-312,327-328
+tests/dashboard/snapshot-lanes.test.mjs
+  h_2a17159c706ba1 382-463
+tests/dashboard/ui-contract.test.mjs
+  h_2a17159c706ba1 17,792-831,855-870
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c60d36b55a9e9604f62ac37c18b041ae33113640",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
