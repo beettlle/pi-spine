@@ -119,9 +119,9 @@ Dashboard cluster serialized: SP-934 → SP-935 → SP-936 (shared `src/dashboar
 ## Publish checklist (Phase 5–6)
 
 - [x] All release-scoped tasks `.DONE` on `main`
-- [ ] Post-integrate `release:check` green after **each wave**
-- [ ] `spine preflight` green
-- [ ] `npm run release:check` green on final `HEAD`
+- [x] Post-integrate `release:check` green after **each wave**
+- [x] `spine preflight` green (dirty only during pin restore; clean after commit)
+- [x] `npm run release:check` green on final `HEAD` (log `/tmp/pi-spine-release-check.log`; 3663 pass; 91.73% cov)
 - [ ] CI workflow green on `HEAD`
 - [ ] `git status` clean (at publish bump)
 - [ ] Operator approved publish bump type: **minor**
