@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-12 (v2.41.0 scope expanded — SP-944–SP-946 worker/reviewer standing orders; waiting operator approval before Phase 4; Next → SP-947)
+**Last Updated:** 2026-12-12 (v2.41.0 scope approved — Phase 4 starting SP-938–SP-946; Next → SP-947)
 **Status:** Active
 **Next Task ID:** SP-947
 
@@ -2816,7 +2816,7 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 ### Phase 110 — Release v2.41.0: README landing rewrite + doctor/dashboard UX + pi-coding-agent 1.10.0 + worker/reviewer standing orders
 
-**Authoring:** 2026-12-12 · Manifest: [`spine-tasks/_authoring/release-v2.41.0/manifest.md`](_authoring/release-v2.41.0/manifest.md). Scope **not** approved for development. Worker pin: `kimi-coding/k3.1-pro` (`allegretto`). Empty pending backlog / empty `bug` label backlog — remaining bugs are doctor stale-detail UX + #400 waiter callout (operator override still required). Original M README (manifest SP-938) split into SP-938 first screen + SP-939 remainder. SP-944–SP-946 added as operator-requested standing-order work (docs-bucket override). Rules-manifest **sync** is operator hygiene on `main` (`spine rules sync`), not a worker packet — workers cannot edit `.spine/` except the agent copies listed in SP-944/SP-945 File Scope.
+**Authoring:** 2026-12-12 · Manifest: [`spine-tasks/_authoring/release-v2.41.0/manifest.md`](_authoring/release-v2.41.0/manifest.md). Scope approved 2026-12-12 — start development for all tasks. Worker pin: `kimi-coding/k3.1-pro` (`allegretto`). Empty pending backlog / empty `bug` label backlog — remaining bugs are doctor stale-detail UX + #400 waiter callout (operator override still required). Original M README (manifest SP-938) split into SP-938 first screen + SP-939 remainder. SP-944–SP-946 added as operator-requested standing-order work (docs-bucket override). Rules-manifest **sync** is operator hygiene on `main` (`spine rules sync`), not a worker packet — workers cannot edit `.spine/` except the agent copies listed in SP-944/SP-945 File Scope.
 
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
@@ -2834,8 +2834,8 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 **Phase 110 exit criteria:**
 
-- [ ] Operator approved release scope / development start
-- [ ] Packets committed; Phase 4 execute waves
+- [x] Operator approved release scope / development start
+- [x] Packets committed; Phase 4 execute waves
 - [ ] All SP-938–SP-946 `.DONE` and integrated on `main`
 - [ ] Post-integrate `release:check` green each wave; CI green on version commit
 - [ ] #400 remains Partial/open as scoped

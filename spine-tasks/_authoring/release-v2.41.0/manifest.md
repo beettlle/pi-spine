@@ -5,7 +5,7 @@
 **Target version:** v2.41.0
 **Bump type:** minor
 **Profile:** minor
-**Operator approved scope:** no
+**Operator approved scope:** yes (2026-12-12 — start development for all tasks; expanded scope SP-938–SP-946)
 **Worker model pin:** `kimi-coding/k3.1-pro` (`activeProfile: allegretto`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
 **Quota fallback profile:** `default` (GLM provider failover only; not escalation)
@@ -136,7 +136,7 @@ Wave 3 · 2 tasks · 2 lanes in parallel
 
 `node bin/spine.mjs tasks validate SP-938,…,SP-946` → 9 passed, 0 failed.
 `node bin/spine.mjs tasks analyze …` → 0 blocking, 2 warnings (ready-set wave 0 had 5 tasks vs `waves.maxTasks=4`, split applied; pre-existing CONTEXT `_explore/engine-lanes-split/findings.md` missing).
-Phase 4 not started. Packets uncommitted. Operator approval still required for the expanded scope.
+Phase 4 authorized 2026-12-12: operator asked to start development for all tasks after packets were committed.
 
 ---
 
