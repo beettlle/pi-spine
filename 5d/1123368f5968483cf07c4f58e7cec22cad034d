@@ -1,0 +1,24 @@
+src/dashboard/public/dashboard.js
+  h_2a17159c706ba1 177-180,182-183,198-199,201-207,290,303
+src/dashboard/snapshot-lanes.mjs
+  h_2a17159c706ba1 272-345,737-745,764-772,824-826,830
+src/dashboard/view.mjs
+  h_2a17159c706ba1 379-381
+tests/dashboard/snapshot-lane-phase.test.mjs
+  h_2a17159c706ba1 258-262,268-269
+tests/dashboard/snapshot-lanes.test.mjs
+  h_2a17159c706ba1 15,86-154,179-182,210-235
+tests/dashboard/ui-contract.test.mjs
+  h_2a17159c706ba1 251-274,444-463
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5d1123368f5968483cf07c4f58e7cec22cad034d",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
