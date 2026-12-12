@@ -7,7 +7,7 @@ Welcome to the pi-spine documentation! This folder contains comprehensive guides
 ## 📚 Quick Navigation
 
 ### For New Users
-- **[../README.md](../README.md)** - Project overview (includes quick start)
+- **[../README.md](../README.md)** - Project overview & landing page — [install](../README.md#install), [quick start](../README.md#quick-start), [docs map](../README.md#documentation)
 - **[adoption/why-pi-spine.md](adoption/why-pi-spine.md)** - Positioning vs Taskplane, Babysitter, pi-conductor (archived)
 - **[QUICK-REFERENCE.md](./QUICK-REFERENCE.md)** - Common commands reference
 - **[EXECUTION-FLOW.md](./EXECUTION-FLOW.md)** - Understanding execution flow
@@ -63,7 +63,7 @@ Welcome to the pi-spine documentation! This folder contains comprehensive guides
 ## 🔍 Documentation by Purpose
 
 ### Understanding How pi-spine Works
-1. Start with **[../README.md](../README.md)** (project overview and quick start)
+1. Start with **[../README.md](../README.md)** — the everyone-path overview ([install](../README.md#install) → [quick start](../README.md#quick-start))
 2. Read **[adoption/why-pi-spine.md](adoption/why-pi-spine.md)** (positioning vs related tools)
 3. Read **[EXECUTION-FLOW.md](./EXECUTION-FLOW.md)** (detailed flow)
 4. Reference **[EXECUTION-FLOW-DIAGRAMS.md](./EXECUTION-FLOW-DIAGRAMS.md)** (visual diagrams)

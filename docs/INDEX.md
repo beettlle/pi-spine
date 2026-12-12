@@ -37,7 +37,7 @@ This is the main navigation page for pi-spine documentation.
 
 | Document | Description | Audience |
 |----------|-------------|----------|
-| [**../README.md**](../README.md) | Project overview (includes quick start) | Everyone |
+| [**../README.md**](../README.md) | Project overview & landing page — install, quick start, commands, docs map | Everyone |
 | [**adoption/why-pi-spine.md**](adoption/why-pi-spine.md) | Positioning vs Taskplane, Babysitter, pi-conductor | Everyone |
 | [**adoption/bootstrap-checklist.md**](adoption/bootstrap-checklist.md) | First-time setup checklist | New Users |
 | [**adoption/local-install.md**](adoption/local-install.md) | Git/path installation guide | Developers |
@@ -69,7 +69,7 @@ This is the main navigation page for pi-spine documentation.
 ## 🔍 Documentation by Use Case
 
 ### I want to understand what pi-spine does
-- Start with **[../README.md](../README.md)** (project overview and quick start)
+- Start with **[../README.md](../README.md)** — the everyone-path overview ([install](../README.md#install) → [quick start](../README.md#quick-start))
 - Read **[adoption/why-pi-spine.md](adoption/why-pi-spine.md)** (how pi-spine compares to related tools)
 - Then read **[EXECUTION-FLOW.md](./EXECUTION-FLOW.md)** (detailed flow)
 - Reference **[EXECUTION-FLOW-DIAGRAMS.md](./EXECUTION-FLOW-DIAGRAMS.md)** (visual diagrams)
