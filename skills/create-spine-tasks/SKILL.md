@@ -327,7 +327,7 @@ Use [references/prompt-template.md](references/prompt-template.md). Spine-specif
 
 - **Environment** — include `npm run typecheck && SPINE_WORKER_STUB=1 npm test` when that is the project test command
 - **Git Commit Convention** — `feat(SP-###): …` at step boundaries
-- **Worker tools** — when Review Level > 0, steps must note `spine_review_step` after each step
+- **Review ownership (FR-WORK-07)** — the batch engine runs plan, code (Level ≥ 2), and final reviews after the worker creates `.DONE`. Do **not** author per-step `spine_review_step` calls or review notes into steps; checkpoint markers (`**Plan-review checkpoint**`, `**Code review checkpoint**`) are engine hints, not worker tool calls
 - **Testing step (required for all tasks)** — every packet MUST include `### Step N: Testing & Verification` inside `## Steps`, placed **before** `## Completion Criteria`. This applies to **docs-only Review Level 0 tasks** as well — omitting the step causes `prompt_parse_failed` at batch launch (SP-075). Docs-only tasks run **scoped** tests: `rg -l '<changed doc path or anchor>' tests/` and run only the hits (none → note "no tests reference this doc"); post-integrate `release:check` owns the full suite. Use `--test-reporter=dot` on `node --test` commands so passing tests do not flood the worker context. **Code tasks:** Contract `testCommand` must prefix project lint/analyze (`npm run lint &&` for pi-spine).
 - **Coverage gate** — when a **Size L** task changes application code (or the Contract sets `minLineCoverage`), add a coverage verification checkbox in the Testing step using `testing.testWithCoverage` (≥77% line coverage policy). S/M tasks rely on post-integrate `release:check` for coverage.
 - **Contract (required for new SP-\* tasks)** — add `## Contract` after `## File Scope` using [references/contract-template.md](references/contract-template.md). Include `testCommand` for code tasks; use `` `true` `` for docs-only S tasks. When `testCommand` is `` `true` `` (docs-only), **always** include `fileScopeMustChange` listing at least one documentation deliverable path — without it, workers can pass contract by creating only `.DONE` (SP-214 batch `20260612T204048`, SP-457 batch `20260703T022335`). When using `fileScopeMustNotChange`, follow parallel-only semantics and never ban `spine-tasks/**` (see contract template and [File Scope and parallel batches](#file-scope-and-parallel-batches)). Legacy `TP-*` packets may omit Contract when `contract.legacyTaskIdPrefixes` includes `TP-`.
@@ -373,9 +373,7 @@ In pi: `/spine-plan pending` then `/spine SP-042` (single-task) or `spine batch 
 
 **Environment compatibility ([#150](https://github.com/beettlle/pi-spine/issues/150)):** Review Level **2+** requires cross-model reviewer support in the execution environment. If running `SPINE_WORKER_STUB=1`, reviews are simulated — do not assign Level 2+ for tasks that need real cross-model review unless the operator has verified environment capability (preflight / batch config). Level 2+ in an unsupported environment can stall or kill lanes (e.g. SP-190 review spawn failure).
 
-Workers call **`spine_review_step`** (Pi tool) or `spine review step --step N [--type plan|code]`.
-
-When Review Level ≥ 1 (v1.3), workers also run a **final** review (`--type final`) before `.DONE`. Verdicts: `PASS`, `REVISE`, or `REPLAN` (scope wrong — operator edits PROMPT then retries). See [PRD v1.3](../docs/PRD-v1.3-upstream-execution-bridge.md) FR-UXB-04.
+**Review ownership (FR-WORK-07):** The batch engine — not the worker — runs reviews. Plan and final reviews run at Level ≥ 1; code reviews at Level ≥ 2; every review executes in the batch engine **after the worker creates `.DONE`**. Workers do not call `spine_review_step` (in-worker calls are skipped in real-pi batches). Final verdicts: `PASS`, `REVISE`, or `REPLAN` (scope wrong — operator edits PROMPT then retries). See [PRD v1.3](../docs/PRD-v1.3-upstream-execution-bridge.md) FR-UXB-04.
 
 ### Scoring (0–2 per dimension)
 
@@ -639,7 +637,13 @@ Before reporting launch commands:
 - [ ] Thin packet: short Mission + `#N` pointer; Contract/File Scope/Steps/Do NOT complete locally — no pasted issue-thread mega-dumps in Context ([#385](https://github.com/beettlle/pi-spine/issues/385) / [Thin packets](#thin-packets-issue-narrative-vs-packet-contract--385--382))
 - [ ] Issue intake via `spine tasks from-issue`: Contract / File Scope / Steps filled and `spine tasks validate <id>` passing before plan/batch ([#384](https://github.com/beettlle/pi-spine/issues/384) / [Hydrate](#hydrate-from-a-tracker-issue--spine-tasks-from-issue-384--382))
 - [ ] Split-successor tasks include `Parent split: SP-###` in Context to Read First ([#146](https://github.com/beettlle/pi-spine/issues/146))
-- [ ] `## Do NOT` bans `.spine/`, `AGENTS.md`, `CLAUDE.md`, `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149))
+- [ ] `## Do NOT` bans `.spine/`, `AGENTS.md`, `CLAUDE.md`, `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149)); list any other adjacent engine-owned path a worker could plausibly touch (e.g. `templates/agents/**` when editing sibling docs)
+- [ ] Packet clarity — Mission names **one deliverable** (two independent deliverable clusters → split into two packets)
+- [ ] Packet clarity — every STATUS checkbox maps to **one verifiable outcome** (a checkbox is not a procedure list; outcomes are checkable from disk state or command exit)
+- [ ] Packet clarity — `## Completion Criteria` items are checkable from disk and test output (no "looks right", "is consistent" without a named check)
+- [ ] Packet clarity — Contract lists `testCommand` plus `fileScopeMustChange` deliverable paths (and `fileScopeMustNotChange` for adjacent engine paths)
+- [ ] Packet clarity — `## File Scope` is disjoint for wave mates (serial fallback documented when overlap is intentional)
+- [ ] Packet clarity — no per-step `spine_review_step` calls or review notes; the engine reviews after `.DONE` (FR-WORK-07)
 - [ ] Level 2+ only when operator environment supports cross-model review ([#150](https://github.com/beettlle/pi-spine/issues/150))
 - [ ] If `testCommand` is `` `true` ``, `fileScopeMustChange` MUST list at least one deliverable path
 - [ ] Every **Must Update** doc path also appears in `## File Scope` ([#144](https://github.com/beettlle/pi-spine/issues/144))
