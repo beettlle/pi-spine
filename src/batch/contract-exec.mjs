@@ -15,6 +15,7 @@ import {
 	listChangedFiles,
 	matchesContractPattern,
 } from "./contract-parse.mjs";
+import { pass as passCheckResult, unknown as unknownCheckResult } from "./check-result.mjs";
 import { unmatchedFileScopeMessage } from "../tasks/packet/file-scope-path-hints.mjs";
 import { appendJournalEvent } from "./journal.mjs";
 import {
@@ -246,6 +247,7 @@ export function prepareContractVerifyEnvironment(worktreePath, parsedContract, c
  */
 export async function verifyContract(worktreePath, parsedContract, config = {}) {
 	/** @type {Array<{ field: string, ok: boolean, message: string }>} */
+	/** @type {Array<{ field: string, ok: boolean, message: string, status?: "unknown" }>} Check entries; `status` marks checks failed on unknown inspection (#361 / SP-951). */
 	const checks = [];
 	const baseBranch = config?.baseBranch ?? "main";
 	const sinceCommit = config?.sinceCommit ?? config?.taskStartCommit ?? undefined;
@@ -280,6 +282,54 @@ export async function verifyContract(worktreePath, parsedContract, config = {}) 
 		: null;
 	const committedLookupFailed = mustNotChangePatterns.length > 0 &&
 		(committedProbe == null || committedProbe.exitCode !== 0);
+
+	// Type the change-list probes as CheckResults (#361 / SP-951): a failed or
+	// timed-out probe is `unknown`, never a silent empty list. Only an explicit
+	// pass counts — File Scope checks below must fail closed on unknown.
+	/** @type {import("./check-result.mjs").CheckResult} */
+	const uncommittedListResult = diffResult.exitCode === 0
+		? passCheckResult({ site: "uncommitted" })
+		: unknownCheckResult(
+			diffResult.timedOut
+				? "git diff --name-only HEAD timed out after 30s"
+				: `git diff --name-only HEAD failed (exit ${diffResult.exitCode})`,
+			{ site: "uncommitted" },
+		);
+	/** @type {import("./check-result.mjs").CheckResult | null} Null when the committed range was not probed (no declared must-not-change patterns). */
+	const committedListResult = mustNotChangePatterns.length === 0
+		? null
+		: committedProbe != null && committedProbe.exitCode === 0
+			? passCheckResult({ site: "committed" })
+			: unknownCheckResult(
+				committedProbe == null
+					? `git diff --name-only ${committedRange} refused (unsafe range)`
+					: committedProbe.timedOut
+						? `git diff --name-only ${committedRange} timed out after 30s`
+						: `git diff --name-only ${committedRange} failed (exit ${committedProbe.exitCode})`,
+				{ site: "committed" },
+			);
+
+	/** @type {Array<{ site: string, error: string }>} Probe sites whose outcome is unknown — the change list cannot be trusted for File Scope checks. */
+	const unknownProbeSites = [];
+	if (uncommittedListResult.status === "unknown") {
+		unknownProbeSites.push({ site: "uncommitted", error: uncommittedListResult.error ?? "uncommitted change-list probe failed" });
+	}
+	if (committedListResult?.status === "unknown") {
+		unknownProbeSites.push({ site: "committed", error: committedListResult.error ?? "committed change-list probe failed" });
+	}
+
+	// #361: journal the unknown inspection so operators can distinguish "no
+	// changes" from "could not inspect" in the batch timeline.
+	if (unknownProbeSites.length > 0 && config?.projectRoot && config?.batchId) {
+		for (const { site, error } of unknownProbeSites) {
+			appendJournalEvent(config.projectRoot, config.batchId, "check.unknown", {
+				taskId: config?.taskId,
+				check: "contract.change_list",
+				site,
+				error,
+			});
+		}
+	}
 
 	const changedFiles = [...new Set([...committedFiles, ...indexAndWorktreeFiles])];
 
@@ -354,6 +404,21 @@ export async function verifyContract(worktreePath, parsedContract, config = {}) 
 	}
 
 	for (const pattern of parsedContract.fileScopeMustChange ?? []) {
+		// Fail closed (#361 / SP-951): on an unknown change list the required
+		// change cannot be verified — "could not inspect" must not pass as
+		// "pattern unmatched but evidence suffices".
+		if (unknownProbeSites.length > 0) {
+			const reasonLabel = unknownProbeSites
+				.map(({ site, error }) => `${site}: ${error}`)
+				.join("; ");
+			checks.push({
+				field: "fileScopeMustChange",
+				ok: false,
+				status: "unknown",
+				message: `Contract fileScopeMustChange: change-list collection is unknown (${reasonLabel}) — cannot verify required change on an uninspectable worktree, failing closed (#361)`,
+			});
+			continue;
+		}
 		const matched = changedFiles.some((file) =>
 			pattern.endsWith("/") ? file.startsWith(pattern) : matchesContractPattern(file, pattern),
 		);
@@ -427,6 +492,7 @@ export async function verifyContract(worktreePath, parsedContract, config = {}) 
 		checks.push({
 			field: "fileScopeMustNotChange",
 			ok: false,
+			status: "unknown",
 			message: `Contract fileScopeMustNotChange: ${failureReasons.join("; ")} — cannot verify must-not-change scope, failing closed (#309)`,
 		});
 	} else {

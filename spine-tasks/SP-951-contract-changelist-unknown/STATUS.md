@@ -1,7 +1,7 @@
 # SP-951: contract change-list unknown — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** 3
+**Status:** 🔄 Step 3 In Progress
 **Last Updated:** 2026-12-12
 **Review Level:** 2
 **Review Counter:** 0
@@ -11,41 +11,41 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Failed git diff still maps to empty uncommitted file list
-- [ ] #309 must-not-change fail-closed checks confirmed
-- [ ] CheckResult helpers and gate.check_unknown confirmed
+- [x] Failed git diff still maps to empty uncommitted file list — confirmed: `contract-exec.mjs` sets `indexAndWorktreeFiles = diffResult.exitCode === 0 ? … : []`
+- [x] #309 must-not-change fail-closed checks confirmed — `mustNotChangePatterns.length > 0 && (diffFailed || committedLookupFailed)` block emits ok:false with #309 messages
+- [x] CheckResult helpers and gate.check_unknown confirmed — `src/batch/check-result.mjs` exports `unknown()`/`isPassing()`/`blocksGate()`; `gate-auto-approve-checks.mjs:93` journals `gate.check_unknown` (payload pattern to mirror)
 
 ---
 
 ### Step 1: Type the failed change list
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Failed or timed-out change-list probe is CheckResult unknown
-- [ ] File Scope checks cannot pass on that unknown list
-- [ ] Existing #309 fail-closed tests remain green
-- [ ] check.unknown journaled when batch context exists
+- [x] Failed or timed-out change-list probe is CheckResult unknown — `uncommittedListResult` / `committedListResult` built with `check-result.mjs` `pass()`/`unknown()`; timeout vs exit-code distinguished in the error message
+- [x] File Scope checks cannot pass on that unknown list — `fileScopeMustChange` entries fail closed with `status: "unknown"` + #361 message before any matched/prelanded evaluation; `fileScopeMustNotChange` keeps its #309 fail-closed block (now also carries `status: "unknown"`)
+- [x] Existing #309 fail-closed tests remain green — all contract-exec.test.mjs #309 tests pass unchanged (messages preserved verbatim)
+- [x] check.unknown journaled when batch context exists — journaled per unknown probe site when `config.projectRoot` && `config.batchId`
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] npm run lint — exit 0
-- [ ] npm run typecheck — exit 0
-- [ ] Scoped contract tests run
-- [ ] New failing-diff tests assert unknown
-- [ ] Contract testCommand — exit 0
-- [ ] Failures fixed
+- [x] npm run lint — exit 0
+- [x] npm run typecheck — exit 0 (after widening the `checks` JSDoc array type for the additive `status` field)
+- [x] Scoped contract tests run — `rg -l` hit-check matched both scoped test files; both ran in the scoped command
+- [x] New failing-diff tests assert unknown — 3 new tests in check-result-contract.test.mjs (uncommitted unknown + journal, committed unknown + #309 alongside, healthy path journals nothing)
+- [x] Contract testCommand — exit 0 (20 tests, foreground)
+- [x] Failures fixed — one fixture fix (missing `git init` in no-main fixture), one typecheck fix (JSDoc array type)
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
-- [ ] Journal event name recorded in Discoveries
-- [ ] Check If Affected docs reviewed
+- [x] Journal event name recorded in Discoveries
+- [x] Check If Affected docs reviewed — `docs/adoption/operator-runbook.md` deferred to SP-949 per PROMPT; no doc updates required
 - [ ] Discoveries logged
 
 ---
@@ -61,7 +61,11 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
-
+| Journal event written is `check.unknown` with payload `{ check: "contract.change_list", site, error }`; `taskId` rides entry-level like `contract.test_retry` | delivered | `src/batch/contract-exec.mjs` (verifyContract probe block) |
+| The committed probe only arms when must-not-change patterns are declared, so the committed site is unknown only in that case; when unprobed it is `null`, not unknown (no invented failure) | by design | `committedListResult` gating |
+| `checks` entries gained an optional additive `status: "unknown"` field; all consumers (review-step.mjs rendering, diagnosis-primary-failure.mjs timeout scan) read only `ok`/`field`/`message` — verified safe | delivered | `contract-exec.mjs` JSDoc array type |
+| MCP detect-changes cannot resolve this lane worktree (not a registered repo; no `.gitnexus/run.cjs` in worktree; `.gitnexus/` is Do-NOT-modify) — pre-edit MCP impact ran against parent repo: `verifyContract` (contract-exec.mjs) LOW risk, 3 impacted upstream; diff confined to File Scope allowlist, deny-list files untouched | documented, not silently skipped | this STATUS row |
+| Timeout copy: probes run with `timeoutMs: 30s` (`contract-exec.mjs:256/277`), so unknown messages say "timed out after 30s" — mirrors #305 testCommand wording | by design | probe unknown messages |
 ---
 
 ## Execution Log
