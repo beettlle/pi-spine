@@ -1,8 +1,8 @@
 # SP-953: contract enforce File Scope — Status
 
 **Current Step:** Complete
-**Status:** ✅ Complete
-**Last Updated:** 2026-12-13 (REVISE remediation)
+**Status:** ✅ Complete (remediation cycle 2 — fixture teardown race fixed)
+**Last Updated:** 2026-12-13 (engine re-verification remediation)
 **Review Level:** 2
 **Review Counter:** 0
 **Iteration:** 0
@@ -61,12 +61,24 @@ Adjacent regression: contract-exec.test.mjs + check-result-contract.test.mjs + c
 |---|------|------|---------|------|
 | 0 | plan | 0 | APPROVE | .reviews/0-20261213T102619.md |
 | 3 | final (code) | 3 | REVISE → remediated | .reviews/3-20261213T102633.md |
+| 3 | final re-review | 3 | APPROVE | .reviews/3-20261213T105632.md |
+| — | engine contract re-verify | — | FAIL ×2 → remediated | .reviews/contract-fail-2026-12-13T10-59-*.log |
 
 Final review feedback (both findings fixed in this cycle):
 1. `src/batch/contract-file-scope.mjs` began with forbidden `// @ts-nocheck` (broke `tests/arch/ts-nocheck-guard.test.mjs`). **Fixed:** directive removed; module typed properly — `detail?.paths` narrowed via explicit `/** @type {string[]} */` JSDoc casts (the reason the directive was added); `npm run typecheck` exit 0 both tsconfigs.
 2. `src/batch/contract-exec.mjs` at 511 LOC > 500 batch module cap (broke `tests/cli/phase23-exit-verify.test.mjs`). **Fixed:** enforcement wiring extracted to new `appendFileScopeEnforcementCheck` export in `src/batch/contract-file-scope.mjs`; call site compacted to 3 lines. Module now 498 LOC by checker count (≤ 500, with margin).
 
 Post-fix verification: flagged suites green (`ts-nocheck-guard` + `phase23-exit-verify` + adjacent `contract-exec`/`check-result-contract`/`contract-untracked-files` all exit 0); Contract `testCommand` exit 0 in foreground; full `npm test` diff vs HEAD baseline shows **zero new failing files** (see Discoveries row 5).
+
+### Remediation cycle 2 — engine contract re-verification flake (2026-12-13)
+
+Final re-review APPROVE'd, but the engine's own Contract `testCommand` verification failed both attempts with teardown races in `tests/batch/contract-file-scope-enforce.test.mjs`: `ENOTEMPTY, rmdir '<tmp>/.git/ai'` in the `warn` and `modified-not-added` tests (`.reviews/contract-fail-*.log`). Engine deleted `.DONE` and re-invoked.
+
+**Root cause:** this machine's global git config sets `trace2.eventtarget=af_unix:stream:~/.git-ai/internal/daemon/trace2.sock`, so every git invocation in a fixture repo makes the git-ai attribution daemon asynchronously append `<repo>/.git/ai/working_logs/`. A bare `await rm(dir, { recursive: true })` races those writes → intermittent `ENOTEMPTY`. This is exactly the external-watcher problem the repo already solved in SP-685 (`tests/helpers/git-fixture.mjs` `destroyGitRepo`: bounded retries + tolerate residual `ENOTEMPTY`, documented in `check-result-contract.test.mjs` `rmFixture`) — but this task's new test file used bare `rm()` teardown.
+
+**Fix:** both fixtures (`withEnforcementRepo`, `withGitRepoNoCommits`) in `tests/batch/contract-file-scope-enforce.test.mjs` now tear down via the shared `destroyGitRepo` helper; unused `rm` import removed. No production code touched.
+
+**Verification:** scoped suite green 5/5 consecutive runs (13 tests each, no flake, no new temp leftovers); `git-fixture-teardown` guard tests green; Contract `testCommand` exit 0 foreground; adjacent SP-951 suites 36/36.
 
 ---
 
@@ -92,6 +104,8 @@ Post-fix verification: flagged suites green (`ts-nocheck-guard` + `phase23-exit-
 | 2026-12-13 | Step 2 verification | lint 0, typecheck 0, Contract testCommand exit 0, adjacent regression 36/36 |
 | 2026-12-13 | Step 3 delivery | STATUS finalized, .DONE created |
 | 2026-12-13 | Final review REVISE remediation | @ts-nocheck removed (JSDoc casts); contract-exec 511→498 LOC via `appendFileScopeEnforcementCheck` extraction; flagged suites + adjacent SP-951 regressions green; Contract testCommand exit 0; HEAD-diff: 0 new failures |
+| 2026-12-13 | Final re-review | APPROVE (.reviews/3-20261213T105632.md) — all gates pass, coverage 82.5–98.8% on changed modules |
+| 2026-12-13 | Engine contract re-verify remediation | Contract testCommand failed 2/2 on fixture teardown race (git-ai trace2 daemon writes `.git/ai` during bare `rm`); fixtures switched to shared `destroyGitRepo` (SP-685 pattern); scoped suite 5/5 green, Contract exit 0, adjacent 36/36 |
 
 ---
 

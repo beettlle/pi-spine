@@ -14,11 +14,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp } from "node:fs/promises";
 import test from "node:test";
 
 import { verifyContract } from "../../src/batch/contract-verify.mjs";
 import { parseContract } from "../../src/tasks/packet/parse-prompt.mjs";
+import { destroyGitRepo } from "../helpers/git-fixture.mjs";
 import {
 	buildFileScopeEnforcementCheck,
 	listAddedLanePaths,
@@ -80,7 +81,10 @@ async function withEnforcementRepo(run) {
 
 		await run(worktreePath, taskFolder, stageLaneFiles);
 	} finally {
-		await rm(worktreePath, { recursive: true, force: true });
+		// SP-685 teardown pattern: retries + tolerates residual ENOTEMPTY from the
+		// trace2 git-ai daemon, which asynchronously appends <repo>/.git/ai logs
+		// while fs.rm is walking the fixture.
+		await destroyGitRepo(worktreePath);
 	}
 }
 
@@ -93,7 +97,8 @@ async function withGitRepoNoCommits(run) {
 		runGit(worktreePath, ["config", "user.name", "Test User"]);
 		return await run(worktreePath);
 	} finally {
-		await rm(worktreePath, { recursive: true, force: true });
+		// See withEnforcementRepo: git-ai daemon writes race bare fs.rm teardown.
+		await destroyGitRepo(worktreePath);
 	}
 }
 
