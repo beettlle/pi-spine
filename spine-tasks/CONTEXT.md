@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-12 (v2.41.0 published — npm `latest` 2.41.0; Next → SP-947)
+**Last Updated:** 2026-12-12 (v2.42.0 packets authored — SP-947–SP-953 staged; Next → SP-954)
 **Status:** Active
-**Next Task ID:** SP-947
+**Next Task ID:** SP-954
 
 ---
 
@@ -2813,6 +2813,35 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 
 
+
+### Phase 111 — Release v2.42.0: CONTRIBUTING + CheckResult remaining sites + doctor PATH checkout CLI + File Scope allow-list
+
+**Authoring:** 2026-12-12 · Manifest: [`spine-tasks/_authoring/release-v2.42.0/manifest.md`](_authoring/release-v2.42.0/manifest.md). Operator asked to create the release packets after studying v2.32–v2.41 docs and landed work. Empty pending backlog / empty `bug` label backlog — bugs counted with override (doctor PATH remediations + remaining #361 CheckResult burn-down). Worker pin: `zai/glm-5.3-flash` (`default`); quota fallback `allegretto`. Phase 4 waves still need recorded `Operator approved scope: yes`. Do not redo #309/#310 fail-closed diagnosis, #400 waiter, SP-941 stale-detail, README landing, or SP-944–SP-946 standing orders.
+
+| SP-* | Summary | Size | Issue | Status |
+|------|---------|------|-------|--------|
+| SP-947 | CONTRIBUTING.md + README/INDEX links | S | CONTRIBUTING gap (no issue) | Staged |
+| SP-948 | Runbook: quota-risk doctor signal is shipped | S | runbook leftover | Staged |
+| SP-949 | Operator docs for CheckResult unknown | S | #361 Partial | Staged |
+| SP-950 | Doctor PATH remediations prefer checkout CLI | S | doctor PATH | Staged |
+| SP-951 | Contract change-list failed git diff is unknown | S | #361 Partial | Staged |
+| SP-952 | Reconcile git helpers surface CheckResult unknown | S | #361 Partial | Staged |
+| SP-953 | Contract option: flag files added outside File Scope | S | #360 Partial | Staged |
+
+**Release scope ID:** `SP-947,SP-948,SP-949,SP-950,SP-951,SP-952,SP-953`
+
+**Phase 111 exit criteria:**
+
+- [x] Operator approved release scope / development start (2026-12-12)
+- [ ] Packets committed; Phase 4 execute waves
+- [ ] All SP-947–SP-953 `.DONE` and integrated on `main`
+- [ ] Post-integrate `release:check` green each wave
+- [ ] #361 / #360 remain Partial/open as scoped
+- [ ] Operator approved publish → bump minor → v2.42.0 published
+
+**Deferred:** #395 remaining; #400 optional status one-liner; #339/#341/#326/#362/#363/#317/#312; sidecar epic #390–#396; OpsSink #413–#427; typescript 7 / `@types/node` 26.
+
+**Operator hygiene (not a packet):** `spine rules sync` on `main` after worker waves; restore `AGENTS.md` / `CLAUDE.md` if GitNexus `analyze` rewrites symbol counts.
 
 ### Phase 110 — Release v2.41.0: README landing rewrite + doctor/dashboard UX + pi-coding-agent 1.10.0 + worker/reviewer standing orders
 

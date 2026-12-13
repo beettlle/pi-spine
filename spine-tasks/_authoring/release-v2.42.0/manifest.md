@@ -5,7 +5,8 @@
 **Target version:** v2.42.0
 **Bump type:** minor
 **Profile:** minor
-**Operator approved scope:** no
+**Operator approved scope:** yes (2026-12-12)
+**Packets authored:** yes (2026-12-12; SP-947–SP-953)
 **Worker model pin:** `zai/glm-5.3-flash` (`activeProfile: default`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
 **Quota fallback profile:** `allegretto` (kimi provider failover only; not escalation)
@@ -17,13 +18,15 @@
 
 Release **v2.42** (minor `2.41.0` → `2.42.0`).
 
-GitNexus pre-work: `gitnexus analyze` then `gitnexus status` → **up-to-date** at `b8b18fe` (HEAD after v2.41.0 publish notes). No active batch (`spine status --diagnose`: idle).
+GitNexus pre-work: index **current** at `01c5994c`. No active batch (`spine status --diagnose`: idle).
+
+**Operator follow-up (2026-12-12):** read the new documentation and recent-release changes, then create the spine tasks for this release. Phase 3 packets are authored. Phase 4 still requires recorded `Operator approved scope: yes`.
 
 Intake: **0 pending SP-***, **0 open `bug`-labeled issues**, **1 open `documentation` issue** (#395, still blocked on sidecar init #392). Phase 1 drift: no peer-agent bump (`pi-coding-agent` already **1.10.0**); audit highs/criticals **0**. Proposed scope is contributor/operator docs, three operator-visible correctness fixes counted as bugs with override (empty bug-label backlog), and one File-Scope allow-list enhancement (#360).
 
 Intake snapshot: [`intake-snapshot-20261213.md`](./intake-snapshot-20261213.md)
 
-`main` is **1 commit ahead** of `origin/main` (`b8b18feb` CONTEXT/manifest publish notes). Push after the first land loop once §4.3a is green (F8). Do not push authoring-only until Phase 3 commit.
+`main` is **2 commits ahead** of `origin/main` (`b8b18feb` publish notes; `01c5994c` intake/manifest). Push after the first land loop once §4.3a is green (F8). Packet/authoring files are uncommitted until the operator asks for a commit.
 
 ---
 
@@ -83,16 +86,17 @@ GitHub Actions majors in `.github/workflows/*.yml`: `actions/checkout@v7`, `acti
 
 **Serialize:** SP-949 after SP-951 and SP-952 (docs for the new unknown-check behavior). SP-951 and SP-952 share no File Scope if contract vs reconcile split holds. SP-950 is doctor-only. SP-953 is contract File Scope allow-list; keep it off the same wave as SP-951 if both must edit `src/batch/contract-exec.mjs` — serialize SP-953 after SP-951.
 
-**Wave sketch (confirm with `spine plan` after authoring; `waves.maxTasks=4`):**
+**Wave plan** (`node bin/spine.mjs plan SP-947,SP-948,SP-949,SP-950,SP-951,SP-952,SP-953`; `waves.maxTasks=4`, split mode):
 
 ```text
-Wave 0: SP-947 ∥ SP-948 ∥ SP-950 ∥ SP-952
-Wave 1: SP-951
-Wave 2: SP-953  (same contract-exec hot file as SP-951)
-Wave 3: SP-949  (docs after CheckResult burn-down)
+Wave 0 (4 tasks, 2 rounds, maxParallel 2):
+  Round 1: SP-947 ∥ SP-948
+  Round 2: SP-950 ∥ SP-951
+Wave 1: SP-952
+Wave 2: SP-949 ∥ SP-953
 ```
 
-If File Scope for SP-951 and SP-953 can be disjoint (`contract-exec` change-list vs new allow-list helper), re-plan; do not run them in parallel on the same file.
+SP-953 serializes after SP-951 (`contract-exec.mjs`). SP-949 serializes after SP-948, SP-951, and SP-952. Analyze warned that the unsplit ready-set has 5 tasks; split mode rewrote it into the waves above. A pre-existing CONTEXT warning still names missing `_explore/engine-lanes-split/findings.md`.
 
 ---
 
@@ -130,7 +134,7 @@ Do **not** use `| tail` alone for pass/fail — verify exit code.
 2. `spine gate approve` per integrate wave
 3. Publish approval before `npm version minor`
 
-**Phase 3 / Phase 4:** do not author packets or start waves until the operator replies **approve release scope**.
+**Phase 3:** packets authored after the operator asked to create this release's spine tasks. **Phase 4:** do not start waves until the operator replies **approve release scope**.
 
 ---
 
@@ -148,7 +152,7 @@ Do **not** use `| tail` alone for pass/fail — verify exit code.
 
 Next Task ID after authoring: **SP-954**.
 
-Packets are **not authored yet**. Author only after scope approval.
+Packets are authored under `spine-tasks/SP-947-*` … `SP-953-*`. Validate/analyze/plan before any wave. Commit packets only when the operator asks.
 
 ---
 
@@ -229,6 +233,6 @@ Pending tasks after intake: **0**. Next Task ID: **SP-947**.
 
 ## Gate
 
-**STOP.** Phase 3 (author packets) and Phase 4 (execute) require explicit operator approval:
+**STOP.** Phase 4 (execute waves) requires explicit operator approval:
 
-Reply **approve release scope** to continue with this composition, or name a different selection (issue numbers / SP IDs).
+Reply **approve release scope** to start batches for `SP-947,SP-948,SP-949,SP-950,SP-951,SP-952,SP-953`, or name a different selection. Packets are authored; they are not committed.
