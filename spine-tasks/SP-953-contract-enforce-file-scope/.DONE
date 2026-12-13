@@ -1,44 +1,12 @@
-# SP-953 — contract enforce File Scope
+All completion criteria satisfied.
 
-Task: complete
+## Completion Criteria — final state
+- [x] Optional `warn` / `fail` File Scope allow-list enforcement exists and defaults off (`contract.enforceFileScope` unset → no check, `CONTRACT_DEFAULTS` unchanged)
+- [x] Invalid values fail closed config load (`CONFIG_CONTRACT_ENFORCE_FILE_SCOPE_INVALID`)
+- [x] Advisory dogfood remains valid while option unset (`.spine/spine-config.json` untouched)
+- [x] Scoped tests green; Contract `testCommand` exit 0 (foreground: lint && typecheck && scoped tests)
 
-## Summary
-
-Added optional `contract.enforceFileScope` (`warn` | `fail`) File Scope allow-list
-enforcement for contract verification (SP-953 / #360 partial), default off.
-
-- **Config** (`src/config/contract.mjs`): `CONTRACT_ENFORCE_FILE_SCOPE_POLICIES =
-  ["warn", "fail"]`; `validateContractConfig` rejects every other value fail-closed
-  with `CONFIG_CONTRACT_ENFORCE_FILE_SCOPE_INVALID` (distinct code, suggested
-  command). `CONTRACT_DEFAULTS` untouched — unset keeps today's behavior.
-- **Settings** (`src/config/settings-fields.mjs`): `contract.enforceFileScope`
-  registered as an enum field sharing the policy constant.
-- **Enforcement** (`src/batch/contract-file-scope.mjs`, new): tri-state CheckResult
-  probes (`listAddedLanePaths` via `git diff --diff-filter=A` on both the committed
-  range and HEAD — modifications are never "added"; `readDeclaredFileScopePaths`
-  from the packet's `## File Scope` via the shared packet parser).
-  `warn` records added out-of-scope paths in an ok check; `fail` fails the contract;
-  unknown/failed change-list or unreadable packet inspection fails closed in both
-  modes (#361/SP-951 — never treated as an empty list).
-- **Wiring** (`src/batch/contract-exec.mjs`): `verifyContract` appends the
-  `contract.enforceFileScope` check after the must-not-change block only when the
-  option is set; deny-list/must-change/coverage checks untouched.
-- **Tests**: 12 new cases in `tests/batch/contract-file-scope-enforce.test.mjs`
-  (off-by-default, warn records + passes, fail fails, all-in-scope passes,
-  modified-not-added, unknown fail-closed both modes, missing packet fail-closed,
-  deny-list still fires, resolver/declared-scope/probe units); config validation +
-  settings-field cases in the two scoped config test files.
-- **Dogfood**: `.spine/spine-config.json` untouched — option not enabled; advisory
-  File Scope mode remains valid while unset.
-
-## Verification
-
-- `npm run lint` — exit 0
-- `npm run typecheck` — exit 0
-- Contract `testCommand` (lint && typecheck && scoped tests) — exit 0, foreground
-- Adjacent regression (contract-exec, check-result-contract, contract-untracked-files) — 36/36
-
-## Deferred
-
-- `docs/adoption/operator-runbook.md` contract settings table omits the new key;
-  docs/ is outside this task's strict File Scope — follow-up docs task needed.
+## REVISE remediation (final review .reviews/3-20261213T102633.md) — commit 1a7c6476
+1. `// @ts-nocheck` removed from `src/batch/contract-file-scope.mjs`; module typed properly (`detail?.paths` → explicit `string[]` JSDoc casts). `tests/arch/ts-nocheck-guard.test.mjs` green.
+2. `src/batch/contract-exec.mjs` 511 → 498 LOC (checker count ≤ 500) via extraction of `appendFileScopeEnforcementCheck` into `src/batch/contract-file-scope.mjs`. `tests/cli/phase23-exit-verify.test.mjs` green.
+Adjacent SP-951 regressions green (`contract-exec` / `check-result-contract` / `contract-untracked-files`). Full-suite HEAD diff: zero new failing files (pre-existing lane-worktree engine-suite baseline documented in STATUS Discoveries).
