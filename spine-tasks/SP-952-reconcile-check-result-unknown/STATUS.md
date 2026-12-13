@@ -1,7 +1,7 @@
 # SP-952: reconcile CheckResult unknown — Status
 
-**Current Step:** Step 2
-**Status:** 🟡 In Progress — Step 2 Testing & Verification
+**Current Step:** Step 3
+**Status:** 🟡 In Progress — Step 3 Documentation & Delivery
 **Last Updated:** 2026-12-12
 **Review Level:** 2
 **Review Counter:** 0
@@ -30,14 +30,14 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] npm run lint — exit 0
-- [ ] npm run typecheck — exit 0
-- [ ] Scoped reconcile tests run
-- [ ] New fatal-probe tests assert unknown
-- [ ] Contract testCommand — exit 0
-- [ ] Failures fixed
+- [x] npm run lint — exit 0
+- [x] npm run typecheck — exit 0
+- [x] Scoped reconcile tests run (rg -l hits: both test files, both in scoped command)
+- [x] New fatal-probe tests assert unknown
+- [x] Contract testCommand — exit 0
+- [x] Failures fixed (none required)
 
 ---
 
