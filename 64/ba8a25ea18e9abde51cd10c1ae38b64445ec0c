@@ -1,0 +1,14 @@
+spine-tasks/SP-953-contract-enforce-file-scope/.reviews/final-20261213T110442.md
+  h_2a17159c706ba1 1-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "64ba8a25ea18e9abde51cd10c1ae38b64445ec0c",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
