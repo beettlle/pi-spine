@@ -1,0 +1,19 @@
+docs/adoption/operator-runbook.md
+  s_01e1ff0942070b::t_222685eee7ec3a 693
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "925fa17eba781c7a4b437658d8494ff32edfd117",
+  "prompts": {},
+  "sessions": {
+    "s_01e1ff0942070b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-6590f351-75fc-45a4-b9c0-f6370e5f9310",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
