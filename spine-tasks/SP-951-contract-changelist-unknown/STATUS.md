@@ -75,6 +75,7 @@
 | `checks` entries gained an optional additive `status: "unknown"` field; all consumers (review-step.mjs rendering, diagnosis-primary-failure.mjs timeout scan) read only `ok`/`field`/`message` — verified safe | delivered | `contract-exec.mjs` JSDoc array type |
 | MCP detect-changes cannot resolve this lane worktree (not a registered repo; no `.gitnexus/run.cjs` in worktree; `.gitnexus/` is Do-NOT-modify) — pre-edit MCP impact ran against parent repo: `verifyContract` (contract-exec.mjs) LOW risk, 3 impacted upstream; diff confined to File Scope allowlist, deny-list files untouched | documented, not silently skipped | this STATUS row |
 | Timeout copy: probes run with `timeoutMs: 30s` (`contract-exec.mjs:256/277`), so unknown messages say "timed out after 30s" — mirrors #305 testCommand wording | by design | probe unknown messages |
+| First delivery failed `worker_done_missing`: `.DONE` was created/committed at the worktree root, but the engine checks `existsSync(<worktree>/spine-tasks/<TASK-ID>/.DONE)` (`engine-lanes.mjs:305`, `agent-session-worker.mjs:184`) — root marker is invisible, lane died "pi exited but .DONE was not created" despite all work being committed | fixed this session | `.DONE` moved to task folder; root marker removed in `chore(SP-951)` commit |
 ---
 
 ## Execution Log
@@ -82,6 +83,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-12 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-13 | Retry session (engine: pi exited without task-folder `.DONE`) | Root `.DONE` removed; marker created at `spine-tasks/SP-951-contract-changelist-unknown/.DONE`; Contract testCommand re-run foreground, exit 0 (21 tests) |
 
 ---
 
