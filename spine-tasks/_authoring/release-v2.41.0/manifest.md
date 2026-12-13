@@ -6,9 +6,11 @@
 **Bump type:** minor
 **Profile:** minor
 **Operator approved scope:** yes (2026-12-12 — start development for all tasks; expanded scope SP-938–SP-946)
-**Worker model pin:** `kimi-coding/k3.1-pro` (`activeProfile: allegretto`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
-**Agent pin override:** none
-**Quota fallback profile:** `default` (GLM provider failover only; not escalation)
+**Operator approved publish:** yes (2026-12-12 — tag and publish; bump **minor**)
+**Publish status:** live 2026-12-13 UTC. Tag `v2.41.0` at `920b0932`. `release.yml` [49043158136](https://github.com/beettlle/pi-spine/actions/runs/49043158136) succeeded with OIDC **stage** id `8dbb4411-e244-4173-8564-f3b65e1d4b15`. Maintainer 2FA approve completed. `npm view pi-spine version` = **2.41.0**, dist-tag `latest` = **2.41.0**. Registry `_npmUser.approver` is `beettlle`. GitHub Release [v2.41.0](https://github.com/beettlle/pi-spine/releases/tag/v2.41.0).
+**Worker model pin:** original `kimi-coding/k3.1-pro` (`activeProfile: allegretto`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
+**Agent pin override:** yes (2026-12-12, kimi weekly quota 429 `exceeded_current_quota_error`; commit `fe4eae28` switched `agents.worker.model` to `zai/glm-5.3-flash` and `activeProfile` to `default`. Live waves used that pin. Not a content escalate.)
+**Quota fallback profile:** `default` during waves (GLM provider failover only; not escalation). Current `.spine/spine-config.json` `agents.quotaFallbackProfile` is `allegretto`.
 **Content escalate profile:** `gemini4`
 
 ---
@@ -231,14 +233,29 @@ Full research: [`readme-research.md`](./readme-research.md)
 
 ## Publish checklist (Phase 5–6)
 
-- [ ] All release-scoped tasks SP-938–SP-946 `.DONE` on `main`
-- [ ] Post-integrate `release:check` green after **each wave** (log paths recorded)
-- [ ] `spine preflight` green
-- [ ] `npm run release:check` green on final `HEAD` (typecheck, lint, tests, coverage — CI parity)
-- [ ] CI workflow green on `HEAD`
-- [ ] `git status` clean
-- [ ] Operator approved publish bump type: **minor**
-- [ ] `npm version minor` → `2.41.0` / tag `v2.41.0` + push
-- [ ] `release.yml` stage succeeded
-- [ ] Maintainer 2FA approve staged package; `npm view pi-spine version` = 2.41.0
-- [ ] Post-publish smoke OK; global `spine` → 2.41.0
+- [x] All release-scoped tasks SP-938–SP-946 `.DONE` on `main`
+- [x] Post-integrate `release:check` green after **each wave** (logs: `/tmp/pi-spine-post-integrate-wave-0-rerun.log` 3675 / 91.75%; `/tmp/pi-spine-post-integrate-wave-next-20261212T203343.log` 3676 / 91.70%; `/tmp/pi-spine-post-integrate-wave-20261212T210013-rerun2.log` 3677 / 91.73%; `/tmp/pi-spine-post-integrate-wave-20261212T214517.log` 3677 / 91.76%)
+- [x] `spine preflight` green after publish (warning: `stale-path-spine` mtime differs from checkout; doctor passed)
+- [x] `npm run release:check` green on pre-bump `HEAD` `64acea57` (log `/tmp/pi-spine-release-check.log`; 3677 pass; 91.68% cov). `preversion` reran the gate before `npm version minor` (3677 pass; 91.67% cov)
+- [x] CI workflow green on version commit `920b0932` ([49042392411](https://github.com/beettlle/pi-spine/actions/runs/49042392411))
+- [x] `git status` clean at publish bump (`main` = `origin/main`)
+- [x] Operator approved publish bump type: **minor**
+- [x] `npm version minor` → `2.41.0` / tag `v2.41.0` + `git push origin main` then `git push origin v2.41.0` (CI waited green before tag push)
+- [x] `release.yml` stage succeeded ([49043158136](https://github.com/beettlle/pi-spine/actions/runs/49043158136)); stage id `8dbb4411-e244-4173-8564-f3b65e1d4b15`
+- [x] Maintainer 2FA approve staged package; `npm view pi-spine version` = 2.41.0
+- [x] Post-publish smoke OK; global `spine` → 2.41.0 (`scripts/post-publish-smoke.sh 2.41.0` attempt 1)
+
+### Phase 6 evidence
+
+| Item | Result |
+|------|--------|
+| Land SHAs | Wave 0 `9994e840`; Wave 1 `67856940`; Wave 2 `7fc9bfed`; Wave 3 `64acea57` |
+| Actual waves | Wave 0 SP-938 ∥ SP-941 ∥ SP-942 ∥ SP-943; Wave 1 SP-939 ∥ SP-944; Wave 2 SP-940 ∥ SP-945; Wave 3 SP-946 |
+| npm time `2.41.0` | `2026-12-13T00:07:16.607Z` |
+| Provenance | `dist.attestations.provenance.predicateType` = `https://slsa.dev/provenance/v1` |
+| `_npmUser` | GitHub Actions OIDC (`trustedPublisher.oidcConfigId` `5d9d38fa-cf62-40d9-b0b9-1b42768abc7e`) + approver `beettlle` |
+| Two-step publish | **Still required.** `release.yml` still runs `npm stage publish`. This version was staged, then 2FA-approved. `npm trust list pi-spine` needs OTP and was not inspected. npmjs.com package page is bot-gated. No evidence Trusted Publisher was switched to direct `npm publish`. |
+| Issues | No release-scoped `Closes #NNN`. Partial **#400** remains **OPEN**. |
+| Spend | Four batches: 6,992,068 tokens in / 105,050 out / est. $0.9257 / 21 records. Wave 0 worker tokens recorded as 0. |
+
+**Pi load path:** `~/.pi/agent/settings.json` still loads the local checkout `../../Documents/github/pi-spine`. No `pi update npm:pi-spine` was required.

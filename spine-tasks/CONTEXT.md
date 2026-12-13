@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-12 (v2.41.0 scope approved — Phase 4 starting SP-938–SP-946; Next → SP-947)
+**Last Updated:** 2026-12-12 (v2.41.0 published — npm `latest` 2.41.0; Next → SP-947)
 **Status:** Active
 **Next Task ID:** SP-947
 
@@ -2816,19 +2816,19 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 ### Phase 110 — Release v2.41.0: README landing rewrite + doctor/dashboard UX + pi-coding-agent 1.10.0 + worker/reviewer standing orders
 
-**Authoring:** 2026-12-12 · Manifest: [`spine-tasks/_authoring/release-v2.41.0/manifest.md`](_authoring/release-v2.41.0/manifest.md). Scope approved 2026-12-12 — start development for all tasks. Worker pin: `kimi-coding/k3.1-pro` (`allegretto`). Empty pending backlog / empty `bug` label backlog — remaining bugs are doctor stale-detail UX + #400 waiter callout (operator override still required). Original M README (manifest SP-938) split into SP-938 first screen + SP-939 remainder. SP-944–SP-946 added as operator-requested standing-order work (docs-bucket override). Rules-manifest **sync** is operator hygiene on `main` (`spine rules sync`), not a worker packet — workers cannot edit `.spine/` except the agent copies listed in SP-944/SP-945 File Scope.
+**Authoring:** 2026-12-12 · Manifest: [`spine-tasks/_authoring/release-v2.41.0/manifest.md`](_authoring/release-v2.41.0/manifest.md). Scope approved 2026-12-12. Original worker pin `kimi-coding/k3.1-pro` (`allegretto`); live waves ran `zai/glm-5.3-flash` / `default` after kimi weekly quota 429 (`fe4eae28`). Empty pending backlog / empty `bug` label backlog — remaining bugs are doctor stale-detail UX + #400 waiter callout (operator override). Original M README (manifest SP-938) split into SP-938 first screen + SP-939 remainder. SP-944–SP-946 added as operator-requested standing-order work (docs-bucket override). Rules-manifest **sync** is operator hygiene on `main` (`spine rules sync`), not a worker packet — workers cannot edit `.spine/` except the agent copies listed in SP-944/SP-945 File Scope. **Published v2.41.0** 2026-12-13 UTC — `920b0932`, tag `v2.41.0`, npm `latest` 2.41.0 (OIDC stage + 2FA approve stage `8dbb4411-e244-4173-8564-f3b65e1d4b15`), global smoke OK. #400 remains Partial/open.
 
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
-| SP-938 | README first screen: pitch, install, quick start | S | README gap (no issue) | Ready |
-| SP-939 | README remainder: core ideas, tables, status, license | S | README gap (no issue) | Ready |
-| SP-940 | Docs nav sync after README rewrite | S | README follow-through | Ready |
-| SP-941 | Doctor stale rules-manifest detail names drifted fields | S | doctor UX | Ready |
-| SP-942 | Dashboard: VL serialized-waiter reason | S | #400 Partial | Ready |
-| SP-943 | Bump `@earendil-works/pi-coding-agent` → 1.10.0 | S | dep drift | Ready |
-| SP-944 | Tighten worker standing orders | S | operator request (no issue) | Ready |
-| SP-945 | Reviewer five-gate rubric | S | operator request (no issue) | Ready |
-| SP-946 | Align authoring docs with engine-owned review | S | operator request (no issue) | Ready |
+| SP-938 | README first screen: pitch, install, quick start | S | README gap (no issue) | Done |
+| SP-939 | README remainder: core ideas, tables, status, license | S | README gap (no issue) | Done |
+| SP-940 | Docs nav sync after README rewrite | S | README follow-through | Done |
+| SP-941 | Doctor stale rules-manifest detail names drifted fields | S | doctor UX | Done |
+| SP-942 | Dashboard: VL serialized-waiter reason | S | #400 Partial | Done |
+| SP-943 | Bump `@earendil-works/pi-coding-agent` → 1.10.0 | S | dep drift | Done |
+| SP-944 | Tighten worker standing orders | S | operator request (no issue) | Done |
+| SP-945 | Reviewer five-gate rubric | S | operator request (no issue) | Done |
+| SP-946 | Align authoring docs with engine-owned review | S | operator request (no issue) | Done |
 
 **Release scope ID:** `SP-938,SP-939,SP-940,SP-941,SP-942,SP-943,SP-944,SP-945,SP-946`
 
@@ -2836,10 +2836,10 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 - [x] Operator approved release scope / development start
 - [x] Packets committed; Phase 4 execute waves
-- [ ] All SP-938–SP-946 `.DONE` and integrated on `main`
-- [ ] Post-integrate `release:check` green each wave; CI green on version commit
-- [ ] #400 remains Partial/open as scoped
-- [ ] Operator approved publish → bump minor → v2.41.0
+- [x] All SP-938–SP-946 `.DONE` and integrated on `main`
+- [x] Post-integrate `release:check` green each wave; CI green on version commit `920b0932`
+- [x] #400 remains Partial/open as scoped
+- [x] Operator approved publish → bump minor → v2.41.0 published (OIDC stage + 2FA approve)
 
 **Deferred:** #395 remaining; #361 remaining; #339/#341/#360; sidecar epic #390–#396; OpsSink #413–#427; typescript 7 / `@types/node` 26.
 
