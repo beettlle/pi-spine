@@ -1,0 +1,20 @@
+CONTRIBUTING.md
+  h_2a17159c706ba1 1-59
+README.md
+  h_2a17159c706ba1 153
+docs/INDEX.md
+  h_2a17159c706ba1 83,154
+spine-tasks/SP-947-contributing-guide/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,22,24-27,32,34-36,41,43-45,60-63,72-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c5a1b9d63ac29ebb8f64f6bf1a39e3d1d482e978",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
