@@ -1,0 +1,7 @@
+SP-952 complete (REVISE remediation landed).
+
+All completion criteria satisfied:
+- Fatal reconcile git probes surface CheckResult unknown (#361); definitive exit 1/128 negatives stay negatives; #310 gitInspectionError / git_unavailable diagnosis preserved; check.unknown journaled with batch context.
+- REVISE (review 3-20261213T084827) resolved: src/batch/reconcile-classify.mjs compacted 521 → 490 LOC (≤ BATCH_MODULE_LOC_LIMIT 500) via comment condensation + merged execFileSync options object; zero behavior change.
+- Verification (foreground): Contract testCommand exit 0; tests/cli/phase23-exit-verify.test.mjs 5/5; npm test 3687/3687 exit 0 (worker env cleared — SPINE_IS_WORKER=1 trips the SP-482 nested_batch_spawn_blocked guard in spawned test subprocesses, environmental only); npm run coverage:check exit 0 (91.78% ≥ 77%).
+- Remediator commit: 47cae9f5.
