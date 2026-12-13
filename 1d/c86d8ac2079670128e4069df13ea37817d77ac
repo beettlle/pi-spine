@@ -1,0 +1,21 @@
+spine-tasks/SP-951-contract-changelist-unknown/.reviews/0-20261213T065706.md
+  s_01e1ff0942070b::t_eebbc37a75bd9b 1-24
+spine-tasks/SP-951-contract-changelist-unknown/.reviews/3-20261213T065722.md
+  s_01e1ff0942070b::t_646dd5f959648f 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1dc86d8ac2079670128e4069df13ea37817d77ac",
+  "prompts": {},
+  "sessions": {
+    "s_01e1ff0942070b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-6590f351-75fc-45a4-b9c0-f6370e5f9310",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
