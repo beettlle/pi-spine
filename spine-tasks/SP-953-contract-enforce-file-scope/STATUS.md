@@ -2,7 +2,7 @@
 
 **Current Step:** Complete
 **Status:** ✅ Complete
-**Last Updated:** 2026-12-12
+**Last Updated:** 2026-12-13 (REVISE remediation)
 **Review Level:** 2
 **Review Counter:** 0
 **Iteration:** 0
@@ -59,6 +59,14 @@ Adjacent regression: contract-exec.test.mjs + check-result-contract.test.mjs + c
 
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
+| 0 | plan | 0 | APPROVE | .reviews/0-20261213T102619.md |
+| 3 | final (code) | 3 | REVISE → remediated | .reviews/3-20261213T102633.md |
+
+Final review feedback (both findings fixed in this cycle):
+1. `src/batch/contract-file-scope.mjs` began with forbidden `// @ts-nocheck` (broke `tests/arch/ts-nocheck-guard.test.mjs`). **Fixed:** directive removed; module typed properly — `detail?.paths` narrowed via explicit `/** @type {string[]} */` JSDoc casts (the reason the directive was added); `npm run typecheck` exit 0 both tsconfigs.
+2. `src/batch/contract-exec.mjs` at 511 LOC > 500 batch module cap (broke `tests/cli/phase23-exit-verify.test.mjs`). **Fixed:** enforcement wiring extracted to new `appendFileScopeEnforcementCheck` export in `src/batch/contract-file-scope.mjs`; call site compacted to 3 lines. Module now 498 LOC by checker count (≤ 500, with margin).
+
+Post-fix verification: flagged suites green (`ts-nocheck-guard` + `phase23-exit-verify` + adjacent `contract-exec`/`check-result-contract`/`contract-untracked-files` all exit 0); Contract `testCommand` exit 0 in foreground; full `npm test` diff vs HEAD baseline shows **zero new failing files** (see Discoveries row 5).
 
 ---
 
@@ -70,6 +78,7 @@ Adjacent regression: contract-exec.test.mjs + check-result-contract.test.mjs + c
 | `docs/adoption/operator-runbook.md` contract settings table (~L266–268) + change-log list `contract.*` keys but omit `contract.enforceFileScope`; docs/ outside this task's strict File Scope — docs update deferred to a follow-up docs task | Deferred (out of File Scope) | docs/adoption/operator-runbook.md |
 | `docs/QUICK-REFERENCE.md` lists no contract settings — not affected | Checked, no change needed | docs/QUICK-REFERENCE.md |
 | `config.contract` JSDoc weak-type needed `enforceFileScope?: unknown` to typecheck the new param | Fixed in place | src/batch/contract-exec.mjs |
+| Full `npm test` in this lane worktree has 28 engine/batch-start/adoption/cli test files failing **identically at HEAD before and after the fix** (verified via stash + full-suite diff: 0 new regressions, 2 review-flagged files repaired). Engine suites require main-repo state absent in a lane worktree; full suite verifies post-integrate via `release:check` per operator instruction | Pre-existing environmental baseline, not SP-953 | tests/batch/engine*.test.mjs et al. |
 
 ---
 
@@ -82,6 +91,7 @@ Adjacent regression: contract-exec.test.mjs + check-result-contract.test.mjs + c
 | 2026-12-13 | Step 1 implementation | Config enum + validation, settings field, contract-file-scope.mjs, verifyContract wiring — commit 51b6a90f |
 | 2026-12-13 | Step 2 verification | lint 0, typecheck 0, Contract testCommand exit 0, adjacent regression 36/36 |
 | 2026-12-13 | Step 3 delivery | STATUS finalized, .DONE created |
+| 2026-12-13 | Final review REVISE remediation | @ts-nocheck removed (JSDoc casts); contract-exec 511→498 LOC via `appendFileScopeEnforcementCheck` extraction; flagged suites + adjacent SP-951 regressions green; Contract testCommand exit 0; HEAD-diff: 0 new failures |
 
 ---
 

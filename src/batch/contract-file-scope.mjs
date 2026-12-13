@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Optional File Scope allow-list enforcement for contract verification
  * (SP-953 / #360, partial).
@@ -197,8 +196,8 @@ export async function buildFileScopeEnforcementCheck(worktreePath, params = {}) 
 		};
 	}
 
-	const declaredPaths = declaredResult.detail?.paths ?? [];
-	const addedPaths = addedResult.detail?.paths ?? [];
+	const declaredPaths = /** @type {string[]} */ (declaredResult.detail?.paths) ?? [];
+	const addedPaths = /** @type {string[]} */ (addedResult.detail?.paths) ?? [];
 	const violations = addedPaths.filter((file) => !matchesDeclaredFileScope(file, declaredPaths));
 
 	if (violations.length === 0) {
@@ -218,4 +217,37 @@ export async function buildFileScopeEnforcementCheck(worktreePath, params = {}) 
 			? `Contract enforceFileScope (warn): ${violations.length} added lane path(s) outside declared File Scope recorded without failing: ${violationLabel}`
 			: `Contract enforceFileScope (fail): ${violations.length} added lane path(s) outside declared File Scope: ${violationLabel}`,
 	};
+}
+
+/**
+ * Wire the File Scope enforcement check into `verifyContract` (SP-953/#360).
+ * Appends nothing when enforcement is unset — today's behavior — and appends
+ * the `warn`/`fail` check otherwise; unknown change-list inspection fails
+ * closed (SP-951/#361). Kept here so contract-exec.mjs stays under the
+ * 500-LOC batch module cap.
+ *
+ * @param {Array<{ field: string, ok: boolean, message: string }>} checks Mutable check list owned by verifyContract.
+ * @param {string} worktreePath
+ * @param {{ contract?: { enforceFileScope?: unknown }, taskFolder?: string } | undefined} config
+ * @param {string} baseBranch
+ * @param {string | undefined} sinceCommit Resume anchor; scopes committed additions to `sinceCommit..HEAD`.
+ * @param {number} [maxBuffer] stdout/stderr capture limit override.
+ * @returns {Promise<void>}
+ */
+export async function appendFileScopeEnforcementCheck(
+	checks,
+	worktreePath,
+	config,
+	baseBranch,
+	sinceCommit,
+	maxBuffer,
+) {
+	const check = await buildFileScopeEnforcementCheck(worktreePath, {
+		contract: config?.contract,
+		taskFolder: config?.taskFolder,
+		baseBranch,
+		sinceCommit,
+		maxBuffer,
+	});
+	if (check) checks.push(check);
 }

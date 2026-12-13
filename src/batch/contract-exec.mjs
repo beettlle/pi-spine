@@ -16,7 +16,7 @@ import {
 	matchesContractPattern,
 } from "./contract-parse.mjs";
 import { pass as passCheckResult, unknown as unknownCheckResult } from "./check-result.mjs";
-import { buildFileScopeEnforcementCheck } from "./contract-file-scope.mjs";
+import { appendFileScopeEnforcementCheck } from "./contract-file-scope.mjs";
 import { unmatchedFileScopeMessage } from "../tasks/packet/file-scope-path-hints.mjs";
 import { appendJournalEvent } from "./journal.mjs";
 import {
@@ -452,21 +452,9 @@ export async function verifyContract(worktreePath, parsedContract, config = {}) 
 		}
 	}
 
-	// SP-953 / #360 (partial): optional File Scope allow-list enforcement for
-	// paths **added** on the lane. Off unless config.contract.enforceFileScope
-	// is "warn" or "fail" — unset appends no check and keeps today's behavior.
-	// Modified pre-existing files, deny-list, and must-change checks are
-	// unaffected; unknown change-list inspection fails closed in both modes.
-	const fileScopeEnforcementCheck = await buildFileScopeEnforcementCheck(worktreePath, {
-		contract: config?.contract,
-		taskFolder: config?.taskFolder,
-		baseBranch,
-		sinceCommit,
-		maxBuffer: CONTRACT_TEST_COMMAND_MAX_BUFFER,
-	});
-	if (fileScopeEnforcementCheck) {
-		checks.push(fileScopeEnforcementCheck);
-	}
+	// SP-953/#360: optional added-path File Scope enforcement (off unless "warn"/"fail"; unknown fails closed).
+	await appendFileScopeEnforcementCheck(checks, worktreePath, config,
+		baseBranch, sinceCommit, CONTRACT_TEST_COMMAND_MAX_BUFFER);
 
 	if (parsedContract.minLineCoverage != null) {
 		const actual = await resolveLineCoverage(worktreePath, parsedContract, config, testCommandOutput);
