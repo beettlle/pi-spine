@@ -1,0 +1,22 @@
+spine-tasks/SP-953-contract-enforce-file-scope/.reviews/3-20261213T105632.md
+  h_2a17159c706ba1 1-25
+spine-tasks/SP-953-contract-enforce-file-scope/.reviews/contract-fail-2026-12-13T10-59-23-899Z.log
+  h_2a17159c706ba1 1-26
+spine-tasks/SP-953-contract-enforce-file-scope/.reviews/contract-fail-2026-12-13T10-59-46-283Z.log
+  h_2a17159c706ba1 1-24
+spine-tasks/SP-953-contract-enforce-file-scope/STATUS.md
+  h_2a17159c706ba1 4-5,64-65,73-82,107-108
+tests/batch/contract-file-scope-enforce.test.mjs
+  h_2a17159c706ba1 17,22,84-87,100-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3345de696df190cbba886ab34a6cb5cbfabb5c3e",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
