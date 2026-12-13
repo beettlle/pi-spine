@@ -1,7 +1,7 @@
 # SP-953: contract enforce File Scope — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1
+**Status:** 🟡 In Progress (Step 1)
 **Last Updated:** 2026-12-12
 **Review Level:** 2
 **Review Counter:** 0
@@ -11,16 +11,16 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] enforceFileScope absent from validation and settings
-- [ ] Verification does not fail on added files outside File Scope
-- [ ] SP-951 unknown change-list handling present
+- [x] enforceFileScope absent from validation and settings (`rg enforceFileScope src/ tests/ bin/ docs/ .spine/` → no matches)
+- [x] Verification does not fail on added files outside File Scope (code evidence: `verifyContract` in src/batch/contract-exec.mjs checks only testCommand/reviewCommand/mustChange/mustNotChange/coverage/artifacts — no added-path allow-list)
+- [x] SP-951 unknown change-list handling present (`unknownProbeSites` + `check.unknown` journal + `unknownCheckResult` tri-state in contract-exec.mjs)
 
 ---
 
 ### Step 1: Config option and enforcement
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] enforceFileScope accepts only warn or fail
 - [ ] Settings expose the enum field
