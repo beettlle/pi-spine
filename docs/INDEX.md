@@ -80,6 +80,7 @@ This is the main navigation page for pi-spine documentation.
 - Check **[adoption/operator-runbook.md](adoption/operator-runbook.md)** (procedures)
 
 ### I want to contribute code
+- Start with **[../CONTRIBUTING.md](../CONTRIBUTING.md)** (clone, npm ci, checkout CLI, lint/typecheck/`release:check`, task packets)
 - Read **[PRD.md](./PRD.md)** (full spec)
 - Understand flow with **[EXECUTION-FLOW.md](./EXECUTION-FLOW.md)**
 - Review **[PRD-v2.0-implementation-handoff.md](./PRD-v2.0-implementation-handoff.md)** (implementation)
@@ -150,6 +151,7 @@ When adding new documentation:
 - **Understanding execution?** → **[EXECUTION-FLOW.md](./EXECUTION-FLOW.md)**
 - **Visual diagrams?** → **[EXECUTION-FLOW-DIAGRAMS.md](./EXECUTION-FLOW-DIAGRAMS.md)**
 - **Full spec?** → **[PRD.md](./PRD.md)**
+- **Contributing code?** → **[../CONTRIBUTING.md](../CONTRIBUTING.md)**
 - **Project overview?** → **[../README.md](../README.md)**
 
 ---

@@ -2286,7 +2286,7 @@ Workers should **not** retry or treat the skip as failure. Task PROMPTs for real
 
 **Recovery:**
 
-1. `spine doctor` — if **stale PATH spine** is reported, run `npm link` from the checkout or use `node bin/spine.mjs` for all batch commands.
+1. `spine doctor` — if **stale PATH spine** is reported, use `node bin/spine.mjs` from the checkout for all batch commands (or re-`npm link` to refresh the global).
 2. `spine status --diagnose` — headline should cite plan `nested_spawn_blocked` and suggest **`spine batch retry <taskId>`** (or `node bin/spine.mjs batch retry …` when PATH is stale).
 3. Retry and resume:
 

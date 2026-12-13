@@ -231,7 +231,7 @@ export function checkStalePathSpine(ctx = {}, options = {}) {
 	if (isStalePathSpinePreflightBlocking(check)) {
 		return makeCheck("stale-path-spine", false, check.detail, {
 			suggestedCommand:
-				check.suggestedCommand ?? `cd ${PACKAGE_ROOT} && npm link`,
+				check.suggestedCommand ?? `cd ${PACKAGE_ROOT} && node bin/spine.mjs`,
 		});
 	}
 	return makeCheck("stale-path-spine", true, check.detail, check.warning ? { warning: true } : {});
