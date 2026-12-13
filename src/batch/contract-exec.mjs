@@ -1,9 +1,9 @@
 /**
- * Contract testCommand execution, npm guard, and verifyContract (SP-603 / SP-541).
+ * Contract testCommand execution and verifyContract (SP-603 / SP-541).
+ * Pre-spawn guards, failure-log writer, and shell/env primitives live in
+ * contract-spawn.mjs (500-LOC policy); public guard surface re-exported unchanged.
  */
 
-import fs from "node:fs";
-import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseAggregateLineCoverage } from "../../scripts/coverage-parse.mjs";
 import {
@@ -22,23 +22,27 @@ import {
 	sanitizeFlutterBuildBeforeAnalyze,
 	shouldCleanFlutterBuildBeforeAnalyze,
 } from "./lane-dirty-check.mjs";
-import {
-	NPM_TEST_DASH_DASH_RE,
-	TEST_COMMAND_NPM_TEST_DASH_DASH_FIX_HINT,
-	findArtifactMatch,
-} from "../tasks/validate-contract-warn.mjs";
+import { findArtifactMatch } from "../tasks/validate-contract-warn.mjs";
 import { formatRefusedContractMetacharMessage, isRefusedContractMetacharCommand } from "../tasks/packet/parse-prompt.mjs";
-import { buildContractTestEnv, runShellCommandAsync } from "./contract-spawn.mjs";
+import {
+	buildContractTestEnv,
+	formatMaxBufferLabel,
+	refusedBeforeSpawnResult,
+	refusedNpmTestDashDashResult,
+	runShellCommandAsync,
+	writeContractFailureLog,
+} from "./contract-spawn.mjs";
 import { runContractReviewStep } from "./contract-review.mjs";
 
-// Worker env stripping + re-export moved to contract-spawn.mjs (SP-845 keeps
-// contract-review.mjs cycle-free); the public surface is unchanged.
-export { CONTRACT_TEST_WORKER_ENV_KEYS, buildContractTestEnv } from "./contract-spawn.mjs";
-
-// Shared pre-spawn refusal envelope for the npm-scope (#187) and metachar (#268) guards.
-function refusedBeforeSpawnResult(/** @type {string} */ summary) {
-	return { ok: false, exitCode: 1, output: summary, summary, refusedBeforeSpawn: true };
-}
+// Spawn/env/guard plumbing moved to contract-spawn.mjs (SP-845 keeps
+// contract-review.mjs cycle-free; 500-LOC policy). The public surface is
+// unchanged — contract-verify.mjs re-exports these from here.
+export {
+	CONTRACT_TEST_WORKER_ENV_KEYS,
+	buildContractTestEnv,
+	isRefusedNpmTestDashDashCommand,
+	writeContractFailureLog,
+} from "./contract-spawn.mjs";
 
 /** Default stdout/stderr capture limit for contract testCommand (issue #86). */
 export const CONTRACT_TEST_COMMAND_MAX_BUFFER = 10 * 1024 * 1024;
@@ -48,73 +52,6 @@ export const CONTRACT_TEST_DEFAULT_RETRIES = 1;
 
 /** Default delay in ms between testCommand retry attempts. */
 export const CONTRACT_TEST_RETRY_DELAY_MS = 5000;
-
-/**
- * @param {number} byteCount
- */
-function formatMaxBufferLabel(byteCount) {
-	const mib = byteCount / (1024 * 1024);
-	if (mib >= 1 && Number.isInteger(mib)) {
-		return `${mib}MB`;
-	}
-	if (byteCount >= 1024) {
-		return `${Math.round(byteCount / 1024)}KB`;
-	}
-	return `${byteCount}B`;
-}
-
-/**
- * Write a failure log for a contract testCommand attempt to the task's .reviews/ directory.
- * Returns the written path, or null if taskFolder is not provided.
- *
- * @param {string | undefined} taskFolder
- * @param {string} command
- * @param {{ exitCode: number, output: string, bufferOverflow?: boolean }} result
- * @param {number} attempt
- * @param {number} totalAttempts
- * @returns {string | null}
- */
-export function writeContractFailureLog(taskFolder, command, result, attempt, totalAttempts) {
-	if (!taskFolder) return null;
-	const reviewsDir = path.join(taskFolder, ".reviews");
-	fs.mkdirSync(reviewsDir, { recursive: true });
-	const ts = new Date().toISOString().replace(/[:.]/g, "-");
-	const logPath = path.join(reviewsDir, `contract-fail-${ts}.log`);
-	const header = [
-		"Contract testCommand failure log",
-		`Command: ${command}`,
-		`Exit code: ${result.exitCode}`,
-		`Attempt: ${attempt} of ${totalAttempts}`,
-		`Timestamp: ${new Date().toISOString()}`,
-		`Buffer overflow: ${result.bufferOverflow ? "yes" : "no"}`,
-		"---",
-		"",
-	].join("\n");
-	fs.writeFileSync(logPath, header + (result.output ?? ""), "utf-8");
-	return logPath;
-}
-
-/**
- * Defense in depth: block `npm test -- <path>` before subprocess spawn (issue #187, SP-541).
- *
- * @param {string} command
- * @returns {boolean}
- */
-export function isRefusedNpmTestDashDashCommand(command) {
-	const trimmed = String(command ?? "").trim();
-	if (!trimmed || trimmed === "true") {
-		return false;
-	}
-	return NPM_TEST_DASH_DASH_RE.test(trimmed);
-}
-
-/**
- * @param {string} command
- * @returns {string}
- */
-function formatRefusedNpmTestDashDashMessage(command) {
-	return `Contract testCommand refused before spawn: npm test -- <path> is blocked at runtime (command: ${command}). ${TEST_COMMAND_NPM_TEST_DASH_DASH_FIX_HINT}`;
-}
 
 /**
  * @param {string} worktreePath
@@ -128,9 +65,8 @@ export async function runContractTestCommand(worktreePath, command, options = {}
 		return { ok: true, exitCode: 0, output: "" };
 	}
 
-	if (isRefusedNpmTestDashDashCommand(trimmed)) {
-		return refusedBeforeSpawnResult(formatRefusedNpmTestDashDashMessage(trimmed));
-	}
+	const npmScopeRefusal = refusedNpmTestDashDashResult(trimmed);
+	if (npmScopeRefusal) return npmScopeRefusal;
 	if (isRefusedContractMetacharCommand(trimmed)) {
 		return refusedBeforeSpawnResult(formatRefusedContractMetacharMessage(trimmed));
 	}
@@ -246,7 +182,6 @@ export function prepareContractVerifyEnvironment(worktreePath, parsedContract, c
  * @returns {Promise<{ ok: boolean, checks: Array<{ field: string, ok: boolean, message: string }>, retries?: number }>}
  */
 export async function verifyContract(worktreePath, parsedContract, config = {}) {
-	/** @type {Array<{ field: string, ok: boolean, message: string }>} */
 	/** @type {Array<{ field: string, ok: boolean, message: string, status?: "unknown" }>} Check entries; `status` marks checks failed on unknown inspection (#361 / SP-951). */
 	const checks = [];
 	const baseBranch = config?.baseBranch ?? "main";

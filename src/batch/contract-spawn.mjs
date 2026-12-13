@@ -1,5 +1,5 @@
 /**
- * Async shell runner for contract commands (SP-799 / #305).
+ * Spawn-time plumbing for contract commands (SP-799 / #305).
  *
  * runContractTestCommand originally ran its shell synchronously, which
  * blocked the engine's event loop for the entire command; one slow contract
@@ -8,10 +8,21 @@
  * primitive that never blocks and never leaks: on timeout the detached process
  * group is terminated through terminateProcessTree so backgrounded
  * grandchildren cannot outlive the run.
+ *
+ * Also owns the pre-spawn contract guards and failure bookkeeping extracted
+ * from contract-exec.mjs to honor the 500-LOC src/batch policy: the npm-scope
+ * (#187) and metachar (#268) refusal envelope, the .reviews/ failure log
+ * writer, and the maxBuffer overflow label.
  */
 
+import fs from "node:fs";
+import path from "node:path";
 import { spawn } from "node:child_process";
 import { terminateProcessTree } from "../process/terminate-tree.mjs";
+import {
+	NPM_TEST_DASH_DASH_RE,
+	TEST_COMMAND_NPM_TEST_DASH_DASH_FIX_HINT,
+} from "../tasks/validate-contract-warn.mjs";
 
 /** Grace period between SIGTERM and SIGKILL once a command times out. */
 const TIMEOUT_GRACE_MS = 2000;
@@ -61,6 +72,91 @@ export function buildContractTestEnv(sourceEnv = process.env) {
 	}
 	delete env.SPINE_BATCH_ID;
 	return env;
+}
+
+/** Shared pre-spawn refusal envelope for the npm-scope (#187) and metachar (#268) guards. */
+export function refusedBeforeSpawnResult(/** @type {string} */ summary) {
+	return { ok: false, exitCode: 1, output: summary, summary, refusedBeforeSpawn: true };
+}
+
+/**
+ * @param {number} byteCount
+ */
+export function formatMaxBufferLabel(byteCount) {
+	const mib = byteCount / (1024 * 1024);
+	if (mib >= 1 && Number.isInteger(mib)) {
+		return `${mib}MB`;
+	}
+	if (byteCount >= 1024) {
+		return `${Math.round(byteCount / 1024)}KB`;
+	}
+	return `${byteCount}B`;
+}
+
+/**
+ * Write a failure log for a contract testCommand attempt to the task's .reviews/ directory.
+ * Returns the written path, or null if taskFolder is not provided.
+ *
+ * @param {string | undefined} taskFolder
+ * @param {string} command
+ * @param {{ exitCode: number, output: string, bufferOverflow?: boolean }} result
+ * @param {number} attempt
+ * @param {number} totalAttempts
+ * @returns {string | null}
+ */
+export function writeContractFailureLog(taskFolder, command, result, attempt, totalAttempts) {
+	if (!taskFolder) return null;
+	const reviewsDir = path.join(taskFolder, ".reviews");
+	fs.mkdirSync(reviewsDir, { recursive: true });
+	const ts = new Date().toISOString().replace(/[:.]/g, "-");
+	const logPath = path.join(reviewsDir, `contract-fail-${ts}.log`);
+	const header = [
+		"Contract testCommand failure log",
+		`Command: ${command}`,
+		`Exit code: ${result.exitCode}`,
+		`Attempt: ${attempt} of ${totalAttempts}`,
+		`Timestamp: ${new Date().toISOString()}`,
+		`Buffer overflow: ${result.bufferOverflow ? "yes" : "no"}`,
+		"---",
+		"",
+	].join("\n");
+	fs.writeFileSync(logPath, header + (result.output ?? ""), "utf-8");
+	return logPath;
+}
+
+/**
+ * Defense in depth: block `npm test -- <path>` before subprocess spawn (issue #187, SP-541).
+ *
+ * @param {string} command
+ * @returns {boolean}
+ */
+export function isRefusedNpmTestDashDashCommand(command) {
+	const trimmed = String(command ?? "").trim();
+	if (!trimmed || trimmed === "true") {
+		return false;
+	}
+	return NPM_TEST_DASH_DASH_RE.test(trimmed);
+}
+
+/**
+ * Pre-spawn npm-scope guard (#187, SP-541): predicate + refusal message combined
+ * so runContractTestCommand gets the shared envelope in one call. Returns null
+ * when the command is allowed.
+ *
+ * @param {string} command
+ * @returns {ReturnType<typeof refusedBeforeSpawnResult> | null}
+ */
+export function refusedNpmTestDashDashResult(command) {
+	if (!isRefusedNpmTestDashDashCommand(command)) return null;
+	return refusedBeforeSpawnResult(formatRefusedNpmTestDashDashMessage(command));
+}
+
+/**
+ * @param {string} command
+ * @returns {string}
+ */
+function formatRefusedNpmTestDashDashMessage(command) {
+	return `Contract testCommand refused before spawn: npm test -- <path> is blocked at runtime (command: ${command}). ${TEST_COMMAND_NPM_TEST_DASH_DASH_FIX_HINT}`;
 }
 
 /**

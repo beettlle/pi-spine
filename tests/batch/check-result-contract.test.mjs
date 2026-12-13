@@ -32,7 +32,7 @@ async function withGitRepoNoCommits(run) {
 		runGit(worktreePath, ["init"]);
 		await run(worktreePath);
 	} finally {
-		await rm(worktreePath, { recursive: true, force: true });
+		await rmFixture(worktreePath);
 	}
 }
 
@@ -52,7 +52,7 @@ async function withGitRepoNoMainBranch(run) {
 		runGit(worktreePath, ["branch", "-M", "master"]);
 		await run(worktreePath);
 	} finally {
-		await rm(worktreePath, { recursive: true, force: true });
+		await rmFixture(worktreePath);
 	}
 }
 
@@ -72,7 +72,7 @@ async function withGitRepoHealthy(run) {
 		fs.writeFileSync(path.join(worktreePath, "docs", "kept.md"), "changed", "utf-8");
 		await run(worktreePath);
 	} finally {
-		await rm(worktreePath, { recursive: true, force: true });
+		await rmFixture(worktreePath);
 	}
 }
 
@@ -82,7 +82,7 @@ async function withJournalRoot(run) {
 	try {
 		await run(projectRoot, batchId);
 	} finally {
-		await rm(projectRoot, { recursive: true, force: true });
+		await rmFixture(projectRoot);
 	}
 }
 
@@ -98,6 +98,16 @@ function readJournalEvents(projectRoot, batchId) {
 		.split("\n")
 		.filter((line) => line.trim() !== "")
 		.map((line) => JSON.parse(line));
+}
+
+/**
+ * Fixture teardown. `maxRetries` absorbs the transient ENOTEMPTY that happens
+ * when an external git watcher (trace2 git-ai daemon configured via global
+ * gitconfig) touches fixture .git dirs asynchronously while rm is walking them.
+ * @param {string} dirPath
+ */
+async function rmFixture(dirPath) {
+	await rm(dirPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
 }
 
 test("failed uncommitted change-list probe is unknown, not [] — must-change fails closed and journals check.unknown (#361)", async () => {
