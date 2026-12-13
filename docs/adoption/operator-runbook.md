@@ -302,11 +302,11 @@ Contract evidence checks are **fail-closed**: when evidence cannot be gathered, 
 
 On failure the journal records `Contract artifactsMustExist: missing <pattern>`. Author patterns relative to the repo root and never escape the worktree with `..` — list an in-scope deliverable path (or a `dir/**` glob for "everything under `dir`") instead.
 
-**`fileScopeMustNotChange` fails closed when git diff fails:**
+**`fileScopeMustNotChange` fails closed when git fails (#361 — SP-867 / SP-951):**
 
-Changed-file evidence comes from `git diff --name-only HEAD` (plus the committed lane diff). If that git call fails or times out, the check **fails** with a message citing the git failure — it does **not** pass on an empty changed-file list. Before SP-867, a failed diff silently produced an empty list, so must-not-change passed on no evidence (fail-open); [#309](https://github.com/beettlle/pi-spine/issues/309) closes that hole. `fileScopeMustChange` stays fail-closed as before — a failed diff can never satisfy a must-change pattern either.
+Changed-file evidence comes from `git diff --name-only HEAD` (plus the committed lane diff). Since SP-951 (#361) the probe returns the shared tri-state `CheckResult`: a failed or timed-out git probe is **`unknown`** — neither a pass nor a fail — and only an explicit `pass` (git answered; the list is trusted) counts as evidence. The probe never yields a silent empty list: a `fail` or `unknown` outcome fails the File Scope checks closed. Before SP-867, a failed diff silently produced an empty list, so must-not-change passed on no evidence (fail-open); [#309](https://github.com/beettlle/pi-spine/issues/309) closes that hole. `fileScopeMustChange` stays fail-closed the same way — an unknown diff can never satisfy a must-change pattern either.
 
-**Diagnosis:** a `fileScopeMustNotChange` failure whose messages cite the git diff failure (rather than `forbidden change <file>`) is a git-health problem, not a scope violation. Check git state in the lane worktree (`.worktrees/spine-<batchId>/lane-N/`): index lock, detached/broken HEAD, git binary availability — then `spine batch retry <taskId>`.
+**Journal + diagnosis:** each uninspectable probe site appends a `check.unknown` event to the batch journal with payload `{ check: "contract.change_list", site, error }` — `site` is `uncommitted` (working-tree diff) or `committed` (must-not-change range diff; only armed when must-not-change patterns are declared) and `error` cites the git failure, e.g. `git diff --name-only HEAD timed out after 30s`. `check.unknown` means **"could not verify"**, not "no changes": treat it as a git-health problem, not a scope violation or a pass. Fix git state in the lane worktree (`.worktrees/spine-<batchId>/lane-N/`) — index lock, detached/broken HEAD, git binary availability — then `spine batch retry <taskId>`. A `fileScopeMustNotChange` failure whose messages cite the git diff failure (rather than `forbidden change <file>`) is the same git-health problem surfaced at verify time. Gate auto-approval blocks on unknown evidence the same way — see [Unknown required evidence (#361 — SP-930)](#unknown-required-evidence-361--sp-930).
 
 ### 2.4 Matrix tasks (parametric sub-lanes)
 
@@ -1073,6 +1073,8 @@ Both formats read `.spine/runtime/<batchId>/journal/events.jsonl` and exit non-z
 | `limbo_stale` / `completed_manual` | Tasks green, batch record stale | `dismiss` or `complete --detect-manual-merge` |
 | `failed` / `aborted` | Terminal error | `retry`, `resume --force`, or `dismiss` |
 | `merge_blocked` phase | Lane→orch merge failed; batch halted | Resolve conflicts on `orch/spine-<batchId>`, then `spine batch resume --force` |
+
+**Git probes that could not run: `git_unavailable`, not a confident "no" (#310 / #361 — SP-952):** reconcile git probes return the same tri-state `CheckResult` as contract checks: git exit 1/128 is a definitive "no" (a trusted negative), while a fatal probe failure — timeout, missing git binary, killed process — is `unknown` and is neither a pass nor a fail. Each fatally failed probe appends `check.unknown` to the batch journal with payload `{ check: "reconcile.git_probe", site, error }` (`site` names the probe: `inside_work_tree`, `ref_exists`, `diff_content`, `merge_base`, `changed_paths`, …). When any probe is unknown, the reconcile diagnosis headline is **`git_unavailable`**, and the #310 fail-closed ordering guarantees it is never reported as a confident `needs_integrate` or `limbo_stale`. `git_unavailable` means "could not verify" — not "nothing to do": fix git health in the repo and lane worktrees, then re-run `spine status --diagnose`.
 
 **Phase vs diagnosis vs macro phase** — three distinct operator labels:
 
@@ -2846,7 +2848,7 @@ Regression coverage: `tests/batch/contract-resume-baseline.test.mjs`.
 
 `fileScopeMustNotChange` is for **parallel lane** collision detection (concurrent lanes editing the same product path). On serialized lanes, scoped verify (SP-416) prevents false failures from prior same-lane commits; use disjoint `fileScopeMustChange` paths when `spine plan` reports overlap — do not rely on must-not-change for queue ordering.
 
-> **Fail-closed git failures (#309, SP-867):** since SP-867 a `fileScopeMustNotChange` failure can also mean the lane `git diff` itself failed or timed out — the check fails closed instead of passing on an empty diff. If the journal messages cite the git failure instead of listing `forbidden change <file>`, fix git health in the lane worktree and retry; see [Fail-closed contract checks](#fail-closed-contract-checks-issue-309-sp-867).
+> **Fail-closed git failures (#309, SP-867 / SP-951):** since SP-867 a `fileScopeMustNotChange` failure can also mean the lane `git diff` itself failed or timed out — the probe is `unknown` (journaled as `check.unknown`, SP-951) and the check fails closed instead of passing on an empty diff. If the journal messages cite the git failure instead of listing `forbidden change <file>`, fix git health in the lane worktree and retry; see [Fail-closed contract checks](#fail-closed-contract-checks-issue-309-sp-867).
 
 **Fix:**
 
@@ -2896,7 +2898,7 @@ Spine classifies this as **`DirtyWorktree`** → `task.failed` → wave **`merge
 | Problem | Command / fix |
 |---------|----------------|
 | `contract.verified` pass on `testCommand`, fail on `fileScopeMustNotChange` for `spine-tasks/**` | Remove `spine-tasks/**` from must-not-change; see [Contract fileScopeMustNotChange failures](#contract-filescopemustnotchange-failures-issue-63) |
-| `contract.verified` fail on `fileScopeMustNotChange` with a **git diff failure** message (no `forbidden change` lines) | Fail-closed by design ([#309](https://github.com/beettlle/pi-spine/issues/309), SP-867) — fix git health in the lane worktree (index lock, broken HEAD), then `spine batch retry <taskId>`; see [Fail-closed contract checks](#fail-closed-contract-checks-issue-309-sp-867) |
+| `contract.verified` fail on `fileScopeMustNotChange` with a **git diff failure** message (no `forbidden change` lines) | Fail-closed by design ([#309](https://github.com/beettlle/pi-spine/issues/309), SP-867 / SP-951) — the probe is `unknown`, journaled as `check.unknown`; fix git health in the lane worktree (index lock, broken HEAD), then `spine batch retry <taskId>`; see [Fail-closed contract checks](#fail-closed-contract-checks-issue-309-sp-867) |
 | Preflight git dirty | Commit or stash; lanes need clean tree |
 | `DirtyWorktree` / `merge_blocked` with only `graphify-out/**` dirty | [Graphify post-commit hook](#graphify-post-commit-hook-vs-spine-batches) — gitignore `graphify-out/`; engine auto-cleans gitignored hook output ([SP-463](https://github.com/beettlle/pi-spine/issues/113)) |
 | `no-active-batch` while you think batch runs | Check `.spine/runtime/detached-engine.log`; `spine status --diagnose` |

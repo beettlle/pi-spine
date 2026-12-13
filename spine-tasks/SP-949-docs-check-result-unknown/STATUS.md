@@ -1,8 +1,8 @@
 # SP-949: docs CheckResult unknown — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-12
+**Current Step:** 2
+**Status:** 🟡 In Progress
+**Last Updated:** 2026-12-13
 **Review Level:** 0
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,20 +11,19 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] SP-951 and SP-952 DONE confirmed
-- [ ] Landed journal names and diagnose headline read
+- [x] SP-951 and SP-952 DONE confirmed
+- [x] Landed journal names and diagnose headline read
 
 ---
 
 ### Step 1: Document fail-closed unknown
-**Status:** ⬜ Not Started
-
-- [ ] Contract change-list unknown documented
-- [ ] Reconcile unknown vs definitive no documented
-- [ ] gate.check_unknown note still accurate
-- [ ] QUICK-REFERENCE pointer added if needed
+**Status:** ✅ Complete
+- [x] Contract change-list unknown documented
+- [x] Reconcile unknown vs definitive no documented
+- [x] gate.check_unknown note still accurate
+- [x] QUICK-REFERENCE pointer added if needed
 
 ---
 
