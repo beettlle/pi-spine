@@ -1,7 +1,7 @@
 # SP-952: reconcile CheckResult unknown — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1
+**Status:** 🟡 In Progress — Step 1 Surface unknown vs definitive no
 **Last Updated:** 2026-12-12
 **Review Level:** 2
 **Review Counter:** 0
@@ -11,11 +11,11 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Fatal probe failures still return conservative false/[] after gitInspectionError
-- [ ] Diagnosis already returns git_unavailable when gitInspectionError is set
-- [ ] Exit 1/128 remains a definitive git no
+- [x] Fatal probe failures still return conservative false/[] after gitInspectionError
+- [x] Diagnosis already returns git_unavailable when gitInspectionError is set
+- [x] Exit 1/128 remains a definitive git no
 
 ---
 
