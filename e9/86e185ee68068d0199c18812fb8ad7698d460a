@@ -1,0 +1,14 @@
+spine-tasks/SP-951-contract-changelist-unknown/STATUS.md
+  h_2a17159c706ba1 3-4,45,49-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e986e185ee68068d0199c18812fb8ad7698d460a",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
