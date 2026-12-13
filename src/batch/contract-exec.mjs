@@ -111,13 +111,13 @@ async function probeChangeList(worktreePath, range, site) {
  * @returns {CheckResult | undefined} undefined when every probe passed.
  */
 function combineUnknownProbeResults(...probes) {
-	const unknownProbes = probes.filter(
-		(/** @type {ChangeListProbe | null} */ probe) => probe !== null && probe.result.status !== "pass",
+	const unknownProbes = /** @type {ChangeListProbe[]} */ (
+		probes.filter((probe) => probe !== null && probe.result.status !== "pass")
 	);
 	if (unknownProbes.length === 0) return undefined;
 	return unknown(
-		unknownProbes.map((/** @type {ChangeListProbe} */ probe) => probe.result.error).join("; "),
-		{ sites: unknownProbes.map((/** @type {ChangeListProbe} */ probe) => probe.site) },
+		unknownProbes.map((probe) => probe.result.error).join("; "),
+		{ sites: unknownProbes.map((probe) => probe.site) },
 	);
 }
 
@@ -128,10 +128,8 @@ function combineUnknownProbeResults(...probes) {
  * Only fires when batch context (`projectRoot` + `batchId`) is present so contract
  * verification stays usable outside an active batch.
  *
- * @param {object} [config]
- * @param {string} [config.projectRoot] Batch project root — enables `check.unknown` journaling (#361).
- * @param {string} [config.batchId] Active batch id — enables `check.unknown` journaling (#361).
- * @param {string} [config.taskId]
+ * @param {{ projectRoot?: string, batchId?: string, taskId?: string } | undefined} config Batch context; `projectRoot` + `batchId` enable `check.unknown` journaling (#361).
+ * @param {ChangeListProbe} probe Probe whose `result` is not `pass`.
  */
 function journalChangeListUnknown(config, probe) {
 	if (!config?.projectRoot || !config?.batchId) return;

@@ -1,7 +1,7 @@
 # SP-951: contract change-list unknown — Status
 
-**Current Step:** Step 2
-**Status:** 🔵 In Progress — Step 2
+**Current Step:** Step 3
+**Status:** 🔵 In Progress — Step 3
 **Last Updated:** 2026-12-13
 **Review Level:** 2
 **Review Counter:** 0
@@ -30,14 +30,14 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] npm run lint — exit 0
-- [ ] npm run typecheck — exit 0
-- [ ] Scoped contract tests run
-- [ ] New failing-diff tests assert unknown
-- [ ] Contract testCommand — exit 0
-- [ ] Failures fixed
+- [x] npm run lint — exit 0
+- [x] npm run typecheck — exit 0
+- [x] Scoped contract tests run
+- [x] New failing-diff tests assert unknown
+- [x] Contract testCommand — exit 0
+- [x] Failures fixed
 
 ---
 
@@ -71,6 +71,7 @@
 | 2026-12-12 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-13 | Step 0 preflight | Confirmed: failed diff maps [] (exitCode ternary in contract-exec.mjs); #309 fail-closed gate + 3 tests green; check-result.mjs helpers + gate.check_unknown (gate-auto-approve-checks.mjs:93) exist |
 | 2026-12-13 | Step 1 complete | probeChangeList types probes (pass carries files / unknown carries git error, #309 copy verbatim); must-change unmatched fails closed unknown-typed (#361); check.unknown journaled {check: contract_change_list, site: uncommitted|committed, error} when projectRoot+batchId present; 18/18 #309 tests + 5 new #361 tests green |
+| 2026-12-13 | Step 2 verified | lint exit 0; typecheck exit 0 (fixed TS1016/TS2345/TS8032 in probe helpers); rg scoped hits both test files, both run in Contract command; Contract testCommand exit 0 (24 tests); detect-changes: 1 file/1 symbol/0 processes, risk LOW |
 
 ---
 
