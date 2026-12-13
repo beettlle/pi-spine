@@ -1,0 +1,14 @@
+spine-tasks/SP-948-runbook-quota-risk-signal/STATUS.md
+  h_2a17159c706ba1 3-4,41,43-45,60-62,73,79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7793a199acf96957f94246177ae6ee83b3dd0b73",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
