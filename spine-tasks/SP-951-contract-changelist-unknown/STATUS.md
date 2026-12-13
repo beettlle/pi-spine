@@ -1,7 +1,7 @@
 # SP-951: contract change-list unknown — Status
 
-**Current Step:** Step 3
-**Status:** 🔵 In Progress — Step 3
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-13
 **Review Level:** 2
 **Review Counter:** 0
@@ -42,11 +42,11 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Journal event name recorded in Discoveries
-- [ ] Check If Affected docs reviewed
-- [ ] Discoveries logged
+- [x] Journal event name recorded in Discoveries
+- [x] Check If Affected docs reviewed (operator-runbook deferred to SP-949 per PROMPT; no contradictions — #309 wording stays accurate)
+- [x] Discoveries logged
 
 ---
 
