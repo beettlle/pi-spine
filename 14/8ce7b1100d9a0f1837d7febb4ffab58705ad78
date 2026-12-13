@@ -1,0 +1,18 @@
+spine-tasks/SP-952-reconcile-check-result-unknown/STATUS.md
+  h_2a17159c706ba1 3-4,23,25-28
+src/batch/reconcile-classify.mjs
+  h_2a17159c706ba1 13-20,161-203,210,214,226,228-229,231-234,240,245,250,255,278-288,295-299,326,347,357,374,392,400,425-426,448,492
+tests/batch/check-result-reconcile.test.mjs
+  h_2a17159c706ba1 1-233
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "148ce7b1100d9a0f1837d7febb4ffab58705ad78",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
