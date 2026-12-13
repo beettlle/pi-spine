@@ -1,0 +1,18 @@
+spine-tasks/SP-951-contract-changelist-unknown/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-18,23,25-28,33,35-40,45,47-48,64-68
+src/batch/contract-exec.mjs
+  h_2a17159c706ba1 18,250,286-333,407-421,495
+tests/batch/check-result-contract.test.mjs
+  h_2a17159c706ba1 1-229
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a97c4528452d8c3158ba4ae87ff70449a9ce2b83",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
