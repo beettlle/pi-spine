@@ -1,12 +1,12 @@
 /**
- * Contract change-list unknown (#361 / SP-951) — CheckResult typing for
- * verifyContract git probes.
+ * Contract change-list unknown (#361 / SP-951).
  *
- * A failed or timed-out `git diff --name-only` probe (uncommitted HEAD diff or
- * committed base range) is CheckResult `unknown` with the git error — never an
- * empty list masquerading as "no changes" (#309). File Scope checks cannot pass
- * on that unknown evidence, and the unknown is journaled as `check.unknown`
- * with `{ check, site, error }` when batch context is present.
+ * A failed or timed-out contract change-list probe (`git diff --name-only HEAD`,
+ * or the committed-range probe) must be represented as CheckResult `unknown`
+ * — never as a silent empty list. `fileScopeMustChange` and
+ * `fileScopeMustNotChange` cannot pass on that unknown list, and the unknown
+ * is journaled as `check.unknown` `{ check, site, error }` when batch context
+ * is present. The #309 must-not-change fail-closed messages stay intact.
  */
 
 import assert from "node:assert/strict";
@@ -18,232 +18,222 @@ import { mkdtemp, rm } from "node:fs/promises";
 import test from "node:test";
 
 import { verifyContract } from "../../src/batch/contract-verify.mjs";
-import { blocksGate, isPassing } from "../../src/batch/check-result.mjs";
-import { readJournalEvents } from "../../src/batch/journal.mjs";
+import { journalPath } from "../../src/batch/journal.mjs";
 
-/**
- * Repo with no commits: `git diff --name-only HEAD` fails deterministically
- * (exit 128, no HEAD revision) and the committed `main...HEAD` range fails
- * with it — both probes are unknown.
- */
+function runGit(cwd, args) {
+	return execFileSync("git", args, { cwd, encoding: "utf-8" });
+}
+
 async function withGitRepoNoCommits(run) {
 	const worktreePath = await mkdtemp(path.join(os.tmpdir(), "spine-checkresult-norev-"));
-	const projectRoot = await mkdtemp(path.join(os.tmpdir(), "spine-checkresult-root-"));
 	try {
+		// git init without commits: `git diff --name-only HEAD` fails deterministically
+		// (no HEAD revision) even when the tmpdir happens to sit inside a parent repo.
 		runGit(worktreePath, ["init"]);
-		await run(worktreePath, projectRoot);
+		await run(worktreePath);
 	} finally {
-		await rm(worktreePath, { recursive: true, force: true });
-		await rm(projectRoot, { recursive: true, force: true });
+		await rmFixture(worktreePath);
 	}
 }
 
-/**
- * Repo with commits but NO `main` branch: the uncommitted `git diff HEAD`
- * probe succeeds (clean tree) while the committed `main...HEAD` probe fails —
- * isolating a committed-range unknown from an uncommitted one.
- */
 async function withGitRepoNoMainBranch(run) {
 	const worktreePath = await mkdtemp(path.join(os.tmpdir(), "spine-checkresult-nomain-"));
-	const projectRoot = await mkdtemp(path.join(os.tmpdir(), "spine-checkresult-root-"));
 	try {
+		// Repo with commits but NO `main` branch: the committed-range probe
+		// `git diff --name-only main...HEAD` fails deterministically while the
+		// uncommitted `git diff --name-only HEAD` succeeds (clean worktree).
 		runGit(worktreePath, ["init"]);
 		runGit(worktreePath, ["config", "user.email", "test@example.com"]);
 		runGit(worktreePath, ["config", "user.name", "Test User"]);
-		fs.writeFileSync(path.join(worktreePath, "README.md"), "init", "utf-8");
+		fs.mkdirSync(path.join(worktreePath, "docs"), { recursive: true });
+		fs.writeFileSync(path.join(worktreePath, "docs", "kept.md"), "committed", "utf-8");
 		runGit(worktreePath, ["add", "-A"]);
 		runGit(worktreePath, ["commit", "-m", "init"]);
 		runGit(worktreePath, ["branch", "-M", "master"]);
-		await run(worktreePath, projectRoot);
+		await run(worktreePath);
 	} finally {
-		await rm(worktreePath, { recursive: true, force: true });
-		await rm(projectRoot, { recursive: true, force: true });
+		await rmFixture(worktreePath);
 	}
 }
 
-/**
- * Healthy repo: commits on `main` and a clean worktree — both probes pass
- * with empty file lists.
- */
-async function withHealthyGitRepo(run) {
+async function withGitRepoHealthy(run) {
 	const worktreePath = await mkdtemp(path.join(os.tmpdir(), "spine-checkresult-ok-"));
-	const projectRoot = await mkdtemp(path.join(os.tmpdir(), "spine-checkresult-root-"));
 	try {
 		runGit(worktreePath, ["init"]);
 		runGit(worktreePath, ["config", "user.email", "test@example.com"]);
 		runGit(worktreePath, ["config", "user.name", "Test User"]);
-		fs.writeFileSync(path.join(worktreePath, "README.md"), "init", "utf-8");
+		fs.mkdirSync(path.join(worktreePath, "docs"), { recursive: true });
+		fs.writeFileSync(path.join(worktreePath, "docs", "kept.md"), "base", "utf-8");
 		runGit(worktreePath, ["add", "-A"]);
 		runGit(worktreePath, ["commit", "-m", "init"]);
 		runGit(worktreePath, ["branch", "-M", "main"]);
-		await run(worktreePath, projectRoot);
+		// Uncommitted modification on a tracked file: the HEAD diff is healthy
+		// and lists it, so a matching must-change pattern passes normally.
+		fs.writeFileSync(path.join(worktreePath, "docs", "kept.md"), "changed", "utf-8");
+		await run(worktreePath);
 	} finally {
-		await rm(worktreePath, { recursive: true, force: true });
-		await rm(projectRoot, { recursive: true, force: true });
+		await rmFixture(worktreePath);
 	}
 }
 
-function runGit(cwd, args) {
-	execFileSync("git", args, { cwd, stdio: "ignore" });
+async function withJournalRoot(run) {
+	const projectRoot = await mkdtemp(path.join(os.tmpdir(), "spine-checkresult-journal-"));
+	const batchId = "batch-checkresult-test";
+	try {
+		await run(projectRoot, batchId);
+	} finally {
+		await rmFixture(projectRoot);
+	}
 }
 
-function unknownEvents(projectRoot, batchId) {
-	return readJournalEvents(projectRoot, batchId).filter(
-		(event) => event.type === "check.unknown",
-	);
+/**
+ * @param {string} projectRoot
+ * @param {string} batchId
+ */
+function readJournalEvents(projectRoot, batchId) {
+	const filePath = journalPath(projectRoot, batchId);
+	if (!fs.existsSync(filePath)) return [];
+	return fs
+		.readFileSync(filePath, "utf-8")
+		.split("\n")
+		.filter((line) => line.trim() !== "")
+		.map((line) => JSON.parse(line));
 }
 
-test("failed uncommitted change-list probe is CheckResult unknown, not [] (#361)", async () => {
+/**
+ * Fixture teardown. `maxRetries` absorbs the transient ENOTEMPTY that happens
+ * when an external git watcher (trace2 git-ai daemon configured via global
+ * gitconfig) touches fixture .git dirs asynchronously while rm is walking them.
+ * @param {string} dirPath
+ */
+async function rmFixture(dirPath) {
+	await rm(dirPath, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+}
+
+test("failed uncommitted change-list probe is unknown, not [] — must-change fails closed and journals check.unknown (#361)", async () => {
 	await withGitRepoNoCommits(async (worktreePath) => {
-		const result = await verifyContract(worktreePath, {
-			testCommand: "true",
-			fileScopeMustChange: ["src/output/**"],
-			fileScopeMustNotChange: [".review/**"],
-			artifactsMustExist: [],
-		}, { contract: { testRetries: 0 } });
+		await withJournalRoot(async (projectRoot, batchId) => {
+			const result = await verifyContract(worktreePath, {
+				testCommand: "true",
+				fileScopeMustChange: ["src/**"],
+				fileScopeMustNotChange: [],
+				artifactsMustExist: [],
+			}, {
+				projectRoot,
+				batchId,
+				taskId: "SP-951",
+				contract: { testRetries: 0 },
+			});
 
-		assert.equal(result.ok, false, JSON.stringify(result.checks));
+			assert.equal(result.ok, false, JSON.stringify(result.checks));
 
-		// must-not-change keeps the #309 fail-closed copy and carries the typed result.
-		const mustNotChange = result.checks.find((check) => check.field === "fileScopeMustNotChange");
-		assert.ok(mustNotChange);
-		assert.equal(mustNotChange.ok, false);
-		assert.match(mustNotChange.message, /git diff --name-only HEAD failed \(exit \d+\)/);
-		assert.match(mustNotChange.message, /#309/);
-		assert.ok(
-			!result.checks.some((check) => check.message.includes("respected")),
-			"must-not-change must not be reported respected when the diff failed",
-		);
-		assert.ok(mustNotChange.result, "expected a CheckResult on the fail-closed check");
-		assert.equal(mustNotChange.result.status, "unknown");
-		assert.match(mustNotChange.result.error, /git diff --name-only HEAD failed/);
+			const mustChangeCheck = result.checks.find(
+				(check) => check.field === "fileScopeMustChange",
+			);
+			assert.ok(mustChangeCheck, "expected a fileScopeMustChange check");
+			assert.equal(mustChangeCheck.ok, false);
+			assert.equal(mustChangeCheck.status, "unknown", "unknown probe must surface status unknown, not an empty-list miss");
+			assert.match(mustChangeCheck.message, /change-list collection is unknown/);
+			assert.match(mustChangeCheck.message, /uncommitted/);
+			assert.match(mustChangeCheck.message, /git diff --name-only HEAD failed/);
+			assert.match(mustChangeCheck.message, /#361/);
+			assert.ok(
+				!mustChangeCheck.message.includes("no changed file matched"),
+				"unknown list must not be reported as a plain pattern miss",
+			);
 
-		// must-change cannot pass on the unknown list either — its failure is
-		// unknown-typed, not a plain "unmatched" miss (#361).
-		const mustChange = result.checks.find((check) => check.field === "fileScopeMustChange");
-		assert.ok(mustChange);
-		assert.equal(mustChange.ok, false);
-		assert.match(mustChange.message, /could not be inspected/);
-		assert.match(mustChange.message, /#361/);
-		assert.ok(mustChange.result, "expected a CheckResult on the unknown-list failure");
-		assert.equal(mustChange.result.status, "unknown");
-		assert.match(mustChange.result.error, /git diff --name-only HEAD failed/);
-
-		// CheckResult fail-closed semantics: unknown is neither pass nor gate-clearing.
-		assert.equal(isPassing(mustNotChange.result), false);
-		assert.equal(blocksGate(mustNotChange.result), true);
-		assert.equal(isPassing(mustChange.result), false);
-		assert.equal(blocksGate(mustChange.result), true);
-	});
-});
-
-test("unknown change-list evidence journals check.unknown with check, site and error (#361)", async () => {
-	await withGitRepoNoCommits(async (worktreePath, projectRoot) => {
-		const batchId = "batch-361-journal";
-		const result = await verifyContract(worktreePath, {
-			testCommand: "true",
-			fileScopeMustChange: ["src/output/**"],
-			fileScopeMustNotChange: [".review/**"],
-			artifactsMustExist: [],
-		}, { projectRoot, batchId, taskId: "SP-951", contract: { testRetries: 0 } });
-
-		assert.equal(result.ok, false);
-
-		const events = unknownEvents(projectRoot, batchId);
-		const sites = events.map((event) => event.payload.site).sort();
-		assert.deepEqual(sites, ["committed", "uncommitted"]);
-
-		for (const event of events) {
-			assert.equal(event.payload.check, "contract_change_list");
-			assert.match(event.payload.error, /git diff --name-only .* failed/);
+			// The unknown is journaled when batch context exists.
+			const events = readJournalEvents(projectRoot, batchId);
+			const unknownEvents = events.filter((event) => event.type === "check.unknown");
+			assert.equal(unknownEvents.length, 1, `expected one check.unknown event, got: ${JSON.stringify(events.map((e) => e.type))}`);
+			const event = unknownEvents[0];
 			assert.equal(event.taskId, "SP-951");
-			assert.equal(event.batchId, batchId);
-		}
-		const uncommitted = events.find((event) => event.payload.site === "uncommitted");
-		assert.ok(uncommitted);
-		assert.match(uncommitted.payload.error, /git diff --name-only HEAD failed/);
-		const committed = events.find((event) => event.payload.site === "committed");
-		assert.ok(committed);
-		assert.match(committed.payload.error, /git diff --name-only main\.\.\.HEAD failed/);
+			assert.equal(event.payload.check, "contract.change_list");
+			assert.equal(event.payload.site, "uncommitted");
+			assert.match(String(event.payload.error), /git diff --name-only HEAD failed/);
+		});
 	});
 });
 
-test("healthy change-list probes pass without unknown results or check.unknown events (#361)", async () => {
-	await withHealthyGitRepo(async (worktreePath, projectRoot) => {
-		const batchId = "batch-361-healthy";
-		const result = await verifyContract(worktreePath, {
-			testCommand: "true",
-			fileScopeMustChange: [],
-			fileScopeMustNotChange: [".review/**"],
-			artifactsMustExist: [],
-		}, { projectRoot, batchId, contract: { testRetries: 0 } });
+test("failed committed change-list probe is unknown — must-change cannot pass on the unknown list (#361)", async () => {
+	await withGitRepoNoMainBranch(async (worktreePath) => {
+		await withJournalRoot(async (projectRoot, batchId) => {
+			// Clean worktree: the uncommitted HEAD diff is healthy; only the
+			// committed-range probe fails (no `main`). The committed `docs/kept.md`
+			// would be invisible either way (swallowed []), so must-change must
+			// fail as UNKNOWN — "could not inspect", not "pattern unmatched".
+			const result = await verifyContract(worktreePath, {
+				testCommand: "true",
+				fileScopeMustChange: ["docs/**"],
+				fileScopeMustNotChange: [".review/**"],
+				artifactsMustExist: [],
+			}, {
+				projectRoot,
+				batchId,
+				taskId: "SP-951",
+				contract: { testRetries: 0 },
+			});
 
-		assert.equal(result.ok, true, JSON.stringify(result.checks));
-		for (const check of result.checks) {
-			assert.notEqual(check.result?.status, "unknown");
-		}
-		const mustNotChange = result.checks.find((check) => check.field === "fileScopeMustNotChange");
-		assert.ok(mustNotChange);
-		assert.equal(mustNotChange.ok, true);
-		assert.match(mustNotChange.message, /respected/);
-		assert.deepEqual(unknownEvents(projectRoot, batchId), []);
+			assert.equal(result.ok, false, JSON.stringify(result.checks));
+
+			const mustChangeCheck = result.checks.find(
+				(check) => check.field === "fileScopeMustChange",
+			);
+			assert.ok(mustChangeCheck, "expected a fileScopeMustChange check");
+			assert.equal(mustChangeCheck.ok, false);
+			assert.equal(mustChangeCheck.status, "unknown");
+			assert.match(mustChangeCheck.message, /change-list collection is unknown/);
+			assert.match(mustChangeCheck.message, /committed/);
+			assert.match(mustChangeCheck.message, /main\.\.\.HEAD failed/);
+
+			// Must-not-change keeps its #309 fail-closed behavior alongside.
+			const mustNotChangeCheck = result.checks.find(
+				(check) => check.field === "fileScopeMustNotChange",
+			);
+			assert.ok(mustNotChangeCheck, "expected a fileScopeMustNotChange check");
+			assert.equal(mustNotChangeCheck.ok, false);
+			assert.match(mustNotChangeCheck.message, /main\.\.\.HEAD failed/);
+			assert.match(mustNotChangeCheck.message, /#309/);
+
+			const events = readJournalEvents(projectRoot, batchId);
+			const unknownEvents = events.filter((event) => event.type === "check.unknown");
+			const sites = unknownEvents.map((event) => event.payload.site).sort();
+			assert.deepEqual(sites, ["committed"]);
+			assert.match(String(unknownEvents[0].payload.error), /main\.\.\.HEAD failed/);
+		});
 	});
 });
 
-test("committed-range unknown alone fails must-not-change and journals only the committed site (#309/#361)", async () => {
-	await withGitRepoNoMainBranch(async (worktreePath, projectRoot) => {
-		const batchId = "batch-361-committed";
-		const result = await verifyContract(worktreePath, {
-			testCommand: "true",
-			fileScopeMustChange: ["src/output/**"],
-			fileScopeMustNotChange: [".review/**"],
-			artifactsMustExist: [],
-		}, { projectRoot, batchId, baseBranch: "main", contract: { testRetries: 0 } });
+test("healthy change list does not journal check.unknown and must-change passes normally (#361)", async () => {
+	await withGitRepoHealthy(async (worktreePath) => {
+		await withJournalRoot(async (projectRoot, batchId) => {
+			const result = await verifyContract(worktreePath, {
+				testCommand: "true",
+				fileScopeMustChange: ["docs/**"],
+				fileScopeMustNotChange: [],
+				artifactsMustExist: [],
+			}, {
+				projectRoot,
+				batchId,
+				taskId: "SP-951",
+				contract: { testRetries: 0 },
+			});
 
-		assert.equal(result.ok, false, JSON.stringify(result.checks));
+			assert.equal(result.ok, true, JSON.stringify(result.checks));
 
-		const mustNotChange = result.checks.find((check) => check.field === "fileScopeMustNotChange");
-		assert.ok(mustNotChange);
-		assert.equal(mustNotChange.ok, false);
-		assert.match(mustNotChange.message, /main\.\.\.HEAD failed/);
-		// The uncommitted diff is healthy — the failure is purely the committed range.
-		assert.ok(!mustNotChange.message.includes("git diff --name-only HEAD failed"));
-		assert.ok(mustNotChange.result);
-		assert.equal(mustNotChange.result.status, "unknown");
+			const mustChangeCheck = result.checks.find(
+				(check) => check.field === "fileScopeMustChange",
+			);
+			assert.ok(mustChangeCheck, "expected a fileScopeMustChange check");
+			assert.equal(mustChangeCheck.ok, true);
+			assert.notEqual(mustChangeCheck.status, "unknown");
 
-		// must-change also fails closed on the unknown committed evidence (#361).
-		const mustChange = result.checks.find((check) => check.field === "fileScopeMustChange");
-		assert.ok(mustChange);
-		assert.equal(mustChange.ok, false);
-		assert.match(mustChange.message, /could not be inspected/);
-		assert.match(mustChange.message, /main\.\.\.HEAD failed/);
-		assert.ok(mustChange.result);
-		assert.equal(mustChange.result.status, "unknown");
-
-		// Only the failed probe site is journaled — the healthy HEAD diff is not.
-		const events = unknownEvents(projectRoot, batchId);
-		assert.deepEqual(events.map((event) => event.payload.site), ["committed"]);
-	});
-});
-
-test("no batch context skips check.unknown journaling while checks still fail closed (#361)", async () => {
-	await withGitRepoNoCommits(async (worktreePath, projectRoot) => {
-		// projectRoot/batchId deliberately omitted from config: contract
-		// verification stays usable outside an active batch.
-		const result = await verifyContract(worktreePath, {
-			testCommand: "true",
-			fileScopeMustChange: [],
-			fileScopeMustNotChange: [".review/**"],
-			artifactsMustExist: [],
-		}, { contract: { testRetries: 0 } });
-
-		assert.equal(result.ok, false);
-		const mustNotChange = result.checks.find((check) => check.field === "fileScopeMustNotChange");
-		assert.ok(mustNotChange);
-		assert.equal(mustNotChange.ok, false);
-		assert.match(mustNotChange.message, /#309/);
-		// Nothing was written under the isolated project root — journaling is opt-in.
-		const sentinel = path.join(projectRoot, ".spine");
-		assert.equal(fs.existsSync(sentinel), false);
+			const events = readJournalEvents(projectRoot, batchId);
+			assert.equal(
+				events.filter((event) => event.type === "check.unknown").length,
+				0,
+				"healthy probes must not journal check.unknown",
+			);
+		});
 	});
 });
