@@ -1,0 +1,1 @@
+SP-950 complete — doctor/preflight PATH remediations prefer node bin/spine.mjs checkout CLI; npm link retained as consumer alternative in detail text only. Contract testCommand exit 0 (lint + typecheck + 31 scoped tests). STATUS Discoveries logged, including advisory out-of-scope runbook alignment.
