@@ -283,6 +283,8 @@ spine gate approve --synthesis "tests green, scope matches PROMPT"
 # Reject gate
 spine gate reject --reason "test failures"
 
+# Unknown evidence (gate.check_unknown) blocks auto-approve, not human approval — runbook §5
+
 # Bypass gate (with override)
 SPINE_ALLOW_FORCE=1 spine integrate --force-integrate
 ```
@@ -347,6 +349,8 @@ spine next --execute
 | `failed` | Terminal error |
 | `aborted` | Batch manually aborted |
 | `state_drift` | Journal rebuild disagrees with cache |
+
+Unknown checks (failed/timed-out git probes) are neither pass nor fail: journal event `check.unknown`, diagnosis headline `git_unavailable` — fix git health, then re-run `spine status --diagnose`; gate auto-approve stays blocked. See [operator-runbook.md](./adoption/operator-runbook.md) §2.3 (contract change-list), §3 (reconcile), §5 (gate).
 
 When no batch exists, status reports idle with `spine preflight` or `spine plan all` as the suggested next action.
 
