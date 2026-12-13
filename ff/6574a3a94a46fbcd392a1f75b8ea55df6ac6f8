@@ -1,0 +1,25 @@
+src/config/spine-preflight-lib.mjs
+  s_01e1ff0942070b::t_3dd863020e0185 234
+src/doctor/stale-path.mjs
+  s_01e1ff0942070b::t_65f3ccf8e07dbe 99-100,129,155
+tests/doctor/stale-path.test.mjs
+  s_01e1ff0942070b::t_b4110a0a8c0117 37-38,78-79
+tests/spine-preflight.test.mjs
+  s_01e1ff0942070b::t_df0d513497b48c 164-165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ff6574a3a94a46fbcd392a1f75b8ea55df6ac6f8",
+  "prompts": {},
+  "sessions": {
+    "s_01e1ff0942070b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-6590f351-75fc-45a4-b9c0-f6370e5f9310",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
