@@ -1,12 +1,45 @@
-All completion criteria satisfied.
-
-## Completion Criteria — final state
-- [x] Optional `warn` / `fail` File Scope allow-list enforcement exists and defaults off (`contract.enforceFileScope` unset → no check, `CONTRACT_DEFAULTS` unchanged)
-- [x] Invalid values fail closed config load (`CONFIG_CONTRACT_ENFORCE_FILE_SCOPE_INVALID`)
-- [x] Advisory dogfood remains valid while option unset (`.spine/spine-config.json` untouched)
-- [x] Scoped tests green; Contract `testCommand` exit 0 (foreground: lint && typecheck && scoped tests)
-
-## REVISE remediation (final review .reviews/3-20261213T102633.md) — commit 1a7c6476
-1. `// @ts-nocheck` removed from `src/batch/contract-file-scope.mjs`; module typed properly (`detail?.paths` → explicit `string[]` JSDoc casts). `tests/arch/ts-nocheck-guard.test.mjs` green.
-2. `src/batch/contract-exec.mjs` 511 → 498 LOC (checker count ≤ 500) via extraction of `appendFileScopeEnforcementCheck` into `src/batch/contract-file-scope.mjs`. `tests/cli/phase23-exit-verify.test.mjs` green.
-Adjacent SP-951 regressions green (`contract-exec` / `check-result-contract` / `contract-untracked-files`). Full-suite HEAD diff: zero new failing files (pre-existing lane-worktree engine-suite baseline documented in STATUS Discoveries).
+# SP-953 contract enforce File Scope
+Task: complete
+## Summary
+Added optional `contract.enforceFileScope` (`warn` | `fail`) File Scope allow-list
+enforcement contract verification (SP-953 / #360 partial), default off.
+- **Config** (`src/config/contract.mjs`): `CONTRACT_ENFORCE_FILE_SCOPE_POLICIES =
+["warn", "fail"]`; `validateContractConfig` rejects other value fail-closed
+`CONFIG_CONTRACT_ENFORCE_FILE_SCOPE_INVALID` (distinct code, suggested
+command). `CONTRACT_DEFAULTS` untouched — unset keeps today's behavior.
+- **Settings** (`src/config/settings-fields.mjs`): `contract.enforceFileScope`
+registered enum field sharing policy constant.
+- **Enforcement** (`src/batch/contract-file-scope.mjs`, new): tri-state CheckResult
+probes (`listAddedLanePaths` via `git diff --diff-filter=A` on both committed
+range and HEAD — modifications never "added"; `readDeclaredFileScopePaths`
+packet's `## File Scope` via shared packet parser).
+`warn` records added out-of-scope paths in an ok check; `fail` fails contract;
+unknown/failed change-list or unreadable packet inspection fails closed in both
+modes (#361/SP-951 — never treated empty list).
+- **Wiring** (`src/batch/contract-exec.mjs`): `verifyContract` appends
+`contract.enforceFileScope` check after must-not-change block only when
+option set; deny-list/must-change/coverage checks untouched.
+- **Tests**: 12 new cases in `tests/batch/contract-file-scope-enforce.test.mjs`
+(off-by-default, warn records + passes, fail fails, all-in-scope passes,
+modified-not-added, unknown fail-closed modes, missing packet fail-closed,
+deny-list still fires, resolver/declared-scope/probe units); config validation +
+settings-field cases in two scoped config test files.
+- **Dogfood**: `.spine/spine-config.json` untouched — option not enabled; advisory
+File Scope mode remains valid while unset.
+## Verification
+- `npm run lint` — exit 0
+- `npm run typecheck` — exit 0
+- Contract `testCommand` (lint && typecheck && scoped tests) — exit 0, foreground
+- Adjacent regression (contract-exec, check-result-contract, contract-untracked-files) — 36/36
+## Remediation cycle 2 (engine re-verify flake)
+Engine contract re-verify failed 2/2 on fixture teardown races (`ENOTEMPTY,
+rmdir '<tmp>/.git/ai'`): the git-ai trace2 daemon (global
+`trace2.eventtarget`) asynchronously appends `<repo>/.git/ai/working_logs/`,
+racing bare `rm()` teardown. Fix: both fixtures in
+`tests/batch/contract-file-scope-enforce.test.mjs` now tear down via the
+shared `destroyGitRepo` helper (SP-685 pattern: bounded retries + tolerate
+residual `ENOTEMPTY`). Scoped suite green 5/5 consecutive runs; no
+production code touched; final re-review `.reviews/3-20261213T105632.md` APPROVE.
+## Deferred
+- `docs/adoption/operator-runbook.md` contract settings table omits new key;
+docs/ outside task's strict File Scope — follow-up docs task needed.
