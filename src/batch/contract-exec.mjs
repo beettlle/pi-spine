@@ -15,6 +15,7 @@ import {
 	listChangedFiles,
 	matchesContractPattern,
 } from "./contract-parse.mjs";
+import { pass, unknown } from "./check-result.mjs";
 import { unmatchedFileScopeMessage } from "../tasks/packet/file-scope-path-hints.mjs";
 import { appendJournalEvent } from "./journal.mjs";
 import {
@@ -47,6 +48,100 @@ export const CONTRACT_TEST_DEFAULT_RETRIES = 1;
 
 /** Default delay in ms between testCommand retry attempts. */
 export const CONTRACT_TEST_RETRY_DELAY_MS = 5000;
+
+/** Time cap for contract change-list `git diff` probes (#305 keeps git wedges off the lanes). */
+const CHANGE_LIST_PROBE_TIMEOUT_MS = 30 * 1000;
+
+/** @typedef {import("./check-result.mjs").CheckResult} CheckResult */
+
+/**
+ * @typedef {object} ChangeListProbe
+ * @property {CheckResult} result `pass` carries the file list in `detail.files`; a failed,
+ *   timed-out, or refused probe is `unknown` with the git error (#361) — never `[]`.
+ * @property {string} site Probe identity used in `check.unknown` journal events.
+ * @property {string[]} files Changed files when known; `[]` only when the outcome is unknown.
+ */
+
+/**
+ * Probe `git diff --name-only <range>` and type the outcome as a CheckResult (#361).
+ *
+ * A pass carries the changed-file list as positive evidence. A failed or timed-out
+ * probe is CheckResult `unknown` with the underlying git error — an empty list must
+ * never masquerade as "no changes" (#309/#361).
+ *
+ * @param {string} worktreePath
+ * @param {string} range Commit range or ref passed to `git diff --name-only`.
+ * @param {string} site Probe identity used in journal events ("uncommitted" | "committed").
+ * @returns {Promise<ChangeListProbe>}
+ */
+async function probeChangeList(worktreePath, range, site) {
+	const command = `git diff --name-only ${range}`;
+	if (isRefusedContractMetacharCommand(command)) {
+		return {
+			result: unknown(`${command} refused (unsafe range)`, { site, command }),
+			site,
+			files: [],
+		};
+	}
+	const probe = await runShellCommandAsync(worktreePath, command, {
+		timeoutMs: CHANGE_LIST_PROBE_TIMEOUT_MS,
+		maxBuffer: CONTRACT_TEST_COMMAND_MAX_BUFFER,
+	});
+	const exitCode = Number(probe.exitCode ?? 1);
+	if (exitCode === 0 && !probe.timedOut) {
+		const files = String(probe.stdout ?? "")
+			.split(/\r?\n/)
+			.map((line) => line.trim())
+			.filter(Boolean);
+		return { result: pass({ site, command, files }), site, files };
+	}
+	// Keep the #309 failure copy verbatim: "<command> failed (timed out | exit N)".
+	const reason = `${command} failed (${probe.timedOut ? "timed out" : `exit ${exitCode}`})`;
+	return {
+		result: unknown(reason, { site, command, timedOut: probe.timedOut === true, exitCode }),
+		site,
+		files: [],
+	};
+}
+
+/**
+ * Combine unknown change-list probes into one CheckResult for fail-closed checks (#361).
+ *
+ * @param {...(ChangeListProbe | null)} probes
+ * @returns {CheckResult | undefined} undefined when every probe passed.
+ */
+function combineUnknownProbeResults(...probes) {
+	const unknownProbes = probes.filter(
+		(/** @type {ChangeListProbe | null} */ probe) => probe !== null && probe.result.status !== "pass",
+	);
+	if (unknownProbes.length === 0) return undefined;
+	return unknown(
+		unknownProbes.map((/** @type {ChangeListProbe} */ probe) => probe.result.error).join("; "),
+		{ sites: unknownProbes.map((/** @type {ChangeListProbe} */ probe) => probe.site) },
+	);
+}
+
+/**
+ * Journal `check.unknown` for a change-list probe that could not run (#361).
+ *
+ * Payload mirrors the SP-930 `gate.check_unknown` posture: `{ check, site, error }`.
+ * Only fires when batch context (`projectRoot` + `batchId`) is present so contract
+ * verification stays usable outside an active batch.
+ *
+ * @param {object} [config]
+ * @param {string} [config.projectRoot] Batch project root — enables `check.unknown` journaling (#361).
+ * @param {string} [config.batchId] Active batch id — enables `check.unknown` journaling (#361).
+ * @param {string} [config.taskId]
+ */
+function journalChangeListUnknown(config, probe) {
+	if (!config?.projectRoot || !config?.batchId) return;
+	appendJournalEvent(config.projectRoot, config.batchId, "check.unknown", {
+		taskId: typeof config.taskId === "string" && config.taskId ? config.taskId : undefined,
+		check: "contract_change_list",
+		site: probe.site,
+		error: probe.result.error ?? "change-list probe failed without error detail",
+	});
+}
 
 /**
  * @param {number} byteCount
@@ -242,46 +337,52 @@ export function prepareContractVerifyEnvironment(worktreePath, parsedContract, c
  * @param {{ reviewPolicy?: "blocking" | "advisory", reviewTimeoutMs?: number, testRetries?: number, testRetryDelayMs?: number, testTimeoutMs?: number }} [config.contract] Retry/timeout tuning (#369) and review step policy (SP-845).
  * @param {number} [config.contractTestMaxBuffer] stdout/stderr capture limit override.
  * @param {{ test?: string, testWithCoverage?: string }} [config.testing] Coverage command selection.
- * @returns {Promise<{ ok: boolean, checks: Array<{ field: string, ok: boolean, message: string }>, retries?: number }>}
+ * @returns {Promise<{ ok: boolean, checks: Array<{ field: string, ok: boolean, message: string, result?: CheckResult }>, retries?: number }>}
  */
 export async function verifyContract(worktreePath, parsedContract, config = {}) {
-	/** @type {Array<{ field: string, ok: boolean, message: string }>} */
+	/** @type {Array<{ field: string, ok: boolean, message: string, result?: CheckResult }>} */
 	const checks = [];
 	const baseBranch = config?.baseBranch ?? "main";
 	const sinceCommit = config?.sinceCommit ?? config?.taskStartCommit ?? undefined;
 	const committedFiles = listChangedFiles(worktreePath, baseBranch, sinceCommit);
 
+	// #361: change-list probes are typed CheckResults — a pass carries the file
+	// list; a failed, timed-out, or refused probe is `unknown` with the git error,
+	// never an empty list masquerading as "no changes" (#309/#361).
 	// Async + time-capped (30s) + buffer-capped git diff — a wedged git must never block lanes (#305).
-	const diffResult = await runShellCommandAsync(worktreePath, "git diff --name-only HEAD", {
-		timeoutMs: 30 * 1000,
-		maxBuffer: CONTRACT_TEST_COMMAND_MAX_BUFFER,
-	});
-	const indexAndWorktreeFiles = diffResult.exitCode === 0 ? diffResult.stdout.split(/\r?\n/).map((line) => line.trim()).filter(Boolean) : [];
+	const uncommittedProbe = await probeChangeList(worktreePath, "HEAD", "uncommitted");
+	const indexAndWorktreeFiles = uncommittedProbe.files;
 	// Fail-closed (#309): a failed/timed-out `git diff` must not pass must-not-change
 	// on an empty file list. Only enforced when the contract declares patterns —
 	// without patterns there is no scope to verify either way.
 	const mustNotChangePatterns = parsedContract.fileScopeMustNotChange ?? [];
-	const diffFailed = diffResult.exitCode !== 0;
+	const uncommittedUnknown = uncommittedProbe.result.status !== "pass";
 
 	// Fail-closed (#309): `listChangedFiles` (contract-parse.mjs) swallows git
 	// errors into an empty or partial committed-file list, so a failed committed
-	// lookup could let must-not-change pass on incomplete evidence. Re-run the
-	// same committed range with a visible exit code — gated on declared
-	// must-not-change patterns (same scoping as the diffFailed gate).
+	// lookup could let must-not-change pass on incomplete evidence. Re-probe the
+	// same committed range with a typed CheckResult — gated on declared
+	// must-not-change patterns (same scoping as the #309 gate).
 	const scopedSince = String(sinceCommit ?? "").trim();
 	const committedRange = scopedSince ? `${scopedSince}..HEAD` : `${baseBranch}...HEAD`;
-	const committedProbeCommand = `git diff --name-only ${committedRange}`;
-	const committedProbe = mustNotChangePatterns.length > 0 &&
-		!isRefusedContractMetacharCommand(committedProbeCommand)
-		? await runShellCommandAsync(worktreePath, committedProbeCommand, {
-			timeoutMs: 30 * 1000,
-			maxBuffer: CONTRACT_TEST_COMMAND_MAX_BUFFER,
-		})
+	const committedProbe = mustNotChangePatterns.length > 0
+		? await probeChangeList(worktreePath, committedRange, "committed")
 		: null;
-	const committedLookupFailed = mustNotChangePatterns.length > 0 &&
-		(committedProbe == null || committedProbe.exitCode !== 0);
+	const changeListUnknown = uncommittedUnknown ||
+		(committedProbe !== null && committedProbe.result.status !== "pass");
 
 	const changedFiles = [...new Set([...committedFiles, ...indexAndWorktreeFiles])];
+
+	// #361: journal unknown change-list evidence when it feeds File Scope checks.
+	// `check` is the consuming contract check; `site` is the probe that could not run.
+	const changeListConsumed =
+		(parsedContract.fileScopeMustChange ?? []).length > 0 || mustNotChangePatterns.length > 0;
+	if (changeListConsumed && uncommittedUnknown) {
+		journalChangeListUnknown(config, uncommittedProbe);
+	}
+	if (committedProbe !== null && committedProbe.result.status !== "pass") {
+		journalChangeListUnknown(config, committedProbe);
+	}
 
 	prepareContractVerifyEnvironment(worktreePath, parsedContract, config);
 
@@ -391,6 +492,9 @@ export async function verifyContract(worktreePath, parsedContract, config = {}) 
 				config,
 			);
 		const ok = matched || prelanded || resumeBaseline || baseSatisfied;
+		// #361: when the change-list evidence is unknown, an unmatched pattern must
+		// fail closed with the probe error — it cannot be reported as a plain miss.
+		const unknownEvidence = !ok ? combineUnknownProbeResults(uncommittedProbe, committedProbe) : undefined;
 		checks.push({
 			field: "fileScopeMustChange",
 			ok,
@@ -402,32 +506,27 @@ export async function verifyContract(worktreePath, parsedContract, config = {}) 
 						? `fileScopeMustChange pre-landed at resume baseline: ${pattern}`
 						: baseSatisfied
 							? `fileScopeMustChange satisfied on ${baseBranch}: ${pattern}`
-							: unmatchedFileScopeMessage(worktreePath, pattern, baseBranch),
+							: unknownEvidence
+								? `Contract fileScopeMustChange: change list could not be inspected (${unknownEvidence.error}) — cannot verify ${pattern} changed in this lane, failing closed (#361)`
+								: unmatchedFileScopeMessage(worktreePath, pattern, baseBranch),
+			...(unknownEvidence ? { result: unknownEvidence } : {}),
 		});
 	}
 
-	if (mustNotChangePatterns.length > 0 && (diffFailed || committedLookupFailed)) {
+	if (mustNotChangePatterns.length > 0 && changeListUnknown) {
 		const failureReasons = [];
-		if (diffFailed) {
-			failureReasons.push(
-				`git diff --name-only HEAD failed (${
-					diffResult.timedOut ? "timed out" : `exit ${diffResult.exitCode}`
-				})`,
-			);
+		if (uncommittedUnknown) {
+			failureReasons.push(uncommittedProbe.result.error);
 		}
-		if (committedLookupFailed) {
-			failureReasons.push(
-				committedProbe == null
-					? `git diff --name-only ${committedRange} refused (unsafe range)`
-					: `git diff --name-only ${committedRange} failed (${
-						committedProbe.timedOut ? "timed out" : `exit ${committedProbe.exitCode}`
-					})`,
-			);
+		if (committedProbe !== null && committedProbe.result.status !== "pass") {
+			failureReasons.push(committedProbe.result.error);
 		}
+		const unknownEvidence = combineUnknownProbeResults(uncommittedProbe, committedProbe);
 		checks.push({
 			field: "fileScopeMustNotChange",
 			ok: false,
 			message: `Contract fileScopeMustNotChange: ${failureReasons.join("; ")} — cannot verify must-not-change scope, failing closed (#309)`,
+			...(unknownEvidence ? { result: unknownEvidence } : {}),
 		});
 	} else {
 		for (const pattern of mustNotChangePatterns) {
