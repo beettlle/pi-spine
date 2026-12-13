@@ -1,0 +1,60 @@
+spine-tasks/SP-947-contributing-guide/STATUS.md
+  s_01e1ff0942070b::t_753e193682b5e2 1-79
+spine-tasks/SP-951-contract-changelist-unknown/PROMPT.md
+  s_01e1ff0942070b::t_45a151223b2316 1-106
+spine-tasks/SP-948-runbook-quota-risk-signal/STATUS.md
+  s_01e1ff0942070b::t_e510c4ffc9aa30 1-79
+spine-tasks/SP-952-reconcile-check-result-unknown/STATUS.md
+  s_01e1ff0942070b::t_9e024dd9087b7b 1-83
+spine-tasks/SP-950-doctor-path-checkout-cli/PROMPT.md
+  s_01e1ff0942070b::t_5915b6b5ccf66a 1-101
+spine-tasks/SP-953-contract-enforce-file-scope/STATUS.md
+  s_01e1ff0942070b::t_387117cd921fbc 1-85
+spine-tasks/SP-948-runbook-quota-risk-signal/PROMPT.md
+  s_01e1ff0942070b::t_1f8f169e35d534 1-95
+spine-tasks/SP-951-contract-changelist-unknown/STATUS.md
+  s_01e1ff0942070b::t_511fec6ea0f011 1-83
+spine-tasks/SP-953-contract-enforce-file-scope/PROMPT.md
+  s_01e1ff0942070b::t_a4f3b3bc8a6800 1-115
+spine-tasks/SP-949-docs-check-result-unknown/STATUS.md
+  s_01e1ff0942070b::t_55180dadb0d6b7 1-79
+spine-tasks/SP-947-contributing-guide/PROMPT.md
+  s_01e1ff0942070b::t_44a32aaabb1e5f 1-102
+spine-tasks/SP-950-doctor-path-checkout-cli/STATUS.md
+  s_01e1ff0942070b::t_87a02ca0627c6f 1-81
+spine-tasks/SP-952-reconcile-check-result-unknown/PROMPT.md
+  s_01e1ff0942070b::t_880e5a161a58de 1-107
+spine-tasks/CONTEXT.md
+  s_01e1ff0942070b::t_e1d8975659760b 2835
+  s_01e1ff0942070b::t_a877d37db00ba8 3,5
+  s_01e1ff0942070b::t_317a0a1eb9d382 2817-2834,2836-2845
+spine-tasks/_authoring/release-v2.42.0/manifest.md
+  s_01e1ff0942070b::t_620d38b0748d31 29
+  s_01e1ff0942070b::t_86b81927d8d8e8 155
+  s_01e1ff0942070b::t_610a3ec8305723 9
+  s_01e1ff0942070b::t_98883746fbe1e4 137
+  s_01e1ff0942070b::t_f591c03f120b8b 8
+  s_01e1ff0942070b::t_7ee4d09bf947eb 21-23
+  s_01e1ff0942070b::t_b9df4e0644f063 89,92-96,99
+  s_01e1ff0942070b::t_c03eabd064f86b 236,238
+spine-tasks/dependencies.json
+  s_01e1ff0942070b::t_eb16c29b0be33e 2356-2368
+spine-tasks/SP-949-docs-check-result-unknown/PROMPT.md
+  s_01e1ff0942070b::t_6fdf49764e7dae 1-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d306fdfacd4a8bad475378830251ac273a7a6a70",
+  "prompts": {},
+  "sessions": {
+    "s_01e1ff0942070b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-6590f351-75fc-45a4-b9c0-f6370e5f9310",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
