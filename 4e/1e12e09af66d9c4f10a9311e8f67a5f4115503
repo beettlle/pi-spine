@@ -1,0 +1,23 @@
+spine-tasks/SP-951-contract-changelist-unknown/STATUS.md
+  s_01e1ff0942070b::t_4fffeaef83b6d1 3-4,16-18,25-28,36-40,48,53-61,66-72,80-89,97-98
+src/batch/contract-exec.mjs
+  s_01e1ff0942070b::t_18f412473fab0c 2-4,18,25,27-34,37-45,68-69,182,185,192-196,201,205-207,210-216,218-245,247-250,252-266,269-270,342-356,405,409,411-416,418-425,430
+tests/batch/check-result-contract.test.mjs
+  s_01e1ff0942070b::t_727cbb32240b6c 2,4-9,21-25,30-31,33,35,42-44,48-49,53,55,59,65-66,70-73,75,79-86,89-100,103-111,113-149,151-154,158-203,207-237
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4e1e12e09af66d9c4f10a9311e8f67a5f4115503",
+  "prompts": {},
+  "sessions": {
+    "s_01e1ff0942070b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-6590f351-75fc-45a4-b9c0-f6370e5f9310",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
