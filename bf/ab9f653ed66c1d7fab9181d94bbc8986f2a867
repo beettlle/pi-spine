@@ -1,0 +1,19 @@
+spine-tasks/SP-952-reconcile-check-result-unknown/.reviews/3-20261213T084827.md
+  s_3e2660d4a09454::t_570e53aedb0f4c 1-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bfab9f653ed66c1d7fab9181d94bbc8986f2a867",
+  "prompts": {},
+  "sessions": {
+    "s_3e2660d4a09454": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-17f7f635-b3e4-4d45-b50d-396797060ad3",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
