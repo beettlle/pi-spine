@@ -1,7 +1,7 @@
 # SP-948: runbook quota-risk signal — Status
 
-**Current Step:** 2 (Testing & Verification)
-**Status:** 🔄 In Progress — Step 2
+**Current Step:** 3 (Documentation & Delivery)
+**Status:** 🔄 In Progress — Step 3
 **Last Updated:** 2026-12-13
 **Review Level:** 0
 **Review Counter:** 0
@@ -29,11 +29,11 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Leftover sentence gone
-- [ ] rg -l hits recorded or "no tests reference this doc"
-- [ ] Contract testCommand (`true`) — exit 0
+- [x] Leftover sentence gone — `rg -n 'not implemented this release' docs/adoption/operator-runbook.md` returned no matches (exit 1)
+- [x] rg -l hits recorded — `rg -l 'quota-risk|quota risk' tests/` hits `tests/doctor/quota-risk.test.mjs`, `tests/batch/worker-quota-classification.test.mjs`, `tests/batch/run-metrics.test.mjs`, `tests/arch/ts-nocheck-guard.test.mjs`; none references `operator-runbook` (rg for 'operator-runbook' in those files: no matches) → **no tests reference this doc**
+- [x] Contract testCommand (`true`) — exit 0, run in foreground
 
 ---
 
@@ -67,6 +67,7 @@
 | 2026-12-12 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-13 | Step 0 preflight | Leftover sentence found (runbook release-cycle subsection); live advisory paragraph confirmed (runbook quota-fallback section + SKILL.md + post-mortem v2.13.0, SP-700 / #251) |
 | 2026-12-13 | Step 1 runbook edit | `docs/adoption/operator-runbook.md` release-cycle subsection now documents the shipped #251 doctor quota-risk advisory; one-pin rule and advisory-only framing kept |
+| 2026-12-13 | Step 2 verification | Leftover rg check: no matches; tests/ quota-risk hits (4 files) none assert runbook text → "no tests reference this doc"; contract `true` exit 0 |
 
 ---
 
