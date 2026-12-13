@@ -1,0 +1,21 @@
+spine-tasks/_authoring/release-v2.42.0/intake-snapshot-20261213.md
+  s_01e1ff0942070b::t_e74747d9aeb22c 1-278
+spine-tasks/_authoring/release-v2.42.0/manifest.md
+  s_01e1ff0942070b::t_5521222676c7e1 1-234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "01c5994c74894d27dbef789142b1fe79f96d73b2",
+  "prompts": {},
+  "sessions": {
+    "s_01e1ff0942070b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-6590f351-75fc-45a4-b9c0-f6370e5f9310",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
