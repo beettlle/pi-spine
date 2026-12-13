@@ -1,0 +1,16 @@
+spine-tasks/SP-951-contract-changelist-unknown/.reviews/3-20261213T073342.md
+  h_2a17159c706ba1 1-37
+spine-tasks/SP-951-contract-changelist-unknown/.reviews/final-20261213T074744.md
+  h_2a17159c706ba1 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b3e2e1474c235db39f871c48a278a0116a6fab99",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
