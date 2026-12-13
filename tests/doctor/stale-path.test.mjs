@@ -34,7 +34,8 @@ test("buildStalePathDoctorCheck warns when spine not on PATH", () => {
 	assert.equal(check.ok, true);
 	assert.equal(check.warning, true);
 	assert.match(check.detail, /not found/);
-	assert.ok(check.suggestedCommand?.includes("npm link"));
+	assert.ok(check.suggestedCommand?.includes("node bin/spine.mjs"));
+	assert.ok(!check.suggestedCommand?.includes("npm link"));
 });
 
 test("buildStalePathDoctorCheck ok when PATH matches package bin", () => {
@@ -74,7 +75,8 @@ test("buildStalePathDoctorCheck warns on version mismatch", () => {
 		assert.equal(check.warning, true);
 		assert.match(check.label, /stale/);
 		assert.match(check.detail, /PATH v0\.0\.0/);
-		assert.ok(check.suggestedCommand?.includes("npm link"));
+		assert.ok(check.suggestedCommand?.includes("node bin/spine.mjs"));
+		assert.ok(!check.suggestedCommand?.includes("npm link"));
 	} finally {
 		fs.rmSync(tmp, { recursive: true, force: true });
 	}

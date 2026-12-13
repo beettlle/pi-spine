@@ -161,7 +161,8 @@ test("checkStalePathSpine fails when PATH spine version is stale", () => {
 		assert.equal(result.ok, false);
 		assert.equal(result.id, "stale-path-spine");
 		assert.match(result.message, /PATH v0\.0\.0/);
-		assert.ok(result.suggestedCommand?.includes("npm link"));
+		assert.ok(result.suggestedCommand?.includes("node bin/spine.mjs"));
+		assert.ok(!result.suggestedCommand?.includes("npm link"));
 	} finally {
 		fs.rmSync(tmp, { recursive: true, force: true });
 	}

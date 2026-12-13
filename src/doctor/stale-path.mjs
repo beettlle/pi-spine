@@ -96,8 +96,8 @@ export function buildStalePathDoctorCheck({
 			label: "spine on PATH",
 			ok: true,
 			warning: true,
-			detail: "not found (use npm link, npx spine, or node bin/spine.mjs)",
-			suggestedCommand: `cd ${packageRoot} && npm link`,
+			detail: "not found (use node bin/spine.mjs, npx spine, or npm link)",
+			suggestedCommand: `cd ${packageRoot} && node bin/spine.mjs`,
 		};
 	}
 
@@ -126,7 +126,7 @@ export function buildStalePathDoctorCheck({
 			ok: true,
 			warning: true,
 			detail: `PATH: ${pathSpine} (could not stat vs ${repoSpinePath})`,
-			suggestedCommand: `cd ${packageRoot} && npm link`,
+			suggestedCommand: `cd ${packageRoot} && node bin/spine.mjs`,
 		};
 	}
 
@@ -152,7 +152,7 @@ export function buildStalePathDoctorCheck({
 		ok: true,
 		warning: true,
 		detail: `${pathSpine} — ${reasons.join("; ")}`,
-		suggestedCommand: `cd ${packageRoot} && npm link`,
+		suggestedCommand: `cd ${packageRoot} && node bin/spine.mjs`,
 	};
 }
 
