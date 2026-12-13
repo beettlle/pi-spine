@@ -1,0 +1,21 @@
+src/batch/contract-exec.mjs
+  s_f12b67ebb1338d::t_2856e6460323e3 19,455-457
+src/batch/contract-file-scope.mjs
+  s_f12b67ebb1338d::t_8e5d59658bcecc 199-200,221-253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1a7c64761b94e6a272a909d8dd73ec7194225e31",
+  "prompts": {},
+  "sessions": {
+    "s_f12b67ebb1338d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-569cb29d-a827-4be8-a45d-2715a7698bd8",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
