@@ -136,17 +136,10 @@ function recordGitInspectionError(result, err, context) {
 }
 
 /**
- * Distinguish a failed git probe from a definitive git answer (#310, fail closed).
- *
- * Empirically (verified against node's execFileSync): a definitive "no" — missing
- * ref, not an ancestor, not a repository, missing object — exits 1 or 128 with a
- * numeric `status`; a timeout surfaces as `code: "ETIMEDOUT"` + `signal: SIGTERM`;
- * a missing binary is `code: "ENOENT"`. Only the latter classes are failures that
- * must surface as inspection errors; ordinary "no" answers stay silent so
- * reconcile does not cry git_unavailable on every repo without an orch branch.
- *
- * @param {unknown} err
- * @returns {boolean} true when the failure is fatal (must be recorded)
+ * Fatal = probe could not run (#310, fail closed): string `code` (ETIMEDOUT,
+ * ENOENT, EACCES, …) or a kill `signal`. A definitive git "no" — missing ref,
+ * not an ancestor, missing object — exits 1/128 and stays a real negative.
+ * @param {unknown} err @returns {boolean} true when the failure must be recorded
  */
 function isFatalGitProbeFailure(err) {
 	if (!(err instanceof Error)) return true;
@@ -158,17 +151,13 @@ function isFatalGitProbeFailure(err) {
 }
 
 /**
- * Record one fatally failed probe (could not run — timeout, missing git, signal)
- * as CheckResult `unknown` on the sink (#361 / SP-952). The probe outcome is
- * neither a pass nor a confident no: it keeps the #310 `gitInspectionError`
- * string (diagnosis fail-closes to `git_unavailable`), collects the tri-state
- * CheckResult in `sink.probeUnknownChecks`, and journals `check.unknown`
- * `{ check, site, error }` when the sink carries batch context.
- *
- * @param {Record<string, any>|null} sink result object carrying gitInspectionError
- * @param {string} context stable probe site label
- * @param {unknown} err probe failure
- * @returns {CheckResult}
+ * Record one fatally failed probe as CheckResult `unknown` (#361 / SP-952):
+ * neither a pass nor a confident no. Keeps the #310 `gitInspectionError`
+ * (diagnosis fail-closes to `git_unavailable`), collects the CheckResult in
+ * `sink.probeUnknownChecks`, journals `check.unknown` `{ check, site, error }`
+ * when the sink carries batch context.
+ * @param {Record<string, any>|null} sink @param {string} context probe site
+ * @param {unknown} err @returns {CheckResult}
  */
 function recordUnknownProbe(sink, context, err) {
 	const check = unknownCheckResult(err, { site: context });
@@ -191,38 +180,24 @@ function recordUnknownProbe(sink, context, err) {
 }
 
 /**
- * Run one read-only git probe with a tri-state CheckResult outcome (#310, #361).
- *
- * Returns `{ output, check }`:
- * - `check.status "pass"` + execFileSync output (string when `capture`, truthy
- *   sentinel otherwise): git answered "yes".
- * - `check.status "fail"` + `null` output: git exited 1/128 — it ran and gave a
- *   definitive "no". A real negative, never `unknown` (#361).
- * - `check.status "unknown"` + `null` output: the probe could not run (timeout,
- *   missing binary, signal). The CheckResult carries the probe error; #310's
- *   `gitInspectionError` recording and journaling happen in `recordUnknownProbe`.
- *
- * @param {Record<string, any>|null} sink result object carrying gitInspectionError
- * @param {string} context stable label recorded alongside the error
- * @param {string} projectRoot
- * @param {string[]} args git argv
- * @param {boolean} [capture] capture stdout as string instead of Buffer
+ * Run one read-only git probe, tri-state CheckResult (#310, #361). Returns
+ * `{ output, check }`: "pass" + output = git answered yes; "fail" + null =
+ * exit 1/128 definitive "no", never unknown (#361); "unknown" + null = probe
+ * could not run (timeout / missing git / signal), recorded via
+ * `recordUnknownProbe` (gitInspectionError + journaling live there).
+ * @param {Record<string, any>|null} sink @param {string} context site label
+ * @param {string} projectRoot @param {string[]} args git argv
+ * @param {boolean} [capture] stdout as string instead of Buffer
  * @returns {{ output: string|Buffer|null, check: CheckResult }}
  */
 function probeGit(sink, context, projectRoot, args, capture = false) {
 	try {
-		const output = capture
-			? execFileSync("git", args, {
-					cwd: projectRoot,
-					encoding: "utf-8",
-					stdio: ["ignore", "pipe", "pipe"],
-					timeout: 5000,
-				})
-			: execFileSync("git", args, {
-					cwd: projectRoot,
-					stdio: ["ignore", "pipe", "pipe"],
-					timeout: 5000,
-				});
+		const output = execFileSync("git", args, {
+			cwd: projectRoot,
+			stdio: ["ignore", "pipe", "pipe"],
+			timeout: 5000,
+			...(capture ? { encoding: "utf-8" } : {}),
+		});
 		return { output, check: passCheckResult({ site: context }) };
 	} catch (err) {
 		if (isFatalGitProbeFailure(err)) {
@@ -275,12 +250,10 @@ export function inspectGitState(ctx) {
 		mergedOrchBranch: null,
 		orchCommitsAhead: null,
 		gitInspectionError: null,
-		// Tri-state probe outcomes (#361): CheckResults with status "unknown" for
-		// every probe that could not run — neither a pass nor a confident no.
+		// #361 tri-state: CheckResults "unknown" for probes that could not run.
 		probeUnknownChecks: [],
 	});
-	// Non-enumerable so the persisted signals shape stays unchanged; probeGit
-	// reads it to journal `check.unknown` when batch context exists (#361).
+	// Non-enumerable: persisted signals shape unchanged; enables check.unknown (#361).
 	Object.defineProperty(result, "probeJournalContext", {
 		value: { projectRoot, batchId },
 		enumerable: false,
@@ -377,15 +350,11 @@ export function listHumanOnlyPaths(projectRoot, snapshot, humanHead, orchBranch,
 }
 
 /**
- * Paths touched on both sides only overlap when their contents differ: the same
- * template sync landing on main and orch is not a divergence. One `git diff`
- * call covers every candidate; a definitive "no" answer narrows candidates,
- * while a fatal failure (timeout, crash) keeps all candidates (fail closed) and
- * is recorded into the inspection error (#310).
- *
+ * Same-path overlap only counts when contents differ (template sync landing on
+ * both sides is not divergence). Fatal diff failure keeps all candidates (fail
+ * closed, #310) and is recorded into the inspection error.
  * @param {string} projectRoot @param {string} humanRef @param {string} orchRef @param {string[]} candidatePaths
- * @param {Record<string, any>} [sink]
- * @returns {string[]}
+ * @param {Record<string, any>} [sink] @returns {string[]}
  */
 function keepPathsWithDifferentContent(projectRoot, humanRef, orchRef, candidatePaths, sink) {
 	if (candidatePaths.length === 0 || !orchRef) return candidatePaths;
