@@ -1,0 +1,26 @@
+src/batch/contract-exec.mjs
+  h_2a17159c706ba1 19,180,455-470
+src/batch/contract-file-scope.mjs
+  h_2a17159c706ba1 1-221
+src/config/contract.mjs
+  h_2a17159c706ba1 24-31,115-127
+src/config/settings-fields.mjs
+  h_2a17159c706ba1 11-15,124-129
+tests/batch/contract-file-scope-enforce.test.mjs
+  h_2a17159c706ba1 1-328
+tests/config/contract-mode.test.mjs
+  h_2a17159c706ba1 65-106
+tests/config/settings-fields.test.mjs
+  h_2a17159c706ba1 30,79-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "51b6a90f72b4d285c5000976f435a83e48fe1498",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
