@@ -1,7 +1,7 @@
 # SP-951: contract change-list unknown — Status
 
-**Current Step:** 3
-**Status:** 🔄 Step 3 In Progress
+**Current Step:** Done
+**Status:** ✅ Complete — .DONE
 **Last Updated:** 2026-12-12
 **Review Level:** 2
 **Review Counter:** 0
@@ -42,11 +42,20 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
 - [x] Journal event name recorded in Discoveries
 - [x] Check If Affected docs reviewed — `docs/adoption/operator-runbook.md` deferred to SP-949 per PROMPT; no doc updates required
-- [ ] Discoveries logged
+- [x] Discoveries logged
+
+---
+
+## Completion Criteria
+
+- [x] Failed contract git change-list collection is `unknown`, not `[]`
+- [x] File Scope checks fail closed on that unknown
+- [x] `check.unknown` is journaled when batch context exists
+- [x] #309 tests remain green; Contract verified (lint + typecheck + scoped tests, exit 0, foreground)
 
 ---
 
