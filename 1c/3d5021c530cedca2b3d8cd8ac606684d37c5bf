@@ -1,0 +1,18 @@
+spine-tasks/SP-950-doctor-path-checkout-cli/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-950-doctor-path-checkout-cli/.reviews/0-20261213T063610.md
+  h_2a17159c706ba1 1-13
+spine-tasks/SP-950-doctor-path-checkout-cli/.reviews/final-20261213T063649.md
+  h_2a17159c706ba1 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1c3d5021c530cedca2b3d8cd8ac606684d37c5bf",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
