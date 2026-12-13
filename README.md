@@ -150,7 +150,7 @@ CI runs on every push and PR: typecheck, tests, coverage, and CLI smoke checks �
 |----------|------------|------|
 | New user | [bootstrap-checklist.md](docs/adoption/bootstrap-checklist.md) | [Why pi-spine?](docs/adoption/why-pi-spine.md) · [QUICK-REFERENCE.md](docs/QUICK-REFERENCE.md) |
 | Operator | [operator-runbook.md](docs/adoption/operator-runbook.md) | [EXECUTION-FLOW.md](docs/EXECUTION-FLOW.md) · [EXECUTION-FLOW-DIAGRAMS.md](docs/EXECUTION-FLOW-DIAGRAMS.md) · [QUICK-REFERENCE.md](docs/QUICK-REFERENCE.md) |
-| Contributor | [docs/INDEX.md](docs/INDEX.md) | [PRD.md](docs/PRD.md) |
+| Contributor | [CONTRIBUTING.md](CONTRIBUTING.md) | [docs/INDEX.md](docs/INDEX.md) · [PRD.md](docs/PRD.md) |
 
 Contributors: `scripts/best-of-n.mjs` compares one prompt across several pi models in parallel worktrees — a git-checkout dev script, not shipped on npm (see [QUICK-REFERENCE.md](docs/QUICK-REFERENCE.md), dev scripts).
 
