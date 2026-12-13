@@ -1,7 +1,7 @@
 # SP-948: runbook quota-risk signal — Status
 
-**Current Step:** 1 (Align the leftover sentence)
-**Status:** 🔄 In Progress — Step 1
+**Current Step:** 2 (Testing & Verification)
+**Status:** 🔄 In Progress — Step 2
 **Last Updated:** 2026-12-13
 **Review Level:** 0
 **Review Counter:** 0
@@ -19,12 +19,12 @@
 ---
 
 ### Step 1: Align the leftover sentence
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Release-cycle subsection names the live doctor advisory
-- [ ] One-pin rule remains
-- [ ] Advisory is not a preflight failure or pin-change trigger
-- [ ] No doctor code changes
+- [x] Release-cycle subsection names the live doctor advisory — replaced the "intentionally not implemented this release" sentence with a "Quota-risk advisory (shipped)" paragraph citing #251 / SP-700 and the `ok: true, warning: true` surfaces (escalate/hard pins on quota-constrained pools without headroom evidence; launch-storm/quota-abort run-metric patterns)
+- [x] One-pin rule remains — #248 one-pin bullet above untouched; new paragraph states the one-pin rule remains the governing policy
+- [x] Advisory is not a preflight failure or pin-change trigger — paragraph says "advisory only — it never fails preflight and is not a reason to change pins mid-release"
+- [x] No doctor code changes — docs-only edit; `src/**` and `bin/**` untouched (deny-list respected)
 
 ---
 
@@ -66,6 +66,7 @@
 |-----------|--------|---------|
 | 2026-12-12 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-13 | Step 0 preflight | Leftover sentence found (runbook release-cycle subsection); live advisory paragraph confirmed (runbook quota-fallback section + SKILL.md + post-mortem v2.13.0, SP-700 / #251) |
+| 2026-12-13 | Step 1 runbook edit | `docs/adoption/operator-runbook.md` release-cycle subsection now documents the shipped #251 doctor quota-risk advisory; one-pin rule and advisory-only framing kept |
 
 ---
 
