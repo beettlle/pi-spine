@@ -6,6 +6,8 @@
 **Bump type:** minor
 **Profile:** minor
 **Operator approved scope:** yes (2026-12-12)
+**Operator approved publish:** yes (2026-12-13 — bump **minor**)
+**Publish status:** live 2026-12-13 UTC. Tag `v2.42.0` at `850710b8`. `release.yml` [49151614268](https://github.com/beettlle/pi-spine/actions/runs/49151614268) succeeded with OIDC **stage** id `6e9ef69a-542b-4661-917d-34007302eee8`. Maintainer 2FA approve completed. `npm view pi-spine version` = **2.42.0**, dist-tag `latest` = **2.42.0**. Registry `_npmUser.approver` is `beettlle`. GitHub Release [v2.42.0](https://github.com/beettlle/pi-spine/releases/tag/v2.42.0).
 **Packets authored:** yes (2026-12-12; SP-947–SP-953)
 **Worker model pin:** `zai/glm-5.3-flash` (`activeProfile: default`; matches `.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
 **Agent pin override:** none
@@ -216,23 +218,29 @@ Pending tasks after intake: **0**. Next Task ID: **SP-947**.
 
 ## Publish checklist (Phase 5–6)
 
-- [ ] All release-scoped tasks `.DONE` on `main`
-- [ ] Post-integrate `release:check` green after **each wave** (log paths recorded)
-- [ ] `spine preflight` green
-- [ ] `npm run release:check` green on final `HEAD` (typecheck, lint, tests, coverage — CI parity)
-- [ ] CI workflow green on `HEAD` (`gh run list` / watch)
-- [ ] `git status` clean
-- [ ] Operator approved publish bump type: minor
-- [ ] `npm version minor` + `git push && git push --tags`
-- [ ] `release.yml` succeeded (OIDC stage)
-- [ ] Stage approved (2FA); `npm view pi-spine version` = 2.42.0
-- [ ] Post-publish smoke per `docs/release/npm-publish.md`
-- [ ] Release-scoped `Closes #NNN` issues CLOSED (none in this proposed scope; Partial #361 / Partial #360 if packets use Partial stay OPEN)
+- [x] All release-scoped tasks SP-947–SP-953 `.DONE` on `main`
+- [x] Post-integrate `release:check` green after **each wave** (logs: `/tmp/pi-spine-post-integrate-wave-0.log` 3680 / 91.77%; `/tmp/pi-spine-post-integrate-wave-1.log` 3687 / 91.71%; `/tmp/pi-spine-post-integrate-wave-2.log` 3704 / 91.77%)
+- [x] `spine preflight` green after publish (warning: `stale-path-spine` mtime differs from checkout; doctor passed)
+- [x] `npm run release:check` green on pre-bump `HEAD` `41b9f649` (log `/tmp/pi-spine-post-integrate-wave-2.log`; 3704 pass; 91.77% cov). First `preversion` hung on `tests/dashboard/shared-snapshot.test.mjs` (~58 min; isolated rerun 3/3). Retry `preversion` passed (3704 pass; 90.93% cov)
+- [x] CI workflow green on version commit `850710b8` ([49150604823](https://github.com/beettlle/pi-spine/actions/runs/49150604823))
+- [x] `git status` clean at publish bump (`main` = `origin/main`)
+- [x] Operator approved publish bump type: **minor**
+- [x] `npm version minor` → `2.42.0` / tag `v2.42.0` + `git push origin main` then `git push origin v2.42.0` (CI waited green before tag push)
+- [x] `release.yml` stage succeeded ([49151614268](https://github.com/beettlle/pi-spine/actions/runs/49151614268)); stage id `6e9ef69a-542b-4661-917d-34007302eee8`
+- [x] Maintainer 2FA approve staged package; `npm view pi-spine version` = 2.42.0
+- [x] Post-publish smoke OK; global `spine` → 2.42.0 (`scripts/post-publish-smoke.sh 2.42.0` attempt 1)
+- [x] Release-scoped `Closes #NNN` issues CLOSED (none in this scope). Partial **#360** and Partial **#361** remain **OPEN**.
 
----
+### Phase 6 evidence
 
-## Gate
+| Item | Result |
+|------|--------|
+| Land SHAs | Wave 0 `925fa17e`; Wave 1 `6676be03`; Wave 2 `41b9f649` |
+| Actual waves | Wave 0 SP-947 ∥ SP-948, then SP-950 ∥ SP-951; Wave 1 SP-952; Wave 2 SP-949 ∥ SP-953 |
+| npm time `2.42.0` | `2026-12-13T19:16:20.089Z` |
+| Provenance | `dist.attestations.provenance.predicateType` = `https://slsa.dev/provenance/v1` |
+| `_npmUser` | GitHub Actions OIDC + approver `beettlle` |
+| Issues | No release-scoped `Closes #NNN`. Partial **#360** and **#361** remain **OPEN**. |
+| Spend | Three batches: 23,339,454 tokens in / 213,878 out / est. $2.4945 / 21 records |
 
-**STOP.** Phase 4 (execute waves) requires explicit operator approval:
-
-Reply **approve release scope** to start batches for `SP-947,SP-948,SP-949,SP-950,SP-951,SP-952,SP-953`, or name a different selection. Packets are authored; they are not committed.
+**Pi load path:** `~/.pi/agent/settings.json` still loads the local checkout `../../Documents/github/pi-spine`. No `pi update npm:pi-spine` was required.

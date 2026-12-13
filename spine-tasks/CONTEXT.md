@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-12 (v2.42.0 packets authored — SP-947–SP-953 staged; Next → SP-954)
+**Last Updated:** 2026-12-13 (v2.42.0 published — SP-947–SP-953 landed; Next → SP-954)
 **Status:** Active
 **Next Task ID:** SP-954
 
@@ -2816,28 +2816,28 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 ### Phase 111 — Release v2.42.0: CONTRIBUTING + CheckResult remaining sites + doctor PATH checkout CLI + File Scope allow-list
 
-**Authoring:** 2026-12-12 · Manifest: [`spine-tasks/_authoring/release-v2.42.0/manifest.md`](_authoring/release-v2.42.0/manifest.md). Operator asked to create the release packets after studying v2.32–v2.41 docs and landed work. Empty pending backlog / empty `bug` label backlog — bugs counted with override (doctor PATH remediations + remaining #361 CheckResult burn-down). Worker pin: `zai/glm-5.3-flash` (`default`); quota fallback `allegretto`. Phase 4 waves still need recorded `Operator approved scope: yes`. Do not redo #309/#310 fail-closed diagnosis, #400 waiter, SP-941 stale-detail, README landing, or SP-944–SP-946 standing orders.
+**Authoring:** 2026-12-12 · Manifest: [`spine-tasks/_authoring/release-v2.42.0/manifest.md`](_authoring/release-v2.42.0/manifest.md). Operator asked to create the release packets after studying v2.32–v2.41 docs and landed work. Empty pending backlog / empty `bug` label backlog — bugs counted with override (doctor PATH remediations + remaining #361 CheckResult burn-down). Worker pin: `zai/glm-5.3-flash` (`default`); quota fallback `allegretto`. Scope approved 2026-12-12. **Published v2.42.0** 2026-12-13 UTC — `850710b8`, tag `v2.42.0`, npm `latest` 2.42.0 (OIDC stage + 2FA approve stage `6e9ef69a-542b-4661-917d-34007302eee8`), global smoke OK. #360 and #361 remain Partial/open. Do not redo #309/#310 fail-closed diagnosis, #400 waiter, SP-941 stale-detail, README landing, or SP-944–SP-946 standing orders.
 
 | SP-* | Summary | Size | Issue | Status |
 |------|---------|------|-------|--------|
-| SP-947 | CONTRIBUTING.md + README/INDEX links | S | CONTRIBUTING gap (no issue) | Staged |
-| SP-948 | Runbook: quota-risk doctor signal is shipped | S | runbook leftover | Staged |
-| SP-949 | Operator docs for CheckResult unknown | S | #361 Partial | Staged |
-| SP-950 | Doctor PATH remediations prefer checkout CLI | S | doctor PATH | Staged |
-| SP-951 | Contract change-list failed git diff is unknown | S | #361 Partial | Staged |
-| SP-952 | Reconcile git helpers surface CheckResult unknown | S | #361 Partial | Staged |
-| SP-953 | Contract option: flag files added outside File Scope | S | #360 Partial | Staged |
+| SP-947 | CONTRIBUTING.md + README/INDEX links | S | CONTRIBUTING gap (no issue) | Done |
+| SP-948 | Runbook: quota-risk doctor signal is shipped | S | runbook leftover | Done |
+| SP-949 | Operator docs for CheckResult unknown | S | #361 Partial | Done |
+| SP-950 | Doctor PATH remediations prefer checkout CLI | S | doctor PATH | Done |
+| SP-951 | Contract change-list failed git diff is unknown | S | #361 Partial | Done |
+| SP-952 | Reconcile git helpers surface CheckResult unknown | S | #361 Partial | Done |
+| SP-953 | Contract option: flag files added outside File Scope | S | #360 Partial | Done |
 
 **Release scope ID:** `SP-947,SP-948,SP-949,SP-950,SP-951,SP-952,SP-953`
 
 **Phase 111 exit criteria:**
 
 - [x] Operator approved release scope / development start (2026-12-12)
-- [ ] Packets committed; Phase 4 execute waves
-- [ ] All SP-947–SP-953 `.DONE` and integrated on `main`
-- [ ] Post-integrate `release:check` green each wave
-- [ ] #361 / #360 remain Partial/open as scoped
-- [ ] Operator approved publish → bump minor → v2.42.0 published
+- [x] Packets committed; Phase 4 execute waves
+- [x] All SP-947–SP-953 `.DONE` and integrated on `main`
+- [x] Post-integrate `release:check` green each wave
+- [x] #361 / #360 remain Partial/open as scoped
+- [x] Operator approved publish → bump minor → v2.42.0 published (OIDC stage + 2FA approve)
 
 **Deferred:** #395 remaining; #400 optional status one-liner; #339/#341/#326/#362/#363/#317/#312; sidecar epic #390–#396; OpsSink #413–#427; typescript 7 / `@types/node` 26.
 
