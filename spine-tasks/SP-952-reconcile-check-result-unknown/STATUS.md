@@ -1,7 +1,7 @@
 # SP-952: reconcile CheckResult unknown — Status
 
-**Current Step:** Step 3
-**Status:** 🟡 In Progress — Step 3 Documentation & Delivery
+**Current Step:** Complete
+**Status:** ✅ Done
 **Last Updated:** 2026-12-12
 **Review Level:** 2
 **Review Counter:** 0
@@ -42,11 +42,11 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Journal event name and helper API recorded in Discoveries
-- [ ] Check If Affected docs reviewed
-- [ ] Discoveries logged
+- [x] Journal event name and helper API recorded in Discoveries
+- [x] Check If Affected docs reviewed (operator-runbook.md: zero git_unavailable/gitInspectionError hits; operator docs deferred to SP-949 per PROMPT)
+- [x] Discoveries logged
 
 ---
 
@@ -61,6 +61,13 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Journal event: `check.unknown` (same event name as SP-951 contract change-list), payload `{ check: "reconcile.git_probe", site, error }`, one event per fatally-failed probe per inspection run, only when sink carries batch context | Emitted | `src/batch/reconcile-classify.mjs` `recordUnknownProbe` |
+| Helper API change: internal `probeGit` now returns tri-state `{ output, check }` CheckResult — `pass` (git answered yes), `fail` detail.kind `definitive_no` (exit 1/128 real negative), `unknown` (fatal: timeout/ENOENT/signal). Exported signatures (`inspectGitState`, `listGitChangedPaths`, `listHumanOnlyPaths`, `inspectHumanBaseSync`) unchanged — callers keep conservative booleans/lists | Additive | `src/batch/reconcile-classify.mjs` |
+| New observable fields: `probeUnknownChecks` (frozen CheckResults with `detail.site`) on the git sink/result; `probeJournalContext` attached non-enumerably to the `inspectGitState` result so the persisted signals shape stays unchanged | Additive | `src/batch/reconcile-classify.mjs` |
+| `SPINE_TEST_GIT_INSPECTION_THROW` early-return now records via `recordUnknownProbe` → gitInspectionError string format changed from `simulated: X` to `simulated_inspection_failure: simulated: X`; grep confirmed no code/test depended on the old format | Noted | `src/batch/reconcile-classify.mjs` |
+| `reconcile-diagnosis.mjs` required no change — #310 fail-closed ordering already maps `gitInspectionError` → `git_unavailable` ahead of limbo/needs_integrate; proven by new fail-closed tests (vs `limbo_stale` and confident `needs_integrate`) | Verified | `tests/batch/check-result-reconcile.test.mjs` |
+| Fatal sites surfaced as unknown: `inside_work_tree`, `ref_exists`, `is_ancestor`, `list_orch_branches`, `changed_paths`, `human_only_paths`, `diff_content`, `path_exists`, `rev_parse`, `merge_base`, `count_commits_ahead`, `list_merged_branches`, `current_branch`, simulated throw hook | Implemented | `src/batch/reconcile-classify.mjs` |
+| `.gitnexus/run.cjs` absent in this worktree (MODULE_NOT_FOUND for `detect-changes --scope all`); graph impact analysis run via MCP gitnexus tools instead — LOW risk for `inspectGitState` (56 impacted, depth 3) and `listGitChangedPaths` (21 impacted) | Noted | — |
 
 ---
 
@@ -69,6 +76,10 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-12 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-13 | Step 0 preflight | #310 behaviors confirmed; 8/8 reconcile-git-error tests green; committed e2cf1329 |
+| 2026-12-13 | Step 1 implementation | Tri-state probeGit + recordUnknownProbe + journaling; 7 new tests; committed 148ce7b1 |
+| 2026-12-13 | Step 2 verification | lint 0, typecheck 0, Contract testCommand exit 0 (15/15), +56 downstream consumer tests green; committed d2804647 |
+| 2026-12-13 | Step 3 delivery | Discoveries logged; .DONE created |
 
 ---
 
@@ -78,6 +89,9 @@
 
 ---
 
-## Notes
+## Completion Criteria
 
-*Reserved for execution notes*
+- [x] Fatal reconcile git probes are CheckResult `unknown`
+- [x] Definitive git negatives stay negatives
+- [x] Diagnosis still returns `git_unavailable` on inspection failure
+- [x] Existing #310 reconcile tests remain green; Contract verified (exit 0)
