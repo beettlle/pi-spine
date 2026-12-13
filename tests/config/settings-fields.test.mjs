@@ -27,6 +27,7 @@ const EXPECTED_PATHS = [
 	"agents.supervisor.pollIntervalMs",
 	"agents.worker.model",
 	"agents.worker.thinking",
+	"contract.enforceFileScope",
 	"contract.reviewPolicy",
 	"contract.reviewTimeoutMs",
 	"contract.testTimeoutMs",
@@ -73,6 +74,28 @@ test("agents.reviewer.loadUserExtensions is a registered boolean setting (SP-819
 
 	const invalid = validateSettingValue("agents.reviewer.loadUserExtensions", "maybe");
 	assert.equal(invalid.ok, false);
+});
+
+test("contract.enforceFileScope is a registered warn/fail enum setting (SP-953)", () => {
+	const field = SETTINGS_FIELDS.find((f) => f.path === "contract.enforceFileScope");
+	assert.ok(field, "expected contract.enforceFileScope in SETTINGS_FIELDS");
+	assert.equal(field.type, "enum");
+	assert.deepEqual(field.enum, ["warn", "fail"]);
+
+	for (const [raw, expected] of [
+		["warn", "warn"],
+		["fail", "fail"],
+		["WARN", "warn"],
+	]) {
+		const result = validateSettingValue("contract.enforceFileScope", raw);
+		assert.equal(result.ok, true, String(raw));
+		if (result.ok) assert.equal(result.normalizedValue, expected);
+	}
+
+	for (const invalid of ["enforce", "off", "", "   ", null]) {
+		const result = validateSettingValue("contract.enforceFileScope", invalid);
+		assert.equal(result.ok, false, String(invalid));
+	}
 });
 
 test("listEditableFields returns shallow copies", () => {

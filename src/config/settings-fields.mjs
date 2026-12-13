@@ -8,7 +8,11 @@
  * Only `lanes.maxParallel` is editable via `spine settings set`; tasks root is env/file only.
  */
 
-import { CONTRACT_TEST_TIMEOUT_MAX_MS, CONTRACT_TEST_TIMEOUT_MIN_MS } from "./contract.mjs";
+import {
+	CONTRACT_ENFORCE_FILE_SCOPE_POLICIES,
+	CONTRACT_TEST_TIMEOUT_MAX_MS,
+	CONTRACT_TEST_TIMEOUT_MIN_MS,
+} from "./contract.mjs";
 
 /** @typedef {"boolean" | "number" | "string" | "enum" | "stringList"} SettingFieldType */
 
@@ -116,6 +120,12 @@ export const SETTINGS_FIELDS = Object.freeze([
 		label: "Contract reviewCommand policy (blocking fails the contract, advisory only records)",
 		type: "enum",
 		enum: ["blocking", "advisory"],
+	},
+	{
+		path: "contract.enforceFileScope",
+		label: "Contract File Scope enforcement for added lane paths (warn records extras, fail fails the contract; unset off)",
+		type: "enum",
+		enum: [...CONTRACT_ENFORCE_FILE_SCOPE_POLICIES],
 	},
 	{
 		path: "agents.worker.model",

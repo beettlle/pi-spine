@@ -1,0 +1,24 @@
+Contract testCommand failure log
+Command: npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --experimental-strip-types --test --test-reporter=dot tests/config/contract-mode.test.mjs tests/config/settings-fields.test.mjs tests/batch/contract-file-scope-enforce.test.mjs
+Exit code: 1
+Attempt: 2 of 2
+Timestamp: 2026-12-13T10:59:46.284Z
+Buffer overflow: no
+---
+
+> pi-spine@2.41.0 lint
+> eslint --max-warnings 0 src bin tests scripts
+
+
+> pi-spine@2.41.0 typecheck
+> tsc --project tsconfig.json --noEmit && tsc --project tsconfig.batch.json --noEmit
+
+.......X............
+....................
+........
+
+Failed tests:
+
+✖ modified pre-existing files outside scope are not treated as added (404.158542ms)
+  [Error: ENOTEMPTY: directory not empty, rmdir '/var/folders/4d/0c_5g4r10yb2yh0tkx3x1c0h0000gn/T/spine-fs-enforce-mVBlWq/.git/ai'] { errno: -66, code: 'ENOTEMPTY', syscall: 'rmdir', path: '/var/folders/4d/0c_5g4r10yb2yh0tkx3x1c0h0000gn/T/spine-fs-enforce-mVBlWq/.git/ai' }
+

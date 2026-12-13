@@ -22,6 +22,14 @@ export const CONTRACT_REVIEW_TIMEOUT_DEFAULT_MS = 20 * 60 * 1000;
 export const CONTRACT_REVIEW_POLICIES = Object.freeze(["blocking", "advisory"]);
 
 /**
+ * Policies for `contract.enforceFileScope` (SP-953 / #360, partial).
+ * Optional File Scope allow-list enforcement for paths **added** on the lane:
+ * `warn` records added out-of-scope paths without failing the contract,
+ * `fail` fails contract verification. Unset keeps today's behavior (off).
+ */
+export const CONTRACT_ENFORCE_FILE_SCOPE_POLICIES = Object.freeze(["warn", "fail"]);
+
+/**
  * @param {unknown} config
  * @returns {{ code: string, message: string, suggestedCommand: string } | null}
  */
@@ -100,6 +108,19 @@ export function validateContractConfig(config) {
 				code: "CONFIG_CONTRACT_REVIEW_POLICY_INVALID",
 				message: `contract.reviewPolicy must be one of: ${CONTRACT_REVIEW_POLICIES.join(", ")}`,
 				suggestedCommand: "spine settings set contract.reviewPolicy blocking",
+			};
+		}
+	}
+
+	if (contract.enforceFileScope != null) {
+		if (
+			typeof contract.enforceFileScope !== "string" ||
+			!CONTRACT_ENFORCE_FILE_SCOPE_POLICIES.includes(contract.enforceFileScope)
+		) {
+			return {
+				code: "CONFIG_CONTRACT_ENFORCE_FILE_SCOPE_INVALID",
+				message: `contract.enforceFileScope must be one of: ${CONTRACT_ENFORCE_FILE_SCOPE_POLICIES.join(", ")}`,
+				suggestedCommand: "spine settings set contract.enforceFileScope warn",
 			};
 		}
 	}

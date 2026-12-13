@@ -16,6 +16,7 @@ import {
 	matchesContractPattern,
 } from "./contract-parse.mjs";
 import { pass as passCheckResult, unknown as unknownCheckResult } from "./check-result.mjs";
+import { appendFileScopeEnforcementCheck } from "./contract-file-scope.mjs";
 import { unmatchedFileScopeMessage } from "../tasks/packet/file-scope-path-hints.mjs";
 import { appendJournalEvent } from "./journal.mjs";
 import {
@@ -176,7 +177,7 @@ export function prepareContractVerifyEnvironment(worktreePath, parsedContract, c
  * @param {string} [config.batchId] Batch ID for journal events (optional).
  * @param {string} [config.taskId] Task ID for journal events (optional).
  * @param {string} [config.taskFolder] Task folder path for writing failure logs to .reviews/ (optional).
- * @param {{ reviewPolicy?: "blocking" | "advisory", reviewTimeoutMs?: number, testRetries?: number, testRetryDelayMs?: number, testTimeoutMs?: number }} [config.contract] Retry/timeout tuning (#369) and review step policy (SP-845).
+ * @param {{ reviewPolicy?: "blocking" | "advisory", reviewTimeoutMs?: number, testRetries?: number, testRetryDelayMs?: number, testTimeoutMs?: number, enforceFileScope?: unknown }} [config.contract] Retry/timeout tuning (#369), review step policy (SP-845), and optional File Scope enforcement for added lane paths (SP-953: "warn" | "fail"; unset off).
  * @param {number} [config.contractTestMaxBuffer] stdout/stderr capture limit override.
  * @param {{ test?: string, testWithCoverage?: string }} [config.testing] Coverage command selection.
  * @returns {Promise<{ ok: boolean, checks: Array<{ field: string, ok: boolean, message: string }>, retries?: number }>}
@@ -450,6 +451,10 @@ export async function verifyContract(worktreePath, parsedContract, config = {}) 
 			}
 		}
 	}
+
+	// SP-953/#360: optional added-path File Scope enforcement (off unless "warn"/"fail"; unknown fails closed).
+	await appendFileScopeEnforcementCheck(checks, worktreePath, config,
+		baseBranch, sinceCommit, CONTRACT_TEST_COMMAND_MAX_BUFFER);
 
 	if (parsedContract.minLineCoverage != null) {
 		const actual = await resolveLineCoverage(worktreePath, parsedContract, config, testCommandOutput);

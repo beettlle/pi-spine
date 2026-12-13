@@ -62,3 +62,45 @@ test("validateSpineConfig rejects invalid contract.mode via validateSpineConfig"
 	const error = validateSpineConfig(config);
 	assert.equal(error?.code, "CONFIG_CONTRACT_MODE_INVALID");
 });
+
+test("validateContractConfig accepts warn and fail for enforceFileScope (SP-953)", () => {
+	for (const policy of ["warn", "fail"]) {
+		assert.equal(
+			validateContractConfig({ contract: { enforceFileScope: policy } }),
+			null,
+			policy,
+		);
+	}
+	assert.equal(
+		validateContractConfig({ contract: { mode: "required", enforceFileScope: "fail" } }),
+		null,
+	);
+});
+
+test("validateContractConfig rejects invalid enforceFileScope values fail-closed (SP-953)", () => {
+	for (const invalid of ["enforce", "off", "strict", "WARN", true, 1, ""]) {
+		const error = validateContractConfig({ contract: { enforceFileScope: invalid } });
+		assert.equal(error?.code, "CONFIG_CONTRACT_ENFORCE_FILE_SCOPE_INVALID", String(invalid));
+		assert.match(error?.message ?? "", /enforceFileScope must be one of: warn, fail/);
+	}
+});
+
+test("validateSpineConfig rejects invalid contract.enforceFileScope via validateSpineConfig (SP-953)", () => {
+	const config = {
+		...BASE_CONFIG,
+		contract: { mode: "required", enforceFileScope: "enforce" },
+	};
+	const error = validateSpineConfig(config);
+	assert.equal(error?.code, "CONFIG_CONTRACT_ENFORCE_FILE_SCOPE_INVALID");
+});
+
+test("unset enforceFileScope passes validation and defaults stay off (SP-953)", () => {
+	assert.equal(
+		validateContractConfig({ contract: { mode: "required", legacyTaskIdPrefixes: ["TP-"] } }),
+		null,
+	);
+	const config = structuredClone(BASE_CONFIG);
+	applyConfigDefaults(config);
+	assert.equal(config.contract.enforceFileScope, undefined);
+	assert.equal(Object.hasOwn(CONTRACT_DEFAULTS, "enforceFileScope"), false);
+});
