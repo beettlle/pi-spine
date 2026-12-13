@@ -10,6 +10,14 @@ import { classifyTaskDoneSemantics } from "./diagnosis.mjs";
 import { countCommitsAhead } from "./lane-commit.mjs";
 import { parseBatchState } from "./batch-state-io.mjs";
 import { saveSpineBatchState } from "./state.mjs";
+import {
+	fail as failCheckResult,
+	pass as passCheckResult,
+	unknown as unknownCheckResult,
+} from "./check-result.mjs";
+import { appendJournalEvent } from "./journal.mjs";
+
+/** @typedef {import("./check-result.mjs").CheckResult} CheckResult */
 
 /** @param {string} projectRoot @param {ReturnType<typeof loadSpineConfig>} [configResult] */
 export function resolveTasksRoot(projectRoot, configResult) {
@@ -150,22 +158,60 @@ function isFatalGitProbeFailure(err) {
 }
 
 /**
- * Run one read-only git probe (fail closed, #310). Returns execFileSync output
- * (string when `capture`, truthy sentinel otherwise), or null when git answered
- * "definitively no" (exit 1/128) OR the probe failed fatally. Fatal failures are
- * recorded into `sink.gitInspectionError` via the existing pattern; callers keep
- * their conservative false/[] semantics.
+ * Record one fatally failed probe (could not run — timeout, missing git, signal)
+ * as CheckResult `unknown` on the sink (#361 / SP-952). The probe outcome is
+ * neither a pass nor a confident no: it keeps the #310 `gitInspectionError`
+ * string (diagnosis fail-closes to `git_unavailable`), collects the tri-state
+ * CheckResult in `sink.probeUnknownChecks`, and journals `check.unknown`
+ * `{ check, site, error }` when the sink carries batch context.
+ *
+ * @param {Record<string, any>|null} sink result object carrying gitInspectionError
+ * @param {string} context stable probe site label
+ * @param {unknown} err probe failure
+ * @returns {CheckResult}
+ */
+function recordUnknownProbe(sink, context, err) {
+	const check = unknownCheckResult(err, { site: context });
+	if (!sink) return check;
+	recordGitInspectionError(sink, err, context);
+	if (!Array.isArray(sink.probeUnknownChecks)) sink.probeUnknownChecks = [];
+	sink.probeUnknownChecks.push(check);
+	const journal = sink.probeJournalContext;
+	if (
+		typeof journal?.projectRoot === "string" && journal.projectRoot &&
+		typeof journal?.batchId === "string" && journal.batchId
+	) {
+		appendJournalEvent(journal.projectRoot, journal.batchId, "check.unknown", {
+			check: "reconcile.git_probe",
+			site: context,
+			error: check.error,
+		});
+	}
+	return check;
+}
+
+/**
+ * Run one read-only git probe with a tri-state CheckResult outcome (#310, #361).
+ *
+ * Returns `{ output, check }`:
+ * - `check.status "pass"` + execFileSync output (string when `capture`, truthy
+ *   sentinel otherwise): git answered "yes".
+ * - `check.status "fail"` + `null` output: git exited 1/128 — it ran and gave a
+ *   definitive "no". A real negative, never `unknown` (#361).
+ * - `check.status "unknown"` + `null` output: the probe could not run (timeout,
+ *   missing binary, signal). The CheckResult carries the probe error; #310's
+ *   `gitInspectionError` recording and journaling happen in `recordUnknownProbe`.
  *
  * @param {Record<string, any>|null} sink result object carrying gitInspectionError
  * @param {string} context stable label recorded alongside the error
  * @param {string} projectRoot
  * @param {string[]} args git argv
  * @param {boolean} [capture] capture stdout as string instead of Buffer
- * @returns {string|Buffer|null}
+ * @returns {{ output: string|Buffer|null, check: CheckResult }}
  */
 function probeGit(sink, context, projectRoot, args, capture = false) {
 	try {
-		return capture
+		const output = capture
 			? execFileSync("git", args, {
 					cwd: projectRoot,
 					encoding: "utf-8",
@@ -177,32 +223,36 @@ function probeGit(sink, context, projectRoot, args, capture = false) {
 					stdio: ["ignore", "pipe", "pipe"],
 					timeout: 5000,
 				});
+		return { output, check: passCheckResult({ site: context }) };
 	} catch (err) {
-		if (isFatalGitProbeFailure(err) && sink) {
-			recordGitInspectionError(sink, err, context);
+		if (isFatalGitProbeFailure(err)) {
+			return { output: null, check: recordUnknownProbe(sink, context, err) };
 		}
-		return null;
+		return {
+			output: null,
+			check: failCheckResult(undefined, { site: context, kind: "definitive_no" }),
+		};
 	}
 }
 
 /** @param {string} projectRoot @param {Record<string, any>} [sink] */
 function isInsideGitRepo(projectRoot, sink) {
-	return probeGit(sink ?? null, "inside_work_tree", projectRoot, ["rev-parse", "--is-inside-work-tree"]) !== null;
+	return probeGit(sink ?? null, "inside_work_tree", projectRoot, ["rev-parse", "--is-inside-work-tree"]).check.status === "pass";
 }
 
 /** @param {string} projectRoot @param {string} ref @param {Record<string, any>} [sink] */
 function gitRefExists(projectRoot, ref, sink) {
-	return probeGit(sink ?? null, `ref_exists(${ref})`, projectRoot, ["rev-parse", "--verify", ref]) !== null;
+	return probeGit(sink ?? null, `ref_exists(${ref})`, projectRoot, ["rev-parse", "--verify", ref]).check.status === "pass";
 }
 
 /** @param {string} projectRoot @param {string} ancestor @param {string} descendant @param {Record<string, any>} [sink] */
 function gitIsAncestor(projectRoot, ancestor, descendant, sink) {
-	return probeGit(sink ?? null, `is_ancestor(${ancestor}..${descendant})`, projectRoot, ["merge-base", "--is-ancestor", ancestor, descendant]) !== null;
+	return probeGit(sink ?? null, `is_ancestor(${ancestor}..${descendant})`, projectRoot, ["merge-base", "--is-ancestor", ancestor, descendant]).check.status === "pass";
 }
 
 /** @param {string} projectRoot @param {string} batchId @param {Record<string, any>} [sink] @returns {string[]} */
 function listOrchBranches(projectRoot, batchId, sink) {
-	const output = probeGit(sink ?? null, "list_orch_branches", projectRoot, ["branch", "-a", "--list", "*orch*"], true);
+	const { output } = probeGit(sink ?? null, "list_orch_branches", projectRoot, ["branch", "-a", "--list", "*orch*"], true);
 	if (typeof output !== "string") return [];
 
 	return output
@@ -225,13 +275,28 @@ export function inspectGitState(ctx) {
 		mergedOrchBranch: null,
 		orchCommitsAhead: null,
 		gitInspectionError: null,
+		// Tri-state probe outcomes (#361): CheckResults with status "unknown" for
+		// every probe that could not run — neither a pass nor a confident no.
+		probeUnknownChecks: [],
+	});
+	// Non-enumerable so the persisted signals shape stays unchanged; probeGit
+	// reads it to journal `check.unknown` when batch context exists (#361).
+	Object.defineProperty(result, "probeJournalContext", {
+		value: { projectRoot, batchId },
+		enumerable: false,
+		writable: false,
+		configurable: true,
 	});
 	result.inGitRepo = isInsideGitRepo(projectRoot, result);
 
 	if (!result.inGitRepo) return result;
 
 	if (process.env.SPINE_TEST_GIT_INSPECTION_THROW) {
-		result.gitInspectionError = `simulated: ${process.env.SPINE_TEST_GIT_INSPECTION_THROW}`;
+		recordUnknownProbe(
+			result,
+			"simulated_inspection_failure",
+			new Error(`simulated: ${process.env.SPINE_TEST_GIT_INSPECTION_THROW}`),
+		);
 		return result;
 	}
 
@@ -258,7 +323,7 @@ export function inspectGitState(ctx) {
 			result.orchCommitsAhead = countCommitsAhead(projectRoot, baseBranch, resolvedOrch);
 		} catch (err) {
 			result.orchCommitsAhead = null;
-			recordGitInspectionError(result, err, "count_commits_ahead");
+			recordUnknownProbe(result, "count_commits_ahead", err);
 		}
 	}
 
@@ -279,7 +344,7 @@ export function inspectGitState(ctx) {
 				result.orchBranchExists = true;
 			}
 		} catch (err) {
-			recordGitInspectionError(result, err, "list_merged_branches");
+			recordUnknownProbe(result, "list_merged_branches", err);
 		}
 	}
 
@@ -289,7 +354,7 @@ export function inspectGitState(ctx) {
 /** @param {string} projectRoot @param {string} refA @param {string} refB @param {Record<string, any>} [sink] @returns {string[]} */
 export function listGitChangedPaths(projectRoot, refA, refB, sink) {
 	if (!refA || !refB || refA === refB) return [];
-	const output = probeGit(sink ?? null, `changed_paths(${refA}..${refB})`, projectRoot, ["diff", "--name-only", `${refA}..${refB}`], true);
+	const { output } = probeGit(sink ?? null, `changed_paths(${refA}..${refB})`, projectRoot, ["diff", "--name-only", `${refA}..${refB}`], true);
 	if (typeof output !== "string") return [];
 	return output
 		.split(/\r?\n/)
@@ -306,7 +371,7 @@ export function listHumanOnlyPaths(projectRoot, snapshot, humanHead, orchBranch,
 	if (orchBranch && gitRefExists(projectRoot, orchBranch, sink)) {
 		args.push("--not", orchBranch);
 	}
-	const output = probeGit(sink ?? null, `human_only_paths(${snapshot}..${humanHead})`, projectRoot, args, true);
+	const { output } = probeGit(sink ?? null, `human_only_paths(${snapshot}..${humanHead})`, projectRoot, args, true);
 	if (typeof output !== "string") return [];
 	return [...new Set(output.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))];
 }
@@ -324,7 +389,7 @@ export function listHumanOnlyPaths(projectRoot, snapshot, humanHead, orchBranch,
  */
 function keepPathsWithDifferentContent(projectRoot, humanRef, orchRef, candidatePaths, sink) {
 	if (candidatePaths.length === 0 || !orchRef) return candidatePaths;
-	const output = probeGit(sink ?? null, `diff_content(${humanRef}..${orchRef})`, projectRoot, ["diff", "--name-only", humanRef, orchRef, "--", ...candidatePaths], true);
+	const { output } = probeGit(sink ?? null, `diff_content(${humanRef}..${orchRef})`, projectRoot, ["diff", "--name-only", humanRef, orchRef, "--", ...candidatePaths], true);
 	if (typeof output !== "string") return candidatePaths;
 	const differing = new Set(output.split(/\r?\n/).map((line) => line.trim()).filter(Boolean));
 	return candidatePaths.filter((filePath) => differing.has(filePath));
@@ -332,7 +397,7 @@ function keepPathsWithDifferentContent(projectRoot, humanRef, orchRef, candidate
 
 /** @param {string} projectRoot @param {string} ref @param {string} filePath @param {Record<string, any>} [sink] */
 function pathExistsAtRef(projectRoot, ref, filePath, sink) {
-	return probeGit(sink ?? null, `path_exists(${ref}:${filePath})`, projectRoot, ["cat-file", "-e", `${ref}:${filePath}`]) !== null;
+	return probeGit(sink ?? null, `path_exists(${ref}:${filePath})`, projectRoot, ["cat-file", "-e", `${ref}:${filePath}`]).check.status === "pass";
 }
 
 /** @param {string} projectRoot @param {string} baseTip @param {string} snapshot @param {Record<string, any>} [sink] */
@@ -357,8 +422,8 @@ export function inspectHumanBaseSync(ctx) {
 	const snapshot = String(baseBranchHeadAtStart ?? "").trim();
 	if (!snapshot) return null;
 
-	let baseTip = probeGit(git, `rev_parse(${baseBranch})`, projectRoot, ["rev-parse", baseBranch], true);
-	let humanHead = probeGit(git, "rev_parse(HEAD)", projectRoot, ["rev-parse", "HEAD"], true);
+	let baseTip = probeGit(git, `rev_parse(${baseBranch})`, projectRoot, ["rev-parse", baseBranch], true).output;
+	let humanHead = probeGit(git, "rev_parse(HEAD)", projectRoot, ["rev-parse", "HEAD"], true).output;
 	if (typeof baseTip !== "string" || typeof humanHead !== "string") return null;
 	baseTip = baseTip.trim();
 	humanHead = humanHead.trim();
@@ -380,7 +445,7 @@ export function inspectHumanBaseSync(ctx) {
 
 	const branchResult = resolveCurrentGitBranch(projectRoot);
 	if (branchResult.error) {
-		recordGitInspectionError(git, new Error(branchResult.error), "current_branch");
+		recordUnknownProbe(git, "current_branch", new Error(branchResult.error));
 	}
 	const onBaseBranch = branchResult.branch === baseBranch;
 
@@ -424,7 +489,7 @@ export function inspectHumanBaseSync(ctx) {
 
 	if (!needsCommitSync && !needsPathSync) {
 		if (!onBaseBranch) {
-			const mergeBase = probeGit(git, "merge_base", projectRoot, ["merge-base", humanHead, baseTip], true);
+			const mergeBase = probeGit(git, "merge_base", projectRoot, ["merge-base", humanHead, baseTip], true).output;
 			if (
 				typeof mergeBase === "string" &&
 				mergeBase.trim() &&

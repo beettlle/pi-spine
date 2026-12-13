@@ -1,7 +1,7 @@
 # SP-952: reconcile CheckResult unknown — Status
 
-**Current Step:** Step 1
-**Status:** 🟡 In Progress — Step 1 Surface unknown vs definitive no
+**Current Step:** Step 2
+**Status:** 🟡 In Progress — Step 2 Testing & Verification
 **Last Updated:** 2026-12-12
 **Review Level:** 2
 **Review Counter:** 0
@@ -20,12 +20,12 @@
 ---
 
 ### Step 1: Surface unknown vs definitive no
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Fatal helper failures produce CheckResult unknown
-- [ ] Definitive git no is not unknown
-- [ ] Diagnosis still fail-closes to git_unavailable
-- [ ] check.unknown journaled when batch context exists
+- [x] Fatal helper failures produce CheckResult unknown
+- [x] Definitive git no is not unknown
+- [x] Diagnosis still fail-closes to git_unavailable
+- [x] check.unknown journaled when batch context exists
 
 ---
 
