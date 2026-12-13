@@ -1,0 +1,16 @@
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 693
+spine-tasks/SP-948-runbook-quota-risk-signal/STATUS.md
+  h_2a17159c706ba1 3-4,22,24-27,69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8b89b6a398fd95552f0395c376c99ef8dbd01317",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
