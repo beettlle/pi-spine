@@ -1,0 +1,86 @@
+# SP-956: deps-file module — Status
+
+**Current Step:** Not Started
+**Status:** 🔵 Ready for Execution
+**Last Updated:** 2026-12-18
+**Review Level:** 1
+**Review Counter:** 0
+**Iteration:** 0
+**Size:** S
+
+---
+
+### Step 0: Preflight
+**Status:** ⬜ Not Started
+
+- [ ] GitNexus impact recorded for loadDependenciesJson
+- [ ] PROMPT dependency parser to reuse identified
+
+---
+
+### Step 1: Module
+**Status:** ⬜ Not Started
+
+- [ ] Four exports added with JSDoc types
+- [ ] Edges → v1 conversion sorted and deduped
+- [ ] Missing keys filled from PROMPT; unknown IDs dropped and reported
+- [ ] No invented edges, no disk writes, no `@ts-nocheck`
+
+---
+
+### Step 2: Tests
+**Status:** ⬜ Not Started
+
+- [ ] Shape and repair cases covered
+- [ ] Repaired output matches `checkDependenciesJson` rules
+
+---
+
+### Step 3: Testing & Verification
+**Status:** ⬜ Not Started
+
+- [ ] Lint and typecheck green
+- [ ] Contract testCommand exit 0
+
+---
+
+### Step 4: Documentation & Delivery
+**Status:** ⬜ Not Started
+
+- [ ] Discoveries logged
+- [ ] `.DONE` created
+
+---
+
+## Reviews
+
+| # | Type | Step | Verdict | File |
+|---|------|------|---------|------|
+
+---
+
+## Discoveries
+
+| Discovery | Disposition | Location |
+|-----------|-------------|----------|
+
+---
+
+## Execution Log
+
+| Timestamp | Action | Outcome |
+|-----------|--------|---------|
+| 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-18 | Split | Narrowed to pure module; CLI moved to SP-967 |
+
+---
+
+## Blockers
+
+*None*
+
+---
+
+## Notes
+
+*Reserved for execution notes*

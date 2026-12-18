@@ -24,7 +24,8 @@ Add `spine init --repair`, an idempotent upgrade path for existing projects.
 ## Dependencies
 
 - **Task:** SP-958 (dependencies.json scaffold)
-- **Task:** SP-962 (detected defaults used for new keys)
+- **Task:** SP-962 (detected testing commands used for new keys)
+- **Task:** SP-969 (detected `baseBranch`, conditional Flutter hook, greenfield prefix rules)
 - **Task:** SP-963 (output formatter extended here)
 
 ## Context to Read First

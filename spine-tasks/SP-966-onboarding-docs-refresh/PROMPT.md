@@ -23,9 +23,11 @@ Update the quick-reference table and remove the stale "567 tests" claim. Add `sp
 
 ## Dependencies
 
-- **Task:** SP-956 (deps commands; also edited `docs/QUICK-REFERENCE.md`)
+- **Task:** SP-967 (deps commands; also edited `docs/QUICK-REFERENCE.md`)
 - **Task:** SP-957 (rules install)
-- **Task:** SP-962 (detected defaults)
+- **Task:** SP-968 (rules drift doctor advisory)
+- **Task:** SP-962 (detected testing commands)
+- **Task:** SP-969 (detected `baseBranch`, conditional Flutter hook)
 - **Task:** SP-964 (`--repair`)
 
 ## Context to Read First
@@ -34,7 +36,7 @@ Update the quick-reference table and remove the stale "567 tests" claim. Add `sp
 - `docs/QUICK-REFERENCE.md`
 - `docs/adoption/operator-runbook.md` — contract settings table (~line 266) and change-log list
 - `bin/spine.mjs` help text (source of truth for flags)
-- STATUS.md Discoveries in SP-956, SP-957, SP-958, SP-959, SP-962, SP-963, SP-964 for doc follow-ups
+- STATUS.md Discoveries in SP-956, SP-957, SP-958, SP-959, SP-962, SP-963, SP-964, SP-967, SP-968, SP-969 for doc follow-ups
 
 ## Environment
 
@@ -70,7 +72,7 @@ Update the quick-reference table and remove the stale "567 tests" claim. Add `sp
 
 ### Step 2: Quick reference + runbook
 
-- [ ] `docs/QUICK-REFERENCE.md` lists `spine init --repair`, `spine deps init`, `spine deps repair [--write]`, `spine rules install [--force]` (keep SP-956 entries; dedupe)
+- [ ] `docs/QUICK-REFERENCE.md` lists `spine init --repair`, `spine deps init`, `spine deps repair [--write]`, `spine rules install [--force]` (keep SP-967 entries; dedupe)
 - [ ] Operator runbook contract table adds `contract.enforceFileScope`; any quoted old preflight dependency messages updated to SP-959 wording
 
 ### Step 3: Testing & Verification

@@ -15,12 +15,14 @@ Make `dependencies-json` preflight failures actionable. A missing file becomes a
 
 ## Dependencies
 
-- **Task:** SP-956 (`spine deps init|repair` and `detectDependenciesShape` exist)
+- **Task:** SP-956 (`detectDependenciesShape` in `src/tasks/packet/deps-file.mjs`)
+- **Task:** SP-967 (`spine deps init|repair` commands exist to be suggested)
 
 ## Context to Read First
 
 - `src/config/preflight/discovery.mjs` — `checkDependenciesJson`
 - `src/tasks/packet/deps-file.mjs` — `detectDependenciesShape` (from SP-956)
+- `bin/spine-deps.mjs` — `spine deps init|repair` flags (from SP-967); suggested commands must match them
 - `src/config/spine-preflight-lib.mjs` — how `warning` checks render and count
 - `tests/spine-preflight.test.mjs`
 

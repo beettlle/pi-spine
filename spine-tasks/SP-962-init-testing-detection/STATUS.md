@@ -1,4 +1,4 @@
-# SP-962: init project-aware defaults — Status
+# SP-962: init testing-command detection — Status
 
 **Current Step:** Not Started
 **Status:** 🔵 Ready for Execution
@@ -6,7 +6,7 @@
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
-**Size:** M
+**Size:** S
 
 ---
 
@@ -21,8 +21,8 @@
 ### Step 1: Detection module
 **Status:** ⬜ Not Started
 
-- [ ] `detectProject` and `detectBaseBranch` exported
-- [ ] Git calls safe with fallback
+- [ ] `detectProject` exported
+- [ ] Marker-file reads only; parse errors fall back with hint
 - [ ] Commands pass `parseEvidenceCommandChain`
 
 ---
@@ -30,22 +30,13 @@
 ### Step 2: Wire into init
 **Status:** ⬜ Not Started
 
-- [ ] Detected testing commands and baseBranch used
-- [ ] Flutter hook only with `pubspec.yaml`
-- [ ] No `TP-` prefix for greenfield; kept for Taskplane paths
-- [ ] Hints returned in init result
+- [ ] Detected testing commands used; compat constants kept
+- [ ] `result.hints` exposed
+- [ ] Init tests updated; detection tests per ecosystem
 
 ---
 
-### Step 3: Tests
-**Status:** ⬜ Not Started
-
-- [ ] Detection tests per ecosystem, branch, non-git
-- [ ] Init tests updated for new defaults
-
----
-
-### Step 4: Testing & Verification
+### Step 3: Testing & Verification
 **Status:** ⬜ Not Started
 
 - [ ] Lint and typecheck green
@@ -54,7 +45,7 @@
 
 ---
 
-### Step 5: Documentation & Delivery
+### Step 4: Documentation & Delivery
 **Status:** ⬜ Not Started
 
 - [ ] Discoveries logged
@@ -81,6 +72,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-18 | Split | Narrowed to testing detection; branch/hook/prefix moved to SP-969 |
 
 ---
 

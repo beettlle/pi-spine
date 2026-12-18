@@ -1,4 +1,4 @@
-# SP-957: spine rules install and drift advisory — Status
+# SP-957: spine rules install — Status
 
 **Current Step:** Not Started
 **Status:** 🔵 Ready for Execution
@@ -6,7 +6,7 @@
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
-**Size:** M
+**Size:** S
 
 ---
 
@@ -26,12 +26,11 @@
 
 ---
 
-### Step 2: CLI + doctor
+### Step 2: CLI
 **Status:** ⬜ Not Started
 
 - [ ] `spine rules install` wired and refreshes manifest
-- [ ] Drift advisory module (non-blocking)
-- [ ] Registered in doctor; help updated
+- [ ] Help updated
 
 ---
 
@@ -39,7 +38,6 @@
 **Status:** ⬜ Not Started
 
 - [ ] Install create/skip/force/dry-run tests
-- [ ] Drift advisory tests
 - [ ] Repo-vs-template parity test
 
 ---
@@ -80,6 +78,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-18 | Split | Narrowed to packaging + install; drift advisory moved to SP-968 |
 
 ---
 

@@ -17,7 +17,8 @@ Add an end-to-end test of greenfield onboarding using in-process APIs (no networ
 
 - **Task:** SP-958 (init writes `dependencies.json`)
 - **Task:** SP-959 (preflight dependency handling)
-- **Task:** SP-962 (project detection)
+- **Task:** SP-962 (testing-command detection)
+- **Task:** SP-969 (Flutter hook only for Flutter repos; detected `baseBranch`)
 
 ## Context to Read First
 
@@ -51,7 +52,7 @@ Add an end-to-end test of greenfield onboarding using in-process APIs (no networ
 ### Step 0: Preflight
 
 - [ ] Identify the exported preflight check functions and their ids; record which checks need pi or network (excluded)
-- [ ] Confirm SP-958, SP-959, SP-962 landed
+- [ ] Confirm SP-958, SP-959, SP-962, SP-969 landed
 
 ### Step 1: Fixture packet
 
