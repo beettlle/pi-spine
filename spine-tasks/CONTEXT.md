@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-13 (v2.42.0 published — SP-947–SP-953 landed; Next → SP-954)
+**Last Updated:** 2026-12-18 (v2.43.0 onboarding packets SP-954–SP-966 staged; Next → SP-967)
 **Status:** Active
-**Next Task ID:** SP-954
+**Next Task ID:** SP-967
 
 ---
 
@@ -2813,6 +2813,30 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 
 
+
+### Phase 112 — Release v2.43.0 (staged): onboarding overhaul — init / deps / rules / preflight dead ends
+
+**Authoring:** 2026-12-18 · Packets only (release not started; no manifest yet). Trigger: a clean consumer `spine init` hit a dead end — preflight suggests `spine init` for `dependencies.json` problems, init never writes that file, and the authoring rule documented an `edges` format the engine rejects. Profile: minor with operator override (3 enhancements: SP-956, SP-957, SP-964). No GitHub issues filed yet — add `Closes #N` Mission lines when issues exist.
+
+| SP-* | Summary | Size | Bucket | Status |
+|------|---------|------|--------|--------|
+| SP-954 | dependencies.json v1 format in authoring rule + skill | S | Docs | Staged |
+| SP-955 | Split init into `src/init/*` (behavior-preserving) | S | Quality | Staged |
+| SP-956 | `spine deps init` / `spine deps repair` | M | Enh | Staged |
+| SP-957 | `spine rules install` + rules drift advisory | M | Enh | Staged |
+| SP-958 | Init scaffolds `dependencies.json` | S | Bug | Staged |
+| SP-959 | Preflight dependencies.json dead end | S | Bug | Staged |
+| SP-960 | Guard test for documented dependencies.json examples | S | Quality | Staged |
+| SP-961 | Commit-based release notes + remove stray `test.txt` | S | Quality | Staged |
+| SP-962 | Init project-aware defaults (testing, baseBranch, Flutter hook, TP- prefix) | M | Bug | Staged |
+| SP-963 | Init next-steps output (commit before doctor) | S | Bug | Staged |
+| SP-964 | `spine init --repair` | M | Enh | Staged |
+| SP-965 | Greenfield onboarding E2E test | S | Quality | Staged |
+| SP-966 | Onboarding docs refresh (+ runbook `contract.enforceFileScope`) | S | Docs | Staged |
+
+**Release scope ID:** `SP-954,SP-955,SP-956,SP-957,SP-958,SP-959,SP-960,SP-961,SP-962,SP-963,SP-964,SP-965,SP-966`
+
+**Planned waves (`spine plan`, 2026-12-18):** W0 SP-954/955/956/961 · W1 SP-957/958/959/960 · W2 SP-962/963 · W3 SP-964/965 · W4 SP-966. Hot paths serialized by real deps: `src/init/*`, `tests/spine-init.test.mjs`, `bin/spine.mjs`.
 
 ### Phase 111 — Release v2.42.0: CONTRIBUTING + CheckResult remaining sites + doctor PATH checkout CLI + File Scope allow-list
 
