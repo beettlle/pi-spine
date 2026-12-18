@@ -1,0 +1,80 @@
+spine-tasks/SP-957-rules-install/PROMPT.md
+  s_0498b50bf0d517::t_38f3d4fa6e6e67 1-60,62-65,67-120
+  s_0498b50bf0d517::t_4214a0b555a7b3 61,66
+spine-tasks/SP-966-onboarding-docs-refresh/STATUS.md
+  s_0498b50bf0d517::t_4772c6452f2f71 1-85
+spine-tasks/SP-963-init-next-steps/STATUS.md
+  s_0498b50bf0d517::t_5a7daffe7f3b76 1-84
+spine-tasks/dependencies.json
+  s_0498b50bf0d517::t_624cd0279f0dab 2369-2408
+spine-tasks/SP-963-init-next-steps/PROMPT.md
+  s_0498b50bf0d517::t_ac133e8b290814 1-107
+spine-tasks/SP-954-deps-json-format-docs/STATUS.md
+  s_0498b50bf0d517::t_30da8dfee8ab85 1-85
+spine-tasks/SP-962-init-project-defaults/PROMPT.md
+  s_0498b50bf0d517::t_cf911cc9cf58ce 1-126
+spine-tasks/SP-960-docs-deps-example-test/PROMPT.md
+  s_0498b50bf0d517::t_1362f6371d7d7a 1-92
+spine-tasks/SP-965-greenfield-e2e/PROMPT.md
+  s_0498b50bf0d517::t_4a7f45c149cd42 1-101
+spine-tasks/CONTEXT.md
+  s_0498b50bf0d517::t_a02ccf0b5958e8 2839
+  s_0498b50bf0d517::t_6948b86ebafb3e 3,5
+  s_0498b50bf0d517::t_7f189dde5ee35b 2817-2838,2840
+spine-tasks/SP-955-init-module-split/PROMPT.md
+  s_0498b50bf0d517::t_b6e3e521b104cc 1-110
+spine-tasks/SP-962-init-project-defaults/STATUS.md
+  s_0498b50bf0d517::t_efc3d9b9abf3b7 1-95
+spine-tasks/SP-957-rules-install/STATUS.md
+  s_0498b50bf0d517::t_d7f9808247053a 1-94
+spine-tasks/SP-959-preflight-deps-dead-end/STATUS.md
+  s_0498b50bf0d517::t_13559f30f3db3a 1-86
+spine-tasks/SP-961-release-notes-hygiene/PROMPT.md
+  s_0498b50bf0d517::t_e7362047db686b 34,43-44,70
+  s_0498b50bf0d517::t_09541e7e83a5ab 1-33,35-42,45-69,71-105
+spine-tasks/SP-965-greenfield-e2e/STATUS.md
+  s_0498b50bf0d517::t_3f54de24aad650 1-84
+spine-tasks/SP-966-onboarding-docs-refresh/PROMPT.md
+  s_0498b50bf0d517::t_e6b386c0d990b7 1-113
+spine-tasks/SP-960-docs-deps-example-test/STATUS.md
+  s_0498b50bf0d517::t_341bc0afa63b04 1-78
+spine-tasks/SP-964-init-repair/PROMPT.md
+  s_0498b50bf0d517::t_f432a33dae93de 1-124
+spine-tasks/SP-964-init-repair/STATUS.md
+  s_0498b50bf0d517::t_b10f08e115d8b8 1-95
+spine-tasks/SP-955-init-module-split/STATUS.md
+  s_0498b50bf0d517::t_991aa947f9997b 1-89
+spine-tasks/SP-956-deps-init-repair/PROMPT.md
+  s_0498b50bf0d517::t_37a3faa0dc035f 1-116
+spine-tasks/SP-958-init-dependencies-json/STATUS.md
+  s_0498b50bf0d517::t_1da8380c0c7a76 1-86
+spine-tasks/SP-961-release-notes-hygiene/STATUS.md
+  s_0498b50bf0d517::t_4397de5fba0b09 1-87
+spine-tasks/SP-959-preflight-deps-dead-end/PROMPT.md
+  s_0498b50bf0d517::t_a5f1c8f824189f 1-102
+spine-tasks/SP-954-deps-json-format-docs/PROMPT.md
+  s_0498b50bf0d517::t_2be4ee3e93a9b9 1-101
+spine-tasks/SP-956-deps-init-repair/STATUS.md
+  s_0498b50bf0d517::t_f21f28179d4bd9 1-95
+spine-tasks/SP-958-init-dependencies-json/PROMPT.md
+  s_0498b50bf0d517::t_34d2649ca48957 50
+  s_0498b50bf0d517::t_5b30e049ffdb8d 1-18,20-49,51-56,58-99
+  s_0498b50bf0d517::t_e6db6f3b826ee1 19
+  s_0498b50bf0d517::t_3915b73aa533cd 57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "03076b9e3c3ee9b11085215578ab62ddaea77355",
+  "prompts": {},
+  "sessions": {
+    "s_0498b50bf0d517": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3d6cc170-e468-4fdf-b45f-9c732fd090c1",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
