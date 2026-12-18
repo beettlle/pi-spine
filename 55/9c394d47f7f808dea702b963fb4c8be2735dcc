@@ -1,0 +1,61 @@
+spine-tasks/SP-957-rules-install/PROMPT.md
+  s_0498b50bf0d517::t_0e9e7428d6227b 1,4,10,14,24,48-51,65,68,82,108
+spine-tasks/dependencies.json
+  s_0498b50bf0d517::t_e08e4e57612be2 2381-2382
+  s_0498b50bf0d517::t_fd7f7c264619fc 2398-2399,2404-2405,2410-2422
+spine-tasks/SP-968-rules-drift-advisory/PROMPT.md
+  s_0498b50bf0d517::t_cfe07891cb2c5a 1-99
+spine-tasks/SP-956-deps-file-module/PROMPT.md
+  s_0498b50bf0d517::t_be1e79d5a405ca 1-98
+spine-tasks/SP-964-init-repair/PROMPT.md
+  s_0498b50bf0d517::t_97f09a034ff247 27-28
+spine-tasks/SP-966-onboarding-docs-refresh/PROMPT.md
+  s_0498b50bf0d517::t_52a9ee6669ee2d 75
+  s_0498b50bf0d517::t_fc7358874ba5c8 26,28-30
+  s_0498b50bf0d517::t_9998633d6678a5 39
+spine-tasks/SP-967-deps-cli-init-repair/PROMPT.md
+  s_0498b50bf0d517::t_c6cb13cbdf0562 1-105
+spine-tasks/SP-967-deps-cli-init-repair/STATUS.md
+  s_0498b50bf0d517::t_ea4f03260b3d22 1-84
+spine-tasks/SP-962-init-testing-detection/PROMPT.md
+  s_0498b50bf0d517::t_734df8c0512392 1-110
+spine-tasks/SP-968-rules-drift-advisory/STATUS.md
+  s_0498b50bf0d517::t_c07e25e4d5197d 1-84
+spine-tasks/SP-957-rules-install/STATUS.md
+  s_0498b50bf0d517::t_31b529180e05c8 1,9,29,33,81
+spine-tasks/SP-969-init-branch-hook-prefix/PROMPT.md
+  s_0498b50bf0d517::t_a355469aff88a1 1-120
+spine-tasks/CONTEXT.md
+  s_0498b50bf0d517::t_4727810a3f3844 2842
+  s_0498b50bf0d517::t_790b47c11ba3e1 3,5
+  s_0498b50bf0d517::t_784838b2fc2538 2819,2825-2826,2831,2836-2838,2840
+spine-tasks/SP-962-init-testing-detection/STATUS.md
+  s_0498b50bf0d517::t_48222e383f2999 1-75
+spine-tasks/SP-969-init-branch-hook-prefix/STATUS.md
+  s_0498b50bf0d517::t_3d189d1e73d8d3 1-94
+spine-tasks/SP-959-preflight-deps-dead-end/PROMPT.md
+  s_0498b50bf0d517::t_6924d37cec193d 25
+  s_0498b50bf0d517::t_9436e6e2594012 18-19
+spine-tasks/SP-965-greenfield-e2e/PROMPT.md
+  s_0498b50bf0d517::t_875f15883162f4 55
+  s_0498b50bf0d517::t_4e08ad57f4a1c0 20-21
+spine-tasks/SP-956-deps-file-module/STATUS.md
+  s_0498b50bf0d517::t_623ef32e908e34 1-74
+  s_0498b50bf0d517::t_7d499f97e61d84 75-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "559c394d47f7f808dea702b963fb4c8be2735dcc",
+  "prompts": {},
+  "sessions": {
+    "s_0498b50bf0d517": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3d6cc170-e468-4fdf-b45f-9c732fd090c1",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
