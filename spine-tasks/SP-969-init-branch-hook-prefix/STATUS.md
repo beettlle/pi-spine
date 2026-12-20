@@ -1,7 +1,7 @@
 # SP-969: init baseBranch, Flutter hook, and TP- prefix — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1 — Git detection module
+**Status:** 🟡 In Progress (Step 1)
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact recorded
-- [ ] Source of `TP-` legacy prefix recorded
+- [x] GitNexus impact recorded
+- [x] Source of `TP-` legacy prefix recorded
 
 ---
 
@@ -72,6 +72,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| `legacyTaskIdPrefixes: ["TP-"]` comes from BOTH `templates/spine-config.json` (contract section) and `CONTRACT_DEFAULTS` (`src/config/defaults.mjs`). Removing it from greenfield does NOT require changing `CONTRACT_DEFAULTS`: `applyConfigDefaults` fills missing keys only, so init deletes the merged key post-merge for greenfield; runtime fallback stays via `CONTRACT_DEFAULTS`. | Resolved | Step 0 |
+| Template key is load-bearing for `spine migrate-from-taskplane`: `bin/spine-migrate-from-taskplane.mjs` writes the raw `mapTaskplaneToSpine` template clone without `applyConfigDefaults`, so removing it from the template would change migrate output. Template left unchanged; strip happens in `buildSpineConfig` for greenfield only (Taskplane tasks-root/preset keep it). `templates/spine-config.json` edit therefore unused. | Resolved | Step 0 |
+| GitNexus impact (main repo index; 20 commits behind main, epistemic exact): `buildSpineConfig` and `copyFlutterWorktreeSetupHookTemplate` both risk LOW — sole upstream chain is `runInit` (d1) → `cmdInit` in `src/init/output.mjs` (d2, deny-listed; `runInit` result interface unchanged). | Resolved | Step 0 |
 
 ---
 
@@ -80,6 +83,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | Split from SP-962 (branch/hook/prefix half) |
+| 2026-12-20 | Step 0 preflight complete | Impact LOW ×2; TP- source = template + CONTRACT_DEFAULTS; no Blocker (no defaults change needed) |
 
 ---
 
