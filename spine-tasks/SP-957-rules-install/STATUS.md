@@ -1,6 +1,6 @@
 # SP-957: spine rules install — Status
 
-**Current Step:** Step 3
+**Current Step:** Step 4
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 1
@@ -35,10 +35,10 @@
 ---
 
 ### Step 3: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Install create/skip/force/dry-run tests
-- [ ] Repo-vs-template parity test
+- [x] Install create/skip/force/dry-run tests
+- [x] Repo-vs-template parity test
 
 ---
 
@@ -87,6 +87,7 @@
 | 2026-12-20 | Step 0 preflight | SP-954 confirmed landed; non-portable links logged as follow-up |
 | 2026-12-20 | Step 1 | Rules packaged byte-for-byte (cmp-verified); `installCursorRules` + `PACKAGED_CURSOR_RULES` exported |
 | 2026-12-20 | Step 2 | `spine rules install` wired (`--force/--dry-run/--json`); help updated in `src/cli/rules.mjs` + `bin/spine.mjs`; smoke-tested create/dry-run/manifest refresh in temp repo |
+| 2026-12-20 | Step 3 | 8 tests in `tests/cli/spine-rules-install.test.mjs` (create/skip/force/dry-run, CLI json, manifest refresh, parity); fixed dry-run test — init pre-writes the manifest, assert unchanged instead of absent |
 
 ---
 
