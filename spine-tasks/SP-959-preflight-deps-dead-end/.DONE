@@ -1,0 +1,6 @@
+SP-959 complete — all completion criteria met:
+- Missing dependencies.json no longer fails preflight (ok:true, warning:true, suggests `spine deps init`)
+- No dependency failure suggests `spine init` (only checkTasksRoot branch kept per PROMPT)
+- Legacy edges / bare-map shapes named explicitly in messages
+- All present-file failures suggest `spine deps repair` with --write hint in details
+- Verification: lint exit 0, typecheck exit 0, Contract testCommand exit 0 (29 tests)
