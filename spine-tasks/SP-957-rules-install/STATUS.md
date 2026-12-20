@@ -1,6 +1,6 @@
 # SP-957: spine rules install — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 1
@@ -19,10 +19,10 @@
 ---
 
 ### Step 1: Package templates
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Three rules copied to `templates/cursor-rules/`
-- [ ] `install.mjs` with `PACKAGED_CURSOR_RULES` and `installCursorRules`
+- [x] Three rules copied to `templates/cursor-rules/`
+- [x] `install.mjs` with `PACKAGED_CURSOR_RULES` and `installCursorRules`
 
 ---
 
@@ -85,6 +85,7 @@
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-18 | Split | Narrowed to packaging + install; drift advisory moved to SP-968 |
 | 2026-12-20 | Step 0 preflight | SP-954 confirmed landed; non-portable links logged as follow-up |
+| 2026-12-20 | Step 1 | Rules packaged byte-for-byte (cmp-verified); `installCursorRules` + `PACKAGED_CURSOR_RULES` exported |
 
 ---
 
