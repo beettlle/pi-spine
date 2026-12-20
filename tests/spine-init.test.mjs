@@ -90,6 +90,91 @@ test("init skips constitution.md when it already exists without --force", async 
 	}
 });
 
+test("fresh init creates dependencies.json with the v1 shape", async () => {
+	const projectRoot = await createFixture();
+	try {
+		const result = runInit(projectRoot, []);
+		assert.equal(result.ok, true);
+
+		const depsAction = result.actions.find(
+			(a) => a.path === `${DEFAULT_TASKS_ROOT}/dependencies.json`,
+		);
+		assert.ok(depsAction);
+		assert.equal(depsAction.action, "create");
+
+		const depsPath = path.join(projectRoot, DEFAULT_TASKS_ROOT, "dependencies.json");
+		assert.ok(fs.existsSync(depsPath));
+		const depsRaw = fs.readFileSync(depsPath, "utf-8");
+		assert.deepEqual(JSON.parse(depsRaw), { version: 1, tasks: {} });
+		assert.ok(depsRaw.endsWith("\n"));
+	} finally {
+		await rm(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("init --force keeps a user-edited dependencies.json byte-identical", async () => {
+	const projectRoot = await createFixture();
+	try {
+		const first = runInit(projectRoot, []);
+		assert.equal(first.ok, true);
+
+		const depsPath = path.join(projectRoot, DEFAULT_TASKS_ROOT, "dependencies.json");
+		fs.writeFileSync(
+			depsPath,
+			'{\n  "version": 1,\n  "tasks": {\n    "SP-002": ["SP-001"]\n  }\n}\n',
+			"utf-8",
+		);
+		const before = fs.readFileSync(depsPath, "utf-8");
+
+		const second = runInit(projectRoot, ["--force"]);
+		assert.equal(second.ok, true);
+		const depsAction = second.actions.find(
+			(a) => a.path === `${DEFAULT_TASKS_ROOT}/dependencies.json`,
+		);
+		assert.ok(depsAction);
+		assert.equal(depsAction.action, "skip");
+		assert.equal(fs.readFileSync(depsPath, "utf-8"), before);
+	} finally {
+		await rm(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("--dry-run plans dependencies.json without writing it", async () => {
+	const projectRoot = await createFixture();
+	try {
+		const result = runInit(projectRoot, ["--dry-run"]);
+		assert.equal(result.ok, true);
+
+		const depsAction = result.actions.find(
+			(a) => a.path === `${DEFAULT_TASKS_ROOT}/dependencies.json`,
+		);
+		assert.ok(depsAction);
+		assert.equal(depsAction.action, "create");
+
+		assert.equal(fs.existsSync(path.join(projectRoot, DEFAULT_TASKS_ROOT)), false);
+	} finally {
+		await rm(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("--tasks-root custom writes dependencies.json under custom/", async () => {
+	const projectRoot = await createFixture();
+	try {
+		const result = runInit(projectRoot, ["--tasks-root", "custom"]);
+		assert.equal(result.ok, true);
+
+		const depsAction = result.actions.find((a) => a.path === "custom/dependencies.json");
+		assert.ok(depsAction);
+		assert.equal(depsAction.action, "create");
+
+		const depsPath = path.join(projectRoot, "custom", "dependencies.json");
+		assert.ok(fs.existsSync(depsPath));
+		assert.deepEqual(JSON.parse(fs.readFileSync(depsPath, "utf-8")), { version: 1, tasks: {} });
+	} finally {
+		await rm(projectRoot, { recursive: true, force: true });
+	}
+});
+
 test("buildConstitutionMd substitutes project title from directory name", () => {
 	const projectRoot = path.join(os.tmpdir(), "my-consumer-app");
 	const constitutionMd = buildConstitutionMd(projectRoot);

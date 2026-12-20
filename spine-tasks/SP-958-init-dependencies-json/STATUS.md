@@ -1,7 +1,7 @@
 # SP-958: init scaffolds dependencies.json — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 2
+**Status:** 🟡 In Progress — Step 2
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,25 +11,25 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Init creates no dependencies.json on main (confirmed)
-- [ ] SP-955 and SP-956 landed
+- [x] Init creates no dependencies.json on main (confirmed — `runInit` action list: config, rules profile, agent stubs, tasks root dir, CONTEXT.md, constitution, gitignore, worktree hook, rules manifest)
+- [x] SP-955 and SP-956 landed (`src/init/scaffold.mjs` and `src/tasks/packet/deps-file.mjs` exist; `emptyDependenciesFile()` exported)
 
 ---
 
 ### Step 1: Scaffold the file
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Init writes v1 file when absent
-- [ ] Existing file skipped even with `--force`
-- [ ] Dry-run lists without writing
-- [ ] Uses `emptyDependenciesFile()`
+- [x] Init writes v1 file when absent
+- [x] Existing file skipped even with `--force`
+- [x] Dry-run lists without writing
+- [x] Uses `emptyDependenciesFile()`
 
 ---
 
 ### Step 2: Tests
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Greenfield shape test
 - [ ] `--force` preserves user file
