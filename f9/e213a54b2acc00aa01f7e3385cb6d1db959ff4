@@ -1,0 +1,16 @@
+spine-tasks/SP-963-init-next-steps/.reviews/0-20261220T195729.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-963-init-next-steps/.reviews/final-20261220T195755.md
+  h_2a17159c706ba1 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f9e213a54b2acc00aa01f7e3385cb6d1db959ff4",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
