@@ -1,7 +1,7 @@
 # SP-957: spine rules install — Status
 
-**Current Step:** Step 5
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -51,11 +51,11 @@
 ---
 
 ### Step 5: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `cursor-rules-discovery.md` updated
-- [ ] Discoveries logged
-- [ ] `.DONE` created
+- [x] `cursor-rules-discovery.md` updated
+- [x] Discoveries logged
+- [x] `.DONE` created
 
 ---
 
@@ -74,6 +74,7 @@
 | Non-portable repo-relative links in `spine-task-authoring.mdc`: `@taskplane-task-authoring.mdc`, `@.cursor/rules/taskplane/prompt-template.md`, `@.cursor/rules/taskplane/status-template.md`, `documentation-policy.mdc` — resolve only in repos that also carry those rules/templates | follow-up (do not rewrite here) | Step 0 |
 | Non-portable links in `spine-worker-cursor.mdc`: `@taskplane-worker-cursor.mdc`, `general-llm-anti-patterns.mdc`, `general-llm-anti-patterns-07-09.mdc` (consumer repos without the universal pack will not resolve these) | follow-up | Step 0 |
 | Non-portable links in `spine-operator-cursor.mdc`: `general-llm-anti-patterns.mdc`, `general-llm-anti-patterns-07-09.mdc` | follow-up | Step 0 |
+| `docs/adoption/bootstrap-checklist.md` not updated — SP-966 owns it (per PROMPT "Check If Affected") | noted for SP-966 | Step 5 |
 | GitNexus impact: `runSpineRules` UNKNOWN (no graph callers) — text search confirms callers are `bin/spine-rules.mjs` and `bin/spine.mjs cmdRules`, both consume `{exitCode, output}` unchanged; `printRulesHelp` LOW (1 caller). Change is additive (new `install` subcommand), no signature changes | noted | pre-edit |
 
 ---
@@ -89,6 +90,7 @@
 | 2026-12-20 | Step 2 | `spine rules install` wired (`--force/--dry-run/--json`); help updated in `src/cli/rules.mjs` + `bin/spine.mjs`; smoke-tested create/dry-run/manifest refresh in temp repo |
 | 2026-12-20 | Step 3 | 8 tests in `tests/cli/spine-rules-install.test.mjs` (create/skip/force/dry-run, CLI json, manifest refresh, parity); fixed dry-run test — init pre-writes the manifest, assert unchanged instead of absent |
 | 2026-12-20 | Step 4 | Contract testCommand run in foreground: lint ✅, typecheck ✅, 3 test files ✅, exit 0 |
+| 2026-12-20 | Step 5 | Design doc: packaged-rules section, CLI table, files table; `.DONE` created |
 
 ---
 
