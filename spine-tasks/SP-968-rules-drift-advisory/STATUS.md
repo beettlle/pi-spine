@@ -1,8 +1,8 @@
 # SP-968: rules drift doctor advisory — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-18
+**Current Step:** Step 1: Advisory
+**Status:** 🟡 In Progress
+**Last Updated:** 2026-12-20
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] SP-957 landed; `PACKAGED_CURSOR_RULES` shape recorded
-- [ ] Agent-template drift check shape recorded
+- [x] SP-957 landed; `PACKAGED_CURSOR_RULES` shape recorded
+- [x] Agent-template drift check shape recorded
 
 ---
 
@@ -62,6 +62,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| SP-957 landed: `PACKAGED_CURSOR_RULES` = 3 entries `{name, templateRelPath, targetRelPath}` (spine-task-authoring.mdc, spine-worker-cursor.mdc, spine-operator-cursor.mdc); packaged dir `templates/cursor-rules/`; target root `CURSOR_RULES_ROOT_REL = .cursor/rules` | Recorded (Step 0) | `src/config/cursor-rules/install.mjs` |
+| Agent-template drift check shape: `{label, ok: true, warning?: true, detail, suggestedCommand?}` — always `ok: true` (advisory, never increments issueCount); identical → no `warning`; drift → `warning: true` + `suggestedCommand`; text normalized (CRLF→LF, trimEnd) before compare | Recorded (Step 0) | `src/doctor/agent-template-drift.mjs` |
+| pi-spine's own `.cursor/rules/` has all three spine rules, byte-identical to `templates/cursor-rules/` — repo self-check test is viable (mirrors agent-template test's `projectRoot: PACKAGE_ROOT` case) | Recorded (Step 0) | `.cursor/rules/` |
 
 ---
 
