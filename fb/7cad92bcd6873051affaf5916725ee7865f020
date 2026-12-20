@@ -1,0 +1,16 @@
+spine-tasks/SP-971-critical-path-priority/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,22,24-26,31,33-34,64-66
+tests/planner/critical-path-priority.test.mjs
+  h_2a17159c706ba1 1-191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fb7cad92bcd6873051affaf5916725ee7865f020",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
