@@ -13,7 +13,7 @@ import {
 	mergeTaskDeps,
 } from '../tasks/packet/index.mjs';
 
-import { buildGraph, topoWaves } from './graph.mjs';
+import { buildGraph, computeTaskPriority, topoWaves } from './graph.mjs';
 import { findCyclePath } from './cycles.mjs';
 import { parseScope } from './scope.mjs';
 import {
@@ -115,6 +115,7 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 		maxTasks,
 		maxWeight,
 		mode: waveMode,
+		priorityByTask: computeTaskPriority(graph),
 	});
 
 	const { waves: wavesWithLanes, fileScopeOverlaps } = planWaves({
