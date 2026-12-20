@@ -9,6 +9,7 @@ import {
 	stripTemplateOnlyKeys,
 } from "../config/worktree-setup-hook.mjs";
 import { parseInitArgs, TASKPLANE_COMPAT_PRESET } from "./args.mjs";
+import { detectProject } from "./detect-project.mjs";
 import {
 	buildContextMd,
 	buildConstitutionMd,
@@ -62,6 +63,7 @@ export const SPINE_INIT_TESTING_COMMAND = SPINE_INIT_TEST_COMMAND;
  * @property {string} [tasksRoot]
  * @property {any} [config]
  * @property {InitAction[]} [actions]
+ * @property {string[]} [hints]
  * @property {import("./gitignore.mjs").GitignoreResult} [gitignoreResult]
  * @property {InitRulesDiscoverResult} [rulesDiscoverResult]
  */
@@ -69,13 +71,21 @@ export const SPINE_INIT_TESTING_COMMAND = SPINE_INIT_TEST_COMMAND;
 /**
  * Apply production-ready defaults for every greenfield init.
  *
+ * When `detection` (from {@link detectProject}) is provided, `testing.*` fields
+ * come from the detected ecosystem instead of the fixed npm constants (#445);
+ * fields the gate evidence layer would reject are left empty and surfaced as
+ * detection hints. Without `detection`, the npm constants apply (compat path).
+ *
  * @param {any} config spine config object (template-derived)
+ * @param {import("./detect-project.mjs").DetectProjectResult|null} [detection]
  * @returns {any} the same config, mutated and returned
  */
-export function applySpineInitDefaults(config) {
-	config.testing.build = SPINE_INIT_BUILD_COMMAND;
-	config.testing.test = SPINE_INIT_TEST_COMMAND;
-	config.testing.testWithCoverage = SPINE_INIT_COVERAGE_COMMAND;
+export function applySpineInitDefaults(config, detection = null) {
+	config.testing.build = detection ? detection.testing.build : SPINE_INIT_BUILD_COMMAND;
+	config.testing.test = detection ? detection.testing.test : SPINE_INIT_TEST_COMMAND;
+	config.testing.testWithCoverage = detection
+		? detection.testing.testWithCoverage
+		: SPINE_INIT_COVERAGE_COMMAND;
 	config.dashboard = { ...(config.dashboard ?? {}), port: 8109 };
 	config.gates = {
 		...(config.gates ?? {}),
@@ -95,25 +105,26 @@ export function applySpineInitDefaults(config) {
  * @deprecated Alias for {@link applySpineInitDefaults}.
  *
  * @param {any} config spine config object (template-derived)
+ * @param {import("./detect-project.mjs").DetectProjectResult|null} [detection]
  * @returns {any}
  */
-export function applyTaskplaneCompatPreset(config) {
-	return applySpineInitDefaults(config);
+export function applyTaskplaneCompatPreset(config, detection = null) {
+	return applySpineInitDefaults(config, detection);
 }
 
 /**
  * @param {string} projectRoot
  * @param {string} tasksRoot
- * @param {{ preset?: string | null }} [options]
+ * @param {{ preset?: string | null, detection?: import("./detect-project.mjs").DetectProjectResult | null }} [options]
  * @returns {any} spine config object (template-derived)
  */
-export function buildSpineConfig(projectRoot, tasksRoot, { preset } = {}) {
+export function buildSpineConfig(projectRoot, tasksRoot, { preset, detection } = {}) {
 	const template = loadSpineConfigTemplate();
 	/** @type {any} */
 	const config = stripTemplateOnlyKeys(structuredClone(template));
 	config.project.name = path.basename(projectRoot);
 	config.paths.tasksRoot = tasksRoot;
-	applySpineInitDefaults(config);
+	applySpineInitDefaults(config, detection ?? detectProject(projectRoot));
 	if (preset === TASKPLANE_COMPAT_PRESET) {
 		// Preset only affects default tasks root when --tasks-root omitted; config already applied.
 		void preset;
@@ -184,6 +195,7 @@ export function runInit(projectRoot, args = []) {
 	}
 
 	const { force, dryRun, tasksRoot, preset } = parsed;
+	const detection = detectProject(projectRoot);
 	const configPath = path.join(projectRoot, ".spine", "spine-config.json");
 
 	if (fs.existsSync(configPath) && !force) {
@@ -194,7 +206,7 @@ export function runInit(projectRoot, args = []) {
 		};
 	}
 
-	const config = buildSpineConfig(projectRoot, tasksRoot, { preset });
+	const config = buildSpineConfig(projectRoot, tasksRoot, { preset, detection });
 	const validationError = validateSpineConfig(config);
 	if (validationError) {
 		return {
@@ -320,6 +332,7 @@ export function runInit(projectRoot, args = []) {
 		dryRun,
 		tasksRoot,
 		config,
+		hints: [...detection.hints],
 		actions,
 		gitignoreResult,
 		rulesDiscoverResult,
