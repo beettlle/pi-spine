@@ -1,7 +1,7 @@
 # SP-956: deps-file module — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1 — Module
+**Status:** 🟡 In Progress (Step 1)
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact recorded for loadDependenciesJson
-- [ ] PROMPT dependency parser to reuse identified
+- [x] GitNexus impact recorded for loadDependenciesJson
+- [x] PROMPT dependency parser to reuse identified
 
 ---
 
