@@ -1,6 +1,6 @@
 # SP-966: onboarding docs refresh — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 0
@@ -19,11 +19,11 @@
 ---
 
 ### Step 1: Bootstrap checklist
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Init description current; commit step before doctor
-- [ ] Existing-project subsection (`--repair`, deps repair)
-- [ ] Rules install note; quick table rows; stale count removed
+- [x] Init description current; commit step before doctor
+- [x] Existing-project subsection (`--repair`, deps repair)
+- [x] Rules install note; quick table rows; stale count removed
 
 ---
 
@@ -80,6 +80,7 @@
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-20 | Step 0 complete | CLI flags + init output verified against source; doc follow-ups from SP-956/957/958/959/962/963/964/967/968/969 collected into Discoveries |
+| 2026-12-20 | Step 1 complete | bootstrap-checklist.md: step 3 rewritten (detected testing.*/baseBranch, dependencies.json, conditional Flutter hook), new step 4 "Commit the scaffold", steps renumbered 5–8, new "Existing project or upgrade" subsection (--repair, deps init/repair), packaged-rules `spine rules install` note, quick-reference rows added, "567" removed |
 
 ---
 

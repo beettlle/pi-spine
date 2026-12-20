@@ -1,6 +1,6 @@
 # pi-spine bootstrap checklist
 
-Copy-paste steps to adopt pi-spine on a **greenfield** repo or **migrate from Taskplane**, without touching production until you are ready.
+Copy-paste steps to adopt pi-spine on a **greenfield** repo, **repair an existing install**, or **migrate from Taskplane**, without touching production until you are ready.
 
 **Prerequisites:** Node.js ≥ 22, Git, [pi](https://pi.dev). Install pi-spine from a checkout first — see [local-install.md](./local-install.md).
 
@@ -84,19 +84,48 @@ See [local-install.md](./local-install.md) for `file:` dependencies and PATH tro
 
 **Optional — Cursor IDE rules:** If you develop with [Cursor](https://cursor.com), open the pi-spine checkout as the workspace. Rules under [`.cursor/rules/`](../../.cursor/rules/) load automatically in the IDE. For this repo, the primary subset is JavaScript/CLI (`javascript-3-development-standards.mdc`, `general-llm-anti-patterns.mdc`, `critical-rules-quick-reference.mdc`) plus task authoring (`taskplane-task-authoring.mdc`, `taskplane-worker-cursor.mdc`). Other language packs (Swift, Python, AWS, etc.) are optional. Phase audits: [`.cursor/rules/audit-workflow.mdc`](../../.cursor/rules/audit-workflow.mdc).
 
+**Packaged spine rules (consumer repos):** pi-spine ships three spine rules (`spine-task-authoring.mdc`, `spine-worker-cursor.mdc`, `spine-operator-cursor.mdc`) under `templates/cursor-rules/`. Install them into your repo with `spine rules install` — it copies each packaged rule into `.cursor/rules/`, skipping files that already exist; add `--force` to overwrite. `spine doctor` runs a drift advisory that suggests `spine rules install --force` when an installed rule no longer matches the packaged copy. Run `spine rules sync` after editing `.cursor/rules/` to refresh the manifest.
+
 **Spine batch workers (FR-WORK-05):** When `.cursor/rules/` exists, `spine init` copies `.spine/rules-profile.json`, runs discovery, and writes **`.spine/rules-manifest.json`** (committed to git). Workers auto-select rules per task using PROMPT File Scope (micromatch glob match) plus profile always-includes (`taskplane-worker-cursor.mdc` by default). Non-empty `config.standards` **append** after auto-selection. See [cursor-rules-discovery.md](../design/cursor-rules-discovery.md).
 
 ### 3. Initialize spine
 
 ```bash
-spine init
+spine init            # add --dry-run to preview without writing
 ```
 
-This creates `.spine/spine-config.json`, agent stubs under `.spine/agents/`, `spine-tasks/`, `docs/constitution.md` (editable principles scaffold listed in `referenceDocs`), and spine gitignore entries (testing commands, gates, dashboard port, lane defaults). When `.cursor/rules/` exists, init also copies `.spine/rules-profile.json`, runs `spine rules discover`, and writes `.spine/rules-manifest.json` — **commit the manifest** to git.
+`spine init` detects your project type (npm, Flutter, Python, Go, Rust, Swift) and writes the scaffold:
 
-Edit `docs/constitution.md` before your first task packets so Mission and non-negotiable rules reflect your project.
+| Path | Content |
+|------|---------|
+| `.spine/spine-config.json` | Config with **detected `testing.*` commands** (per-ecosystem candidates validated against the gate-evidence allowlist — npm/cargo today; unmatched ecosystems stay empty with a `spine settings set testing.test "…"` hint), **detected `baseBranch`** (your git default branch, not a hardcoded `main`), and greenfield contract defaults (no `legacyTaskIdPrefixes` — Taskplane migrants only) |
+| `.spine/rules-profile.json` | Worker rule-selection profile |
+| `.spine/agents/` | Worker/reviewer/orchestrator agent stubs |
+| `spine-tasks/` | Tasks root with `CONTEXT.md` and an empty `dependencies.json` (v1 `{version, tasks}` — init never overwrites an existing dependency graph, even with `--force`) |
+| `docs/constitution.md` | Editable principles scaffold listed in `referenceDocs` |
+| `.gitignore` | Spine runtime entries appended (`.pi/`, `.spine/runtime/`, `.spine/batch-state.json`, `.worktrees/`, …) |
 
-### 4. Add your first task
+Conditional additions:
+
+- **`.cursor/rules/` present:** init also runs `spine rules discover` and writes `.spine/rules-manifest.json` — **commit the manifest** to git. Workers auto-select rules per task from it (see the step 2 notes).
+- **Flutter repo (`pubspec.yaml` present):** init also copies `scripts/spine-worktree-setup-flutter.sh`. It stays inert until you set `worktreeSetupHook` in config — see [flutter-worktree-guide.md](./flutter-worktree-guide.md). Non-Flutter repos get no `scripts/` directory.
+
+Init finishes with a numbered **Next steps** block: review `docs/constitution.md` and the detected `testing.*` commands, commit the scaffold (exact `git add` line printed), run `spine doctor`, optionally `spine rules install` (when a `.cursor/` directory exists), author your first task, run `spine preflight`.
+
+Edit `docs/constitution.md` and confirm the detected `testing.*` commands before your first task packets so Mission and evidence commands reflect your project.
+
+### 4. Commit the scaffold
+
+Init does not commit for you. Run the `git add` / `git commit` lines it prints (typically):
+
+```bash
+git add .spine spine-tasks docs/constitution.md .gitignore
+git commit -m "chore: spine init"
+```
+
+Commit right after init: `spine preflight` fails on a dirty working tree, so an uncommitted scaffold would block your first batch.
+
+### 5. Add your first task
 
 **Option A — authoring skill (recommended for PRD/epic work):**
 
@@ -116,7 +145,7 @@ Create `spine-tasks/<ID>-<slug>/PROMPT.md` (spine task packet format; Taskplane-
 
 Register dependencies in `spine-tasks/dependencies.json` when you have more than one task.
 
-### 5. Doctor
+### 6. Doctor
 
 ```bash
 spine doctor
@@ -124,7 +153,7 @@ spine doctor
 
 Fix any ❌ failures before starting a batch. ⚠️ warnings (for example stale global `spine` on PATH) are documented in [local-install.md](./local-install.md).
 
-### 6. Plan and preflight
+### 7. Plan and preflight
 
 ```bash
 spine plan pending
@@ -142,7 +171,7 @@ Inspect effective values and source with `spine settings show` or `spine doctor`
 
 Resolve reconcile hints (stale batch state, limbo worktrees) before `batch start`.
 
-### 7. First batch (stub, then real pi)
+### 8. First batch (stub, then real pi)
 
 **Stub (CI-safe, no real pi workers):**
 
@@ -161,7 +190,17 @@ Monitor with `spine status` or `/spine-status` in pi. After batch completes, fol
 
 **After your first batch:** For multi-wave development driven by an external agent (pi, OpenCode, Cursor), see [agent-orchestrated-waves.md](./agent-orchestrated-waves.md) — the recommended outer loop for hands-off batch execution across dependency waves.
 
-**Flutter repos:** Lane worktrees omit gitignored pubspec assets and may carry stale `build/` artifacts. Before real-pi batches, read [flutter-worktree-guide.md](./flutter-worktree-guide.md), copy [`templates/spine-worktree-setup-flutter.sh`](../../templates/spine-worktree-setup-flutter.sh) into `scripts/`, set `worktreeSetupHook`, and use scoped Contract `testCommand` (see [cross-model authoring](./operator-runbook.md#cross-model-prompt-authoring-issue-84)).
+**Flutter repos:** Lane worktrees omit gitignored pubspec assets and may carry stale `build/` artifacts. Greenfield init already copied `scripts/spine-worktree-setup-flutter.sh` for you (step 3) — set `worktreeSetupHook` to point at it, read [flutter-worktree-guide.md](./flutter-worktree-guide.md), and use scoped Contract `testCommand` (see [cross-model authoring](./operator-runbook.md#cross-model-prompt-authoring-issue-84)).
+
+---
+
+## Existing project or upgrade
+
+Already initialized (`.spine/spine-config.json` exists) and refreshing the scaffold after a pi-spine upgrade, or recovering files you deleted?
+
+- **`spine init --repair`** adds missing scaffold files and config keys and **never overwrites** existing ones (a second repair run is a no-op). `--tasks-root` is not accepted with `--repair` — the tasks root in your existing config is authoritative. On a project that was never initialized, `--repair` behaves exactly like plain init. Re-run the commit step (greenfield step 4) afterwards.
+- **`spine deps init`** creates an empty `dependencies.json` in the tasks root (refuses when one already exists). Preflight treats a **missing** file as a ⚠️ warning — "planner treats as no dependencies" — and suggests exactly this command.
+- **`spine deps repair [--write]`** repairs a present-but-broken `dependencies.json` (legacy edges format, bare task map, wrong version, invalid or unknown task IDs). Without `--write` it previews the repairs; with `--write` it rewrites the file. Preflight suggests `spine deps repair` for every broken-file case; doctor's ⚠️ advisories (including drifted packaged Cursor rules, `→ spine rules install --force`) never block.
 
 ---
 
@@ -203,7 +242,7 @@ Agent stubs are copied on init; re-run init with `--force` only if you intend to
 
 ### 5. Doctor, plan, first batch
 
-Same as greenfield steps 5–7. Existing `taskplane-tasks/` folders and `dependencies.json` are reused.
+Same as greenfield steps 6–8. Existing `taskplane-tasks/` folders and `dependencies.json` are reused.
 
 ### 6. Retire Taskplane orchestration
 
@@ -253,7 +292,7 @@ From pi-spine repo root (contributors and pre-publish validation):
 npm run typecheck && npm test
 ```
 
-Full suite: **567** tests (`npm test`). Targeted subsets:
+Full suite: `npm test` (the test count changes with every release — no fixed number). Targeted subsets:
 
 | Command | Scope |
 |---------|-------|
@@ -272,15 +311,19 @@ Use `npm run test:batch` or `npm run test:core` instead of appending directory p
 | Install | `pi install /path/to/pi-spine -l` |
 | Init (greenfield) | `spine init` |
 | Init (Taskplane tasks folder) | `spine init --tasks-root taskplane-tasks` or `spine migrate-from-taskplane` |
+| Repair existing install | `spine init --repair` (adds missing files/keys, never overwrites) |
 | Migrate | `spine migrate-from-taskplane --source .pi/taskplane-config.json` |
+| Commit scaffold | `git add .spine spine-tasks docs/constitution.md .gitignore` then `git commit` (init prints the exact paths) |
 | Health | `spine doctor` |
+| Rules install (Cursor) | `spine rules install` (`--force` overwrites existing) |
 | Rules sync | `spine rules sync` (after `.cursor/rules/` changes) |
+| Dependencies file | `spine deps init` / `spine deps repair --write` |
 | Preview work | `spine plan pending` |
 | Preflight | `spine preflight` |
 | Stub batch | `SPINE_WORKER_STUB=1 spine batch start <id>` |
 | Adoption smoke | `./scripts/adoption-smoke.sh` (registry: `adoption-smoke`) |
 | Scenario catalog | `spine scenarios list` / `spine scenarios show <id>` |
-| Task authoring | `create-spine-tasks` skill in pi (see step 4) |
+| Task authoring | `create-spine-tasks` skill in pi (see step 5) |
 
 ## Related docs
 
