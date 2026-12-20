@@ -1,7 +1,7 @@
 # SP-966: onboarding docs refresh — Status
 
-**Current Step:** 4
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** ✅ Done — .DONE created
 **Last Updated:** 2026-12-18
 **Review Level:** 0
 **Review Counter:** 0
@@ -45,10 +45,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] `.DONE` created
+- [x] Discoveries logged
+- [x] `.DONE` created
 
 ---
 
@@ -71,6 +71,8 @@
 | `contract.enforceFileScope` (SP-953 partial, #360): enum `warn\|fail`, default unset = off. Inspects **added** lane paths (git status A) vs declared `## File Scope`; `warn` records extras without failing, `fail` fails the contract; fail-closed when inspection is unknown (SP-951/#361). Editable via `spine settings set contract.enforceFileScope warn\|fail`; invalid values rejected at config load | Documented in runbook contract table | src/config/contract.mjs, src/batch/contract-file-scope.mjs, src/config/settings-fields.mjs |
 | Doc follow-ups collected: SP-957 (checklist Cursor note should mention `spine rules install`; packaged rules = 3 spine-*.mdc files), SP-958 (init scaffolds empty v1 dependencies.json), SP-962 (testing detection + hints), SP-963 (init prints commit-the-scaffold next steps), SP-964 (`--repair` semantics; QUICK-REFERENCE untouched for SP-966), SP-967 (QUICK-REFERENCE already lists deps init/repair — dedupe, don't duplicate), SP-968 (doctor rules-drift advisory suggests `spine rules install --force`), SP-969 (detected baseBranch, conditional Flutter hook; flutter-worktree-guide has no stale "init always copies hook" claim), SP-956/959/963 (deps-file repair semantics) | Collected | Dependency task STATUS.md files |
 | No old preflight dependency message quotes found in the runbook (grep "spine deps\|planner treats\|edges format\|bare task map" — only planner matrix prose hits); the QUICK-REFERENCE preflight "Dependencies" check row still describes the old always-fail behavior and will be updated to SP-959 warning wording | Applied in Step 2 | docs/QUICK-REFERENCE.md line 85 |
+| README quick start ("Check If Affected"): step 1 is `spine init && spine doctor` — abbreviated, omits the commit-after-init step but does not contradict the checklist (commit is required before preflight, which README step 2 introduces). Link to bootstrap-checklist intact. Outside File Scope — **not edited**; flagged for a future README task | Noted, no action | README.md lines 34–48 |
+| All documented flags verified against `node bin/spine.mjs help` (the only help surface) plus source where the help omits them (`rules install --force` ← installCursorRules; repair semantics ← src/init/{args,repair}.mjs). Nothing documented that the CLI does not support — "Do NOT" constraint satisfied | Verified | bin/spine.mjs, src/init/, src/config/cursor-rules/install.mjs |
 
 ---
 
@@ -83,6 +85,7 @@
 | 2026-12-20 | Step 1 complete | bootstrap-checklist.md: step 3 rewritten (detected testing.*/baseBranch, dependencies.json, conditional Flutter hook), new step 4 "Commit the scaffold", steps renumbered 5–8, new "Existing project or upgrade" subsection (--repair, deps init/repair), packaged-rules `spine rules install` note, quick-reference rows added, "567" removed |
 | 2026-12-20 | Step 2 complete | QUICK-REFERENCE: `spine init --repair` added to Setup, new "Cursor Rules" subsection (discover/install/--force/select/sync — the file had no rules commands before), Setup category row + preflight Dependencies row updated to SP-959 warning wording; SP-967's deps init/repair entries kept verbatim (no dedupe needed). Runbook: `contract.enforceFileScope` row + opt-in/fail-closed prose in §2.3, "Tasks + deps" check row updated, new "Dependencies-file recovery (SP-959/SP-967, #442)" paragraph closing the SP-967 recovery-pointer gap |
 | 2026-12-20 | Step 3 complete | Verification evidence: `rg -l 'bootstrap-checklist\|QUICK-REFERENCE\|operator-runbook' tests/` → 5 hits; 3 executable test files (`tests/spine-init.test.mjs`, `tests/doctor/colocated-release-hygiene.test.mjs`, `tests/batch/adoption-doc-merge.test.mjs`) ran together with `node --test --test-reporter=dot` → **exit 0**; the other 2 hits (`tests/fixtures/scenarios/registry.json`, `tests/fixtures/adoption-repo/README.md`) are fixtures, not tests. SP-960 guard test `tests/arch/docs-dependencies-json-examples.test.mjs` → **exit 0**. `rg -n '567' docs/adoption/bootstrap-checklist.md` → no matches (exit 1) |
+| 2026-12-20 | Step 4 complete | Contract `testCommand` (`true`) run in foreground → exit 0. Discoveries logged; `.DONE` created |
 
 ---
 
