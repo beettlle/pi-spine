@@ -62,8 +62,20 @@ function readDepsJson(projectRoot) {
 	return fs.readFileSync(depsJsonPath(projectRoot), 'utf-8');
 }
 
+/**
+ * Git fixture without `dependencies.json`. `spine init` scaffolds the file
+ * (SP-958), so the missing-file cases must remove it first.
+ *
+ * @param {string} prefix
+ */
+async function initGitRepoWithoutDepsJson(prefix) {
+	const projectRoot = await initGitRepo(prefix);
+	fs.rmSync(depsJsonPath(projectRoot), { force: true });
+	return projectRoot;
+}
+
 test('spine deps init creates an empty dependencies.json when absent', async () => {
-	const projectRoot = await initGitRepo('spine-deps-init-');
+	const projectRoot = await initGitRepoWithoutDepsJson('spine-deps-init-');
 	try {
 		writeTask(projectRoot, 'TP-801');
 		assert.equal(fs.existsSync(depsJsonPath(projectRoot)), false);
@@ -204,7 +216,7 @@ test('spine deps repair on malformed JSON rebuilds into a valid v1 file', async 
 });
 
 test('spine deps repair suggests init when dependencies.json is missing', async () => {
-	const projectRoot = await initGitRepo('spine-deps-repair-missing-');
+	const projectRoot = await initGitRepoWithoutDepsJson('spine-deps-repair-missing-');
 	try {
 		writeTask(projectRoot, 'TP-881');
 
@@ -222,7 +234,7 @@ test('spine deps repair suggests init when dependencies.json is missing', async 
 });
 
 test('spine deps CLI routes init through bin/spine.mjs', async () => {
-	const projectRoot = await initGitRepo('spine-deps-route-init-');
+	const projectRoot = await initGitRepoWithoutDepsJson('spine-deps-route-init-');
 	try {
 		writeTask(projectRoot, 'TP-891');
 		const result = spawnSync(process.execPath, [SPINE_BIN, 'deps', 'init'], {

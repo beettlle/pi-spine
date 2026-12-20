@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Install packaged spine Cursor rules (SP-957).
  *
