@@ -1,7 +1,7 @@
 # SP-970: Merge lanes when a task overlaps several lanes — Status
 
-**Current Step:** 4
-**Status:** 🟡 In Progress — verification complete, delivering
+**Current Step:** Done
+**Status:** ✅ Complete — all steps finished
 **Last Updated:** 2026-12-19
 **Review Level:** 2
 **Review Counter:** 0
@@ -49,10 +49,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -83,6 +83,7 @@
 | 2026-12-20 | Step 1 | Multi-overlap lane merge implemented in `src/planner/waves.mjs` |
 | 2026-12-20 | Step 2 | 5 tests in `tests/planner/lanes-multi-overlap.test.mjs` green |
 | 2026-12-20 | Step 3 | Contract testCommand (lint + typecheck + 39 tests) exit 0 |
+| 2026-12-20 | Step 4 | Discoveries logged, .DONE created |
 
 ---
 
