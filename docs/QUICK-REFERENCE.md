@@ -120,6 +120,18 @@ spine deps TP-012
 
 # JSON output
 spine deps TP-012 --json
+
+# Create an empty dependencies.json (refuses when present)
+spine deps init
+
+# Preview dependency repairs (dry run: edges → v1 map, fill from PROMPT)
+spine deps repair
+
+# Apply repairs to dependencies.json
+spine deps repair --write
+
+# Machine-readable repair result
+spine deps repair --write --json
 ```
 
 ### Configuration
