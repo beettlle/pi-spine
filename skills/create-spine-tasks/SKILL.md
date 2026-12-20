@@ -246,7 +246,7 @@ External equivalent: [spec-kit `/speckit.analyze`](https://github.com/github/spe
 After creating packets:
 
 1. **`{tasksRoot}/CONTEXT.md`** — increment `Next Task ID`; add rows to the phase table for new tasks
-2. **`{tasksRoot}/dependencies.json`** — add edges for every dependency (machine-parseable)
+2. **`{tasksRoot}/dependencies.json`** — add a `tasks` entry for each new task (machine-parseable; see [Dependencies Format](#dependencies-format))
 3. Report launch commands: `spine tasks validate pending` (fix contract/PROMPT errors first), `spine tasks analyze pending` (structural checks — wave sizing, deps drift, explore refs), `spine plan pending`, then `spine batch start <id>`
 
 **Example — serial when data deps are real** (handlers import schema; tests call handlers):
@@ -467,15 +467,18 @@ The planner **machine-parses** dependencies — use exact patterns:
 - **External:** Docker compose stack running on port 8080
 ```
 
-Also add to `{tasksRoot}/dependencies.json`:
+Also add to `{tasksRoot}/dependencies.json` (v1 schema):
 
 ```json
 {
-  "SP-011-api-handlers": ["SP-010-api-schema"]
+  "version": 1,
+  "tasks": {
+    "SP-011": ["SP-010"]
+  }
 }
 ```
 
-Task IDs in JSON use the **folder slug** (full `SP-011-api-handlers`) or bare ID (`SP-011`) consistent with existing repo convention — match what `spine plan` already uses in that project.
+Keys are **bare task IDs** like `SP-011` — not folder slugs. `checkDependenciesJson` enforces `version: 1`, a `tasks` object keyed by IDs matching `TASK_ID_RE` (`SP-###`), each listing the IDs that task depends on. Use `[]` for no dependencies and give every task folder a key. Note: `spine deps --json` prints an edges report — it is not the file format.
 
 ---
 
@@ -594,7 +597,7 @@ spine tasks from-issue 384 --next-id SP-891 # explicit CONTEXT.md counter update
 | Task ID | `--id SP-###`, else **Next Task ID** read from `{tasksRoot}/CONTEXT.md` (read-only); fails loud when neither is available |
 | Mission | First line `Closes #N — <title>` / `Partial #N` ([#147](https://github.com/beettlle/pi-spine/issues/147)); thin pointer to the issue, never the pasted body (#385) |
 | Contract / File Scope / Steps | Required stubs with `TODO(operator)` markers; the Contract table ships **empty** so `spine tasks validate <id>` fails until the operator fills it |
-| `dependencies.json` | Never written — add real edges only, with confirmation |
+| `dependencies.json` | Never written — add real `tasks` entries only, with confirmation |
 | CONTEXT.md | Unchanged unless `--next-id SP-###` is passed explicitly |
 | Exit codes | 0 scaffolded · 1 gh fetch / validation / existing-folder · 2 config or tasksRoot |
 

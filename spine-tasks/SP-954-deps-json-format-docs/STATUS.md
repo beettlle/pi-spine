@@ -1,6 +1,6 @@
 # SP-954: dependencies.json format docs — Status
 
-**Current Step:** 2 (Fix the skill)
+**Current Step:** 4 (Documentation & Delivery)
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 0
@@ -28,26 +28,26 @@
 ---
 
 ### Step 2: Fix the skill
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Step C item 2 updated
-- [ ] Dependencies Format example uses v1 shape with bare IDs
-- [ ] prompt-template checked
+- [x] Step C item 2 updated
+- [x] Dependencies Format example uses v1 shape with bare IDs
+- [x] prompt-template checked
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Doc-referencing tests run (or none noted)
-- [ ] No `"edges"` file-format examples remain in scope
+- [x] Doc-referencing tests run (or none noted) — `rg -l 'spine-task-authoring|create-spine-tasks/SKILL.md' tests/` exit 1: **no tests reference these docs**
+- [x] No `"edges"` file-format examples remain in scope — `rg -n '"edges"' .cursor/rules/spine-task-authoring.mdc skills/create-spine-tasks/SKILL.md` exit 1; `references/prompt-template.md` also clean
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
-- [ ] Discoveries logged
+- [x] Discoveries logged
 - [ ] `.DONE` created
 
 ---
@@ -79,6 +79,8 @@
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-20 | Step 0 preflight scan (`rg -n '"edges"|dependencies.json' .cursor/rules skills templates docs/adoption`) | Shapes catalogued; canonical v1 shape confirmed; discoveries logged |
 | 2026-12-20 | Step 1 edits to `.cursor/rules/spine-task-authoring.mdc` (5 blocks: layout comment, workflow step 7, dual-write example, DoR checkbox, anti-pattern prose) | `rg -n '"edges"' .cursor/rules/spine-task-authoring.mdc` → exit 1 (no matches) |
+| 2026-12-20 | Step 2 edits to `skills/create-spine-tasks/SKILL.md` (3 blocks: Step C item 2 + link, Dependencies Format v1 example + bare-ID paragraph, scaffold table row) | v1 shape shown; folder-slug keying advice removed |
+| 2026-12-20 | Step 3 verification: tests grep + edges grep + Contract `testCommand` (`true`) | 0 test hits noted; edges grep exit 1; testCommand exit 0 |
 
 ---
 
