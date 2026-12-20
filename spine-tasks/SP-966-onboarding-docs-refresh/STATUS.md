@@ -1,6 +1,6 @@
 # SP-966: onboarding docs refresh — Status
 
-**Current Step:** 3
+**Current Step:** 4
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 0
@@ -36,11 +36,11 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Doc-referencing tests run (or none noted)
-- [ ] No "567" in checklist
-- [ ] SP-960 guard test green (if present)
+- [x] Doc-referencing tests run (or none noted)
+- [x] No "567" in checklist
+- [x] SP-960 guard test green (if present)
 
 ---
 
@@ -82,6 +82,7 @@
 | 2026-12-20 | Step 0 complete | CLI flags + init output verified against source; doc follow-ups from SP-956/957/958/959/962/963/964/967/968/969 collected into Discoveries |
 | 2026-12-20 | Step 1 complete | bootstrap-checklist.md: step 3 rewritten (detected testing.*/baseBranch, dependencies.json, conditional Flutter hook), new step 4 "Commit the scaffold", steps renumbered 5–8, new "Existing project or upgrade" subsection (--repair, deps init/repair), packaged-rules `spine rules install` note, quick-reference rows added, "567" removed |
 | 2026-12-20 | Step 2 complete | QUICK-REFERENCE: `spine init --repair` added to Setup, new "Cursor Rules" subsection (discover/install/--force/select/sync — the file had no rules commands before), Setup category row + preflight Dependencies row updated to SP-959 warning wording; SP-967's deps init/repair entries kept verbatim (no dedupe needed). Runbook: `contract.enforceFileScope` row + opt-in/fail-closed prose in §2.3, "Tasks + deps" check row updated, new "Dependencies-file recovery (SP-959/SP-967, #442)" paragraph closing the SP-967 recovery-pointer gap |
+| 2026-12-20 | Step 3 complete | Verification evidence: `rg -l 'bootstrap-checklist\|QUICK-REFERENCE\|operator-runbook' tests/` → 5 hits; 3 executable test files (`tests/spine-init.test.mjs`, `tests/doctor/colocated-release-hygiene.test.mjs`, `tests/batch/adoption-doc-merge.test.mjs`) ran together with `node --test --test-reporter=dot` → **exit 0**; the other 2 hits (`tests/fixtures/scenarios/registry.json`, `tests/fixtures/adoption-repo/README.md`) are fixtures, not tests. SP-960 guard test `tests/arch/docs-dependencies-json-examples.test.mjs` → **exit 0**. `rg -n '567' docs/adoption/bootstrap-checklist.md` → no matches (exit 1) |
 
 ---
 
