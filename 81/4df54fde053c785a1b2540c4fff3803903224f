@@ -1,0 +1,16 @@
+spine-tasks/SP-971-critical-path-priority/.reviews/0-20261220T224859.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-971-critical-path-priority/.reviews/final-20261220T224927.md
+  h_2a17159c706ba1 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "814df54fde053c785a1b2540c4fff3803903224f",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
