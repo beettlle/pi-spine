@@ -1,7 +1,7 @@
 # SP-955: init module split — Status
 
-**Current Step:** Step 4
-**Status:** 🟡 In Progress (Step 4: Documentation & Delivery)
+**Current Step:** Complete
+**Status:** ✅ Done — all steps complete
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -61,10 +61,10 @@ PACKAGE_ROOT, TEMPLATE_PATHS, DEFAULT_NEXT_TASK_ID, AGENT_STUB_FILES, DEFAULT_TA
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged
-- [ ] `.DONE` created
+- [x] `.DONE` created
 
 ---
 
@@ -92,6 +92,11 @@ PACKAGE_ROOT, TEMPLATE_PATHS, DEFAULT_NEXT_TASK_ID, AGENT_STUB_FILES, DEFAULT_TA
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-20 | Step 0 complete | GitNexus impact + export/importer inventory recorded; commit f929191d |
+| 2026-12-20 | Step 1 complete | src/init/{args,templates,gitignore,scaffold,output}.mjs extracted, typed, no @ts-nocheck; commit 3555ef23 |
+| 2026-12-20 | Step 2 complete | Shim is re-exports only; split guard tests added; ts-nocheck allowlist pruned; commit 78aacf15 |
+| 2026-12-20 | Step 3 complete | lint exit 0, typecheck exit 0, Contract testCommand exit 0 (foreground); commit 95a5a810 |
+| 2026-12-20 | Step 4 complete | Contract re-verified on committed state (exit 0); .DONE created |
 
 ---
 
