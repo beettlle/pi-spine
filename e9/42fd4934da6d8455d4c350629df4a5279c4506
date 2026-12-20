@@ -1,0 +1,14 @@
+spine-tasks/SP-968-rules-drift-advisory/STATUS.md
+  h_2a17159c706ba1 3,31,33,38,40-42,47,49-50,68-70,79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e942fd4934da6d8455d4c350629df4a5279c4506",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
