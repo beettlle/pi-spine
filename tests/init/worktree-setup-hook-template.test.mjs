@@ -59,9 +59,11 @@ flutter:
 	]);
 });
 
-test("runInit copies Flutter worktree setup hook template to scripts/", async () => {
+test("runInit copies Flutter worktree setup hook template to scripts/ when pubspec.yaml exists", async () => {
 	const projectRoot = await mkdtemp(path.join(os.tmpdir(), "spine-init-hook-template-"));
 	try {
+		// Flutter hook is Flutter-only (#452): init copies it only for pubspec.yaml repos.
+		fs.writeFileSync(path.join(projectRoot, "pubspec.yaml"), "name: demo\n", "utf-8");
 		const result = runInit(projectRoot, []);
 		assert.equal(result.ok, true);
 
@@ -76,6 +78,26 @@ test("runInit copies Flutter worktree setup hook template to scripts/", async ()
 		);
 		assert.equal(config._examples, undefined);
 		assert.equal(config.worktreeSetupHook, "");
+	} finally {
+		await rm(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("runInit skips the Flutter worktree setup hook without pubspec.yaml", async () => {
+	const projectRoot = await mkdtemp(path.join(os.tmpdir(), "spine-init-hook-nonflutter-"));
+	try {
+		const result = runInit(projectRoot, []);
+		assert.equal(result.ok, true);
+
+		assert.equal(
+			fs.existsSync(path.join(projectRoot, FLUTTER_WORKTREE_SETUP_HOOK_REL)),
+			false,
+		);
+		assert.equal(
+			fs.existsSync(path.join(projectRoot, "scripts")),
+			false,
+			"non-Flutter repos must not get a scripts/ directory from init",
+		);
 	} finally {
 		await rm(projectRoot, { recursive: true, force: true });
 	}

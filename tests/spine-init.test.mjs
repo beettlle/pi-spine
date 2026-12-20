@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { mkdtemp, rm } from "node:fs/promises";
 import test from "node:test";
+import { execFileSync } from "node:child_process";
 import {
 	buildConstitutionMd,
 	buildContextMd,
@@ -13,11 +14,22 @@ import {
 	runInit,
 	SPINE_GITIGNORE_ENTRIES,
 } from "../bin/spine-init.mjs";
+import { NOT_A_GIT_REPO_HINT } from "../src/init/detect-git.mjs";
 import { validateSpineConfig } from "../bin/spine-config.mjs";
 
 async function createFixture() {
 	const dir = await mkdtemp(path.join(os.tmpdir(), "spine-init-test-"));
 	return dir;
+}
+
+function seedGitRepo(dir, branch) {
+	const git = (argv) => execFileSync("git", argv, { cwd: dir, stdio: "ignore" });
+	git(["init", "-b", branch]);
+	git(["config", "user.email", "spine@test.local"]);
+	git(["config", "user.name", "spine test"]);
+	fs.writeFileSync(path.join(dir, "seed.txt"), "seed\n", "utf-8");
+	git(["add", "seed.txt"]);
+	git(["commit", "-m", "seed"]);
 }
 
 function readGitignoreLines(projectRoot) {
@@ -40,6 +52,10 @@ test("fresh init creates config, agents, tasks root, and gitignore entries", asy
 		// Empty fixture: no ecosystem markers → testing fields stay empty with hints (#445).
 		assert.equal(config.testing.test, "");
 		assert.equal(config.testing.build, "");
+		// Non-git fixture: baseBranch falls back to main and init adds a hint (#452).
+		assert.equal(config.baseBranch, "main");
+		assert.equal(config.contract.legacyTaskIdPrefixes, undefined);
+		assert.ok(result.hints.includes(NOT_A_GIT_REPO_HINT));
 		assert.ok(result.hints.length >= 1);
 		assert.ok(result.hints.some((hint) => hint.includes('spine settings set testing.test')));
 		assert.equal(config.gates.requireBeforeIntegrate, true);
@@ -209,7 +225,27 @@ test("--tasks-root taskplane-tasks sets paths.tasksRoot correctly", async () => 
 			fs.readFileSync(path.join(projectRoot, ".spine", "spine-config.json"), "utf-8"),
 		);
 		assert.equal(config.paths.tasksRoot, "taskplane-tasks");
+		// Taskplane tasks root keeps the TP- legacy prefix (#452).
+		assert.deepEqual(config.contract.legacyTaskIdPrefixes, ["TP-"]);
 		assert.ok(fs.existsSync(path.join(projectRoot, "taskplane-tasks")));
+	} finally {
+		await rm(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("init in a git repo detects baseBranch from git without the non-git hint", async () => {
+	const projectRoot = await createFixture();
+	try {
+		seedGitRepo(projectRoot, "develop");
+
+		const result = runInit(projectRoot, []);
+		assert.equal(result.ok, true);
+
+		const config = JSON.parse(
+			fs.readFileSync(path.join(projectRoot, ".spine", "spine-config.json"), "utf-8"),
+		);
+		assert.equal(config.baseBranch, "develop");
+		assert.equal(result.hints.includes(NOT_A_GIT_REPO_HINT), false);
 	} finally {
 		await rm(projectRoot, { recursive: true, force: true });
 	}
