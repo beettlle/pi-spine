@@ -1,0 +1,16 @@
+src/config/spine-init-constants.mjs
+  h_2a17159c706ba1 1-8
+tests/init/init-module-split.test.mjs
+  h_2a17159c706ba1 1-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "78aacf1596ee0971eef00595e47afbe4a750c6f1",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
