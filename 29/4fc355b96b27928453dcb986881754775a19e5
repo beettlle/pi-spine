@@ -1,0 +1,14 @@
+spine-tasks/SP-961-release-notes-hygiene/STATUS.md
+  h_2a17159c706ba1 3,41,43-45,50,52-53,71-72,81-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "294fc355b96b27928453dcb986881754775a19e5",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
