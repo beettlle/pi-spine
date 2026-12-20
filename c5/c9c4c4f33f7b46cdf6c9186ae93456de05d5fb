@@ -1,0 +1,20 @@
+tests/config/spine-config-testing.test.mjs
+  h_2a17159c706ba1 26,29-45,48-49,51-66
+tests/init/detect-project.test.mjs
+  h_2a17159c706ba1 1-211
+tests/spine-init-preset.test.mjs
+  h_2a17159c706ba1 29-32,59-62
+tests/spine-init.test.mjs
+  h_2a17159c706ba1 40-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c5c9c4c4f33f7b46cdf6c9186ae93456de05d5fb",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
