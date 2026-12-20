@@ -1,0 +1,21 @@
+spine-tasks/SP-973-overlap-aware-chunking/PROMPT.md
+  s_3890e3936005e0::t_daa96c8280bc38 57
+  s_3890e3936005e0::t_a5b03219011881 117-118
+  s_3890e3936005e0::t_8158a911921dfe 46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f396eea5f39f165f99887be969149e91ed70471a",
+  "prompts": {},
+  "sessions": {
+    "s_3890e3936005e0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-909c4074-890e-4009-929f-b62b9024135e",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
