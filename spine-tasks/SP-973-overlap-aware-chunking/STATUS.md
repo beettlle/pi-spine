@@ -1,6 +1,6 @@
 # SP-973: Overlap-aware ready-set chunking — Status
 
-**Current Step:** 2
+**Current Step:** 3
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-20
 **Review Level:** 1
@@ -28,11 +28,11 @@
 ---
 
 ### Step 2: Acceptance replay fixture
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] `tests/planner/ready-set-overlap-packing.test.mjs`: ~19 independent tasks shaped like the #436 batch, with overlapping `App/**`, `Features/**`, `Core/Playback/**`, `Core/State/**` globs plus disjoint singles, an S/M mix, and some Review Level 2. Use `maxParallel: 3`, `split`, `maxWeight: 9`. Run `partitionReadySets` then `assignLanesToWaves`, and assert that no wave has an idle lane while another lane carries more than 1.5× the wave's average lane weight, unless that lane is a single segment of one component
-- [ ] Assert no two lanes in one tick overlap (reuse `fileScopesOverlap`), every task appears exactly once, and `chunkReason` values are in `count | weight | overlap | null`
-- [ ] Determinism: shuffled input yields identical waves
+- [x] `tests/planner/ready-set-overlap-packing.test.mjs`: ~19 independent tasks shaped like the #436 batch, with overlapping `App/**`, `Features/**`, `Core/Playback/**`, `Core/State/**` globs plus disjoint singles, an S/M mix, and some Review Level 2. Use `maxParallel: 3`, `split`, `maxWeight: 9`. Run `partitionReadySets` then `assignLanesToWaves`, and assert that no wave has an idle lane while another lane carries more than 1.5× the wave's average lane weight, unless that lane is a single segment of one component
+- [x] Assert no two lanes in one tick overlap (reuse `fileScopesOverlap`), every task appears exactly once, and `chunkReason` values are in `count | weight | overlap | null`
+- [x] Determinism: shuffled input yields identical waves
 
 ---
 
