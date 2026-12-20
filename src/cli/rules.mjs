@@ -10,6 +10,7 @@ import {
 	RULES_MANIFEST_REL_PATH,
 } from "../config/cursor-rules/discover.mjs";
 import { loadRulesProfile, RULES_PROFILE_REL_PATH } from "../config/cursor-rules/profile.mjs";
+import { installCursorRules, PACKAGED_CURSOR_RULES } from "../config/cursor-rules/install.mjs";
 import { selectRulesForReviewer, selectRulesForWorker } from "../config/cursor-rules/select.mjs";
 import { resolveReviewScopePaths } from "../batch/review-scope.mjs";
 import { discoverTasks } from "../tasks/packet/discover.mjs";
@@ -62,6 +63,9 @@ export function parseRulesArgv(argv) {
 		baseline = baselineValue;
 	}
 
+	const force = argv.includes("--force");
+	const dryRun = argv.includes("--dry-run");
+
 	if (role === "reviewer" && !reviewType) {
 		throw new Error("spine rules select --role reviewer requires --review-type <plan|code|final>.");
 	}
@@ -72,7 +76,7 @@ export function parseRulesArgv(argv) {
 		throw new Error("spine rules select --baseline is only valid with --role reviewer.");
 	}
 
-	return { json, taskId, role, reviewType, baseline };
+	return { json, taskId, role, reviewType, baseline, force, dryRun };
 }
 
 /**
@@ -199,6 +203,60 @@ export function formatRulesSelectHuman(selection, meta) {
 		lines.push(`  - ${entry.contextPath} (${entry.source})`);
 	}
 	return `${lines.join("\n")}\n`;
+}
+
+/**
+ * @param {import("../config/cursor-rules/install.mjs").InstallCursorRulesResult} result
+ * @param {boolean} manifestRefreshed
+ */
+export function formatRulesInstallHuman(result, manifestRefreshed) {
+	const lines = [
+		`${result.dryRun ? "Would install" : "Installed"} ${PACKAGED_CURSOR_RULES.length} packaged spine rule(s) into ${".cursor/rules"}:`,
+	];
+	for (const entry of result.actions) {
+		lines.push(`  - ${entry.name} (${entry.action})`);
+	}
+	if (manifestRefreshed) {
+		lines.push(`  refreshed ${RULES_MANIFEST_REL_PATH}`);
+	}
+	if (result.dryRun) {
+		lines.push("Dry run — no files written.");
+	}
+	return `${lines.join("\n")}\n`;
+}
+
+/**
+ * Install packaged spine rules into the project, then refresh the rules
+ * manifest so discovery includes the new files.
+ *
+ * @param {object} params
+ * @param {string} params.projectRoot
+ * @param {boolean} [params.force]
+ * @param {boolean} [params.dryRun]
+ * @param {boolean} [params.json]
+ */
+export function runRulesInstall({ projectRoot, force = false, dryRun = false, json = false }) {
+	const result = installCursorRules({ projectRoot, force, dryRun });
+
+	// Only re-run discovery after an actual write — a full skip leaves the
+	// rules tree (and the committed manifest) unchanged.
+	let manifestRefreshed = false;
+	if (result.written > 0) {
+		manifestRefreshed = runRulesSync({ projectRoot, json: true }).exitCode === 0;
+	}
+
+	if (json) {
+		return {
+			exitCode: 0,
+			output: `${JSON.stringify({ ...result, manifestRefreshed }, null, 2)}\n`,
+			result,
+		};
+	}
+	return {
+		exitCode: 0,
+		output: formatRulesInstallHuman(result, manifestRefreshed),
+		result,
+	};
 }
 
 /**
@@ -357,10 +415,14 @@ export function printRulesHelp() {
 	return `
 Usage:
   spine rules discover [--json]
+  spine rules install [--force] [--dry-run] [--json]
   spine rules select --task <task-id> [--role worker|reviewer] [--review-type plan|code|final] [--baseline <sha>] [--json]
   spine rules sync [--json]
 
 Discover scans .cursor/rules and writes .spine/rules-manifest.json (committed to git).
+Install copies the packaged spine rules (spine-task-authoring, spine-worker-cursor,
+spine-operator-cursor) into .cursor/rules and refreshes the manifest. Existing files
+are skipped unless --force. --dry-run reports actions without writing.
 Select previews rule selection for a task. Default role is worker (PROMPT File Scope).
 Reviewer role resolves review-type-specific scope paths and uses profile.reviewer.
 Sync re-runs discovery and updates the committed manifest.
@@ -372,6 +434,9 @@ Files:
 Examples:
   spine rules discover
   spine rules discover --json
+  spine rules install
+  spine rules install --dry-run
+  spine rules install --force
   spine rules select --task SP-093
   spine rules select --task SP-093 --role reviewer --review-type plan
   spine rules select --task SP-093 --role reviewer --review-type code --baseline abc1234
@@ -394,13 +459,16 @@ export function runSpineRules({ projectRoot, args }) {
 	const rest = args.slice(1);
 
 	try {
-		const { json, taskId, role, reviewType, baseline } = parseRulesArgv(rest);
+		const { json, taskId, role, reviewType, baseline, force, dryRun } = parseRulesArgv(rest);
 
 		if (sub === "discover") {
 			return runRulesDiscover({ projectRoot, json, writeManifest: true });
 		}
 		if (sub === "sync") {
 			return runRulesSync({ projectRoot, json });
+		}
+		if (sub === "install") {
+			return runRulesInstall({ projectRoot, force, dryRun, json });
 		}
 		if (sub === "select") {
 			if (!taskId) {

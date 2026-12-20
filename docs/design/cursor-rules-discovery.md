@@ -41,6 +41,7 @@ Cursor IDE loads rules interactively; spine workers need a **deterministic, audi
 | Path | Git | Role |
 |------|-----|------|
 | `.cursor/rules/**/*.{mdc,md}` | Yes (project choice) | Source rule files with YAML frontmatter |
+| `templates/cursor-rules/*.mdc` | Yes (package) | Packaged spine rules installed by `spine rules install` |
 | `.spine/rules-profile.json` | Yes | Worker/discovery profile (copied from `templates/rules-profile.json` on init) |
 | `.spine/rules-manifest.json` | **Yes — committed** | Discovery output: classified rules + excluded entries |
 | `.spine/spine-config.json` | Yes | `referenceDocs`, `standards`, `neverLoad` arrays |
@@ -211,6 +212,7 @@ When `.cursor/rules/` is absent, fall back to static `buildWorkerContext` (refer
 ```bash
 spine rules discover [--json]   # Scan + write manifest
 spine rules sync [--json]       # Alias: discover with write
+spine rules install [--force] [--dry-run] [--json]   # Install packaged spine rules
 spine rules select --task <id> [--json]   # Preview worker selection (default --role worker)
 spine rules select --role reviewer --review-type plan|code|final --task <id> [--baseline <sha>] [--json]
 spine rules --help
@@ -220,7 +222,32 @@ spine rules --help
 |---------|-----------------|----------------|
 | `discover` | Yes | No |
 | `sync` | Yes | No |
+| `install` | Yes (only when it wrote files) | No |
 | `select --task` | No | Yes (run `sync` first) |
+
+---
+
+## Packaged rules (`spine rules install`) (SP-957)
+
+The npm package ships the three spine rules under `templates/cursor-rules/` (byte-for-byte copies of this repo's `.cursor/rules/` versions, guarded by a parity test):
+
+| Packaged rule | Purpose |
+|---------------|---------|
+| `spine-task-authoring.mdc` | Authoring spine task packets (PROMPT/STATUS contract) |
+| `spine-worker-cursor.mdc` | Manual in-Cursor execution loop for spine tasks |
+| `spine-operator-cursor.mdc` | Batch, gate, and integrate operations |
+
+`spine rules install` copies them into the project's `.cursor/rules/` and refreshes the manifest:
+
+- **Missing file → `create`** — the rule is copied byte-for-byte.
+- **Existing file → `skip`** — local edits are preserved; `--force` overwrites with the packaged bytes instead.
+- **`--dry-run`** — reports the per-file actions without writing anything (no rules, no manifest refresh).
+- **Manifest refresh** — after an actual write, install re-runs discovery so `.spine/rules-manifest.json` includes the new rules; a full-skip run leaves the manifest untouched.
+- **`--json`** — emits `{ ok, dryRun, force, actions[], written, manifestRefreshed }`.
+
+Language packs and other project rules stay user-managed — only the three spine rules are packaged. A doctor drift advisory for skipped-but-stale copies is tracked separately (SP-968).
+
+Note for consumers: some rule cross-references (`@taskplane-*` rules, `taskplane/` templates, and the `general-llm-anti-patterns*` universal pack) only resolve in repos that also carry those files. Installing the spine rules does not pull in those companions.
 
 ---
 
