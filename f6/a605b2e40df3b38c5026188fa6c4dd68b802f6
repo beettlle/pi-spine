@@ -1,0 +1,14 @@
+spine-tasks/SP-969-init-branch-hook-prefix/STATUS.md
+  h_2a17159c706ba1 3-5,40,42-43,48,50-52,57,59-60,78-79,91-93,105-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f6a605b2e40df3b38c5026188fa6c4dd68b802f6",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
