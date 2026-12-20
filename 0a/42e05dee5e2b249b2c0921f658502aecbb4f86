@@ -1,0 +1,16 @@
+docs/design/cursor-rules-discovery.md
+  h_2a17159c706ba1 44,215,225,230-253
+spine-tasks/SP-957-rules-install/STATUS.md
+  h_2a17159c706ba1 3-4,54,56-58,77,93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0a42e05dee5e2b249b2c0921f658502aecbb4f86",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
