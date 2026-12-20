@@ -36,7 +36,7 @@ Release flow: `npm version <patch|minor|major>` → `git push --tags` → [`.git
    - If **no green CI run** exists for that commit (tag-only release), runs the full gate: typecheck, lint, tests, coverage, and CLI smoke checks (parity with `ci.yml`).
    - Fails if CI failed on that commit — release does not bypass a red main build.
    - Runs `npm stage publish --access public --ignore-scripts --provenance` via **npm Trusted Publishing (OIDC)** — `permissions.id-token: write`; no `NPMSECRET` / `NODE_AUTH_TOKEN` on the happy path. Trusted Publisher must allow **npm stage publish** (stage-only is fine / preferred).
-   - Creates a GitHub Release with auto-generated notes via `gh release create --generate-notes`.
+   - Creates a GitHub Release with notes generated from commit history: `scripts/release-notes.mjs "$TAG"` groups conventional commits since the previous `v*` tag into Features / Fixes / Docs sections (one bullet per `SP-###` task ID, bookkeeping commits skipped, `Closes #N` body links collected) and the workflow passes the output via `gh release create --notes-file release-notes.md --generate-notes`. This is needed because spine lands work on `main` without PRs, so `--generate-notes` alone produced only a "Full Changelog" link ([#444](https://github.com/beettlle/pi-spine/issues/444)). The checkout uses `fetch-depth: 0` so the tag range and previous tag are available.
 5. **Approve staged package (human + 2FA — required)** — a green `release.yml` only **stages** the tarball; it is **not** installable until approved:
    - **npmjs.com:** package → **Staged Packages** → review → **Approve** (2FA), or
    - **CLI** (local, logged-in maintainer): `npm stage list` → `npm stage view <id>` → `npm stage approve <id>` (2FA).
