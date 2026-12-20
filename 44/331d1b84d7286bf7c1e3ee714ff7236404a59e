@@ -1,0 +1,14 @@
+src/planner/overlap-components.mjs
+  h_2a17159c706ba1 29,65,67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "44331d1b84d7286bf7c1e3ee714ff7236404a59e",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
