@@ -1,6 +1,6 @@
 # SP-964: spine init --repair — Status
 
-**Current Step:** 1
+**Current Step:** 3
 **Status:** 🟡 In Execution
 **Last Updated:** 2026-12-18
 **Review Level:** 1
@@ -19,21 +19,21 @@
 ---
 
 ### Step 1: Repair core
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `planConfigRepair` add-only merge
-- [ ] `runInitRepair` creates missing files, validates before write
-- [ ] Invalid existing config errors without writing
+- [x] `planConfigRepair` add-only merge
+- [x] `runInitRepair` creates missing files, validates before write
+- [x] Invalid existing config errors without writing
 
 ---
 
 ### Step 2: Wire flags and output
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `--repair` parsed; `--repair --force` rejected
-- [ ] Already-initialized error suggests `--repair`
-- [ ] Output lists added keys / created files / up to date
-- [ ] Help text updated
+- [x] `--repair` parsed; `--repair --force` rejected
+- [x] Already-initialized error suggests `--repair`
+- [x] Output lists added keys / created files / up to date
+- [x] Help text updated
 
 ---
 

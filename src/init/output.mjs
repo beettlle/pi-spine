@@ -115,18 +115,33 @@ export function formatInitResult(result, options = {}) {
 		lines.push("");
 	}
 
+	// Repair with nothing to do (SP-964): short-circuit before the action list
+	// and next steps — there is nothing to commit or set up.
+	if (result.upToDate) {
+		lines.push("  Already up to date — nothing to repair.");
+		lines.push("");
+		return lines;
+	}
+
 	for (const action of result.actions ?? []) {
 		if (action.action === "skip") {
 			lines.push(`  skip  ${action.path} (already exists)`);
 			continue;
 		}
 		const label = action.action === "update" ? "update" : action.action === "overwrite" ? "overwrite" : "create";
-		const detail = action.added?.length ? ` (${action.added.length} entries added)` : "";
+		const detail = action.added?.length
+			? ` (${action.added.length} entries added)`
+			: action.addedKeys?.length
+				? ` (${action.addedKeys.length} config keys added)`
+				: "";
 		lines.push(`  ${label} ${action.path}${detail}`);
+		for (const key of action.addedKeys ?? []) {
+			lines.push(`    + ${key}`);
+		}
 	}
 
 	lines.push("");
-	lines.push("✅ pi-spine initialized.");
+	lines.push(result.repair ? "✅ pi-spine repaired." : "✅ pi-spine initialized.");
 	lines.push("");
 	for (const hintLine of formatHints(result)) {
 		lines.push(hintLine);

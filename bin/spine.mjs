@@ -345,7 +345,8 @@ ${c.bold}Init options:${c.reset}
   --tasks-root PATH   Tasks root relative to project (default: spine-tasks)
   --preset NAME       Deprecated: taskplane-compat (migrants — prefer migrate-from-taskplane)
   --dry-run           Preview files without writing
-  --force             Overwrite existing .spine/spine-config.json and agent stubs
+  --repair            Add missing scaffold files and config keys to an initialized project (never overwrites)
+  --force             Overwrite existing .spine/spine-config.json and agent stubs (overwrites existing files)
 
 ${c.bold}Migrate options:${c.reset}
   --source PATH       Taskplane config path (default: .pi/taskplane-config.json)
@@ -359,6 +360,7 @@ ${c.bold}Examples:${c.reset}
   spine init --preset taskplane-compat          # deprecated alias (defaults taskplane-tasks/)
   spine migrate-from-taskplane --dry-run --source .pi/taskplane-config.json
   spine init --dry-run                          # preview changes
+  spine init --repair                           # repair an existing project without overwriting
   spine doctor                                  # check installation health
   spine preflight                               # verify batch readiness
   spine status --diagnose                       # reconciled batch diagnosis
