@@ -1,0 +1,19 @@
+tests/cli/spine-rules-install.test.mjs
+  s_7ec167e118a85d::t_b38cc69183de49 1-187
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "054e8505a06aedb8de9f0c0f3db74365d1e752bc",
+  "prompts": {},
+  "sessions": {
+    "s_7ec167e118a85d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-e5a2edfe-1f33-431e-946f-0c42646c2841",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
