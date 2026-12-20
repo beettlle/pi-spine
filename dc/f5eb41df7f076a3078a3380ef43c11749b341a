@@ -1,0 +1,14 @@
+spine-tasks/SP-972-overlap-components/STATUS.md
+  h_2a17159c706ba1 3-5,14,16,21,23-24,29,31,36,38,43,45,61-63,72-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dcf5eb41df7f076a3078a3380ef43c11749b341a",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
