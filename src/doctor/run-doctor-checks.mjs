@@ -24,6 +24,7 @@ import {
 } from "./stall-config.mjs";
 import { buildRulesManifestDoctorCheck } from "./rules-manifest.mjs";
 import { buildAgentTemplateDriftDoctorCheck } from "./agent-template-drift.mjs";
+import { buildCursorRulesDriftDoctorChecks } from "./cursor-rules-drift.mjs";
 import { buildStetCapacityDoctorCheck, buildStetVersionDoctorCheck } from "./stet-capacity.mjs";
 import { buildWorktreeHealthDoctorCheck } from "./worktree-health.mjs";
 import { buildGitignoredPubspecAssetsDoctorCheck } from "../config/worktree-setup-hook.mjs";
@@ -540,6 +541,7 @@ export function runDoctorChecks(projectRoot = process.cwd()) {
 		});
 	}
 	checks.push(buildAgentTemplateDriftDoctorCheck({ projectRoot }));
+	checks.push(...buildCursorRulesDriftDoctorChecks({ projectRoot }));
 	checks.push(buildStetVersionDoctorCheck());
 	checks.push(buildStetCapacityDoctorCheck());
 

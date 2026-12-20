@@ -1,0 +1,1 @@
+SP-968 complete: non-blocking cursor-rules drift advisory in doctor (identical=ok, drift=warning + `spine rules install --force`, absent=skipped). lint/typecheck/Contract testCommand all exit 0.

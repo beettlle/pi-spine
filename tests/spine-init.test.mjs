@@ -37,8 +37,11 @@ test("fresh init creates config, agents, tasks root, and gitignore entries", asy
 		assert.ok(fs.existsSync(configPath));
 		const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
 		assert.equal(config.paths.tasksRoot, DEFAULT_TASKS_ROOT);
-		assert.equal(config.testing.test, "npm test");
-		assert.equal(config.testing.build, "npm run typecheck");
+		// Empty fixture: no ecosystem markers → testing fields stay empty with hints (#445).
+		assert.equal(config.testing.test, "");
+		assert.equal(config.testing.build, "");
+		assert.ok(result.hints.length >= 1);
+		assert.ok(result.hints.some((hint) => hint.includes('spine settings set testing.test')));
 		assert.equal(config.gates.requireBeforeIntegrate, true);
 		assert.equal(config.lanes.maxParallel, 3);
 		assert.equal(config.dashboard.port, 8109);
