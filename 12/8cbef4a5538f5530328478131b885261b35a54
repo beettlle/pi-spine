@@ -1,0 +1,14 @@
+src/planner/waves.mjs
+  h_2a17159c706ba1 199,202-205,208,215,219-220,222-247
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "128cbef4a5538f5530328478131b885261b35a54",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
