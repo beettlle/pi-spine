@@ -1,0 +1,16 @@
+docs/adoption/bootstrap-checklist.md
+  h_2a17159c706ba1 3,87-88,94,97-111,113,115-128,148,156,174,193-203,245,295,314,316,318,320,326
+spine-tasks/SP-966-onboarding-docs-refresh/STATUS.md
+  h_2a17159c706ba1 3,22,24-26,83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2489099a90fd628129c69a5a66f20e4ccbd1a987",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
