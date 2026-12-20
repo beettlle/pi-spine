@@ -1,7 +1,7 @@
 # SP-967: spine deps init and repair CLI — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** Step 1
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact recorded for runSpineDeps
-- [ ] argv wiring confirmed; SP-956 landed
+- [x] GitNexus impact recorded for runSpineDeps
+- [x] argv wiring confirmed; SP-956 landed
 
 ---
 
