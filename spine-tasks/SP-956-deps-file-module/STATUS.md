@@ -1,7 +1,7 @@
 # SP-956: deps-file module — Status
 
-**Current Step:** Step 1 — Module
-**Status:** 🟡 In Progress (Step 1)
+**Current Step:** Step 3 — Testing & Verification
+**Status:** 🟡 In Progress (Step 3)
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -19,20 +19,20 @@
 ---
 
 ### Step 1: Module
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Four exports added with JSDoc types
-- [ ] Edges → v1 conversion sorted and deduped
-- [ ] Missing keys filled from PROMPT; unknown IDs dropped and reported
-- [ ] No invented edges, no disk writes, no `@ts-nocheck`
+- [x] Four exports added with JSDoc types
+- [x] Edges → v1 conversion sorted and deduped
+- [x] Missing keys filled from PROMPT; unknown IDs dropped and reported
+- [x] No invented edges, no disk writes, no `@ts-nocheck`
 
 ---
 
 ### Step 2: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Shape and repair cases covered
-- [ ] Repaired output matches `checkDependenciesJson` rules
+- [x] Shape and repair cases covered
+- [x] Repaired output matches `checkDependenciesJson` rules
 
 ---
 
