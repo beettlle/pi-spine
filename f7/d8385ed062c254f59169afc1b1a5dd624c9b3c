@@ -1,0 +1,14 @@
+tests/init/greenfield-e2e.test.mjs
+  h_2a17159c706ba1 1-236
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f7d8385ed062c254f59169afc1b1a5dd624c9b3c",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
