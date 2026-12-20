@@ -1,0 +1,18 @@
+docs/QUICK-REFERENCE.md
+  h_2a17159c706ba1 11,34-36,88,157-175
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 233,242-243,271,275-276
+spine-tasks/SP-966-onboarding-docs-refresh/STATUS.md
+  h_2a17159c706ba1 3,31,33-34,84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5771c03dacf15ef2359bafd5a4ad716abd0d65db",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
