@@ -1,0 +1,20 @@
+tests/init/detect-git.test.mjs
+  h_2a17159c706ba1 1-102
+tests/init/worktree-setup-hook-template.test.mjs
+  h_2a17159c706ba1 62,65-66,86-105
+tests/spine-init-preset.test.mjs
+  h_2a17159c706ba1 36-37,67-68
+tests/spine-init.test.mjs
+  h_2a17159c706ba1 7,17,25-34,55-58,228-229,236-253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cbb35ccfb016a0c3c355e02845c66a0d7a58d1e0",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
