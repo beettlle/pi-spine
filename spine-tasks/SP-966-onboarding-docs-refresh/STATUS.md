@@ -1,6 +1,6 @@
 # SP-966: onboarding docs refresh — Status
 
-**Current Step:** 2
+**Current Step:** 3
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 0
@@ -28,10 +28,10 @@
 ---
 
 ### Step 2: Quick reference + runbook
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] QUICK-REFERENCE lists new commands
-- [ ] Runbook lists `contract.enforceFileScope`; preflight messages current
+- [x] QUICK-REFERENCE lists new commands
+- [x] Runbook lists `contract.enforceFileScope`; preflight messages current
 
 ---
 
@@ -81,6 +81,7 @@
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-20 | Step 0 complete | CLI flags + init output verified against source; doc follow-ups from SP-956/957/958/959/962/963/964/967/968/969 collected into Discoveries |
 | 2026-12-20 | Step 1 complete | bootstrap-checklist.md: step 3 rewritten (detected testing.*/baseBranch, dependencies.json, conditional Flutter hook), new step 4 "Commit the scaffold", steps renumbered 5–8, new "Existing project or upgrade" subsection (--repair, deps init/repair), packaged-rules `spine rules install` note, quick-reference rows added, "567" removed |
+| 2026-12-20 | Step 2 complete | QUICK-REFERENCE: `spine init --repair` added to Setup, new "Cursor Rules" subsection (discover/install/--force/select/sync — the file had no rules commands before), Setup category row + preflight Dependencies row updated to SP-959 warning wording; SP-967's deps init/repair entries kept verbatim (no dedupe needed). Runbook: `contract.enforceFileScope` row + opt-in/fail-closed prose in §2.3, "Tasks + deps" check row updated, new "Dependencies-file recovery (SP-959/SP-967, #442)" paragraph closing the SP-967 recovery-pointer gap |
 
 ---
 
