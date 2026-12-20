@@ -1,7 +1,7 @@
 # SP-969: init baseBranch, Flutter hook, and TP- prefix — Status
 
-**Current Step:** Step 1 — Git detection module
-**Status:** 🟡 In Progress (Step 1)
+**Current Step:** Step 3 — Tests
+**Status:** 🟡 In Progress (Step 3)
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -19,20 +19,20 @@
 ---
 
 ### Step 1: Git detection module
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `detectBaseBranch` exported
-- [ ] Safe git calls with fallback
+- [x] `detectBaseBranch` exported
+- [x] Safe git calls with fallback
 
 ---
 
 ### Step 2: Wire into init
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] baseBranch detected
-- [ ] Flutter hook conditional on `pubspec.yaml`
-- [ ] No greenfield `TP-` prefix; Taskplane paths keep it
-- [ ] Not-a-git-repo hint
+- [x] baseBranch detected
+- [x] Flutter hook conditional on `pubspec.yaml`
+- [x] No greenfield `TP-` prefix; Taskplane paths keep it
+- [x] Not-a-git-repo hint
 
 ---
 
@@ -84,6 +84,8 @@
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | Split from SP-962 (branch/hook/prefix half) |
 | 2026-12-20 | Step 0 preflight complete | Impact LOW ×2; TP- source = template + CONTRACT_DEFAULTS; no Blocker (no defaults change needed) |
+| 2026-12-20 | Step 1 complete | `src/init/detect-git.mjs`: origin/HEAD → current branch → `main`; execFileSync argv arrays, 5s timeout, stderr ignored, no throw |
+| 2026-12-20 | Step 2 complete | `buildSpineConfig` sets `baseBranch`; hook copy gated on `pubspec.yaml`; greenfield TP- key deleted post-merge (Taskplane root/preset keeps it); non-git hint appended to `result.hints` |
 
 ---
 
