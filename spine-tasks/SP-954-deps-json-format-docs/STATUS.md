@@ -1,7 +1,7 @@
 # SP-954: dependencies.json format docs — Status
 
-**Current Step:** 4 (Documentation & Delivery)
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** ✅ Done — all steps complete, `.DONE` created
 **Last Updated:** 2026-12-18
 **Review Level:** 0
 **Review Counter:** 0
@@ -45,10 +45,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged
-- [ ] `.DONE` created
+- [x] `.DONE` created
 
 ---
 
@@ -81,12 +81,19 @@
 | 2026-12-20 | Step 1 edits to `.cursor/rules/spine-task-authoring.mdc` (5 blocks: layout comment, workflow step 7, dual-write example, DoR checkbox, anti-pattern prose) | `rg -n '"edges"' .cursor/rules/spine-task-authoring.mdc` → exit 1 (no matches) |
 | 2026-12-20 | Step 2 edits to `skills/create-spine-tasks/SKILL.md` (3 blocks: Step C item 2 + link, Dependencies Format v1 example + bare-ID paragraph, scaffold table row) | v1 shape shown; folder-slug keying advice removed |
 | 2026-12-20 | Step 3 verification: tests grep + edges grep + Contract `testCommand` (`true`) | 0 test hits noted; edges grep exit 1; testCommand exit 0 |
+| 2026-12-20 | Step 4 final sweep: v1 shape in both surfaces, edges grep clean, src/bin untouched, worktree clean | All completion criteria met; `.DONE` created |
 
 ---
 
 ## Blockers
 
 *None*
+
+## Completion Criteria
+
+- [x] Both surfaces show only the v1 `{ version, tasks }` shape
+- [x] No `"edges"` file-format example remains in File Scope paths
+- [x] Scoped doc tests (if any) green — none reference these docs
 
 ---
 
