@@ -1,7 +1,7 @@
 # SP-954: dependencies.json format docs — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** 1 (Fix the Cursor rule)
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 0
 **Review Counter:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] All documented `dependencies.json` shapes listed in Discoveries
-- [ ] Accepted v1 shape confirmed from `checkDependenciesJson`
+- [x] All documented `dependencies.json` shapes listed in Discoveries
+- [x] Accepted v1 shape confirmed from `checkDependenciesJson`
 
 ---
 
@@ -63,6 +63,12 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Canonical v1 shape confirmed: `version === 1` (`DEPENDENCIES_SCHEMA_VERSION`), `tasks` must be a plain object, keys are bare task IDs matching `TASK_ID_RE` = `^[A-Z][A-Z0-9]*-\d{3,}$` (e.g. `SP-042`, NOT folder slugs), keys must equal discovered task folders, values are arrays of dependency IDs. Real file also carries optional `generatedAt`/`source` metadata. | Reference | `src/config/preflight/discovery.mjs:114-183`, `src/tasks/packet/merge-deps.mjs:59`, `spine-tasks/dependencies.json` |
+| Wrong shape in scope: `{ "edges": [{ "from": "SP-042", "to": "SP-041" }] }` under "Dependencies (dual-write)"; DoR checkbox says "edges match PROMPT Dependencies" (line ~133); workflow step 7 and packet-layout comment use "Edges" wording | Fix in Step 1 | `.cursor/rules/spine-task-authoring.mdc` lines ~47, 65, 119-123, 133, 156 |
+| Wrong shape in scope: bare `{ "SP-011-api-handlers": ["SP-010-api-schema"] }` (no `version`/`tasks` wrapper) + "folder slug ... or bare ID" keying advice in Dependencies Format; Step C item 2 says "add edges" | Fix in Step 2 | `skills/create-spine-tasks/SKILL.md` lines ~249, 470-474 |
+| `references/prompt-template.md` contains no `dependencies.json` shape (rg exit 1) — no edit needed per Step 2 conditional | No action | `skills/create-spine-tasks/references/prompt-template.md` |
+| Out-of-scope prose mentions of "edges"/`dependencies.json` (no JSON shapes shown): `docs/adoption/upstream-execution-workflow.md:70`, `docs/adoption/spec-persistence.md:48`, `skills/spine-release-operator/SKILL.md:269`, `skills/spine-autonomous-operator/SKILL.md:85`, `.cursor/rules/spine-worker-cursor.mdc:33` | Defer to SP-960/SP-966 (PROMPT Do NOT blocks docs/ and skills outside File Scope) | docs/adoption/, other skills |
+| No `dependencies.json` shape matches in `templates/` | No action | `templates/` |
 
 ---
 
@@ -71,6 +77,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-20 | Step 0 preflight scan (`rg -n '"edges"|dependencies.json' .cursor/rules skills templates docs/adoption`) | Shapes catalogued; canonical v1 shape confirmed; discoveries logged |
 
 ---
 
