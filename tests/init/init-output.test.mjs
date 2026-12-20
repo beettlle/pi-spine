@@ -155,3 +155,55 @@ test("skip-only re-run prints 'nothing to commit' instead of a git add line", ()
 	const preflight = lineIndex(lines, /run spine preflight/i);
 	assert.ok(nothing < preflight, "nothing-to-commit step stays in the numbered order");
 });
+
+/** Repair result shaped like a successful {@link runInitRepair} return (SP-964). */
+const REPAIR_RESULT = {
+	ok: true,
+	dryRun: false,
+	repair: true,
+	upToDate: false,
+	tasksRoot: "spine-tasks",
+	config: {},
+	addedKeys: ["waves", "lanes.fileScopeMode"],
+	actions: [
+		{ action: "update", path: ".spine/spine-config.json", addedKeys: ["waves", "lanes.fileScopeMode"] },
+		{ action: "create", path: ".spine/agents/worker.md" },
+		{ action: "skip", path: "docs/constitution.md" },
+	],
+	hints: [],
+	exitCode: 0,
+};
+
+test("repair result prints added config keys, created files, and the repaired banner (SP-964)", () => {
+	const lines = formatInitResult(REPAIR_RESULT);
+	const configUpdate = lineIndex(lines, "update .spine/spine-config.json (2 config keys added)");
+	const waveKey = lineIndex(lines, "    + waves");
+	const laneKey = lineIndex(lines, "    + lanes.fileScopeMode");
+	const created = lineIndex(lines, "  create .spine/agents/worker.md");
+	const skipped = lineIndex(lines, "  skip  docs/constitution.md (already exists)");
+	const banner = lineIndex(lines, "✅ pi-spine repaired.");
+	assert.ok(waveKey > configUpdate, "added keys are listed under the config update line");
+	assert.ok(laneKey > waveKey, "added keys keep template order");
+	assert.ok(created > laneKey, "file actions follow the config key list");
+	assert.ok(banner > skipped, "banner comes after the action list");
+	assert.equal(lines.includes("✅ pi-spine initialized."), false, "plain init banner is not reused");
+	// Repair still funnels into the standard next-steps block.
+	lineIndex(lines, "git add .spine");
+	lineIndex(lines, /run spine preflight/i);
+});
+
+test("up-to-date repair prints 'Already up to date' with no actions or steps (SP-964)", () => {
+	const lines = formatInitResult({ ...REPAIR_RESULT, upToDate: true, addedKeys: [] });
+	lineIndex(lines, "Already up to date — nothing to repair.");
+	assert.equal(lines.some((line) => /^  \d+\. /.test(line)), false, "no numbered next steps");
+	assert.equal(lines.some((line) => line.includes("✅")), false, "no success banner");
+	assert.equal(lines.some((line) => line.includes("git add")), false, "no commit commands");
+	assert.equal(lines.some((line) => line.includes("update .spine/spine-config.json")), false);
+});
+
+test("non-repair results keep the plain initialized banner (SP-964 regression guard)", () => {
+	const lines = formatInitResult(GREENFIELD_RESULT);
+	assert.ok(lines.includes("✅ pi-spine initialized."));
+	assert.equal(lines.some((line) => line.includes("pi-spine repaired")), false);
+	assert.equal(lines.some((line) => line.includes("Already up to date")), false);
+});

@@ -1,6 +1,6 @@
 # SP-964: spine init --repair — Status
 
-**Current Step:** 3
+**Current Step:** 4
 **Status:** 🟡 In Execution
 **Last Updated:** 2026-12-18
 **Review Level:** 1
@@ -38,16 +38,16 @@
 ---
 
 ### Step 3: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Old-config upgrade keeps custom values
-- [ ] User-edited files byte-identical
-- [ ] Idempotent second run; dry-run; flag conflict
+- [x] Old-config upgrade keeps custom values
+- [x] User-edited files byte-identical
+- [x] Idempotent second run; dry-run; flag conflict
 
 ---
 
 ### Step 4: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Lint and typecheck green
 - [ ] Contract testCommand exit 0
