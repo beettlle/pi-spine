@@ -48,7 +48,11 @@ test("init detects npm scripts into testing fields including coverage command", 
 		assert.equal(result.config.testing.build, "npm run typecheck");
 		assert.equal(result.config.testing.test, "npm test");
 		assert.equal(result.config.testing.testWithCoverage, SPINE_INIT_COVERAGE_COMMAND);
-		assert.deepEqual(result.hints, []);
+		// The fixture is not a git repo, so init also emits the baseBranch hint (SP-969).
+		assert.deepEqual(
+			result.hints.filter((hint) => !hint.includes("baseBranch")),
+			[],
+		);
 	} finally {
 		await rm(projectRoot, { recursive: true, force: true });
 	}
