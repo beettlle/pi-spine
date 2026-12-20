@@ -1,7 +1,7 @@
 # SP-958: init scaffolds dependencies.json — Status
 
-**Current Step:** Step 2
-**Status:** 🟡 In Progress — Step 2
+**Current Step:** Step 4
+**Status:** 🟡 In Progress — Step 4
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -29,19 +29,19 @@
 ---
 
 ### Step 2: Tests
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Greenfield shape test
-- [ ] `--force` preserves user file
-- [ ] Dry-run and custom tasks root tests
+- [x] Greenfield shape test
+- [x] `--force` preserves user file
+- [x] Dry-run and custom tasks root tests
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Lint and typecheck green
-- [ ] Contract testCommand exit 0
+- [x] Lint and typecheck green
+- [x] Contract testCommand exit 0
 
 ---
 
@@ -64,6 +64,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Importing `emptyDependenciesFile` in `src/init/scaffold.mjs` pulled `src/tasks/packet/deps-file.mjs` into the `tsconfig.batch.json` program for the first time, surfacing two latent TS18046 errors (property access on `unknown`, landed with SP-956). | Fixed (out-of-scope edit, advisory mode): cast `raw` to `Record<string, unknown>` before accessing `.tasks`/`.edges`; behavior unchanged, `tests/tasks/deps-file.test.mjs` green. Not deny-listed. | `src/tasks/packet/deps-file.mjs` |
+| `docs/adoption/bootstrap-checklist.md` not updated here — SP-966 owns onboarding docs per PROMPT Documentation Requirements. | Deferred to SP-966 | — |
 
 ---
 
