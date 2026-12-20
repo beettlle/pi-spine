@@ -1,8 +1,8 @@
 # SP-970: Merge lanes when a task overlaps several lanes — Status
 
 **Current Step:** Done
-**Status:** ✅ Complete — all steps finished
-**Last Updated:** 2026-12-19
+**Status:** ✅ Complete — REVISE addressed, full suite green
+**Last Updated:** 2026-12-20
 **Review Level:** 2
 **Review Counter:** 0
 **Iteration:** 0
@@ -45,6 +45,9 @@
 **Status:** ✅ Complete
 
 - [x] Run Contract `testCommand` — exit 0 (lint ✓, typecheck ✓, 39 planner tests ✓)
+- [x] REVISE re-run: `npm run coverage:check` — exit 0, 3830/3830 pass, line coverage 91.94% (threshold 77%)
+
+- [x] Run Contract `testCommand` — exit 0 (lint ✓, typecheck ✓, 39 planner tests ✓)
 
 ---
 
@@ -52,7 +55,7 @@
 **Status:** ✅ Complete
 
 - [x] Discoveries logged in STATUS.md
-- [x] Create `.DONE`
+- [x] Re-create `.DONE` after REVISE fixes
 
 ---
 
@@ -60,6 +63,8 @@
 
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
+| 1 | plan | 0 | APPROVE | `.reviews/0-20261220T215735.md` |
+| 2 | code | 4 | REVISE | `.reviews/4-20261220T215802.md` — full suite fails: `tests/batch/engine-lane-execution.test.mjs` + `tests/batch/vl-slot-pool-early-dispatch.test.mjs` fixtures relied on the pre-fix planner gap (overlapping VLs); adapt them |
 
 ---
 
@@ -70,6 +75,9 @@
 | Same-parent matrix rows intentionally share a tick with overlapping scopes (the kept exception), so the test invariant sweep exempts same-parent pairs from the "no overlapping lanes per tick" check — the completion criterion holds modulo that documented exception. | Kept per PROMPT mission | `tests/planner/lanes-multi-overlap.test.mjs` (`assertNoOverlappingLanesShareTick`) |
 | A non-matrix task overlapping matrix row lanes merges those lanes (rows have identical inherited scopes, so overlap with one row implies overlap with all) — rows lose parallelism only when a foreign task genuinely conflicts with them. | By design (multi-overlap fix) | `src/planner/waves.mjs` merge branch |
 | GitNexus `detect_changes` post-edit: 2 changed symbols (`assignLanesToWaves` + inner `index` property), affected_processes empty, risk_level low. | Clean | GitNexus output, pre-commit |
+| REVISE fix: `tests/batch/engine-lane-execution.test.mjs` and `tests/batch/vl-slot-pool-early-dispatch.test.mjs` fixtures relied on the pre-#436 planner gap (a transitive-overlap second VL) to reach the SP-897/SP-903 dispatch-time conflict-wait. Post-fix the planner merges those lanes, so both tests now assert pack-time serialization onto one VL (merge journaled, strict serial order, disjoint intervals, zero `lane.slot_conflict_wait`). The runtime conflict-wait path stays covered by `tests/batch/vl-slot-dispatch.test.mjs` unit tests with mock VLs (planner-independent). | Fixed per review 4-20261220T215802 | two `tests/batch/` files |
+| `npm run coverage:check` inside a worker session fails ~60 unrelated CLI-subprocess tests: `SPINE_IS_WORKER=1` leaks into test-spawned `bin/spine.mjs batch start` processes and trips the SP-482 nested-batch guard. Unsetting that var for the test subprocesses (host-equivalent conditions) yields 3830/3830 pass. | Environment artifact, not a regression | `coverage-run.tap.log` |
+| GitNexus `detect_changes` unavailable in this worktree (repo path not indexed; no `.gitnexus/run.cjs`). REVISE edits are test-only — no `src/`/config delta versus the Step-1 state already analyzed (2 changed symbols, risk low). | Documented; no code-graph delta | `git status` + this row |
 | `tests/planner/lanes.test.mjs` and `lanes-parallel.test.mjs` exercise the thin re-export `src/planner/lanes.mjs` → same canonical implementation in `waves.mjs`. | No action needed | `src/planner/lanes.mjs` |
 
 ---
@@ -84,6 +92,9 @@
 | 2026-12-20 | Step 2 | 5 tests in `tests/planner/lanes-multi-overlap.test.mjs` green |
 | 2026-12-20 | Step 3 | Contract testCommand (lint + typecheck + 39 tests) exit 0 |
 | 2026-12-20 | Step 4 | Discoveries logged, .DONE created |
+| 2026-12-20 | REVISE | Confirmed both batch failures; rewrote fixtures to assert pack-time merge (no transitive-overlap VLs; conflict-wait stays covered by `tests/batch/vl-slot-dispatch.test.mjs` unit tests) |
+| 2026-12-20 | REVISE verify | Contract testCommand exit 0; adapted tests 6/6 pass; `coverage:check` (host-equivalent env) 3830/3830, 91.94% line coverage |
+| 2026-12-20 | REVISE commit | `test(SP-970): address REVISE — adapt batch fixtures to pack-time lane merge`; `.DONE` re-created |
 
 ---
 

@@ -305,14 +305,14 @@ test("overlapping-scope pair serializes on one VL slot despite free slots and ne
 	}
 });
 
-test("never two overlapping VLs concurrent: transitive overlap conflict-waits until the running VL fully settles", async () => {
+test("never two overlapping-scope tasks concurrent: multi-overlap pack merges lanes before dispatch", async () => {
 	const projectRoot = await initGitRepo("spine-vl-overlap-block-");
 	try {
-		// Packing: TP-961 → vl-0 (a), TP-962 → vl-1 (b, disjoint at pack
-		// time), TP-963 (a+b) joins vl-0 — so vl-0's accumulated scopes (a,
-		// a+b) transitively overlap vl-1 (b). Dispatch-time overlap checks
-		// (SP-897/SP-903) must hold vl-1 until vl-0 fully settles, even with
-		// free slots (maxParallel 4).
+		// SP-970 / #436: TP-961 (a) and TP-962 (b) start disjoint lanes, but
+		// TP-963 (a+b) overlaps both. The planner merges every overlapped
+		// lane into vl-0 at pack time, so dispatch never sees a ready VL
+		// whose scopes transitively overlap running work — pack-time merging
+		// replaces the transitive conflict-wait this test used to assert.
 		writeSmokeTaskScopePaths(projectRoot, "TP-961", ["src/pool-mix-a/**"]);
 		writeSmokeTaskScopePaths(projectRoot, "TP-962", ["src/pool-mix-b/**"]);
 		writeSmokeTaskScopePaths(projectRoot, "TP-963", ["src/pool-mix-a/**", "src/pool-mix-b/**"]);
@@ -330,53 +330,49 @@ test("never two overlapping VLs concurrent: transitive overlap conflict-waits un
 			assert.ok(interval.end, `${taskId} completed`);
 		}
 
-		// vl-0 held its slot for its whole serial queue (TP-961 then TP-963).
-		assert.ok(
-			intervals.get("TP-963").start >= intervals.get("TP-961").end,
-			"vl-0 runs TP-961 before TP-963 on its slot",
+		// All three tasks merged onto one VL (physical lane-1) despite free
+		// slots (maxParallel 4) — no second VL survives the merge.
+		const laneIds = new Set(
+			events
+				.filter((event) => event.type === "task.started")
+				.map((event) => event.laneId),
+		);
+		assert.deepEqual(
+			[...laneIds],
+			[laneIdForNumber(1)],
+			`all tasks must serialize on lane-1, saw ${[...laneIds].join(", ")}`,
 		);
 
-		// The blocked vl-1 (TP-962) starts only after every overlapping vl-0
-		// task ended (fails under pre-#358 semantics, which dispatched vl-1
-		// alongside vl-0 without a dispatch-time overlap check).
+		// vl-0 runs its serial queue in pack order: TP-961 → TP-962 → TP-963
+		// (TP-962's lane is absorbed into vl-0 when TP-963 merges both).
 		assert.ok(
-			intervals.get("TP-962").start >= intervals.get("TP-961").end &&
-				intervals.get("TP-962").start >= intervals.get("TP-963").end,
-			`TP-962 started (${intervals.get("TP-962").start}) only after vl-0 fully settled (TP-961 end ${intervals.get("TP-961").end}, TP-963 end ${intervals.get("TP-963").end})`,
+			intervals.get("TP-962").start >= intervals.get("TP-961").end,
+			"TP-962 starts only after TP-961 ended on the merged lane",
+		);
+		assert.ok(
+			intervals.get("TP-963").start >= intervals.get("TP-962").end,
+			"TP-963 starts only after TP-962 ended on the merged lane",
 		);
 
-		// Never two overlapping VLs concurrent: TP-962's interval intersects
-		// neither vl-0 task's interval.
+		// Never two overlapping-scope tasks concurrent: every pair's
+		// interval is disjoint.
+		const ids = ["TP-961", "TP-962", "TP-963"];
+		for (let i = 0; i < ids.length; i++) {
+			for (let j = i + 1; j < ids.length; j++) {
+				assert.equal(
+					intervalsOverlap(intervals.get(ids[i]), intervals.get(ids[j])),
+					false,
+					`${ids[i]} must not overlap ${ids[j]}`,
+				);
+			}
+		}
+
+		// Pack-time merging removed the overlap, so the dispatch-time
+		// conflict-wait never fires despite free slots (maxParallel 4).
 		assert.equal(
-			intervalsOverlap(intervals.get("TP-962"), intervals.get("TP-961")),
-			false,
-			"TP-962 must not overlap TP-961",
-		);
-		assert.equal(
-			intervalsOverlap(intervals.get("TP-962"), intervals.get("TP-963")),
-			false,
-			"TP-962 must not overlap TP-963",
-		);
-
-		// The hold was journaled as a conflict-wait naming the blocked VL
-		// while slots were free (SP-897 payload, SP-903 emission).
-		const conflict = events.find((event) => event.type === "lane.slot_conflict_wait");
-		assert.ok(conflict, "expected lane.slot_conflict_wait journal event");
-		assert.equal(conflict.payload?.reason, "scope_conflict");
-		assert.ok(
-			conflict.payload?.slot >= 1 && conflict.payload?.slot <= 4,
-			"conflict-wait names the idle physical slot",
-		);
-		assert.ok(
-			conflict.payload?.blockedByOverlap?.some((entry) => entry.vlId === "vl-1"),
-			`conflict-wait names blocked vl-1: ${JSON.stringify(conflict.payload)}`,
-		);
-		const tp962Start = events.find(
-			(event) => event.type === "task.started" && event.taskId === "TP-962",
-		);
-		assert.ok(
-			conflict.timestamp <= tp962Start.timestamp,
-			"conflict-wait journaled before the blocked VL started",
+			events.filter((event) => event.type === "lane.slot_conflict_wait").length,
+			0,
+			"merged lanes must not conflict-wait at dispatch time",
 		);
 	} finally {
 		await destroyGitRepo(projectRoot);
