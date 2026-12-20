@@ -1,7 +1,7 @@
 # SP-959: preflight dependencies.json dead end — Status
 
-**Current Step:** Step 2
-**Status:** 🟡 Step 2 In Progress
+**Current Step:** Step 3
+**Status:** 🟡 Step 3 In Progress
 **Last Updated:** 2026-12-20
 **Review Level:** 1
 **Review Counter:** 0
@@ -29,10 +29,10 @@
 ---
 
 ### Step 2: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] New preflight dependencies test file
-- [ ] Old suggestion assertions updated
+- [x] New preflight dependencies test file
+- [x] Old suggestion assertions updated
 
 ---
 
@@ -78,6 +78,7 @@
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-20 | Step 0 complete | Impact + warning-rendering confirmed |
 | 2026-12-20 | Step 1 complete | checkDependenciesJson rewritten; only remaining `spine init` is checkTasksRoot branch (kept per PROMPT) |
+| 2026-12-20 | Step 2 complete | 7 new tests in tests/config/preflight-dependencies-json.test.mjs pass; rg found no stale assertions in spine-preflight.test.mjs |
 
 ---
 
