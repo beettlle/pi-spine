@@ -1,0 +1,313 @@
+import fs from "node:fs";
+import path from "node:path";
+import { validateSpineConfig } from "../config/spine-config-load.mjs";
+import { applyConfigDefaults } from "../config/merge-defaults.mjs";
+import { discoverCursorRules } from "../config/cursor-rules/discover.mjs";
+import { RULES_PROFILE_REL_PATH } from "../config/cursor-rules/profile.mjs";
+import {
+	copyFlutterWorktreeSetupHookTemplate,
+	stripTemplateOnlyKeys,
+} from "../config/worktree-setup-hook.mjs";
+import { parseInitArgs, TASKPLANE_COMPAT_PRESET } from "./args.mjs";
+import {
+	buildContextMd,
+	buildConstitutionMd,
+	getTemplatePaths,
+	loadRulesProfileTemplate,
+	loadSpineConfigTemplate,
+	TEMPLATE_PATHS,
+} from "./templates.mjs";
+import { ensureGitignoreEntries } from "./gitignore.mjs";
+
+export const AGENT_STUB_FILES = [
+	{ templateKey: "worker", destName: "worker.md" },
+	{ templateKey: "reviewer", destName: "reviewer.md" },
+	{ templateKey: "supervisor", destName: "supervisor.md" },
+];
+
+/** Phase-A-safe evidence argv (no shell metacharacters); matches templates/spine-config.json. */
+export const SPINE_INIT_BUILD_COMMAND = "npm run typecheck";
+export const SPINE_INIT_TEST_COMMAND = "npm test";
+export const SPINE_INIT_COVERAGE_COMMAND = "npm run coverage:check";
+/** @deprecated Prefer SPINE_INIT_BUILD_COMMAND / SPINE_INIT_TEST_COMMAND. */
+export const SPINE_INIT_TESTING_COMMAND = SPINE_INIT_TEST_COMMAND;
+
+/**
+ * @typedef {Object} InitAction
+ * @property {"create"|"skip"|"overwrite"|"update"} action
+ * @property {string} path
+ * @property {string[]} [added]
+ * @property {number} [ruleCount]
+ */
+
+/**
+ * @typedef {Object} InitRulesDiscoverResult
+ * @property {boolean} ok
+ * @property {boolean} [dryRun] true when rules discovery was skipped (dry run)
+ * @property {boolean} [skipped]
+ * @property {string} [error]
+ * @property {string} [manifestPath]
+ * @property {number} [ruleCount]
+ * @property {number} [excludedCount]
+ * @property {boolean} [force]
+ */
+
+/**
+ * @typedef {Object} InitResult
+ * @property {boolean} ok
+ * @property {string} [error]
+ * @property {number} [exitCode]
+ * @property {boolean} [dryRun]
+ * @property {string} [tasksRoot]
+ * @property {any} [config]
+ * @property {InitAction[]} [actions]
+ * @property {import("./gitignore.mjs").GitignoreResult} [gitignoreResult]
+ * @property {InitRulesDiscoverResult} [rulesDiscoverResult]
+ */
+
+/**
+ * Apply production-ready defaults for every greenfield init.
+ *
+ * @param {any} config spine config object (template-derived)
+ * @returns {any} the same config, mutated and returned
+ */
+export function applySpineInitDefaults(config) {
+	config.testing.build = SPINE_INIT_BUILD_COMMAND;
+	config.testing.test = SPINE_INIT_TEST_COMMAND;
+	config.testing.testWithCoverage = SPINE_INIT_COVERAGE_COMMAND;
+	config.dashboard = { ...(config.dashboard ?? {}), port: 8109 };
+	config.gates = {
+		...(config.gates ?? {}),
+		requireBeforeIntegrate: true,
+		collectBuildEvidence: true,
+		collectTestEvidence: true,
+	};
+	config.lanes = { ...(config.lanes ?? {}), maxParallel: 3, queueExcess: true };
+	const standards = Array.isArray(config.standards) ? config.standards : [];
+	const neverLoad = Array.isArray(config.neverLoad) ? config.neverLoad : [];
+	config.standards = standards.filter((/** @type {any} */ entry) => !neverLoad.includes(entry));
+	applyConfigDefaults(config);
+	return config;
+}
+
+/**
+ * @deprecated Alias for {@link applySpineInitDefaults}.
+ *
+ * @param {any} config spine config object (template-derived)
+ * @returns {any}
+ */
+export function applyTaskplaneCompatPreset(config) {
+	return applySpineInitDefaults(config);
+}
+
+/**
+ * @param {string} projectRoot
+ * @param {string} tasksRoot
+ * @param {{ preset?: string | null }} [options]
+ * @returns {any} spine config object (template-derived)
+ */
+export function buildSpineConfig(projectRoot, tasksRoot, { preset } = {}) {
+	const template = loadSpineConfigTemplate();
+	/** @type {any} */
+	const config = stripTemplateOnlyKeys(structuredClone(template));
+	config.project.name = path.basename(projectRoot);
+	config.paths.tasksRoot = tasksRoot;
+	applySpineInitDefaults(config);
+	if (preset === TASKPLANE_COMPAT_PRESET) {
+		// Preset only affects default tasks root when --tasks-root omitted; config already applied.
+		void preset;
+	}
+	return config;
+}
+
+/**
+ * @param {string} projectRoot
+ * @param {string} relativePath
+ * @param {string} content
+ * @param {{ force: boolean, dryRun: boolean }} options
+ * @returns {InitAction}
+ */
+function writeFileIfAllowed(projectRoot, relativePath, content, { force, dryRun }) {
+	const fullPath = path.join(projectRoot, relativePath);
+	if (fs.existsSync(fullPath) && !force) {
+		return { action: "skip", path: relativePath };
+	}
+	if (!dryRun) {
+		fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+		fs.writeFileSync(fullPath, content, "utf-8");
+	}
+	return { action: fs.existsSync(fullPath) && force ? "overwrite" : "create", path: relativePath };
+}
+
+/**
+ * @param {string} projectRoot
+ * @param {{ dryRun?: boolean, force?: boolean }} [options]
+ * @returns {InitRulesDiscoverResult}
+ */
+export function runInitRulesDiscover(projectRoot, { dryRun = false, force = false } = {}) {
+	if (dryRun) {
+		return { ok: true, dryRun: true, skipped: true };
+	}
+
+	const profilePath = path.join(projectRoot, RULES_PROFILE_REL_PATH);
+	if (!fs.existsSync(profilePath)) {
+		return {
+			ok: false,
+			error: `${RULES_PROFILE_REL_PATH} missing — init should copy templates/rules-profile.json first`,
+		};
+	}
+
+	const discovered = discoverCursorRules({ projectRoot, writeManifest: true });
+	return {
+		ok: true,
+		manifestPath: discovered.manifestPath,
+		ruleCount: discovered.manifest.rules.length,
+		excludedCount: discovered.manifest.excluded.length,
+		force,
+	};
+}
+
+/**
+ * @param {string} projectRoot
+ * @param {string[]} [args]
+ * @returns {InitResult}
+ */
+export function runInit(projectRoot, args = []) {
+	getTemplatePaths();
+
+	let parsed;
+	try {
+		parsed = parseInitArgs(args);
+	} catch (err) {
+		return { ok: false, error: /** @type {Error} */ (err).message, exitCode: 1 };
+	}
+
+	const { force, dryRun, tasksRoot, preset } = parsed;
+	const configPath = path.join(projectRoot, ".spine", "spine-config.json");
+
+	if (fs.existsSync(configPath) && !force) {
+		return {
+			ok: false,
+			error: "Project already initialized (.spine/spine-config.json exists). Use --force to overwrite.",
+			exitCode: 1,
+		};
+	}
+
+	const config = buildSpineConfig(projectRoot, tasksRoot, { preset });
+	const validationError = validateSpineConfig(config);
+	if (validationError) {
+		return {
+			ok: false,
+			error: validationError.message,
+			exitCode: 1,
+		};
+	}
+
+	/** @type {InitAction[]} */
+	const actions = [];
+
+	const configResult = writeFileIfAllowed(
+		projectRoot,
+		".spine/spine-config.json",
+		`${JSON.stringify(config, null, 2)}\n`,
+		{ force, dryRun },
+	);
+	actions.push(configResult);
+
+	const profileTemplate = loadRulesProfileTemplate();
+	const profileResult = writeFileIfAllowed(
+		projectRoot,
+		RULES_PROFILE_REL_PATH,
+		profileTemplate.endsWith("\n") ? profileTemplate : `${profileTemplate}\n`,
+		{ force, dryRun },
+	);
+	actions.push(profileResult);
+
+	for (const { templateKey, destName } of AGENT_STUB_FILES) {
+		const templateContent = fs.readFileSync(TEMPLATE_PATHS.agents[templateKey], "utf-8");
+		const agentResult = writeFileIfAllowed(
+			projectRoot,
+			`.spine/agents/${destName}`,
+			templateContent,
+			{ force, dryRun },
+		);
+		actions.push(agentResult);
+	}
+
+	const tasksRootPath = path.join(projectRoot, tasksRoot);
+	if (!dryRun && !fs.existsSync(tasksRootPath)) {
+		fs.mkdirSync(tasksRootPath, { recursive: true });
+		actions.push({ action: "create", path: `${tasksRoot}/` });
+	} else if (dryRun && !fs.existsSync(tasksRootPath)) {
+		actions.push({ action: "create", path: `${tasksRoot}/` });
+	}
+
+	const contextContent = buildContextMd(projectRoot);
+	const contextResult = writeFileIfAllowed(
+		projectRoot,
+		`${tasksRoot}/CONTEXT.md`,
+		contextContent,
+		{ force, dryRun },
+	);
+	actions.push(contextResult);
+
+	const constitutionContent = buildConstitutionMd(projectRoot);
+	const constitutionResult = writeFileIfAllowed(
+		projectRoot,
+		"docs/constitution.md",
+		constitutionContent,
+		{ force, dryRun },
+	);
+	actions.push(constitutionResult);
+
+	const gitignoreResult = ensureGitignoreEntries(projectRoot, { dryRun });
+	if (gitignoreResult.added.length > 0) {
+		actions.push({
+			action: gitignoreResult.created ? "create" : "update",
+			path: ".gitignore",
+			added: gitignoreResult.added,
+		});
+	}
+
+	const hookTemplateResult = /** @type {{ action: "skip"|"error"|"create"|"overwrite", path: string, error?: string }} */ (
+		copyFlutterWorktreeSetupHookTemplate(projectRoot, { force, dryRun })
+	);
+	if (hookTemplateResult.action === "create" || hookTemplateResult.action === "overwrite") {
+		actions.push({ action: hookTemplateResult.action, path: hookTemplateResult.path });
+	} else if (hookTemplateResult.action === "error") {
+		return {
+			ok: false,
+			error: hookTemplateResult.error,
+			exitCode: 1,
+		};
+	}
+
+	const rulesDiscoverResult = runInitRulesDiscover(projectRoot, { dryRun, force });
+	if (!rulesDiscoverResult.ok) {
+		return {
+			ok: false,
+			error: rulesDiscoverResult.error,
+			exitCode: 1,
+		};
+	}
+	if (!rulesDiscoverResult.skipped && rulesDiscoverResult.manifestPath) {
+		actions.push({
+			action: "create",
+			path: ".spine/rules-manifest.json",
+			ruleCount: rulesDiscoverResult.ruleCount,
+		});
+	} else if (dryRun && fs.existsSync(path.join(projectRoot, ".cursor", "rules"))) {
+		actions.push({ action: "create", path: ".spine/rules-manifest.json" });
+	}
+
+	return {
+		ok: true,
+		dryRun,
+		tasksRoot,
+		config,
+		actions,
+		gitignoreResult,
+		rulesDiscoverResult,
+		exitCode: 0,
+	};
+}

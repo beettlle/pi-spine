@@ -144,7 +144,6 @@ const NOCHECK_ALLOWLIST = new Set([
 	"src/config/reviewer-context.mjs",
 	"src/config/settings-fields.mjs",
 	"src/config/spine-config-schema.mjs",
-	"src/config/spine-init-constants.mjs",
 	"src/config/spine-preflight-lib.mjs",
 	"src/config/worker-backend.mjs",
 	"src/config/worker-context.mjs",
