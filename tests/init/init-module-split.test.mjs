@@ -82,6 +82,8 @@ const SAMPLE_DRY_RUN_RESULT = {
 	actions: [
 		{ action: "skip", path: ".spine/spine-config.json" },
 		{ action: "create", path: ".spine/agents/worker.md" },
+		{ action: "create", path: "spine-tasks/" },
+		{ action: "create", path: "spine-tasks/CONTEXT.md" },
 		{ action: "overwrite", path: "docs/constitution.md" },
 		{ action: "update", path: ".gitignore", added: [".pi/", ".worktrees/"] },
 		{ action: "create", path: ".spine/rules-manifest.json", ruleCount: 12 },
@@ -106,13 +108,22 @@ test("formatInitResult matches the previous console lines (dry run, all action l
 		"",
 		"  skip  .spine/spine-config.json (already exists)",
 		"  create .spine/agents/worker.md",
+		"  create spine-tasks/",
+		"  create spine-tasks/CONTEXT.md",
 		"  overwrite docs/constitution.md",
 		"  update .gitignore (2 entries added)",
 		"  create .spine/rules-manifest.json",
 		"",
 		"✅ pi-spine initialized.",
 		"",
-		"Next: spine doctor",
+		"Next steps (dry run):",
+		"  1. would review docs/constitution.md and the testing.* commands in .spine/spine-config.json",
+		"  2. would commit the scaffold:",
+		"     git add .spine spine-tasks docs/constitution.md .gitignore",
+		"     git commit -m \"chore: spine init\"",
+		"  3. would run spine doctor",
+		"  4. would author your first task with the create-spine-tasks skill",
+		"  5. would run spine preflight",
 		"",
 	]);
 });
@@ -124,7 +135,10 @@ test("formatInitResult omits the dry-run banner when not a dry run", () => {
 	assert.equal(lines.includes("  Dry run — no files will be written."), false);
 	assert.equal(lines[0], "");
 	assert.equal(lines[1], "pi-spine Init");
-	assert.equal(lines.at(-2), "Next: spine doctor");
+	assert.ok(lines.includes("Next steps:"), "non-dry runs keep the unprefixed next-steps header");
+	const numbered = lines.filter((/** @type {string} */ line) => /^  \d+\. /.test(line));
+	assert.equal(numbered.length, 5, "review, commit, doctor, author, preflight");
+	assert.match(/** @type {string} */ (numbered.at(-1)), /run spine preflight/i);
 	assert.equal(lines.at(-1), "");
 });
 

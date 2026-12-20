@@ -1,7 +1,7 @@
 # SP-963: init next-steps output — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** 4
+**Status:** 🔄 In Progress (Step 4)
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,35 +11,35 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `formatInitResult` and result shape confirmed
+- [x] `formatInitResult` and result shape confirmed
 
 ---
 
 ### Step 1: Next-steps block
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Hints and numbered steps appended
-- [ ] `git add` paths derived from actions
-- [ ] `cmdInit` passes `cursorDir`
-- [ ] Skip-only run prints "nothing to commit"
+- [x] Hints and numbered steps appended
+- [x] `git add` paths derived from actions
+- [x] `cmdInit` passes `cursorDir`
+- [x] Skip-only run prints "nothing to commit"
 
 ---
 
 ### Step 2: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `tests/init/init-output.test.mjs` cases
-- [ ] Split snapshot test updated
+- [x] `tests/init/init-output.test.mjs` cases
+- [x] Split snapshot test updated
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Lint and typecheck green
-- [ ] Contract testCommand exit 0
+- [x] Lint and typecheck green
+- [x] Contract testCommand exit 0
 
 ---
 
@@ -62,6 +62,10 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| `runInit` result has no `hints` field yet (SP-962 not landed); formatter reads it defensively via optional cast, absence covered by test | Accepted — forward-compatible | `src/init/output.mjs` `formatHints` |
+| Commit paths: `.spine/**` and `<tasksRoot>/**` collapse to their top dir, all other paths verbatim — reproduces the Mission's `git add .spine spine-tasks docs/constitution.md .gitignore` | Accepted | `src/init/output.mjs` `collectCommitPaths` |
+| Old tail `Next: spine doctor` replaced by numbered block; `formatInitResult(result)` without options stays valid (no rules-install step) so existing callers are unaffected | Accepted | `tests/init/init-module-split.test.mjs` snapshot |
+| Split-test sample fixture extended with `spine-tasks/` create actions to exercise tasksRoot collapsing in the snapshot | Accepted | `tests/init/init-module-split.test.mjs` |
 
 ---
 
