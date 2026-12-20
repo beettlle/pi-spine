@@ -1,0 +1,14 @@
+spine-tasks/SP-954-deps-json-format-docs/.DONE
+  h_2a17159c706ba1 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "33a92dfc81a15958fc81323f23acdb2ef83706cf",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
