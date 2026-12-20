@@ -1,0 +1,18 @@
+bin/spine.mjs
+  h_2a17159c706ba1 299,355
+spine-tasks/SP-957-rules-install/STATUS.md
+  h_2a17159c706ba1 3,30,32-33,89
+src/cli/rules.mjs
+  h_2a17159c706ba1 13,66-68,79,208-261,418,423-425,437-439,462,470-472
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "54008289117cad3a922136de4f53fdbcdf8ca717",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
