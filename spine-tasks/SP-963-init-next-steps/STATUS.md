@@ -1,7 +1,7 @@
 # SP-963: init next-steps output — Status
 
-**Current Step:** 4
-**Status:** 🔄 In Progress (Step 4)
+**Current Step:** Done
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -44,10 +44,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] `.DONE` created
+- [x] Discoveries logged
+- [x] `.DONE` created
 
 ---
 
@@ -74,6 +74,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-20 | Steps 1–3 complete | Next-steps block + tests; lint, typecheck, Contract testCommand exit 0; commit 1012f60d |
 
 ---
 
