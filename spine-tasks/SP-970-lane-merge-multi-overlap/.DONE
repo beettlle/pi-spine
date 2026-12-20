@@ -1,1 +1,1 @@
-SP-970 complete: multi-overlap lane merge in assignLanesToWaves (src/planner/waves.mjs) + tests/planner/lanes-multi-overlap.test.mjs. Contract testCommand exit 0 on 2026-12-20.
+REVISE addressed 2026-12-20T22:22:28Z — full suite green (3830/3830, coverage 91.94%)
