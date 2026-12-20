@@ -1,0 +1,16 @@
+.cursor/rules/spine-task-authoring.mdc
+  h_2a17159c706ba1 47,65,122-127,130,138,161
+spine-tasks/SP-954-deps-json-format-docs/STATUS.md
+  h_2a17159c706ba1 3,22,24-26,81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "12e6fe4c40ac1cf123be9108f924a353ee867171",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
