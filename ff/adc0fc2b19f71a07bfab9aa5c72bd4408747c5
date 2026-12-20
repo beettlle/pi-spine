@@ -1,0 +1,41 @@
+spine-tasks/SP-970-lane-merge-multi-overlap/.reviews/0-20261220T215735.md
+  s_54024d08291a07::t_9d05a4bb05ecd5 1-19
+spine-tasks/SP-970-lane-merge-multi-overlap/.reviews/4-20261220T215802.md
+  s_54024d08291a07::t_c6c8cef9f4c6c3 1-75
+spine-tasks/SP-970-lane-merge-multi-overlap/STATUS.md
+  s_9a6d85af2c8db5::t_f351836836be25 4-5,47-49,58,66-67,78-80,95-97
+tests/batch/engine-lane-execution.test.mjs
+  s_ce02e150a93a77::t_ee20fd89cadbaa 170,177-181,197-202,204-207,210-222,224-234,236,238-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ffadc0fc2b19f71a07bfab9aa5c72bd4408747c5",
+  "prompts": {},
+  "sessions": {
+    "s_54024d08291a07": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-5c323b04-9436-4704-8158-564e21a4bdfa",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_9a6d85af2c8db5": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "82f040c1-41b5-496b-81f6-6a6e4d7e2919",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_ce02e150a93a77": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-b90d1eae-0e22-4dc1-8e0c-9b68faa1fa4d",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
