@@ -1,7 +1,7 @@
 # SP-955: init module split — Status
 
-**Current Step:** Step 1
-**Status:** 🟡 In Progress (Step 1: Extract modules)
+**Current Step:** Step 4
+**Status:** 🟡 In Progress (Step 4: Documentation & Delivery)
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -31,39 +31,39 @@ PACKAGE_ROOT, TEMPLATE_PATHS, DEFAULT_NEXT_TASK_ID, AGENT_STUB_FILES, DEFAULT_TA
 ---
 
 ### Step 1: Extract modules
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] `src/init/args.mjs` created
-- [ ] `src/init/templates.mjs` created
-- [ ] `src/init/gitignore.mjs` created
-- [ ] `src/init/scaffold.mjs` created
-- [ ] `src/init/output.mjs` with pure `formatInitResult` created
-- [ ] No `@ts-nocheck`; typecheck green
+- [x] `src/init/args.mjs` created
+- [x] `src/init/templates.mjs` created
+- [x] `src/init/gitignore.mjs` created
+- [x] `src/init/scaffold.mjs` created
+- [x] `src/init/output.mjs` with pure `formatInitResult` created
+- [x] No `@ts-nocheck`; typecheck green
 
 ---
 
 ### Step 2: Compat shim
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `spine-init-constants.mjs` is re-exports only
-- [ ] `PACKAGE_ROOT` resolves correctly
-- [ ] `tests/init/init-module-split.test.mjs` added
+- [x] `spine-init-constants.mjs` is re-exports only
+- [x] `PACKAGE_ROOT` resolves correctly
+- [x] `tests/init/init-module-split.test.mjs` added
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Lint and typecheck green
-- [ ] Contract testCommand exit 0
-- [ ] Related tests covered or noted
+- [x] Lint and typecheck green
+- [x] Contract testCommand exit 0
+- [x] Related tests covered or noted
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
-- [ ] Discoveries logged
+- [x] Discoveries logged
 - [ ] `.DONE` created
 
 ---
@@ -79,6 +79,11 @@ PACKAGE_ROOT, TEMPLATE_PATHS, DEFAULT_NEXT_TASK_ID, AGENT_STUB_FILES, DEFAULT_TA
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Removing `@ts-nocheck` from the shim required pruning its entry in `NOCHECK_ALLOWLIST` (guard's stale-entry test would fail) | Out-of-scope edit under advisory file scope — required by Contract testCommand guard; hygiene tests stay green (found == allowlist.size) | `tests/arch/ts-nocheck-guard.test.mjs` |
+| Pre-existing lane failure: `startBatch refuses with skipPreflight when spine state is corrupt (quarantine message)` fails on baseline too (verified via `git stash`) | Not caused by this task; runs at post-integrate release:check | `tests/batch/batch-state-handoff.test.mjs` |
+| Non-Contract test files referencing `runInit`/the shim verified green locally: board-select, config-defaults-v2, spine-config-testing, worker-context; `helpers/git-fixture.mjs` exercised transitively | Noted for post-integrate release:check per Step 3 | `tests/cli/`, `tests/config/`, `tests/batch/lifecycle.test.mjs` |
+| `docs/PRD-v2.7.0-operator-ux-evidence-handoff.md` mentions the module only as the `SPINE_GITIGNORE_ENTRIES` source (historical component map); `docs/design/` has no hits | No docs change — Documentation Requirements say None / design-docs-only | `docs/` |
+| Strict checkJs findings when typing the moved code: `structuredClone(any)` infers `unknown` (needed `@type {any}` on config), `copyFlutterWorktreeSetupHookTemplate` returns a non-discriminated union (needed a typed cast), `catch (err)` is `unknown` | Handled with explicit JSDoc; behavior unchanged | `src/init/scaffold.mjs` |
 
 ---
 
