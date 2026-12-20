@@ -43,6 +43,7 @@ When `maxParallel` is omitted, behavior is unchanged, apart from `chunkReason` n
 
 - `src/planner/waves.mjs`
 - `src/planner/index.mjs`
+- `src/planner/overlap-components.mjs`
 - `tests/planner/ready-set-overlap-packing.test.mjs`
 - `tests/planner/ready-set-chunking.test.mjs`
 - `tests/planner/ready-set-weight-packing.test.mjs`
@@ -53,7 +54,7 @@ When `maxParallel` is omitted, behavior is unchanged, apart from `chunkReason` n
 |-------|-------|
 | testCommand | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --experimental-strip-types --test --test-reporter=dot tests/planner/ready-set-overlap-packing.test.mjs tests/planner/ready-set-chunking.test.mjs tests/planner/ready-set-weight-packing.test.mjs tests/planner/overlap-components.test.mjs tests/planner/lanes-multi-overlap.test.mjs tests/planner/integration.test.mjs tests/planner/wave-scope.test.mjs` |
 | fileScopeMustChange | `src/planner/waves.mjs`, `src/planner/index.mjs`, `tests/planner/ready-set-overlap-packing.test.mjs` |
-| fileScopeMustNotChange | `src/batch/engine.mjs`, `src/batch/sequence-plan.mjs`, `src/planner/overlap-components.mjs`, `src/planner/file-scope.mjs` |
+| fileScopeMustNotChange | `src/batch/engine.mjs`, `src/batch/sequence-plan.mjs`, `src/planner/file-scope.mjs` |
 | artifactsMustExist | `tests/planner/ready-set-overlap-packing.test.mjs` |
 
 ## Steps
@@ -113,3 +114,5 @@ When `maxParallel` is omitted, behavior is unchanged, apart from `chunkReason` n
 - Modify `.spine/`, `AGENTS.md`, `CLAUDE.md`, or `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149))
 
 ## Amendments (Added During Execution)
+
+- 2026-12-20 (batch 20261220T231425-30d6, contract_failed): `src/planner/overlap-components.mjs` moved from `fileScopeMustNotChange` into File Scope for JSDoc/type-annotation fixes only (needed for `npm run typecheck`). Do not change `buildOverlapComponents` behavior.
