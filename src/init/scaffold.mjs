@@ -8,8 +8,9 @@ import {
 	copyFlutterWorktreeSetupHookTemplate,
 	stripTemplateOnlyKeys,
 } from "../config/worktree-setup-hook.mjs";
-import { parseInitArgs, TASKPLANE_COMPAT_PRESET } from "./args.mjs";
+import { parseInitArgs, TASKPLANE_COMPAT_PRESET, TASKPLANE_COMPAT_TASKS_ROOT } from "./args.mjs";
 import { detectProject } from "./detect-project.mjs";
+import { detectBaseBranch, NOT_A_GIT_REPO_HINT } from "./detect-git.mjs";
 import {
 	buildContextMd,
 	buildConstitutionMd,
@@ -125,9 +126,16 @@ export function buildSpineConfig(projectRoot, tasksRoot, { preset, detection } =
 	config.project.name = path.basename(projectRoot);
 	config.paths.tasksRoot = tasksRoot;
 	applySpineInitDefaults(config, detection ?? detectProject(projectRoot));
-	if (preset === TASKPLANE_COMPAT_PRESET) {
-		// Preset only affects default tasks root when --tasks-root omitted; config already applied.
-		void preset;
+	// Detected base branch instead of the template's hardcoded "main" (#452).
+	config.baseBranch = detectBaseBranch(projectRoot).branch;
+	const isTaskplaneCompat =
+		tasksRoot === TASKPLANE_COMPAT_TASKS_ROOT || preset === TASKPLANE_COMPAT_PRESET;
+	if (!isTaskplaneCompat) {
+		// TP- legacy prefixes are Taskplane-only (#452). The template key stays
+		// because migrate-from-taskplane writes the raw template clone; greenfield
+		// configs must not hardcode it. Runtime fallback still comes from
+		// CONTRACT_DEFAULTS via applyConfigDefaults on load — unchanged behavior.
+		delete config.contract.legacyTaskIdPrefixes;
 	}
 	return config;
 }
@@ -296,17 +304,21 @@ export function runInit(projectRoot, args = []) {
 		});
 	}
 
-	const hookTemplateResult = /** @type {{ action: "skip"|"error"|"create"|"overwrite", path: string, error?: string }} */ (
-		copyFlutterWorktreeSetupHookTemplate(projectRoot, { force, dryRun })
-	);
-	if (hookTemplateResult.action === "create" || hookTemplateResult.action === "overwrite") {
-		actions.push({ action: hookTemplateResult.action, path: hookTemplateResult.path });
-	} else if (hookTemplateResult.action === "error") {
-		return {
-			ok: false,
-			error: hookTemplateResult.error,
-			exitCode: 1,
-		};
+	// Flutter-only (#452): the pubspec-asset hook is meaningless without
+	// pubspec.yaml — non-Flutter repos must not get scripts/ created.
+	if (fs.existsSync(path.join(projectRoot, "pubspec.yaml"))) {
+		const hookTemplateResult = /** @type {{ action: "skip"|"error"|"create"|"overwrite", path: string, error?: string }} */ (
+			copyFlutterWorktreeSetupHookTemplate(projectRoot, { force, dryRun })
+		);
+		if (hookTemplateResult.action === "create" || hookTemplateResult.action === "overwrite") {
+			actions.push({ action: hookTemplateResult.action, path: hookTemplateResult.path });
+		} else if (hookTemplateResult.action === "error") {
+			return {
+				ok: false,
+				error: hookTemplateResult.error,
+				exitCode: 1,
+			};
+		}
 	}
 
 	const rulesDiscoverResult = runInitRulesDiscover(projectRoot, { dryRun, force });
@@ -327,12 +339,20 @@ export function runInit(projectRoot, args = []) {
 		actions.push({ action: "create", path: ".spine/rules-manifest.json" });
 	}
 
+	// Not a git repo → hint, init still succeeds (#452). Append after SP-962's
+	// detection hints; hints is always an array here ([...detection.hints]).
+	const gitInfo = detectBaseBranch(projectRoot);
+	const hints = [...detection.hints];
+	if (!gitInfo.isGitRepo) {
+		hints.push(NOT_A_GIT_REPO_HINT);
+	}
+
 	return {
 		ok: true,
 		dryRun,
 		tasksRoot,
 		config,
-		hints: [...detection.hints],
+		hints,
 		actions,
 		gitignoreResult,
 		rulesDiscoverResult,

@@ -33,6 +33,8 @@ test("init --preset taskplane-compat --tasks-root taskplane-tasks --dry-run prod
 		assert.equal(config.dashboard.port, 8109);
 		assert.equal(config.gates.requireBeforeIntegrate, true);
 		assert.equal(config.lanes.maxParallel, 3);
+		// Taskplane compat keeps the TP- legacy prefix (#452).
+		assert.deepEqual(config.contract.legacyTaskIdPrefixes, ["TP-"]);
 		assert.equal(validateSpineConfig(config), null);
 	} finally {
 		await rm(projectRoot, { recursive: true, force: true });
@@ -62,6 +64,8 @@ test("plain init applies spine defaults without preset flag", async () => {
 		assert.ok(result.hints.some((hint) => hint.includes('spine settings set testing.test')));
 		assert.equal(result.config.gates.requireBeforeIntegrate, true);
 		assert.equal(result.config.lanes.maxParallel, 3);
+		// Plain greenfield init must not hardcode the Taskplane-only TP- prefix (#452).
+		assert.equal(result.config.contract.legacyTaskIdPrefixes, undefined);
 	} finally {
 		await rm(projectRoot, { recursive: true, force: true });
 	}

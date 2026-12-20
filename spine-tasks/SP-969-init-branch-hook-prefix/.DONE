@@ -1,0 +1,1 @@
+SP-969 complete: baseBranch detection (origin/HEAD → current branch → main), Flutter hook gated on pubspec.yaml, greenfield TP- legacy prefix stripped (Taskplane root/preset kept), non-git hint added. Contract testCommand exit 0; lint/typecheck green. See STATUS.md for discoveries.
