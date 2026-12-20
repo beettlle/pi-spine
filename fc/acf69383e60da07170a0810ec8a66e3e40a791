@@ -1,0 +1,16 @@
+spine-tasks/SP-955-init-module-split/.reviews/0-20261220T013251.md
+  h_2a17159c706ba1 1-19
+spine-tasks/SP-955-init-module-split/.reviews/final-20261220T013324.md
+  h_2a17159c706ba1 1-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fcacf69383e60da07170a0810ec8a66e3e40a791",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
