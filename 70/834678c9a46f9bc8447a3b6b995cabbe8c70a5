@@ -1,0 +1,19 @@
+spine-tasks/SP-970-lane-merge-multi-overlap/.DONE
+  s_9a6d85af2c8db5::t_bbd51e8c40876a 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "70834678c9a46f9bc8447a3b6b995cabbe8c70a5",
+  "prompts": {},
+  "sessions": {
+    "s_9a6d85af2c8db5": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "82f040c1-41b5-496b-81f6-6a6e4d7e2919",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
