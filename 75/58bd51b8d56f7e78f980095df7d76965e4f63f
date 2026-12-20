@@ -1,0 +1,16 @@
+skills/create-spine-tasks/SKILL.md
+  h_2a17159c706ba1 249,470,474-477,481,600
+spine-tasks/SP-954-deps-json-format-docs/STATUS.md
+  h_2a17159c706ba1 3,31,33-35,40,42-43,48,50,82-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7558bd51b8d56f7e78f980095df7d76965e4f63f",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
