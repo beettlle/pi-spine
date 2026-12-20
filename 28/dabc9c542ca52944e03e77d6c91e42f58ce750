@@ -1,0 +1,16 @@
+spine-tasks/SP-965-greenfield-e2e/.reviews/0-20261220T205944.md
+  h_2a17159c706ba1 1-18
+spine-tasks/SP-965-greenfield-e2e/.reviews/final-20261220T210018.md
+  h_2a17159c706ba1 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "28dabc9c542ca52944e03e77d6c91e42f58ce750",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
