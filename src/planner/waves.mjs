@@ -196,31 +196,55 @@ export function assignLanesToWaves({ waves, tasksById, maxParallel, queueExcess 
 
 		for (const taskId of waveTaskIds) {
 			const task = tasksById[taskId];
-			
+
 			const taskScope = Array.isArray(task.fileScope) ? task.fileScope : [];
 
-			let placed = false;
+			// Collect every virtual lane the task overlaps — not just the first
+			// (SP-970 / #436). Lanes holding matrix rows of the same parent never
+			// count as overlapping (rows of one parent stay parallel by design).
+			const overlappedLaneIndices = [];
 			for (let i = 0; i < virtualLanes.length; i++) {
 				const lane = virtualLanes[i];
-				
+
 				const hasSameParent = lane.taskIds.some(id => {
 					const other = tasksById[id];
 					return other && other.parentTaskId && other.parentTaskId === task.parentTaskId;
 				});
 
 				if (!hasSameParent && taskOverlapsLane(taskScope, lane.taskScopes)) {
-					virtualLaneForTask[taskId] = i;
-					lane.taskScopes.push(taskScope);
-					lane.taskIds.push(taskId);
-					placed = true;
-					break;
+					overlappedLaneIndices.push(i);
 				}
 			}
 
-			if (!placed) {
-				const i = virtualLanes.length;
+			if (overlappedLaneIndices.length === 0) {
+				// Zero overlaps: fresh virtual lane.
 				virtualLanes.push({ taskScopes: [taskScope], taskIds: [taskId] });
-				virtualLaneForTask[taskId] = i;
+				virtualLaneForTask[taskId] = virtualLanes.length - 1;
+			} else {
+				// One or several overlaps: merge every overlapped lane into the
+				// lowest-indexed one so no two surviving lanes can overlap and
+				// share a tick. Absorbed lanes keep their task order; the new
+				// task is appended last.
+				const target = virtualLanes[overlappedLaneIndices[0]];
+				for (let k = 1; k < overlappedLaneIndices.length; k++) {
+					const absorbed = virtualLanes[overlappedLaneIndices[k]];
+					target.taskScopes.push(...absorbed.taskScopes);
+					target.taskIds.push(...absorbed.taskIds);
+				}
+				// Remove absorbed lanes from the highest index down so the
+				// remaining indices stay valid during removal.
+				for (let k = overlappedLaneIndices.length - 1; k >= 1; k--) {
+					virtualLanes.splice(overlappedLaneIndices[k], 1);
+				}
+				target.taskScopes.push(taskScope);
+				target.taskIds.push(taskId);
+				// Renumber the assignment map from the surviving lanes so virtual
+				// lane indices stay dense and ordered for tick packing.
+				for (let i = 0; i < virtualLanes.length; i++) {
+					for (const id of virtualLanes[i].taskIds) {
+						virtualLaneForTask[id] = i;
+					}
+				}
 			}
 		}
 

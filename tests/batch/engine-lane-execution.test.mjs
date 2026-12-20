@@ -167,17 +167,18 @@ test("startBatch runs disjoint-scope tasks on separate lanes in parallel", async
 	}
 });
 
-test("startBatch journals slot conflict-wait when a free slot cannot take a ready VL", async () => {
+test("startBatch merges multi-overlap tasks onto one lane without dispatch conflict-wait", async () => {
 	const projectRoot = await initGitRepo("spine-engine-slot-conflict-");
 	const prevStub = process.env.SPINE_WORKER_STUB;
 	process.env.SPINE_WORKER_STUB = "1";
 	const oldIsWorker = process.env.SPINE_IS_WORKER;
 	delete process.env.SPINE_IS_WORKER;
 	try {
-		// TP-921 (src/a) and TP-923 (src/a+src/b) pack onto VL-0 (first-fit
-		// overlap), TP-922 (src/b) lands on VL-1 — but VL-1 transitively
-		// overlaps VL-0 via TP-923, so slot-pool dispatch must conflict-wait
-		// instead of running TP-922 while VL-0 holds a slot.
+		// SP-970 / #436: TP-921 (src/a) and TP-922 (src/b) start disjoint
+		// lanes, but TP-923 (src/a+src/b) overlaps both. The planner must
+		// merge every overlapped lane into VL-0 instead of leaving a
+		// transitive overlap, so dispatch never faces a ready VL whose
+		// scopes conflict with running work (no conflict-wait needed).
 		writeSmokeTaskScopePaths(projectRoot, "TP-921", ["src/a/**"]);
 		writeSmokeTaskScopePaths(projectRoot, "TP-922", ["src/b/**"]);
 		writeSmokeTaskScopePaths(projectRoot, "TP-923", ["src/a/**", "src/b/**"]);
@@ -193,36 +194,49 @@ test("startBatch journals slot conflict-wait when a free slot cannot take a read
 		assert.equal(result.ok, true, result.output ?? result.error);
 
 		const events = readJournalEvents(projectRoot, result.batchId);
-		const conflict = events.find((event) => event.type === "lane.slot_conflict_wait");
-		assert.ok(conflict, "expected lane.slot_conflict_wait journal event");
-		assert.equal(conflict.payload?.reason, "scope_conflict");
-		assert.ok(
-			conflict.payload?.slot >= 1 && conflict.payload?.slot <= 4,
-			"conflict-wait payload names the idle physical slot",
+
+		// All three tasks pack onto the merged VL-0 (physical lane-1).
+		const startedLaneIds = new Set(
+			events
+				.filter((event) => event.type === "task.started")
+				.map((event) => event.laneId),
 		);
-		assert.ok(
-			conflict.payload?.blockedByOverlap?.some((entry) => entry.vlId === "vl-1"),
-			`conflict-wait payload names the blocked VL: ${JSON.stringify(conflict.payload)}`,
+		assert.deepEqual(
+			[...startedLaneIds],
+			[laneIdForNumber(1)],
+			`all tasks must run on the merged lane-1, saw ${[...startedLaneIds].join(", ")}`,
 		);
 
-		// The blocked VL must start only after both VL-0 tasks ended.
-		const tp922Start = events.find(
-			(event) => event.type === "task.started" && event.taskId === "TP-922",
+		// The merge is journaled as one multi-task serialization on lane-1,
+		// in pack order (TP-921 joined first, TP-922 absorbed, TP-923 appended).
+		const serialized = events.find((event) => event.type === "lane.tasks_serialized");
+		assert.ok(serialized, "expected lane.tasks_serialized journal event");
+		assert.equal(serialized.laneId, laneIdForNumber(1));
+		assert.deepEqual(serialized.payload?.taskIds, ["TP-921", "TP-922", "TP-923"]);
+
+		// Pack-time merging removed the overlap, so the dispatch-time
+		// conflict-wait never fires despite free slots (maxParallel 4).
+		assert.equal(
+			events.filter((event) => event.type === "lane.slot_conflict_wait").length,
+			0,
+			"merged lanes must not conflict-wait at dispatch time",
 		);
-		const vl0Ends = events.filter(
-			(event) =>
-				(event.type === "task.completed" || event.type === "task.skipped_done_on_disk") &&
-				(event.taskId === "TP-921" || event.taskId === "TP-923"),
-		);
-		assert.equal(vl0Ends.length, 2, "both VL-0 tasks ended");
-		for (const ended of vl0Ends) {
-			assert.ok(
-				tp922Start && tp922Start.timestamp >= ended.timestamp,
-				`TP-922 started (${tp922Start?.timestamp}) after VL-0 task end (${ended.timestamp})`,
+
+		// Strict serial order on the lane: each task starts only after the
+		// previous one ended (overlapping scopes never run concurrently).
+		const order = laneTaskStartOrder(events, 1);
+		const ids = ["TP-921", "TP-922", "TP-923"];
+		for (let i = 0; i < ids.length - 1; i++) {
+			const prevEnd = order.find(
+				(entry) => entry.taskId === ids[i] && entry.phase === "ended",
 			);
+			const nextStart = order.find(
+				(entry) => entry.taskId === ids[i + 1] && entry.phase === "started",
+			);
+			assert.ok(prevEnd && nextStart, `${ids[i]} ended and ${ids[i + 1]} started`);
 			assert.ok(
-				conflict.timestamp <= tp922Start.timestamp,
-				"conflict-wait journaled before the blocked VL started",
+				nextStart.at >= prevEnd.at,
+				`${ids[i + 1]} started (${nextStart?.at}) after ${ids[i]} ended (${prevEnd?.at})`,
 			);
 		}
 	} finally {
