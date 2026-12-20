@@ -1,8 +1,8 @@
 # SP-959: preflight dependencies.json dead end — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-18
+**Current Step:** Step 1
+**Status:** 🟡 Step 1 In Progress
+**Last Updated:** 2026-12-20
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact recorded for checkDependenciesJson
-- [ ] Warning-check rendering confirmed
+- [x] GitNexus impact recorded for checkDependenciesJson
+- [x] Warning-check rendering confirmed
 
 ---
 
@@ -64,6 +64,10 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Impact upstream of checkDependenciesJson: direct caller runBatchPreflight only (spine-preflight-lib.mjs:381); indirect via startBatch/runSequence/startBatchDetached/runSpineSequence. Doctor does NOT call it (grep). Risk: LOW, epistemic: exact. | Recorded | GitNexus impact, Step 0 |
+| Warning checks fully supported: formatPreflightHuman renders ⚠️ + `→ suggestedCommand` for warning:true (spine-preflight-lib.mjs:407-413); result.ok = checks.every(c => c.ok), so ok:true+warning:true passes preflight | Proceed with warning convention | spine-preflight-lib.mjs |
+| loadDependenciesJson returns {tasks:{}} when file missing (merge-deps.mjs:59-63) — warning message "planner treats as no dependencies" is truthful | Recorded | src/tasks/packet/merge-deps.mjs |
+| init now scaffolds dependencies.json (SP-958, scaffold.mjs:255-257); initGitRepo fixture creates it, so missing-file tests must delete the file after fixture setup | Recorded | src/init/scaffold.mjs |
 
 ---
 
@@ -72,6 +76,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-20 | Step 0 complete | Impact + warning-rendering confirmed |
 
 ---
 
