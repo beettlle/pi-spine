@@ -1,0 +1,22 @@
+bin/spine-deps.mjs
+  h_2a17159c706ba1 6-10,15-22,24-49,56-64,69,87-127,129,132-138
+bin/spine.mjs
+  h_2a17159c706ba1 130-153,317,370-373
+spine-tasks/SP-967-deps-cli-init-repair/STATUS.md
+  h_2a17159c706ba1 3,22,24-26,31,33
+src/cli/deps.mjs
+  h_2a17159c706ba1 3-10,13-14,21,23,29-215
+tests/cli/spine-deps.test.mjs
+  h_2a17159c706ba1 1-279
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "88a9a42a386fe9b75d40011462b06cc881b3d94a",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
