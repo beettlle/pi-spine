@@ -1,0 +1,19 @@
+spine-tasks/SP-956-deps-file-module/STATUS.md
+  s_6c53b2b3e73431::t_f4760bf43b0727 3-4,40,42-43,48,50-51,66-72,82-86,98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6fa23931a0af1c24e9f699c29faac16f9a974d99",
+  "prompts": {},
+  "sessions": {
+    "s_6c53b2b3e73431": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "b1fe037d-5884-45fd-ae08-42fc735f217c",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
