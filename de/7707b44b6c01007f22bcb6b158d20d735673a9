@@ -1,0 +1,14 @@
+spine-tasks/SP-958-init-dependencies-json/STATUS.md
+  h_2a17159c706ba1 3-4,49,51-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "de7707b44b6c01007f22bcb6b158d20d735673a9",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
