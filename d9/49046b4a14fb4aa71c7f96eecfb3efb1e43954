@@ -1,0 +1,20 @@
+tests/cli/spine-deps.test.mjs
+  s_c3461d8050cf55::t_3d438a615c6ed8 78,219,237
+  s_c3461d8050cf55::t_4b639eb00fa237 65-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d949046b4a14fb4aa71c7f96eecfb3efb1e43954",
+  "prompts": {},
+  "sessions": {
+    "s_c3461d8050cf55": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-4d10c01a-f09a-4df7-a99c-539f4ab2abf3",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
