@@ -1,0 +1,19 @@
+tests/config/spine-config-testing.test.mjs
+  s_c3461d8050cf55::t_679dee405c3a77 51-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f5c50adaec21dbfafe0712234d17c19d674a62de",
+  "prompts": {},
+  "sessions": {
+    "s_c3461d8050cf55": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-4d10c01a-f09a-4df7-a99c-539f4ab2abf3",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
