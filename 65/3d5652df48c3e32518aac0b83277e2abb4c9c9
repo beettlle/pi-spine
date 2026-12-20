@@ -1,0 +1,16 @@
+spine-tasks/SP-959-preflight-deps-dead-end/.DONE
+  h_2a17159c706ba1 1-6
+spine-tasks/SP-959-preflight-deps-dead-end/STATUS.md
+  h_2a17159c706ba1 3-4,40,42-44,49,51-52,71-73,85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "653d5652df48c3e32518aac0b83277e2abb4c9c9",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
