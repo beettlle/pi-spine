@@ -1,0 +1,16 @@
+.github/workflows/release.yml
+  h_2a17159c706ba1 39-41,158-164
+docs/release/npm-publish.md
+  h_2a17159c706ba1 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f894e087c2772d9f036e81c3515acebaa39b06f1",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
