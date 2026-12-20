@@ -1,0 +1,14 @@
+spine-tasks/SP-962-init-testing-detection/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,22,24-26,31,33-35,40,42-44,49,51,67-74,84-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4b345a81feaf38a8787c3a78327a0794a202ddb7",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
