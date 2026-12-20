@@ -1,0 +1,14 @@
+spine-tasks/SP-965-greenfield-e2e/.DONE
+  h_2a17159c706ba1 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "afb2e45fe049998e3fdcd4d90d5d036345c9ec97",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
