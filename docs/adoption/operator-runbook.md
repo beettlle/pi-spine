@@ -230,7 +230,7 @@ spine preflight --json        # automation / CI
 | Doctor | Node, git, pi, config, agents, coexistence |
 | Git clean | Uncommitted changes in working tree (`.pi/` session metadata ignored — same treatment as `.spine/runtime/` via `spine init` gitignore) |
 | No active batch | Stale `.spine/batch-state.json` or Taskplane `.pi/batch-state.json` |
-| Tasks + deps | Discoverable `PROMPT.md`, valid `dependencies.json` |
+| Tasks + deps | Discoverable `PROMPT.md`; valid `dependencies.json` — a **missing** deps file is a ⚠️ warning ("planner treats as no dependencies", non-blocking); a present-but-broken file fails |
 | Tasks validate (v1.3) | Invalid PROMPT packets for pending scope |
 | Wave plan | Same planner output as `spine plan` (invalid PROMPTs fail here with actionable errors) |
 | Tracked gitignored paths (advisory, [#289](https://github.com/beettlle/pi-spine/issues/289)) | Tracked files that also match `.gitignore`/exclude patterns — **warns, never blocks**; suggests the `git rm -r --cached` untrack remediation |
@@ -238,6 +238,8 @@ spine preflight --json        # automation / CI
 When validate, `spine plan`, or preflight fails with `Invalid PROMPT for …` or `PROMPT validation failed for N task(s):`, fix the listed `PROMPT.md` files before retrying. Fix `suggestedCommand` from failed preflight before `batch start`. Do **not** hand-edit `.spine/batch-state.json`.
 
 **Tracked+gitignored landmine ([#289](https://github.com/beettlle/pi-spine/issues/289)):** After the git-clean gate, preflight runs the advisory `tracked-gitignored` check. It fires when a tracked file also matches `.gitignore` — usually because it was committed before being ignored. Those files keep mutating **outside version control** in lane worktrees, then fail `DirtyWorktree` after an otherwise-PASS task. The check never fails preflight (operators may track such paths on purpose); it emits a ⚠️ warning that previews up to 3 paths (`+N more` when truncated) and suggests `git rm -r --cached -- <paths>` — untrack while keeping the working copies so `.gitignore` keeps them out of future commits. `spine doctor` surfaces the same advisory without incrementing `issueCount`.
+
+**Dependencies-file recovery (SP-959/SP-967, #442):** Since SP-959 the deps check matches the planner: a **missing** `{tasksRoot}/dependencies.json` is a ⚠️ warning — `dependencies.json missing — planner treats as no dependencies` — with `→ spine deps init` (the command creates the empty v1 file; refuses when one exists). A **present-but-broken** file — legacy edges format, bare task map without `version`/`tasks`, wrong version, non-object tasks, invalid or unknown task IDs — fails the check with `→ spine deps repair`; run `spine deps repair --write` to apply (plain `spine deps repair` previews; `--json` is machine-readable). `spine init` scaffolds an empty v1 file, so the warning mainly affects pre-SP-958 installs and deleted files.
 
 ### 2.3 Contract authoring (v2.0 — FR-CDO-01)
 
@@ -266,8 +268,11 @@ New `SP-*` tasks require a `## Contract` section in `PROMPT.md` when `contract.m
 | `contract.testTimeoutMs` | integer 1000–14400000 | `600000` (10 min) | Wall-clock limit per `testCommand` attempt; the command is terminated when it expires ([#369](https://github.com/beettlle/pi-spine/issues/369)) |
 | `contract.reviewTimeoutMs` | integer 1000–14400000 | `1200000` (20 min) | Wall-clock limit for the contract `reviewCommand` step (SP-845); independent of `contract.testTimeoutMs` and never retried |
 | `contract.reviewPolicy` | `blocking` \| `advisory` | `blocking` | What a failing `reviewCommand` does: `blocking` fails the contract; `advisory` passes but journals `contract.review_advisory` and appends a STATUS Discoveries row (SP-845) |
+| `contract.enforceFileScope` | `warn` \| `fail` | unset (off) | File Scope enforcement for **added** lane paths (git status A — brand-new files) that fall outside the task's declared `## File Scope`: `warn` records the extras in the check list without failing; `fail` fails the contract (SP-953/#360, partial). Unset keeps the pre-SP-953 behavior — no added-path inspection at all |
 
 Set `contract.testRetries: 0` to disable retry (pre-SP-485 behavior). For flaky environments, `2` gives three total attempts.
+
+File Scope enforcement is opt-in and off by default: `spine settings set contract.enforceFileScope warn` records added out-of-scope paths as a review signal, `… fail` makes them fail contract verification. Only brand-new files count — modifications of pre-existing files stay covered by `fileScopeMustNotChange`. Inspection is fail-closed (SP-951/#361): when the added-path change list or the declared File Scope cannot be collected (failed/timed-out git probe, unreadable PROMPT), the check fails in both modes — "could not inspect" never passes as "inspected, nothing to record".
 
 Retries do not help a command that is slow every time: each attempt hits the same `contract.testTimeoutMs`. Raise the limit instead, for example `spine settings set contract.testTimeoutMs 1200000` (20 min). When a contract fails on a timeout, `spine status --diagnose` names the timeout and this key rather than suggesting a PROMPT.md scope fix. A `reviewCommand` timeout is diagnosed separately: the headline names `reviewCommand` and the suggested command raises `contract.reviewTimeoutMs` (default `spine settings set contract.reviewTimeoutMs 2400000`).
 

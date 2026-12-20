@@ -8,7 +8,7 @@ This guide provides quick command references for common operations.
 
 | Category | Commands |
 |----------|----------|
-| **Setup** | `init`, `doctor`, `migrate-from-taskplane` |
+| **Setup** | `init`, `doctor`, `migrate-from-taskplane`, `rules` |
 | **Planning** | `preflight`, `plan`, `deps`, `settings` |
 | **Batch Control** | `batch start`, `batch pause`, `batch resume`, `batch abort`, `batch retry`, `batch skip` |
 | **Review** | `review step`, `gate`, `integrate` |
@@ -30,6 +30,9 @@ spine init --tasks-root taskplane-tasks
 
 # Preview changes without writing
 spine init --dry-run
+
+# Add missing scaffold files/config keys to an initialized project (never overwrites)
+spine init --repair
 
 # Overwrite existing config
 spine init --force
@@ -82,7 +85,7 @@ spine preflight --json
 | Git clean | No uncommitted changes in the working tree |
 | No active batch | No healthy active batch in `.spine/batch-state.json` (or Taskplane `.pi/batch-state.json`) |
 | Tasks root | Configured tasks folder exists with discoverable `PROMPT.md` task folders |
-| Dependencies | `{tasksRoot}/dependencies.json` parses and references valid task IDs |
+| Dependencies | `{tasksRoot}/dependencies.json` valid — a **missing** file is a ⚠️ warning (planner treats as no dependencies; `→ spine deps init`); a present-but-broken file fails (`→ spine deps repair`) |
 | Tasks validate | Pending `PROMPT.md` packets pass structural validation (v1.3+) |
 | Wave plan | Dependency waves and lane assignment (same output as `spine plan`) |
 | Tracked gitignored | Advisory warning (non-blocking, [#289](https://github.com/beettlle/pi-spine/issues/289)) when tracked files also match `.gitignore` — untrack with `git rm -r --cached -- <paths>` |
@@ -149,6 +152,25 @@ spine settings set lanes.maxParallel 2
 
 # Preview without writing
 spine settings set dashboard.port 8110 --dry-run
+```
+
+### Cursor Rules
+
+```bash
+# Scan .cursor/rules → manifest (also runs automatically during spine init)
+spine rules discover
+
+# Copy packaged spine rules into .cursor/rules (skips files that already exist)
+spine rules install
+
+# Overwrite existing rules (also what doctor's drift advisory suggests)
+spine rules install --force
+
+# Preview worker rule selection for a task
+spine rules select --task SP-093
+
+# Refresh .spine/rules-manifest.json after .cursor/rules changes
+spine rules sync
 ```
 
 ---
