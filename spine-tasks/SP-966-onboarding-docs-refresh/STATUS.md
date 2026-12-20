@@ -1,7 +1,7 @@
 # SP-966: onboarding docs refresh — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
+**Current Step:** 1
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 0
 **Review Counter:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Actual CLI flags recorded from `node bin/spine.mjs help`
-- [ ] Doc follow-ups collected from dependency tasks
+- [x] Actual CLI flags recorded from `node bin/spine.mjs help`
+- [x] Doc follow-ups collected from dependency tasks
 
 ---
 
@@ -63,6 +63,14 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| CLI flags (Step 0; `node bin/spine.mjs help` is the only help surface — `spine help <cmd>` prints the same main help): init `--tasks-root PATH`, `--preset NAME` (deprecated), `--dry-run`, `--repair` (add missing scaffold files/config keys, never overwrites), `--force` (overwrite config + agent stubs); deps `all`, `<id> [--json]`, `init` (refuses when present), `repair` (dry run), `repair --write [--json]`; rules `discover`, `install` (copy packaged rules into `.cursor/rules/`, skip existing), `select --task`, `sync` | Recorded — docs will match exactly | bin/spine.mjs help output |
+| `spine rules install --force` (overwrites existing rules) is not in the help examples but is real: `installCursorRules({force})` in src/config/cursor-rules/install.mjs skips existing files unless force; doctor's SP-968 drift advisory and init's own next-steps output both suggest `spine rules install` / `spine rules install --force` | Verified in source — safe to document (PROMPT also mandates `[--force]`) | src/config/cursor-rules/install.mjs, src/init/output.mjs |
+| Current greenfield init writes: `.spine/spine-config.json` (detected `testing.*` from project markers — npm/cargo validated via parseEvidenceCommandChain, else empty + `spine settings set testing.test "…"` hint; detected top-level `baseBranch`; greenfield drops `contract.legacyTaskIdPrefixes`), `.spine/rules-profile.json`, `.spine/agents/*`, `<tasksRoot>/` + `CONTEXT.md` + empty `dependencies.json` (never overwritten, even by `--force`), `docs/constitution.md`, `.gitignore` entries, Flutter hook copy **only when `pubspec.yaml` exists**, `.spine/rules-manifest.json` when `.cursor/rules/` exists. Then prints numbered next steps ending in: commit scaffold (`git add .spine <tasksRoot> docs/constitution.md .gitignore` → `git commit -m "chore: spine init"`) → doctor → (`.cursor/` present) `spine rules install` → author first task → preflight | Source of truth for checklist step 3 rewrite | src/init/scaffold.mjs, src/init/output.mjs |
+| SP-964: on a project without `.spine/spine-config.json`, `--repair` delegates to plain init; on an initialized project it adds missing files/keys and never overwrites; `--tasks-root` is rejected with `--repair` (existing config authoritative); second repair run is a no-op (`upToDate`) | Documented in new "Existing project or upgrade" subsection | src/init/args.mjs, src/init/repair.mjs |
+| SP-959 wording (docs must match): missing dependencies.json → ⚠️ warning `dependencies.json missing — planner treats as no dependencies` + `→ spine deps init` (non-blocking); legacy edges / bare map / wrong version / invalid IDs / unknown folders → failing check + `→ spine deps repair`; SP-967 notes runbook line ~233 requires "valid dependencies.json" with no recovery pointer — add one | Applied in Steps 1–2 | src/config/preflight/discovery.mjs |
+| `contract.enforceFileScope` (SP-953 partial, #360): enum `warn\|fail`, default unset = off. Inspects **added** lane paths (git status A) vs declared `## File Scope`; `warn` records extras without failing, `fail` fails the contract; fail-closed when inspection is unknown (SP-951/#361). Editable via `spine settings set contract.enforceFileScope warn\|fail`; invalid values rejected at config load | Documented in runbook contract table | src/config/contract.mjs, src/batch/contract-file-scope.mjs, src/config/settings-fields.mjs |
+| Doc follow-ups collected: SP-957 (checklist Cursor note should mention `spine rules install`; packaged rules = 3 spine-*.mdc files), SP-958 (init scaffolds empty v1 dependencies.json), SP-962 (testing detection + hints), SP-963 (init prints commit-the-scaffold next steps), SP-964 (`--repair` semantics; QUICK-REFERENCE untouched for SP-966), SP-967 (QUICK-REFERENCE already lists deps init/repair — dedupe, don't duplicate), SP-968 (doctor rules-drift advisory suggests `spine rules install --force`), SP-969 (detected baseBranch, conditional Flutter hook; flutter-worktree-guide has no stale "init always copies hook" claim), SP-956/959/963 (deps-file repair semantics) | Collected | Dependency task STATUS.md files |
+| No old preflight dependency message quotes found in the runbook (grep "spine deps\|planner treats\|edges format\|bare task map" — only planner matrix prose hits); the QUICK-REFERENCE preflight "Dependencies" check row still describes the old always-fail behavior and will be updated to SP-959 warning wording | Applied in Step 2 | docs/QUICK-REFERENCE.md line 85 |
 
 ---
 
@@ -71,6 +79,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-20 | Step 0 complete | CLI flags + init output verified against source; doc follow-ups from SP-956/957/958/959/962/963/964/967/968/969 collected into Discoveries |
 
 ---
 
