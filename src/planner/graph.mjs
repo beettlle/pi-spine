@@ -100,3 +100,100 @@ export function topoWaves(graph) {
 
 	return { waves, remainingWithDeps };
 }
+
+/** @typedef {{ dependents: number, chain: number }} TaskPriority */
+
+/**
+ * Compute critical-path priority for every task in the graph (SP-971 / #436).
+ *
+ * `dependents` is the number of unique transitive dependents (diamond shapes
+ * count once); `chain` is the longest downstream path length (0 for a leaf).
+ * Memoized DFS over `dependentsByTask`. Throws on a cycle — `buildPlan`
+ * rejects cycles before calling this, so callers must pass an acyclic graph.
+ *
+ * @param {{ nodes: string[], depsByTask: Record<string, string[]>, dependentsByTask: Record<string, string[]> }} graph
+ * @returns {Record<string, TaskPriority>}
+ */
+export function computeTaskPriority(graph) {
+	/** @type {Map<string, Set<string>>} */
+	const dependentsMemo = new Map();
+	/** @type {Map<string, number>} */
+	const chainMemo = new Map();
+	const dependentsInProgress = new Set();
+	const chainInProgress = new Set();
+
+	const requireAcyclic = (taskId) => {
+		throw new Error(
+			`computeTaskPriority requires an acyclic graph (cycle through ${taskId}); buildPlan rejects cycles before planning`,
+		);
+	};
+
+	/**
+	 * @param {string} taskId
+	 * @returns {Set<string>}
+	 */
+	const transitiveDependents = (taskId) => {
+		const cached = dependentsMemo.get(taskId);
+		if (cached) return cached;
+		if (dependentsInProgress.has(taskId)) requireAcyclic(taskId);
+		dependentsInProgress.add(taskId);
+		/** @type {Set<string>} */
+		const reachable = new Set();
+		for (const dependent of graph.dependentsByTask[taskId] ?? []) {
+			reachable.add(dependent);
+			for (const transitive of transitiveDependents(dependent)) {
+				reachable.add(transitive);
+			}
+		}
+		dependentsInProgress.delete(taskId);
+		dependentsMemo.set(taskId, reachable);
+		return reachable;
+	};
+
+	/**
+	 * @param {string} taskId
+	 * @returns {number}
+	 */
+	const chainLength = (taskId) => {
+		const cached = chainMemo.get(taskId);
+		if (cached !== undefined) return cached;
+		if (chainInProgress.has(taskId)) requireAcyclic(taskId);
+		chainInProgress.add(taskId);
+		let longest = 0;
+		for (const dependent of graph.dependentsByTask[taskId] ?? []) {
+			longest = Math.max(longest, chainLength(dependent) + 1);
+		}
+		chainInProgress.delete(taskId);
+		chainMemo.set(taskId, longest);
+		return longest;
+	};
+
+	/** @type {Record<string, TaskPriority>} */
+	const priority = {};
+	for (const taskId of graph.nodes) {
+		priority[taskId] = {
+			dependents: transitiveDependents(taskId).size,
+			chain: chainLength(taskId),
+		};
+	}
+	return priority;
+}
+
+/**
+ * Comparator factory ordering task IDs by critical-path priority (SP-971 / #436):
+ * more transitive dependents first, then longer downstream chain, then task ID
+ * ascending (compareTaskIds) as a deterministic tiebreak. Task IDs missing from
+ * the map rank lowest on both axes.
+ *
+ * @param {Record<string, TaskPriority>} priorityByTask
+ * @returns {(a: string, b: string) => number}
+ */
+export function compareTaskPriority(priorityByTask) {
+	return (a, b) => {
+		const pa = priorityByTask[a] ?? { dependents: 0, chain: 0 };
+		const pb = priorityByTask[b] ?? { dependents: 0, chain: 0 };
+		if (pb.dependents !== pa.dependents) return pb.dependents - pa.dependents;
+		if (pb.chain !== pa.chain) return pb.chain - pa.chain;
+		return compareTaskIds(a, b);
+	};
+}

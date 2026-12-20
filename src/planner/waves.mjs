@@ -4,6 +4,7 @@
  */
 
 import { WAVE_MODES } from '../config/spine-config-schema.mjs';
+import { compareTaskPriority } from './graph.mjs';
 import { fileScopesOverlap, findWaveFileScopeOverlaps } from './file-scope.mjs';
 import { deriveMatrixRowId } from './matrix.mjs';
 
@@ -28,24 +29,28 @@ export function resolveTaskWeight(task = {}) {
 }
 
 /**
- * Next-fit pack one ready-set under both count and weight caps. Sorting makes the
- * result independent of discovery order. An individually overweight task forms
- * a singleton rather than being dropped or causing an unbounded retry loop.
+ * Next-fit pack one ready-set under both count and weight caps. Without priority
+ * the plain lexicographic sort makes the result independent of discovery order;
+ * with `priorityByTask` the caller has already ordered `taskIds`, so that order
+ * is preserved. An individually overweight task forms a singleton rather than
+ * being dropped or causing an unbounded retry loop.
  *
  * @param {string[]} taskIds
  * @param {Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>} tasksById
  * @param {number} maxTasks
  * @param {number} maxWeight
+ * @param {Record<string, import('./graph.mjs').TaskPriority> | null} [priorityByTask]
  * @returns {string[][]}
  */
-function packWeightedReadySet(taskIds, tasksById, maxTasks, maxWeight) {
+function packWeightedReadySet(taskIds, tasksById, maxTasks, maxWeight, priorityByTask = null) {
 	/** @type {string[][]} */
 	const chunks = [];
 	/** @type {string[]} */
 	let chunk = [];
 	let chunkWeight = 0;
 
-	for (const taskId of [...taskIds].sort()) {
+	const ordered = priorityByTask ? [...taskIds] : [...taskIds].sort();
+	for (const taskId of ordered) {
 		const taskWeight = resolveTaskWeight(tasksById[taskId]);
 		const countFull = chunk.length >= maxTasks;
 		const weightFull = chunkWeight + taskWeight > maxWeight;
@@ -65,11 +70,14 @@ function packWeightedReadySet(taskIds, tasksById, maxTasks, maxWeight) {
  * Partition independent tasks within each topological ready-set. Chunking never
  * moves tasks between source waves, so all dependencies remain in earlier waves.
  * A null/omitted maxWeight retains the original count-only slicing behavior.
+ * When `priorityByTask` is given (SP-971 / #436), every ready-set is ordered by
+ * critical-path priority before count slicing or weighted packing, so unblockers
+ * land in the earliest chunk; when omitted, ordering is unchanged.
  *
- * @param {{ waves: string[][], tasksById?: Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>, maxTasks: number, maxWeight?: number|null, mode: 'warn' | 'split' | 'fail' }} args
+ * @param {{ waves: string[][], tasksById?: Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>, maxTasks: number, maxWeight?: number|null, mode: 'warn' | 'split' | 'fail', priorityByTask?: Record<string, import('./graph.mjs').TaskPriority> | null }} args
  * @returns {{ waves: string[][], waveMetadata: Array<{ sourceWaveIndex: number, chunkIndex: number, chunkCount: number }> }}
  */
-export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight = null, mode }) {
+export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight = null, mode, priorityByTask = null }) {
 	if (typeof maxTasks !== 'number' || !Number.isInteger(maxTasks) || maxTasks < 1) {
 		throw new Error('waves.maxTasks must be a positive integer');
 	}
@@ -86,6 +94,9 @@ export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight 
 
 	for (let sourceWaveIndex = 0; sourceWaveIndex < waves.length; sourceWaveIndex++) {
 		const taskIds = waves[sourceWaveIndex];
+		const orderedTaskIds = priorityByTask
+			? [...taskIds].sort(compareTaskPriority(priorityByTask))
+			: taskIds;
 		const totalWeight =
 			maxWeight === null
 				? null
@@ -97,16 +108,16 @@ export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight 
 		}
 
 		/** @type {string[][]} */
-		let chunks = [[...taskIds]];
+		let chunks = [[...orderedTaskIds]];
 		if (oversized && mode === 'split') {
 			if (maxWeight === null) {
 				const chunkCount = Math.ceil(taskIds.length / maxTasks);
 				chunks = Array.from({ length: chunkCount }, (_, chunkIndex) => {
 					const offset = chunkIndex * maxTasks;
-					return taskIds.slice(offset, offset + maxTasks);
+					return orderedTaskIds.slice(offset, offset + maxTasks);
 				});
 			} else {
-				chunks = packWeightedReadySet(taskIds, tasksById, maxTasks, maxWeight);
+				chunks = packWeightedReadySet(orderedTaskIds, tasksById, maxTasks, maxWeight, priorityByTask);
 			}
 		}
 
