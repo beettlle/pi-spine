@@ -1,0 +1,18 @@
+spine-tasks/SP-973-overlap-aware-chunking/STATUS.md
+  h_2a17159c706ba1 3-5,14,16-17,22,24-26,31,66-70
+src/planner/index.mjs
+  h_2a17159c706ba1 119-121
+src/planner/waves.mjs
+  h_2a17159c706ba1 10-11,33-51,57-59,66,71-72,84,91-239,250-259,261,268-270,296-297,299-308,314-315,317-323,330-335
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f51283e4596318ff0b90f0ff933d32dea9ca10ba",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
