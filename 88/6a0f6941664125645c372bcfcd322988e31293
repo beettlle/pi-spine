@@ -1,0 +1,21 @@
+spine-tasks/SP-961-release-notes-hygiene/.DONE
+  s_0df2e51be9d89f::t_d560edc0b39c22 1
+spine-tasks/SP-961-release-notes-hygiene/.reviews/0-20261220T014723.md
+  s_0df2e51be9d89f::t_90c1c0abc02f98 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "886a0f6941664125645c372bcfcd322988e31293",
+  "prompts": {},
+  "sessions": {
+    "s_0df2e51be9d89f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-604c52c1-0db3-4a38-ad00-1acfb357c589",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
