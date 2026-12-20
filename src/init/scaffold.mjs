@@ -9,9 +9,11 @@ import {
 	stripTemplateOnlyKeys,
 } from "../config/worktree-setup-hook.mjs";
 import { parseInitArgs, TASKPLANE_COMPAT_PRESET, TASKPLANE_COMPAT_TASKS_ROOT } from "./args.mjs";
+import { runInitRepair } from "./repair.mjs";
 import { detectProject } from "./detect-project.mjs";
 import { detectBaseBranch, NOT_A_GIT_REPO_HINT } from "./detect-git.mjs";
 import {
+	AGENT_STUB_FILES,
 	buildContextMd,
 	buildConstitutionMd,
 	getTemplatePaths,
@@ -19,14 +21,12 @@ import {
 	loadSpineConfigTemplate,
 	TEMPLATE_PATHS,
 } from "./templates.mjs";
+
+// Compat re-export (SP-955 shim surface): AGENT_STUB_FILES lives in
+// templates.mjs next to TEMPLATE_PATHS.agents since SP-964.
+export { AGENT_STUB_FILES };
 import { ensureGitignoreEntries } from "./gitignore.mjs";
 import { emptyDependenciesFile } from "../tasks/packet/deps-file.mjs";
-
-export const AGENT_STUB_FILES = [
-	{ templateKey: "worker", destName: "worker.md" },
-	{ templateKey: "reviewer", destName: "reviewer.md" },
-	{ templateKey: "supervisor", destName: "supervisor.md" },
-];
 
 /** Phase-A-safe evidence argv (no shell metacharacters); matches templates/spine-config.json. */
 export const SPINE_INIT_BUILD_COMMAND = "npm run typecheck";
@@ -40,6 +40,7 @@ export const SPINE_INIT_TESTING_COMMAND = SPINE_INIT_TEST_COMMAND;
  * @property {"create"|"skip"|"overwrite"|"update"} action
  * @property {string} path
  * @property {string[]} [added]
+ * @property {string[]} [addedKeys] dotted config key paths added by repair (SP-964)
  * @property {number} [ruleCount]
  */
 
@@ -67,6 +68,9 @@ export const SPINE_INIT_TESTING_COMMAND = SPINE_INIT_TEST_COMMAND;
  * @property {string[]} [hints]
  * @property {import("./gitignore.mjs").GitignoreResult} [gitignoreResult]
  * @property {InitRulesDiscoverResult} [rulesDiscoverResult]
+ * @property {boolean} [repair] true when the result came from `--repair` (SP-964)
+ * @property {boolean} [upToDate] repair found nothing to change (SP-964)
+ * @property {string[]} [addedKeys] dotted config key paths added by repair (SP-964)
  */
 
 /**
@@ -202,14 +206,23 @@ export function runInit(projectRoot, args = []) {
 		return { ok: false, error: /** @type {Error} */ (err).message, exitCode: 1 };
 	}
 
-	const { force, dryRun, tasksRoot, preset } = parsed;
+	const { force, dryRun, tasksRoot, preset, repair } = parsed;
 	const detection = detectProject(projectRoot);
 	const configPath = path.join(projectRoot, ".spine", "spine-config.json");
+
+	if (repair) {
+		if (!fs.existsSync(configPath)) {
+			// Fresh project: --repair behaves exactly like plain init (SP-964 / #447).
+			return runInit(projectRoot, args.filter((arg) => arg !== "--repair"));
+		}
+		return runInitRepair(projectRoot, { dryRun });
+	}
 
 	if (fs.existsSync(configPath) && !force) {
 		return {
 			ok: false,
-			error: "Project already initialized (.spine/spine-config.json exists). Use --force to overwrite.",
+			error:
+				"Project already initialized (.spine/spine-config.json exists). Run spine init --repair to add missing files and config keys without overwriting, or --force to overwrite.",
 			exitCode: 1,
 		};
 	}
