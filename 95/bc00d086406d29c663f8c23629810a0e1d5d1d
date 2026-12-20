@@ -1,0 +1,16 @@
+src/doctor/cursor-rules-drift.mjs
+  h_2a17159c706ba1 1-87
+src/doctor/run-doctor-checks.mjs
+  h_2a17159c706ba1 27,544
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "95bc00d086406d29c663f8c23629810a0e1d5d1d",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
