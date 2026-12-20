@@ -1,0 +1,18 @@
+spine-tasks/SP-973-overlap-aware-chunking/STATUS.md
+  h_2a17159c706ba1 4,44-47,76-78,81-82,91-92,104-105
+tests/cli/sequence.test.mjs
+  h_2a17159c706ba1 214-216,219,229-230
+tests/planner/critical-path-priority.test.mjs
+  h_2a17159c706ba1 126-128,170-172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d71e2efb26b698649dba49aede79836e65120a7e",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
