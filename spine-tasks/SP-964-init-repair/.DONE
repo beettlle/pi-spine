@@ -1,0 +1,2 @@
+SP-964 complete: spine init --repair (idempotent, never overwrites).
+All completion criteria met; Contract testCommand exit 0.
