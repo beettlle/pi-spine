@@ -26,8 +26,10 @@ test("init --preset taskplane-compat --tasks-root taskplane-tasks --dry-run prod
 
 		const config = result.config;
 		assert.equal(config.paths.tasksRoot, "taskplane-tasks");
-		assert.equal(config.testing.test, "npm test");
-		assert.equal(config.testing.build, "npm run typecheck");
+		// Empty fixture: no ecosystem markers → testing fields stay empty with hints (#445).
+		assert.equal(config.testing.test, "");
+		assert.equal(config.testing.build, "");
+		assert.ok(result.hints.some((hint) => hint.includes('spine settings set testing.test')));
 		assert.equal(config.dashboard.port, 8109);
 		assert.equal(config.gates.requireBeforeIntegrate, true);
 		assert.equal(config.lanes.maxParallel, 3);
@@ -54,8 +56,10 @@ test("plain init applies spine defaults without preset flag", async () => {
 		const result = runInit(projectRoot, ["--dry-run"]);
 		assert.equal(result.ok, true);
 		assert.equal(result.config.paths.tasksRoot, "spine-tasks");
-		assert.equal(result.config.testing.test, "npm test");
-		assert.equal(result.config.testing.build, "npm run typecheck");
+		// Empty fixture: no ecosystem markers → testing fields stay empty with hints (#445).
+		assert.equal(result.config.testing.test, "");
+		assert.equal(result.config.testing.build, "");
+		assert.ok(result.hints.some((hint) => hint.includes('spine settings set testing.test')));
 		assert.equal(result.config.gates.requireBeforeIntegrate, true);
 		assert.equal(result.config.lanes.maxParallel, 3);
 	} finally {

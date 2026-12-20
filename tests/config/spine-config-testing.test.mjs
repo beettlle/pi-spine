@@ -23,14 +23,47 @@ test("spine-config template defaults mirror package.json script patterns", () =>
 	assert.equal(template.agents.supervisor.model, "inherit");
 });
 
-test("init applies testing defaults including coverage command", async () => {
+test("init detects npm scripts into testing fields including coverage command", async () => {
+	const projectRoot = await mkdtemp(path.join(os.tmpdir(), "spine-config-testing-"));
+	try {
+		fs.writeFileSync(
+			path.join(projectRoot, "package.json"),
+			JSON.stringify(
+				{
+					name: "spine-config-testing-fixture",
+					version: "0.0.0",
+					scripts: {
+						typecheck: SPINE_INIT_BUILD_COMMAND,
+						test: SPINE_INIT_TEST_COMMAND.replace(/^npm test$/, "node --test"),
+						"coverage:check": SPINE_INIT_COVERAGE_COMMAND,
+					},
+				},
+				null,
+				2,
+			),
+			"utf-8",
+		);
+		const result = runInit(projectRoot, ["--dry-run"]);
+		assert.equal(result.ok, true);
+		assert.equal(result.config.testing.build, "npm run typecheck");
+		assert.equal(result.config.testing.test, "npm test");
+		assert.equal(result.config.testing.testWithCoverage, SPINE_INIT_COVERAGE_COMMAND);
+		assert.deepEqual(result.hints, []);
+	} finally {
+		await rm(projectRoot, { recursive: true, force: true });
+	}
+});
+
+test("init without ecosystem markers leaves testing empty and exposes hints", async () => {
 	const projectRoot = await mkdtemp(path.join(os.tmpdir(), "spine-config-testing-"));
 	try {
 		const result = runInit(projectRoot, ["--dry-run"]);
 		assert.equal(result.ok, true);
-		assert.equal(result.config.testing.build, SPINE_INIT_BUILD_COMMAND);
-		assert.equal(result.config.testing.test, SPINE_INIT_TEST_COMMAND);
-		assert.equal(result.config.testing.testWithCoverage, SPINE_INIT_COVERAGE_COMMAND);
+		assert.equal(result.config.testing.build, "");
+		assert.equal(result.config.testing.test, "");
+		assert.equal(result.config.testing.testWithCoverage, "");
+		assert.ok(Array.isArray(result.hints));
+		assert.ok(result.hints.some((hint) => hint.includes('spine settings set testing.test')));
 	} finally {
 		await rm(projectRoot, { recursive: true, force: true });
 	}
