@@ -1,0 +1,14 @@
+src/init/detect-git.mjs
+  h_2a17159c706ba1 1-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "26f115561f4122c8a990612bd4d38052cfaa55c6",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
