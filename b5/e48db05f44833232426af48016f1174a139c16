@@ -1,0 +1,77 @@
+spine-tasks/SP-962-init-testing-detection/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-970-lane-merge-multi-overlap/STATUS.md
+  s_1799beb0551304::t_2a300c210989e0 1-85
+spine-tasks/SP-969-init-branch-hook-prefix/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-973-overlap-aware-chunking/STATUS.md
+  s_1799beb0551304::t_2a300c210989e0 1-85
+spine-tasks/SP-957-rules-install/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-972-overlap-components/PROMPT.md
+  s_1799beb0551304::t_052155f57aa252 1-93
+spine-tasks/dependencies.json
+  s_1799beb0551304::t_456d9deda50e9a 2423-2435
+spine-tasks/_authoring/release-v2.43.0/manifest.md
+  s_1799beb0551304::t_3f58899a58488d 8
+  s_1799beb0551304::t_a6b71152736355 1-7,9-149
+spine-tasks/SP-963-init-next-steps/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-964-init-repair/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-955-init-module-split/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-958-init-dependencies-json/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-961-release-notes-hygiene/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-968-rules-drift-advisory/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-965-greenfield-e2e/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-954-deps-json-format-docs/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-959-preflight-deps-dead-end/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-971-critical-path-priority/PROMPT.md
+  s_1799beb0551304::t_a4c7ecd49dbaea 1-101
+spine-tasks/SP-956-deps-file-module/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-973-overlap-aware-chunking/PROMPT.md
+  s_1799beb0551304::t_487d5a086f2753 1-115
+spine-tasks/SP-971-critical-path-priority/STATUS.md
+  s_1799beb0551304::t_2a300c210989e0 1-83
+spine-tasks/SP-960-docs-deps-example-test/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-967-deps-cli-init-repair/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-966-onboarding-docs-refresh/PROMPT.md
+  s_1799beb0551304::t_d1cb046f9e987c 14
+spine-tasks/SP-974-plan-output-weights/PROMPT.md
+  s_1799beb0551304::t_033b147a7fe6d0 1-104
+spine-tasks/SP-972-overlap-components/STATUS.md
+  s_1799beb0551304::t_2a300c210989e0 1-80
+spine-tasks/SP-974-plan-output-weights/STATUS.md
+  s_1799beb0551304::t_2a300c210989e0 1-82
+spine-tasks/SP-970-lane-merge-multi-overlap/PROMPT.md
+  s_1799beb0551304::t_08133dcce43948 1-99
+spine-tasks/CONTEXT.md
+  s_1799beb0551304::t_100a19a35634c4 3,5,2817,2819-2821,2841-2845,2849
+  s_1799beb0551304::t_3a0902eaf5149a 2850
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b5e48db05f44833232426af48016f1174a139c16",
+  "prompts": {},
+  "sessions": {
+    "s_1799beb0551304": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "b10a61e3-99f5-4e22-9397-9c124aad07bf",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
