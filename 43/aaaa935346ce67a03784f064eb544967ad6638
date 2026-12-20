@@ -1,0 +1,22 @@
+spine-tasks/SP-957-rules-install/STATUS.md
+  h_2a17159c706ba1 3,22,24-25,88
+src/config/cursor-rules/install.mjs
+  h_2a17159c706ba1 1-120
+templates/cursor-rules/spine-operator-cursor.mdc
+  h_2a17159c706ba1 1-169
+templates/cursor-rules/spine-task-authoring.mdc
+  h_2a17159c706ba1 1-209
+templates/cursor-rules/spine-worker-cursor.mdc
+  h_2a17159c706ba1 1-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "43aaaa935346ce67a03784f064eb544967ad6638",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
