@@ -1,0 +1,18 @@
+spine-tasks/SP-956-deps-file-module/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-956-deps-file-module/.reviews/0-20261220T013216.md
+  h_2a17159c706ba1 1-18
+spine-tasks/SP-956-deps-file-module/.reviews/final-20261220T013307.md
+  h_2a17159c706ba1 1-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a6698dfbd046ec183c1038a0769773331adc8d64",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
