@@ -11,7 +11,7 @@
 
 ## Mission
 
-Add `spine init --repair`, an idempotent upgrade path for existing projects.
+Closes #447 — Add `spine init --repair`, an idempotent upgrade path for existing projects.
 
 - **Missing files:** Create any missing scaffold file: agent stubs, rules profile, `{tasksRoot}/CONTEXT.md`, `docs/constitution.md`, and `{tasksRoot}/dependencies.json`. Add missing `.gitignore` entries.
 - **Missing config keys:** Add keys missing from `.spine/spine-config.json` using the template plus `applyConfigDefaults`, keeping every existing value. Write the result only if it still passes `validateSpineConfig`.

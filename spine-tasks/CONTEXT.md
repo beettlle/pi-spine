@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-18 (v2.43.0 onboarding packets SP-954–SP-969 staged; Next → SP-970)
+**Last Updated:** 2026-12-19 (v2.43.0 scope approved; #436 planner packets SP-970–SP-974 added; Next → SP-975)
 **Status:** Active
-**Next Task ID:** SP-970
+**Next Task ID:** SP-975
 
 ---
 
@@ -2814,9 +2814,11 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 
 
-### Phase 112 — Release v2.43.0 (staged): onboarding overhaul — init / deps / rules / preflight dead ends
+### Phase 112 — Release v2.43.0: onboarding overhaul + #436 core planner packing
 
-**Authoring:** 2026-12-18 · Packets only (release not started; no manifest yet). Trigger: a clean consumer `spine init` hit a dead end — preflight suggests `spine init` for `dependencies.json` problems, init never writes that file, and the authoring rule documented an `edges` format the engine rejects. Profile: minor with operator override (3 enhancement features — deps commands SP-956+SP-967, rules install SP-957+SP-968, `init --repair` SP-964; 16 tasks vs cap 15). M packets SP-956/957/962 split into S halves (SP-967–SP-969) for the flash worker pin; SP-964 stays the single M. No GitHub issues filed yet — add `Closes #N` Mission lines when issues exist.
+**Authoring:** 2026-12-18 · Packets only (release not started; no manifest yet). Trigger: a clean consumer `spine init` hit a dead end — preflight suggests `spine init` for `dependencies.json` problems, init never writes that file, and the authoring rule documented an `edges` format the engine rejects. Profile: minor with operator override (3 enhancement features — deps commands SP-956+SP-967, rules install SP-957+SP-968, `init --repair` SP-964; 16 tasks vs cap 15). M packets SP-956/957/962 split into S halves (SP-967–SP-969) for the flash worker pin; SP-964 stays the single M. Issues #437–#452 filed 2026-12-19 and linked as `Closes #N` in each onboarding Mission.
+
+**2026-12-19 update:** Manifest [`spine-tasks/_authoring/release-v2.43.0/manifest.md`](_authoring/release-v2.43.0/manifest.md); scope approved 2026-12-19. Operator added the core of [#436](https://github.com/beettlle/pi-spine/issues/436) (planner packs waves by file-scope disjointness) as SP-970–SP-974 (`Refs #436`); override widened to 4 enhancement features, 21 tasks. #436 remainder split to #453–#457. #360 and #361 closed after close-out audit. Planner scope runs **after** the onboarding scope so a planner change cannot repack onboarding waves mid-release.
 
 | SP-* | Summary | Size | Bucket | Status |
 |------|---------|------|--------|--------|
@@ -2836,8 +2838,15 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 | SP-967 | `spine deps init` / `spine deps repair` CLI | S | Enh | Staged |
 | SP-968 | Doctor advisory for drifted spine rules | S | Enh | Staged |
 | SP-969 | Init `baseBranch` detection, Flutter hook only for Flutter, no greenfield `TP-` prefix | S | Bug | Staged |
+| SP-970 | Merge lanes when a task overlaps several lanes (#436) | S | Bug | Staged |
+| SP-971 | Critical-path ordering of ready tasks (#436) | S | Enh | Staged |
+| SP-972 | Overlap components module (#436) | S | Enh | Staged |
+| SP-973 | Overlap-aware ready-set chunking (#436) | S | Enh | Staged |
+| SP-974 | Richer plan output: weights, profile, split reason (#436) | S | Enh | Staged |
 
 **Release scope ID:** `SP-954,SP-955,SP-956,SP-957,SP-958,SP-959,SP-960,SP-961,SP-962,SP-963,SP-964,SP-965,SP-966,SP-967,SP-968,SP-969`
+
+**Planner scope ID (runs last):** `SP-970,SP-971,SP-972,SP-973,SP-974`
 
 **Planned waves (`spine plan`, 2026-12-18):** W0 SP-954/955/956/961 · W1 SP-957→SP-967 (serial lane, shared `bin/spine.mjs`)/958/960 · W2 SP-959/962/963/968 · W3 SP-969 (planner `split` chunk 2 of ready-set 2, maxTasks 4) · W4 SP-964/965 · W5 SP-966. Hot paths serialized by real deps or shared File Scope: `src/init/*`, `tests/spine-init.test.mjs`, `bin/spine.mjs`. Analyze overlap warnings (SP-957/SP-967, SP-962/SP-969) are intentional same-lane serialization.
 

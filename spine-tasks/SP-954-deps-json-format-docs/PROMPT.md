@@ -11,7 +11,7 @@
 
 ## Mission
 
-Make every authoring surface document the one `dependencies.json` shape the engine accepts: `{ "version": 1, "tasks": { "SP-042": ["SP-041"] } }`, where each key is a task ID and its array lists the IDs it depends on. Today the Cursor rule shows `{ "edges": [{ "from", "to" }] }` and the skill shows a bare `{ "SP-011-api-handlers": [...] }` map with no `version` or `tasks` wrapper. Both fail `checkDependenciesJson` in `src/config/preflight/discovery.mjs`. Clarify that `spine deps --json` prints an edges report and is not the file format.
+Closes #437 — Make every authoring surface document the one `dependencies.json` shape the engine accepts: `{ "version": 1, "tasks": { "SP-042": ["SP-041"] } }`, where each key is a task ID and its array lists the IDs it depends on. Today the Cursor rule shows `{ "edges": [{ "from", "to" }] }` and the skill shows a bare `{ "SP-011-api-handlers": [...] }` map with no `version` or `tasks` wrapper. Both fail `checkDependenciesJson` in `src/config/preflight/discovery.mjs`. Clarify that `spine deps --json` prints an edges report and is not the file format.
 
 ## Dependencies
 

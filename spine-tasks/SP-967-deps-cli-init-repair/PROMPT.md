@@ -11,7 +11,7 @@
 
 ## Mission
 
-Give users a working command when `dependencies.json` is missing or malformed. Add `spine deps init`, which writes `emptyDependenciesFile()` when the file is absent and refuses when it exists. Add `spine deps repair`, which prints a diff of `repairDependencies` changes (`--json` for machine output) and writes only with `--write`. Both use the pure module from SP-956. The existing `spine deps [scope] [--json]` report is unchanged.
+Closes #450 — Give users a working command when `dependencies.json` is missing or malformed. Add `spine deps init`, which writes `emptyDependenciesFile()` when the file is absent and refuses when it exists. Add `spine deps repair`, which prints a diff of `repairDependencies` changes (`--json` for machine output) and writes only with `--write`. Both use the pure module from SP-956. The existing `spine deps [scope] [--json]` report is unchanged.
 
 ## Dependencies
 

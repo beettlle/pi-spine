@@ -11,7 +11,7 @@
 
 ## Mission
 
-Make greenfield `spine init` pick testing commands that match the project:
+Closes #445 — Make greenfield `spine init` pick testing commands that match the project:
 
 - **npm:** For `package.json`, use only scripts that exist (`typecheck` or `build` → `testing.build`, `test` → `testing.test`, `coverage:check` or `test:coverage` → `testing.testWithCoverage`).
 - **Flutter:** `pubspec.yaml` → `flutter analyze` / `flutter test`.

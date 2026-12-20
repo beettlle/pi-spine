@@ -11,7 +11,7 @@
 
 ## Mission
 
-Ship the three spine Cursor rules with the package and let users install them. Package `spine-task-authoring.mdc`, `spine-worker-cursor.mdc`, and `spine-operator-cursor.mdc` byte-for-byte under `templates/cursor-rules/`. Add `spine rules install [--force] [--dry-run] [--json]`, which copies them into the project's `.cursor/rules/` (skipping existing files unless `--force`) and then refreshes the rules manifest. A parity test keeps this repo's `.cursor/rules/` copies identical to the packaged templates. The doctor drift advisory is SP-968.
+Closes #440 — Ship the three spine Cursor rules with the package and let users install them. Package `spine-task-authoring.mdc`, `spine-worker-cursor.mdc`, and `spine-operator-cursor.mdc` byte-for-byte under `templates/cursor-rules/`. Add `spine rules install [--force] [--dry-run] [--json]`, which copies them into the project's `.cursor/rules/` (skipping existing files unless `--force`) and then refreshes the rules manifest. A parity test keeps this repo's `.cursor/rules/` copies identical to the packaged templates. The doctor drift advisory is SP-968.
 
 ## Dependencies
 

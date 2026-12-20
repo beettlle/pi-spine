@@ -11,7 +11,7 @@
 
 ## Mission
 
-End `spine init` with a numbered next-steps block that gets a new user to a green preflight:
+Closes #446 — End `spine init` with a numbered next-steps block that gets a new user to a green preflight:
 
 1. Review `docs/constitution.md` and `.spine/spine-config.json` `testing.*`.
 2. Commit the scaffold with `git add .spine <tasksRoot> docs/constitution.md .gitignore [scripts/...]` and `git commit -m "chore: spine init"`, listing only the paths init actually created or updated.

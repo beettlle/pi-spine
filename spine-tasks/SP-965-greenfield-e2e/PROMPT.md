@@ -11,7 +11,7 @@
 
 ## Mission
 
-Add an end-to-end test of greenfield onboarding using in-process APIs (no network, no pi). For two temp repos, run init (`runInit`), add one valid `SP-001` packet, commit everything, and run the preflight checks that do not need pi. Assert `config`, `tasks-root`, `dependencies-json`, `tasks-validate`, `git-clean`, and `worktree-setup-hook` all pass. The two repos are (a) an npm project whose `package.json` has `typecheck` and `test` scripts and (b) a Flutter-shaped project with `pubspec.yaml`. Also assert the npm repo got npm testing commands and no Flutter hook, and the Flutter repo got flutter commands and the hook.
+Closes #448 — Add an end-to-end test of greenfield onboarding using in-process APIs (no network, no pi). For two temp repos, run init (`runInit`), add one valid `SP-001` packet, commit everything, and run the preflight checks that do not need pi. Assert `config`, `tasks-root`, `dependencies-json`, `tasks-validate`, `git-clean`, and `worktree-setup-hook` all pass. The two repos are (a) an npm project whose `package.json` has `typecheck` and `test` scripts and (b) a Flutter-shaped project with `pubspec.yaml`. Also assert the npm repo got npm testing commands and no Flutter hook, and the Flutter repo got flutter commands and the hook.
 
 ## Dependencies
 

@@ -11,7 +11,7 @@
 
 ## Mission
 
-Fix three greenfield init defaults and warn outside git.
+Closes #452 — Fix three greenfield init defaults and warn outside git.
 
 - **`baseBranch`:** Detect it from `git symbolic-ref --short refs/remotes/origin/HEAD` (strip `origin/`), then the current branch, then `main`.
 - **Flutter hook:** Copy the hook only when `pubspec.yaml` exists.

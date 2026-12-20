@@ -11,7 +11,7 @@
 
 ## Mission
 
-Make `spine init` write `{tasksRoot}/dependencies.json` containing `{ "version": 1, "tasks": {} }` when the file is absent. Never overwrite an existing file, even with `--force`, because it holds the user's dependency graph. The action appears in init output and in `--dry-run`.
+Closes #441 — Make `spine init` write `{tasksRoot}/dependencies.json` containing `{ "version": 1, "tasks": {} }` when the file is absent. Never overwrite an existing file, even with `--force`, because it holds the user's dependency graph. The action appears in init output and in `--dry-run`.
 
 ## Dependencies
 

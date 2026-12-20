@@ -11,7 +11,7 @@
 
 ## Mission
 
-Make `dependencies-json` preflight failures actionable. A missing file becomes a passing warning (`ok: true, warning: true`, suggestedCommand `spine deps init`), matching `loadDependenciesJson`, which already treats it as empty. Every other failure suggests `spine deps repair` (or `spine deps repair --write`) instead of `spine init`. When the file uses the legacy `edges` shape or a bare top-level map, the message says so explicitly.
+Closes #442 — Make `dependencies-json` preflight failures actionable. A missing file becomes a passing warning (`ok: true, warning: true`, suggestedCommand `spine deps init`), matching `loadDependenciesJson`, which already treats it as empty. Every other failure suggests `spine deps repair` (or `spine deps repair --write`) instead of `spine init`. When the file uses the legacy `edges` shape or a bare top-level map, the message says so explicitly.
 
 ## Dependencies
 

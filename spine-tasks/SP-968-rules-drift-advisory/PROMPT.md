@@ -11,7 +11,7 @@
 
 ## Mission
 
-Add a non-blocking `spine doctor` advisory that compares each packaged spine rule in `PACKAGED_CURSOR_RULES` with the project's `.cursor/rules/<name>`. Report identical copies as ok. Report a differing copy as `ok: true, warning: true` with suggestedCommand `spine rules install --force`. Skip rules that are absent (no check emitted). Follow the existing agent-template drift advisory pattern.
+Closes #451 — Add a non-blocking `spine doctor` advisory that compares each packaged spine rule in `PACKAGED_CURSOR_RULES` with the project's `.cursor/rules/<name>`. Report identical copies as ok. Report a differing copy as `ok: true, warning: true` with suggestedCommand `spine rules install --force`. Skip rules that are absent (no check emitted). Follow the existing agent-template drift advisory pattern.
 
 ## Dependencies
 

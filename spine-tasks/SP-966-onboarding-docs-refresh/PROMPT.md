@@ -11,7 +11,7 @@
 
 ## Mission
 
-Bring onboarding docs in line with v2.43.0 behavior. In `docs/adoption/bootstrap-checklist.md`, the greenfield path should cover:
+Closes #449 — Bring onboarding docs in line with v2.43.0 behavior. In `docs/adoption/bootstrap-checklist.md`, the greenfield path should cover:
 
 - what `spine init` now writes, including `dependencies.json` and detected testing commands, `baseBranch`, and the Flutter hook only for Flutter repos;
 - an explicit commit step before doctor;

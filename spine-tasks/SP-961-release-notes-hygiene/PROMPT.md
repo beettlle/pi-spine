@@ -11,7 +11,7 @@
 
 ## Mission
 
-Generate useful release notes from commit history. Add `scripts/release-notes.mjs <tag>` that finds the previous `v*` tag and groups conventional commits in the range into Features (`feat`), Fixes (`fix`), and Docs (`docs`). It skips `chore`, `merge`, `.DONE`, STATUS, and remediation-only commits, collapses entries per task ID (`SP-###`), and lists `Closes #N` issue links found in commit bodies. `release.yml` writes this to a file and passes `--notes-file` alongside `--generate-notes`. Also remove the tracked stray `test.txt`.
+Closes #444 — Generate useful release notes from commit history. Add `scripts/release-notes.mjs <tag>` that finds the previous `v*` tag and groups conventional commits in the range into Features (`feat`), Fixes (`fix`), and Docs (`docs`). It skips `chore`, `merge`, `.DONE`, STATUS, and remediation-only commits, collapses entries per task ID (`SP-###`), and lists `Closes #N` issue links found in commit bodies. `release.yml` writes this to a file and passes `--notes-file` alongside `--generate-notes`. Also remove the tracked stray `test.txt`.
 
 ## Dependencies
 

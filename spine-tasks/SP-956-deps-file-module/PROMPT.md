@@ -11,7 +11,7 @@
 
 ## Mission
 
-Add a pure, side-effect-free module for the `dependencies.json` file format. It provides an empty v1 file, shape detection, and a repair function. Repair converts the legacy `{ "edges": [{ "from", "to" }] }` shape (`from` depends on `to`) and wraps a bare top-level map in `{ version, tasks }`. It adds every discovered task missing a key, using its PROMPT `## Dependencies` (or `[]`), and drops keys with no task folder. This task adds no CLI and writes no files. SP-967 wires the commands and SP-958 uses the empty file in init.
+Closes #439 — Add a pure, side-effect-free module for the `dependencies.json` file format. It provides an empty v1 file, shape detection, and a repair function. Repair converts the legacy `{ "edges": [{ "from", "to" }] }` shape (`from` depends on `to`) and wraps a bare top-level map in `{ version, tasks }`. It adds every discovered task missing a key, using its PROMPT `## Dependencies` (or `[]`), and drops keys with no task folder. This task adds no CLI and writes no files. SP-967 wires the commands and SP-958 uses the empty file in init.
 
 ## Dependencies
 

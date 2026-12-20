@@ -11,7 +11,7 @@
 
 ## Mission
 
-Add a test that finds every documented `dependencies.json` example and checks it has the shape the engine accepts. Scan `.cursor/rules/**/*.mdc`, `skills/**/*.md`, `docs/**/*.md`, and `templates/**` for fenced `json` blocks that are introduced as `dependencies.json` (the block follows a line mentioning `dependencies.json` within 3 lines, or contains a top-level `"tasks"` or `"edges"` key). Each block must parse and have `version === 1` and a `tasks` object whose values are string arrays of IDs matching `TASK_ID_RE`. Blocks explicitly labeled as counter-examples (preceded by a line containing `❌` or `Bad:`) are skipped.
+Closes #443 — Add a test that finds every documented `dependencies.json` example and checks it has the shape the engine accepts. Scan `.cursor/rules/**/*.mdc`, `skills/**/*.md`, `docs/**/*.md`, and `templates/**` for fenced `json` blocks that are introduced as `dependencies.json` (the block follows a line mentioning `dependencies.json` within 3 lines, or contains a top-level `"tasks"` or `"edges"` key). Each block must parse and have `version === 1` and a `tasks` object whose values are string arrays of IDs matching `TASK_ID_RE`. Blocks explicitly labeled as counter-examples (preceded by a line containing `❌` or `Bad:`) are skipped.
 
 ## Dependencies
 

@@ -11,7 +11,7 @@
 
 ## Mission
 
-Behavior-preserving refactor: move init logic out of `src/config/spine-init-constants.mjs` into a new `src/init/` folder with focused modules, typed without `@ts-nocheck`. Keep `src/config/spine-init-constants.mjs` as a thin re-export so every existing import keeps working. No output, file, or flag changes.
+Closes #438 — Behavior-preserving refactor: move init logic out of `src/config/spine-init-constants.mjs` into a new `src/init/` folder with focused modules, typed without `@ts-nocheck`. Keep `src/config/spine-init-constants.mjs` as a thin re-export so every existing import keeps working. No output, file, or flag changes.
 
 ## Dependencies
 
