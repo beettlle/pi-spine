@@ -1,6 +1,6 @@
 # SP-967: spine deps init and repair CLI — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 3
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 1
@@ -19,18 +19,18 @@
 ---
 
 ### Step 1: Subcommands
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `spine deps init` creates or refuses
-- [ ] `spine deps repair` previews; `--write` writes; `--json` supported
-- [ ] Existing report unchanged; help text updated
+- [x] `spine deps init` creates or refuses
+- [x] `spine deps repair` previews; `--write` writes; `--json` supported
+- [x] Existing report unchanged; help text updated
 
 ---
 
 ### Step 2: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] init and repair CLI cases added
+- [x] init and repair CLI cases added
 
 ---
 

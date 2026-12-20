@@ -127,10 +127,30 @@ async function cmdReview(args) {
 }
 
 async function cmdDeps(args) {
-	const json = args.includes("--json");
-	const scope = args.filter((a) => !a.startsWith("--")).join(" ") || "all";
-	const { runSpineDeps } = await import("./spine-deps.mjs");
-	const result = await runSpineDeps({ projectRoot: process.cwd(), scope, json });
+	const {
+		parseDepsArgv,
+		runSpineDeps,
+		runSpineDepsInit,
+		runSpineDepsRepair,
+	} = await import("./spine-deps.mjs");
+	const { subcommand, json, write, scope } = parseDepsArgv(args);
+
+	if (subcommand === "init") {
+		emitCliResult(await runSpineDepsInit({ projectRoot: process.cwd(), json }));
+		return;
+	}
+	if (subcommand === "repair") {
+		emitCliResult(await runSpineDepsRepair({ projectRoot: process.cwd(), write, json }));
+		return;
+	}
+
+	emitCliResult(await runSpineDeps({ projectRoot: process.cwd(), scope, json }));
+}
+
+/**
+ * @param {{ output: string, exitCode: number }} result
+ */
+function emitCliResult(result) {
 	process.stdout.write(result.output);
 	if (result.exitCode !== 0) process.exit(result.exitCode);
 }
@@ -294,7 +314,7 @@ ${c.bold}Commands:${c.reset}
   ${c.cyan}doctor${c.reset}         Validate installation and project configuration
   ${c.cyan}preflight${c.reset}      Run batch preflight checks (FR-BATCH-11)
   ${c.cyan}plan${c.reset}            Preview waves and lanes (FR-SCHED-05)
-  ${c.cyan}deps${c.reset}            Show task dependency graph (FR-SCHED-01)
+  ${c.cyan}deps${c.reset}            Show task dependency graph; init/repair dependencies.json (FR-SCHED-01)
   ${c.cyan}settings${c.reset}        Show or set editable spine-config fields (FR-CFG-03)
   ${c.cyan}rules${c.reset}           Discover, install, select, and sync Cursor rules manifest
   ${c.cyan}status${c.reset}          Reconciled batch diagnosis and lane health (FR-BATCH-14)
@@ -347,6 +367,10 @@ ${c.bold}Examples:${c.reset}
   spine wait --until completed,failed --timeout 2h  # CI: block until terminal diagnosis
   spine deps all                                # show dependency graph
   spine deps TP-031 --json                      # JSON graph for one task scope
+  spine deps init                               # create empty dependencies.json (refuses if present)
+  spine deps repair                             # preview dependencies.json repairs (dry run)
+  spine deps repair --write                     # apply repairs to dependencies.json
+  spine deps repair --write --json              # apply repairs, machine-readable output
   spine settings show                           # list editable config fields
   spine settings show lanes.maxParallel --json  # single setting as JSON
   spine settings set lanes.maxParallel 2        # update one registered field
