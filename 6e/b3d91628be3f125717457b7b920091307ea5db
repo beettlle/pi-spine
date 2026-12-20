@@ -1,0 +1,14 @@
+spine-tasks/SP-966-onboarding-docs-refresh/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,66-73,82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6eb3d91628be3f125717457b7b920091307ea5db",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
