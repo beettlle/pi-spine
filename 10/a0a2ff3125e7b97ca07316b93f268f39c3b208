@@ -1,0 +1,18 @@
+spine-tasks/SP-964-init-repair/STATUS.md
+  h_2a17159c706ba1 3,41,43-45,50
+tests/init/init-output.test.mjs
+  h_2a17159c706ba1 158-209
+tests/init/init-repair.test.mjs
+  h_2a17159c706ba1 1-436
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "10a0a2ff3125e7b97ca07316b93f268f39c3b208",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
