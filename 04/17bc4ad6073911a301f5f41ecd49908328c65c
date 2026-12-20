@@ -1,0 +1,19 @@
+spine-tasks/SP-958-init-dependencies-json/.reviews/0-20261220T185905.md
+  s_7ec167e118a85d::t_a2753633418891 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0417bc4ad6073911a301f5f41ecd49908328c65c",
+  "prompts": {},
+  "sessions": {
+    "s_7ec167e118a85d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-e5a2edfe-1f33-431e-946f-0c42646c2841",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
