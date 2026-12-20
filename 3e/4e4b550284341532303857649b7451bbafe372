@@ -1,0 +1,18 @@
+src/init/repair.mjs
+  h_2a17159c706ba1 1-290
+src/init/scaffold.mjs
+  h_2a17159c706ba1 12,16,24-27,43,71-73,209,213-220,224-225
+src/init/templates.mjs
+  h_2a17159c706ba1 31-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3e4e4b550284341532303857649b7451bbafe372",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
