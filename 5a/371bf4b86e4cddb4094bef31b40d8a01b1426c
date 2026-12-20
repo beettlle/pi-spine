@@ -1,0 +1,16 @@
+spine-tasks/SP-970-lane-merge-multi-overlap/.reviews/4-20261220T222234.md
+  h_2a17159c706ba1 1-44
+spine-tasks/SP-970-lane-merge-multi-overlap/.reviews/final-20261220T222823.md
+  h_2a17159c706ba1 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5a371bf4b86e4cddb4094bef31b40d8a01b1426c",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
