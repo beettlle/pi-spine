@@ -1,6 +1,6 @@
 # SP-968: rules drift doctor advisory — Status
 
-**Current Step:** Step 1: Advisory
+**Current Step:** Step 2: Tests
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-20
 **Review Level:** 1
@@ -19,11 +19,11 @@
 ---
 
 ### Step 1: Advisory
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `buildCursorRulesDriftDoctorChecks` implemented
-- [ ] Detail names first drifted rule
-- [ ] Registered in run-doctor-checks
+- [x] `buildCursorRulesDriftDoctorChecks` implemented
+- [x] Detail names first drifted rule
+- [x] Registered in run-doctor-checks
 
 ---
 
