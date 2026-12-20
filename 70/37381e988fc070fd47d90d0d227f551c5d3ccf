@@ -1,0 +1,16 @@
+spine-tasks/SP-973-overlap-aware-chunking/STATUS.md
+  h_2a17159c706ba1 3,31,33-35
+tests/planner/ready-set-overlap-packing.test.mjs
+  h_2a17159c706ba1 1-487
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7037381e988fc070fd47d90d0d227f551c5d3ccf",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
