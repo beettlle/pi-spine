@@ -1,0 +1,19 @@
+spine-tasks/SP-967-deps-cli-init-repair/.reviews/0-20261220T190708.md
+  s_c477c9f1208674::t_d057c42a38a40f 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2c4446481d7436d3b159f1b3fc75e522bfe3b106",
+  "prompts": {},
+  "sessions": {
+    "s_c477c9f1208674": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-d0d61ac0-529e-4395-8d35-35fcbf16dac8",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
