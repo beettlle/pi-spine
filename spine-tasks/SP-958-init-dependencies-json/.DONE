@@ -1,0 +1,1 @@
+REVISE feedback addressed 2026-12-20: tests/tasks/from-issue.test.mjs golden-path assertion updated to require empty v1 dependencies.json (init scaffolds it; from-issue adds no edges). from-issue 12/12 green; Contract testCommand exit 0.
