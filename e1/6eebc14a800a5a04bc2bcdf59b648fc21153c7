@@ -1,0 +1,16 @@
+src/init/detect-project.mjs
+  h_2a17159c706ba1 1-162
+src/init/scaffold.mjs
+  h_2a17159c706ba1 12,66,74-78,80,83-88,108,111-112,118,121,127,198,209,335
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e16eebc14a800a5a04bc2bcdf59b648fc21153c7",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
