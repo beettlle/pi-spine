@@ -1,0 +1,14 @@
+spine-tasks/SP-970-lane-merge-multi-overlap/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-21,26,28-30,35,37-40,45,47,52,70-73,82-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "40b81bf3dee6ba6fba5886b0bdc6f70430c3cad7",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
