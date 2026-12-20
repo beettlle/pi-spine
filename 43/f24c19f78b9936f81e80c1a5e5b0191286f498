@@ -1,0 +1,18 @@
+spine-tasks/SP-962-init-testing-detection/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-962-init-testing-detection/.reviews/0-20261220T195612.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-962-init-testing-detection/.reviews/final-20261220T195634.md
+  h_2a17159c706ba1 1-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "43f24c19f78b9936f81e80c1a5e5b0191286f498",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
