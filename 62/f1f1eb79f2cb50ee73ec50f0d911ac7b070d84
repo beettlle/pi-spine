@@ -1,0 +1,16 @@
+docs/QUICK-REFERENCE.md
+  h_2a17159c706ba1 123-134
+spine-tasks/SP-967-deps-cli-init-repair/STATUS.md
+  h_2a17159c706ba1 3-5,38,40-41,46,48-50,65-68,77-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "62f1f1eb79f2cb50ee73ec50f0d911ac7b070d84",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
