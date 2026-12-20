@@ -44,7 +44,7 @@ Default tasks root: `spine-tasks/`. Migrated repos may use `taskplane-tasks/`—
 ```text
 {tasksRoot}/
 ├── CONTEXT.md              # Next Task ID, domain state
-├── dependencies.json       # Machine-readable DAG edges
+├── dependencies.json       # Task → dependency map (v1: { version, tasks })
 ├── _explore/               # Authoring-only (optional)
 ├── _authoring/             # Authoring-only (optional)
 └── {SP-###-slug}/
@@ -62,7 +62,7 @@ Folder name must match PROMPT heading ID (FR-TASK-01): `# Task: SP-042 — slug 
 4. **Create folder** `{tasksRoot}/{SP-###-slug}/`.
 5. **Write `PROMPT.md`** — Spine requirements below + taskplane template structure.
 6. **Write `STATUS.md`** — Mirror PROMPT steps; `⚠️ Hydrate` on discovery-dependent steps.
-7. **Update `dependencies.json`** — Edges for every non-None dependency.
+7. **Update `dependencies.json`** — Add a `tasks` entry per task; its array lists the IDs it depends on (`[]` when none).
 8. **Increment `Next Task ID`** in `CONTEXT.md`.
 9. **Handoff** — Report path; suggest `spine tasks validate`, `spine plan pending`, `spine preflight` before batch.
 
@@ -119,10 +119,15 @@ Document level and score in PROMPT under `## Review Level`.
 **In `dependencies.json`:**
 
 ```json
-{ "edges": [{ "from": "SP-042", "to": "SP-041" }] }
+{
+  "version": 1,
+  "tasks": {
+    "SP-042": ["SP-041"]
+  }
+}
 ```
 
-`from` depends on `to`. Both must stay in sync.
+Each key is a bare task ID and that task depends on every ID in its array. Give every task folder a key; use `[]` for no dependencies. Keys are bare IDs like `SP-042` — folder slugs fail preflight (`checkDependenciesJson` enforces `version: 1`, a `tasks` object keyed by IDs matching `SP-###`). Note: `spine deps --json` prints an edges report — it is not the file format. PROMPT and JSON must stay in sync.
 
 ## Definition of ready (before handoff)
 
@@ -130,7 +135,7 @@ Document level and score in PROMPT under `## Review Level`.
 - [ ] Folder matches `SP-###-slug`; heading matches folder ID
 - [ ] Contract table present for `SP-*` (when required)
 - [ ] Testing & Verification step with real command from config
-- [ ] `dependencies.json` edges match PROMPT Dependencies
+- [ ] `dependencies.json` `tasks` entries match PROMPT Dependencies
 - [ ] Review level assigned; size S/M/L (XL split)
 - [ ] File scopes disjoint for parallel wave mates
 - [ ] No `.DONE`, `.reviews/`, runtime `.spine/` edits
@@ -153,7 +158,7 @@ Document level and score in PROMPT under `## Review Level`.
 **CRITICAL:** Never author one XL task; split into M-sized tasks with explicit deps.
 
 ❌ Bad: `**Size:** XL` with 8+ hours of work in one packet
-✅ Good: `SP-041`, `SP-042`, `SP-043` chain with `dependencies.json` edges
+✅ Good: `SP-041`, `SP-042`, `SP-043` chain via `dependencies.json` `tasks` entries
 ⚠️ Why: Stall budget, review timeouts, lane merge risk
 🔧 Fix: Split at natural boundaries; one concern per packet
 **Detect:** Size XL, 5+ impl steps, multi-feature Mission

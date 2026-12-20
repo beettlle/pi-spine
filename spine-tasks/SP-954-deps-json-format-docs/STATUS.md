@@ -1,6 +1,6 @@
 # SP-954: dependencies.json format docs — Status
 
-**Current Step:** 1 (Fix the Cursor rule)
+**Current Step:** 2 (Fix the skill)
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 0
@@ -19,11 +19,11 @@
 ---
 
 ### Step 1: Fix the Cursor rule
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Rule shows the v1 `{ version, tasks }` example
-- [ ] Rule explains `[]` for no deps and that `spine deps --json` is a report
-- [ ] DoR checkbox uses `tasks` entries wording
+- [x] Rule shows the v1 `{ version, tasks }` example
+- [x] Rule explains `[]` for no deps and that `spine deps --json` is a report
+- [x] DoR checkbox uses `tasks` entries wording
 
 ---
 
@@ -78,6 +78,7 @@
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-20 | Step 0 preflight scan (`rg -n '"edges"|dependencies.json' .cursor/rules skills templates docs/adoption`) | Shapes catalogued; canonical v1 shape confirmed; discoveries logged |
+| 2026-12-20 | Step 1 edits to `.cursor/rules/spine-task-authoring.mdc` (5 blocks: layout comment, workflow step 7, dual-write example, DoR checkbox, anti-pattern prose) | `rg -n '"edges"' .cursor/rules/spine-task-authoring.mdc` → exit 1 (no matches) |
 
 ---
 
