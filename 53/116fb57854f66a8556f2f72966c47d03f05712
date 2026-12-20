@@ -1,0 +1,18 @@
+spine-tasks/SP-972-overlap-components/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-972-overlap-components/.reviews/0-20261220T215704.md
+  h_2a17159c706ba1 1-16
+spine-tasks/SP-972-overlap-components/.reviews/final-20261220T215735.md
+  h_2a17159c706ba1 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "53116fb57854f66a8556f2f72966c47d03f05712",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
