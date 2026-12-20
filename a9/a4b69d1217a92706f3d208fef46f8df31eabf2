@@ -1,0 +1,16 @@
+spine-tasks/SP-957-rules-install/.reviews/0-20261220T185934.md
+  h_2a17159c706ba1 1-18
+spine-tasks/SP-957-rules-install/.reviews/final-20261220T190016.md
+  h_2a17159c706ba1 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a9a4b69d1217a92706f3d208fef46f8df31eabf2",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
