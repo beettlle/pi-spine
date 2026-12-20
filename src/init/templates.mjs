@@ -28,6 +28,18 @@ export const TEMPLATE_PATHS = {
 	},
 };
 
+/**
+ * Agent stub files copied into `.spine/agents/` by init and repair (SP-964).
+ * `templateKey` indexes {@link TEMPLATE_PATHS.agents}.
+ *
+ * @type {{ templateKey: string, destName: string }[]}
+ */
+export const AGENT_STUB_FILES = [
+	{ templateKey: "worker", destName: "worker.md" },
+	{ templateKey: "reviewer", destName: "reviewer.md" },
+	{ templateKey: "supervisor", destName: "supervisor.md" },
+];
+
 export const DEFAULT_NEXT_TASK_ID = "SP-001";
 
 /** Verify every init template exists; returns {@link TEMPLATE_PATHS}. */
