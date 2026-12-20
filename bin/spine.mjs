@@ -296,7 +296,7 @@ ${c.bold}Commands:${c.reset}
   ${c.cyan}plan${c.reset}            Preview waves and lanes (FR-SCHED-05)
   ${c.cyan}deps${c.reset}            Show task dependency graph (FR-SCHED-01)
   ${c.cyan}settings${c.reset}        Show or set editable spine-config fields (FR-CFG-03)
-  ${c.cyan}rules${c.reset}           Discover, select, and sync Cursor rules manifest
+  ${c.cyan}rules${c.reset}           Discover, install, select, and sync Cursor rules manifest
   ${c.cyan}status${c.reset}          Reconciled batch diagnosis and lane health (FR-BATCH-14)
   ${c.cyan}watch${c.reset}           Poll reconcile loop for live batch monitoring (#44)
   ${c.cyan}wait${c.reset}            Block until diagnosis reaches target set (#46)
@@ -352,6 +352,7 @@ ${c.bold}Examples:${c.reset}
   spine settings set lanes.maxParallel 2        # update one registered field
   spine settings set dashboard.port 8110 --dry-run  # preview without writing
   spine rules discover                          # scan .cursor/rules → manifest
+  spine rules install                           # copy packaged spine rules into .cursor/rules
   spine rules select --task SP-093              # preview worker rule selection
   spine rules sync                              # refresh .spine/rules-manifest.json
   spine batch start TP-012                      # detached batch engine (default)

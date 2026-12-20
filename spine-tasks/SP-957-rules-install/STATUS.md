@@ -1,6 +1,6 @@
 # SP-957: spine rules install — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-18
 **Review Level:** 1
@@ -27,10 +27,10 @@
 ---
 
 ### Step 2: CLI
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `spine rules install` wired and refreshes manifest
-- [ ] Help updated
+- [x] `spine rules install` wired and refreshes manifest
+- [x] Help updated
 
 ---
 
@@ -86,6 +86,7 @@
 | 2026-12-18 | Split | Narrowed to packaging + install; drift advisory moved to SP-968 |
 | 2026-12-20 | Step 0 preflight | SP-954 confirmed landed; non-portable links logged as follow-up |
 | 2026-12-20 | Step 1 | Rules packaged byte-for-byte (cmp-verified); `installCursorRules` + `PACKAGED_CURSOR_RULES` exported |
+| 2026-12-20 | Step 2 | `spine rules install` wired (`--force/--dry-run/--json`); help updated in `src/cli/rules.mjs` + `bin/spine.mjs`; smoke-tested create/dry-run/manifest refresh in temp repo |
 
 ---
 
