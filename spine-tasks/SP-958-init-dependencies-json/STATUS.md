@@ -1,7 +1,7 @@
 # SP-958: init scaffolds dependencies.json — Status
 
-**Current Step:** Step 4
-**Status:** 🟡 In Progress — Step 4
+**Current Step:** Complete
+**Status:** ✅ Done — awaiting engine review
 **Last Updated:** 2026-12-18
 **Review Level:** 1
 **Review Counter:** 0
@@ -46,10 +46,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged
-- [ ] `.DONE` created
+- [x] Discoveries logged
+- [x] `.DONE` created
 
 ---
 
