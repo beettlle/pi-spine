@@ -18,6 +18,7 @@ import {
 	TEMPLATE_PATHS,
 } from "./templates.mjs";
 import { ensureGitignoreEntries } from "./gitignore.mjs";
+import { emptyDependenciesFile } from "../tasks/packet/deps-file.mjs";
 
 export const AGENT_STUB_FILES = [
 	{ templateKey: "worker", destName: "worker.md" },
@@ -250,6 +251,20 @@ export function runInit(projectRoot, args = []) {
 		{ force, dryRun },
 	);
 	actions.push(contextResult);
+
+	// Never overwrite dependencies.json — it holds the user's dependency graph
+	// (#441). Even --force must not clobber it.
+	const depsRelPath = `${tasksRoot}/dependencies.json`;
+	const depsPath = path.join(projectRoot, depsRelPath);
+	if (fs.existsSync(depsPath)) {
+		actions.push({ action: "skip", path: depsRelPath });
+	} else {
+		if (!dryRun) {
+			fs.mkdirSync(path.dirname(depsPath), { recursive: true });
+			fs.writeFileSync(depsPath, `${JSON.stringify(emptyDependenciesFile(), null, 2)}\n`, "utf-8");
+		}
+		actions.push({ action: "create", path: depsRelPath });
+	}
 
 	const constitutionContent = buildConstitutionMd(projectRoot);
 	const constitutionResult = writeFileIfAllowed(

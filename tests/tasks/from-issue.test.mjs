@@ -281,7 +281,10 @@ test('golden path: scaffold fails validate until operator fills Contract, then p
 		const folderPath = path.join(projectRoot, 'spine-tasks', 'SP-001-from-issue');
 		assert.ok(fs.existsSync(path.join(folderPath, 'PROMPT.md')));
 		assert.ok(fs.existsSync(path.join(folderPath, 'STATUS.md')));
-		assert.ok(!fs.existsSync(path.join(projectRoot, 'spine-tasks', 'dependencies.json')));
+		// SP-958: init scaffolds an empty v1 dependencies.json; from-issue must not add edges
+		const depsPath = path.join(projectRoot, 'spine-tasks', 'dependencies.json');
+		assert.ok(fs.existsSync(depsPath), 'init scaffolds dependencies.json');
+		assert.deepEqual(JSON.parse(fs.readFileSync(depsPath, 'utf-8')), { version: 1, tasks: {} });
 
 		// Validate-after-fill path: scaffold must NOT pass validation
 		const before = await runSpineTasksValidate({ projectRoot, scope: 'SP-001' });

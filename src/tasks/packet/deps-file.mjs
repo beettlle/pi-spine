@@ -233,7 +233,8 @@ export function repairDependencies({ raw, discoveredTasks } = {}) {
 	let tasks;
 
 	if (shape === "v1") {
-		const rawTasks = /** @type {Record<string, unknown>} */ (raw.tasks);
+		const rawV1 = /** @type {Record<string, unknown>} */ (raw);
+		const rawTasks = /** @type {Record<string, unknown>} */ (rawV1.tasks);
 		tasks = {};
 		for (const [taskId, deps] of Object.entries(rawTasks)) {
 			if (!discoveredIds.has(taskId)) {
@@ -259,7 +260,7 @@ export function repairDependencies({ raw, discoveredTasks } = {}) {
 		fillMissingTasks(tasks, discovered, discoveredIds, changes);
 		// Extra top-level fields (generatedAt, source, …) survive a v1 repair.
 		const next = {
-			.../** @type {Record<string, unknown>} */ (raw),
+			...rawV1,
 			version: DEPENDENCIES_SCHEMA_VERSION,
 			tasks: sortTasks(tasks),
 		};
@@ -267,7 +268,9 @@ export function repairDependencies({ raw, discoveredTasks } = {}) {
 	}
 
 	if (shape === "edges") {
-		const edges = /** @type {unknown[]} */ (raw.edges);
+		const edges = /** @type {unknown[]} */ (
+			/** @type {Record<string, unknown>} */ (raw).edges
+		);
 		changes.push({ type: "converted-edges", detail: `${edges.length} edge(s) read` });
 		/** @type {Map<string, Set<string>>} */
 		const byFrom = new Map();
