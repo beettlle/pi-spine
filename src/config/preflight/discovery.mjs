@@ -7,15 +7,19 @@ import { missingConfigHint } from "../missing-config-hint.mjs";
 import { resolveTasksRootPath } from "../env-overrides.mjs";
 import { validateWorktreeSetupHookConfig } from "../worktree-setup-hook.mjs";
 import { discoverTasks, TASK_ID_RE, taskIdFromFolderName } from "../../tasks/packet/discover.mjs";
+import { DEPENDENCIES_SCHEMA_VERSION, detectDependenciesShape } from "../../tasks/packet/deps-file.mjs";
 import { NO_PENDING_TASKS_ERROR } from "../../planner/scope.mjs";
 import { summarizePendingScope } from "../../planner/pending.mjs";
 import { validatePrompt } from "../../tasks/packet/validate-prompt.mjs";
 
-const DEPENDENCIES_SCHEMA_VERSION = 1;
-
 function makeCheck(id, ok, message, extra = {}) {
 	return { id, ok, message, ...extra };
 }
+
+// Suggested fix for every present-but-broken dependencies.json (#442 / SP-959):
+// `spine deps repair` previews repairs; `--write` applies them. Never `spine init`.
+const DEPS_REPAIR_COMMAND = "spine deps repair";
+const DEPS_REPAIR_WRITE_HINT = "preview only; append --write to apply repairs";
 
 /**
  * @param {object} ctx
@@ -123,11 +127,17 @@ export function checkDependenciesJson(ctx) {
 
 	const depsPath = path.join(tasksRootPath, "dependencies.json");
 	if (!fs.existsSync(depsPath)) {
+		// Missing file matches loadDependenciesJson (planner treats it as empty), so
+		// this is advisory, not a failure (#442 / SP-959).
 		return makeCheck(
 			"dependencies-json",
-			false,
-			`dependencies.json missing: ${path.relative(ctx.projectRoot, depsPath)}`,
-			{ suggestedCommand: "spine init" },
+			true,
+			"dependencies.json missing — planner treats as no dependencies",
+			{
+				warning: true,
+				details: { path: path.relative(ctx.projectRoot, depsPath) },
+				suggestedCommand: "spine deps init",
+			},
 		);
 	}
 
@@ -136,8 +146,25 @@ export function checkDependenciesJson(ctx) {
 		parsed = JSON.parse(fs.readFileSync(depsPath, "utf-8"));
 	} catch (err) {
 		return makeCheck("dependencies-json", false, `cannot parse dependencies.json: ${err.message}`, {
-			suggestedCommand: "spine init",
+			details: { hint: DEPS_REPAIR_WRITE_HINT },
+			suggestedCommand: DEPS_REPAIR_COMMAND,
 		});
+	}
+
+	// Name legacy shapes explicitly instead of a generic version failure (#442).
+	const shape = detectDependenciesShape(parsed);
+	if (shape === "edges" || shape === "bare-map") {
+		return makeCheck(
+			"dependencies-json",
+			false,
+			shape === "edges"
+				? `dependencies.json uses legacy edges format; expected { version: ${DEPENDENCIES_SCHEMA_VERSION}, tasks: {...} }`
+				: `dependencies.json is a bare task map without version/tasks; expected { version: ${DEPENDENCIES_SCHEMA_VERSION}, tasks: {...} }`,
+			{
+				details: { shape, hint: DEPS_REPAIR_WRITE_HINT },
+				suggestedCommand: DEPS_REPAIR_COMMAND,
+			},
+		);
 	}
 
 	if (parsed.version !== DEPENDENCIES_SCHEMA_VERSION) {
@@ -145,13 +172,17 @@ export function checkDependenciesJson(ctx) {
 			"dependencies-json",
 			false,
 			`dependencies.json version must be ${DEPENDENCIES_SCHEMA_VERSION} (found ${parsed.version ?? "missing"})`,
-			{ suggestedCommand: "spine init" },
+			{
+				details: { hint: DEPS_REPAIR_WRITE_HINT },
+				suggestedCommand: DEPS_REPAIR_COMMAND,
+			},
 		);
 	}
 
 	if (typeof parsed.tasks !== "object" || parsed.tasks === null || Array.isArray(parsed.tasks)) {
 		return makeCheck("dependencies-json", false, "dependencies.json tasks must be an object", {
-			suggestedCommand: "spine init",
+			details: { hint: DEPS_REPAIR_WRITE_HINT },
+			suggestedCommand: DEPS_REPAIR_COMMAND,
 		});
 	}
 
@@ -162,7 +193,10 @@ export function checkDependenciesJson(ctx) {
 			"dependencies-json",
 			false,
 			`dependencies.json has invalid task IDs: ${invalidIds.slice(0, 5).join(", ")}`,
-			{ details: { invalidIds }, suggestedCommand: "spine init --tasks-root taskplane-tasks" },
+			{
+				details: { invalidIds, hint: DEPS_REPAIR_WRITE_HINT },
+				suggestedCommand: DEPS_REPAIR_COMMAND,
+			},
 		);
 	}
 
@@ -173,7 +207,10 @@ export function checkDependenciesJson(ctx) {
 			"dependencies-json",
 			false,
 			`dependencies.json references unknown task folders: ${unknownIds.slice(0, 5).join(", ")}`,
-			{ details: { unknownIds }, suggestedCommand: "spine init --tasks-root taskplane-tasks" },
+			{
+				details: { unknownIds, hint: DEPS_REPAIR_WRITE_HINT },
+				suggestedCommand: DEPS_REPAIR_COMMAND,
+			},
 		);
 	}
 

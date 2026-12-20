@@ -1,7 +1,7 @@
 # SP-959: preflight dependencies.json dead end — Status
 
-**Current Step:** Step 1
-**Status:** 🟡 Step 1 In Progress
+**Current Step:** Step 2
+**Status:** 🟡 Step 2 In Progress
 **Last Updated:** 2026-12-20
 **Review Level:** 1
 **Review Counter:** 0
@@ -19,12 +19,12 @@
 ---
 
 ### Step 1: Fix suggestions and missing-file handling
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Missing file is a passing warning suggesting `spine deps init`
-- [ ] Other failures suggest `spine deps repair`
-- [ ] Edges and bare-map shapes named in messages
-- [ ] No dependency branch suggests `spine init`
+- [x] Missing file is a passing warning suggesting `spine deps init`
+- [x] Other failures suggest `spine deps repair`
+- [x] Edges and bare-map shapes named in messages
+- [x] No dependency branch suggests `spine init`
 
 ---
 
@@ -77,6 +77,7 @@
 |-----------|--------|---------|
 | 2026-12-18 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-20 | Step 0 complete | Impact + warning-rendering confirmed |
+| 2026-12-20 | Step 1 complete | checkDependenciesJson rewritten; only remaining `spine init` is checkTasksRoot branch (kept per PROMPT) |
 
 ---
 
