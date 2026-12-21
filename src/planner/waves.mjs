@@ -7,6 +7,8 @@ import { WAVE_MODES } from '../config/spine-config-schema.mjs';
 import { compareTaskPriority } from './graph.mjs';
 import { fileScopesOverlap, findWaveFileScopeOverlaps } from './file-scope.mjs';
 import { deriveMatrixRowId } from './matrix.mjs';
+import { buildOverlapComponents } from './overlap-components.mjs';
+import { compareTaskIds } from '../tasks/packet/discover.mjs';
 
 /** Base ready-set packing weights (SP-919 / #406). Unknown sizes use the S weight. */
 export const TASK_SIZE_WEIGHTS = Object.freeze({ S: 1, M: 2, L: 3, XL: 4 });
@@ -29,22 +31,45 @@ export function resolveTaskWeight(task = {}) {
 }
 
 /**
+ * Reason a packed chunk closed before the ready-set was exhausted. `count` —
+ * adding the next segment would breach `maxTasks`; `weight` — it would breach
+ * `maxWeight`; `overlap` — every `maxParallel` lane slot is used or the next
+ * segment belongs to a component already placed in the chunk (a cut component
+ * serializes across consecutive chunks). The final chunk of a ready-set and
+ * any unsplit wave close because nothing remains, so they record `null`.
+ *
+ * @typedef {'count' | 'weight' | 'overlap' | null} ChunkReason
+ */
+
+/**
+ * One packing segment: a contiguous slice of one overlap component. A segment
+ * is the unit a lane carries — every task in a segment shares one component,
+ * so a segment maps to exactly one serialized lane.
+ *
+ * @typedef {{ componentIndex: number, taskIds: string[], weight: number }} PackingSegment
+ */
+
+/**
  * Next-fit pack one ready-set under both count and weight caps. Without priority
  * the plain lexicographic sort makes the result independent of discovery order;
  * with `priorityByTask` the caller has already ordered `taskIds`, so that order
  * is preserved. An individually overweight task forms a singleton rather than
- * being dropped or causing an unbounded retry loop.
+ * being dropped or causing an unbounded retry loop. Every closed chunk records
+ * the cap that shut it (`count` when both caps trip at once, matching the
+ * `countFull || weightFull` check order); the last chunk records `null`.
  *
  * @param {string[]} taskIds
  * @param {Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>} tasksById
  * @param {number} maxTasks
  * @param {number} maxWeight
  * @param {Record<string, import('./graph.mjs').TaskPriority> | null} [priorityByTask]
- * @returns {string[][]}
+ * @returns {{ chunks: string[][], chunkReasons: ChunkReason[] }}
  */
 function packWeightedReadySet(taskIds, tasksById, maxTasks, maxWeight, priorityByTask = null) {
 	/** @type {string[][]} */
 	const chunks = [];
+	/** @type {ChunkReason[]} */
+	const chunkReasons = [];
 	/** @type {string[]} */
 	let chunk = [];
 	let chunkWeight = 0;
@@ -56,14 +81,162 @@ function packWeightedReadySet(taskIds, tasksById, maxTasks, maxWeight, priorityB
 		const weightFull = chunkWeight + taskWeight > maxWeight;
 		if (chunk.length > 0 && (countFull || weightFull)) {
 			chunks.push(chunk);
+			chunkReasons.push(countFull ? 'count' : 'weight');
 			chunk = [];
 			chunkWeight = 0;
 		}
 		chunk.push(taskId);
 		chunkWeight += taskWeight;
 	}
-	if (chunk.length > 0) chunks.push(chunk);
-	return chunks;
+	if (chunk.length > 0) {
+		chunks.push(chunk);
+		chunkReasons.push(null);
+	}
+	return { chunks, chunkReasons };
+}
+
+/**
+ * Cut one overlap component into consecutive segments of weight at most
+ * `laneCap` (SP-973 / #436). Task order inside the component is kept; a single
+ * task heavier than `laneCap` still forms its own overweight segment rather
+ * than being dropped or causing an unbounded retry loop. Components at or
+ * under `laneCap` stay whole so their tasks keep sharing one serialized lane.
+ *
+ * @param {import('./overlap-components.mjs').OverlapComponent} component
+ * @param {Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>} tasksById
+ * @param {number} laneCap
+ * @returns {PackingSegment[]}
+ */
+function cutComponentIntoSegments(component, tasksById, laneCap) {
+	if (component.weight <= laneCap) {
+		return [{ componentIndex: -1, taskIds: component.taskIds, weight: component.weight }];
+	}
+	/** @type {PackingSegment[]} */
+	const segments = [];
+	/** @type {string[]} */
+	let current = [];
+	let currentWeight = 0;
+	for (const taskId of component.taskIds) {
+		const taskWeight = resolveTaskWeight(tasksById[taskId]);
+		if (current.length > 0 && currentWeight + taskWeight > laneCap) {
+			segments.push({ componentIndex: -1, taskIds: current, weight: currentWeight });
+			current = [];
+			currentWeight = 0;
+		}
+		current.push(taskId);
+		currentWeight += taskWeight;
+	}
+	if (current.length > 0) {
+		segments.push({ componentIndex: -1, taskIds: current, weight: currentWeight });
+	}
+	return segments;
+}
+
+/**
+ * Pack an oversized ready-set by file-scope overlap components instead of task
+ * order (SP-973 / #436), so a wave never parks one long serial lane next to
+ * idle lanes. Pipeline:
+ *
+ * 1. `buildOverlapComponents` groups the ready-set; tasks inside a component
+ *    follow `compareTaskPriority` when `priorityByTask` is present.
+ * 2. With `maxWeight` set, every component heavier than
+ *    `laneCap = max(1, floor(maxWeight / maxParallel))` is cut into consecutive
+ *    segments of weight ≤ `laneCap`. A cut component's segments never share a
+ *    chunk, so its pieces run in consecutive waves one after another.
+ * 3. Chunks fill one at a time, taking the remaining segments heaviest first.
+ *    A segment joins while the chunk holds fewer than `maxParallel` segments
+ *    and stays within `maxTasks` and `maxWeight`; a chunk closes when a full
+ *    scan places nothing. The first segment always opens a fresh chunk even
+ *    when it alone exceeds a cap (overweight-singleton rule).
+ *
+ * Deterministic regardless of input order: components sort canonically and
+ * equal-weight segments tie-break on their first task ID (`compareTaskPriority`
+ * under priority, else `compareTaskIds`).
+ *
+ * @param {string[]} taskIds
+ * @param {Record<string, { fileScope?: string[], size?: string|null, reviewLevel?: number, testCommand?: string|null }>} tasksById
+ * @param {number} maxTasks
+ * @param {number|null} maxWeight
+ * @param {number} maxParallel
+ * @param {Record<string, import('./graph.mjs').TaskPriority> | null} priorityByTask
+ * @returns {{ chunks: string[][], chunkReasons: ChunkReason[] }}
+ */
+function packOverlapAwareReadySet(taskIds, tasksById, maxTasks, maxWeight, maxParallel, priorityByTask) {
+	const laneCap = maxWeight === null ? null : Math.max(1, Math.floor(maxWeight / maxParallel));
+	const compareIds = priorityByTask ? compareTaskPriority(priorityByTask) : compareTaskIds;
+	const components = buildOverlapComponents(
+		taskIds,
+		tasksById,
+		priorityByTask ? { compareTasks: compareIds } : undefined,
+	);
+
+	/** @type {PackingSegment[]} */
+	const segments = [];
+	for (let componentIndex = 0; componentIndex < components.length; componentIndex++) {
+		const componentSegments =
+			laneCap === null
+				? [{ componentIndex, taskIds: components[componentIndex].taskIds, weight: components[componentIndex].weight }]
+				: cutComponentIntoSegments(components[componentIndex], tasksById, laneCap);
+		for (const segment of componentSegments) {
+			segments.push({ componentIndex, taskIds: segment.taskIds, weight: segment.weight });
+		}
+	}
+
+	const ordered = [...segments].sort((a, b) => {
+		if (a.weight !== b.weight) return b.weight - a.weight;
+		return compareIds(a.taskIds[0], b.taskIds[0]);
+	});
+
+	/** @type {string[][]} */
+	const chunks = [];
+	/** @type {ChunkReason[]} */
+	const chunkReasons = [];
+	let remaining = ordered;
+	while (remaining.length > 0) {
+		/** @type {string[]} */
+		const chunk = [];
+		const chunkComponents = new Set();
+		let chunkWeight = 0;
+		let chunkTasks = 0;
+		let segmentCount = 0;
+		const placedIndexes = new Set();
+
+		for (let scan = 0; scan < remaining.length; scan++) {
+			if (segmentCount >= maxParallel) break;
+			const segment = remaining[scan];
+			// Segments of one component never share a wave: a cut component stays
+			// serialized across consecutive chunks (SP-973 / #436).
+			if (chunkComponents.has(segment.componentIndex)) continue;
+			if (chunkTasks + segment.taskIds.length > maxTasks) continue;
+			if (maxWeight !== null && chunkWeight + segment.weight > maxWeight) continue;
+			chunk.push(...segment.taskIds);
+			chunkComponents.add(segment.componentIndex);
+			chunkWeight += segment.weight;
+			chunkTasks += segment.taskIds.length;
+			segmentCount += 1;
+			placedIndexes.add(scan);
+		}
+
+		remaining = remaining.filter((_, index) => !placedIndexes.has(index));
+		chunks.push(chunk);
+		if (remaining.length > 0) {
+			// The chunk closed with segments left over: name the cap that refused
+			// the next one. Slot exhaustion and same-component serialization both
+			// stem from the lane/overlap cap; every remaining segment is blocked
+			// by at least one cap, otherwise the scan would have placed it.
+			const next = remaining[0];
+			chunkReasons.push(
+				segmentCount >= maxParallel || chunkComponents.has(next.componentIndex)
+					? 'overlap'
+					: chunkTasks + next.taskIds.length > maxTasks
+						? 'count'
+						: 'weight',
+			);
+		} else {
+			chunkReasons.push(null);
+		}
+	}
+	return { chunks, chunkReasons };
 }
 
 /**
@@ -74,15 +247,26 @@ function packWeightedReadySet(taskIds, tasksById, maxTasks, maxWeight, priorityB
  * critical-path priority before count slicing or weighted packing, so unblockers
  * land in the earliest chunk; when omitted, ordering is unchanged.
  *
- * @param {{ waves: string[][], tasksById?: Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>, maxTasks: number, maxWeight?: number|null, mode: 'warn' | 'split' | 'fail', priorityByTask?: Record<string, import('./graph.mjs').TaskPriority> | null }} args
- * @returns {{ waves: string[][], waveMetadata: Array<{ sourceWaveIndex: number, chunkIndex: number, chunkCount: number }> }}
+ * When `maxParallel` is also given (SP-973 / #436), an oversized ready-set in
+ * `split` mode packs by overlap components via {@link packOverlapAwareReadySet}
+ * instead of task order, so lanes within a wave stay evenly loaded. Omitting
+ * `maxParallel` keeps the legacy paths below byte-for-byte; only `chunkReason`
+ * is new in `waveMetadata`. Every metadata entry records the cap that closed
+ * its chunk — `count`, `weight`, or `overlap` — and the last chunk of a
+ * ready-set, like any unsplit wave, records `null`.
+ *
+ * @param {{ waves: string[][], tasksById?: Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>, maxTasks: number, maxWeight?: number|null, mode: 'warn' | 'split' | 'fail', priorityByTask?: Record<string, import('./graph.mjs').TaskPriority> | null, maxParallel?: number|null }} args
+ * @returns {{ waves: string[][], waveMetadata: Array<{ sourceWaveIndex: number, chunkIndex: number, chunkCount: number, chunkReason: ChunkReason }> }}
  */
-export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight = null, mode, priorityByTask = null }) {
+export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight = null, mode, priorityByTask = null, maxParallel = null }) {
 	if (typeof maxTasks !== 'number' || !Number.isInteger(maxTasks) || maxTasks < 1) {
 		throw new Error('waves.maxTasks must be a positive integer');
 	}
 	if (maxWeight != null && (!Number.isInteger(maxWeight) || maxWeight < 1)) {
 		throw new Error('waves.maxWeight must be a positive integer or null');
+	}
+	if (maxParallel != null && (!Number.isInteger(maxParallel) || maxParallel < 1)) {
+		throw new Error('maxParallel must be a positive integer or null');
 	}
 	if (!WAVE_MODES.includes(mode)) {
 		throw new Error(`waves.mode must be one of ${WAVE_MODES.join(', ')}`);
@@ -109,22 +293,46 @@ export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight 
 
 		/** @type {string[][]} */
 		let chunks = [[...orderedTaskIds]];
+		/** @type {ChunkReason[]} */
+		let chunkReasons = [null];
 		if (oversized && mode === 'split') {
-			if (maxWeight === null) {
+			if (maxParallel != null) {
+				({ chunks, chunkReasons } = packOverlapAwareReadySet(
+					taskIds,
+					tasksById,
+					maxTasks,
+					maxWeight,
+					maxParallel,
+					priorityByTask,
+				));
+			} else if (maxWeight === null) {
 				const chunkCount = Math.ceil(taskIds.length / maxTasks);
 				chunks = Array.from({ length: chunkCount }, (_, chunkIndex) => {
 					const offset = chunkIndex * maxTasks;
 					return orderedTaskIds.slice(offset, offset + maxTasks);
 				});
+				// Every slice but the last fills exactly to the maxTasks cap.
+				chunkReasons = chunks.map((_, chunkIndex) => (chunkIndex === chunkCount - 1 ? null : 'count'));
 			} else {
-				chunks = packWeightedReadySet(orderedTaskIds, tasksById, maxTasks, maxWeight, priorityByTask);
+				({ chunks, chunkReasons } = packWeightedReadySet(
+					orderedTaskIds,
+					tasksById,
+					maxTasks,
+					maxWeight,
+					priorityByTask,
+				));
 			}
 		}
 
 		const chunkCount = chunks.length;
 		for (let chunkIndex = 0; chunkIndex < chunkCount; chunkIndex++) {
 			partitionedWaves.push(chunks[chunkIndex]);
-			waveMetadata.push({ sourceWaveIndex, chunkIndex, chunkCount });
+			waveMetadata.push({
+				sourceWaveIndex,
+				chunkIndex,
+				chunkCount,
+				chunkReason: chunkReasons[chunkIndex] ?? null,
+			});
 		}
 	}
 

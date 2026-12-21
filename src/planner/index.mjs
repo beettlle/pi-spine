@@ -116,6 +116,9 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 		maxWeight,
 		mode: waveMode,
 		priorityByTask: computeTaskPriority(graph),
+		// SP-973 / #436: pass the configured value, not the defaulted 1, so plans
+		// without lanes.maxParallel keep the legacy packing paths untouched.
+		maxParallel: config.lanes?.maxParallel ?? null,
 	});
 
 	const { waves: wavesWithLanes, fileScopeOverlaps } = planWaves({

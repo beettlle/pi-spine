@@ -211,9 +211,12 @@ test("spine run sequence pending --dry-run chunks oversized ready-sets into land
 		);
 		assert.equal(result.status, 0, result.stderr || result.stdout);
 		const payload = JSON.parse(result.stdout);
+		// Automation profile caps chunks at maxTasks 4, but buildPlan passes the
+		// scaffold's lanes.maxParallel (3) into segment packing, so the disjoint
+		// 5-task ready-set fills 3 lane slots per chunk: [3, 2], not [4, 1].
 		assert.deepEqual(
 			payload.waves.map((wave) => wave.taskIds),
-			[taskIds.slice(0, 4), taskIds.slice(4)],
+			[taskIds.slice(0, 3), taskIds.slice(3)],
 		);
 		assert.deepEqual(
 			payload.waves.map((wave) => wave.waveIndex),
@@ -223,8 +226,8 @@ test("spine run sequence pending --dry-run chunks oversized ready-sets into land
 			command.startsWith("spine batch start "),
 		);
 		assert.deepEqual(batchStarts, [
-			`spine batch start ${taskIds.slice(0, 4).join(" ")}`,
-			`spine batch start ${taskIds[4]}`,
+			`spine batch start ${taskIds.slice(0, 3).join(" ")}`,
+			`spine batch start ${taskIds.slice(3).join(" ")}`,
 		]);
 	} finally {
 		await destroyGitRepo(projectRoot);

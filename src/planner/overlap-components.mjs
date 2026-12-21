@@ -26,7 +26,7 @@ import { compareTaskIds } from '../tasks/packet/discover.mjs';
  */
 
 /**
- * @param {Record<string, unknown>} parent
+ * @param {number[]} parent
  * @param {number} x
  * @returns {number}
  */
@@ -62,9 +62,9 @@ export function buildOverlapComponents(taskIds, tasksById, { compareTasks = comp
 	const parent = ids.map((_, index) => index);
 
 	for (let i = 0; i < ids.length; i++) {
-		const scopeA = tasksById[ids[i]]?.fileScope;
+		const scopeA = /** @type {string[]} */ (tasksById[ids[i]]?.fileScope);
 		for (let j = i + 1; j < ids.length; j++) {
-			const scopeB = tasksById[ids[j]]?.fileScope;
+			const scopeB = /** @type {string[]} */ (tasksById[ids[j]]?.fileScope);
 			if (!fileScopesOverlap(scopeA, scopeB)) continue;
 			const rootA = findRoot(parent, i);
 			const rootB = findRoot(parent, j);
