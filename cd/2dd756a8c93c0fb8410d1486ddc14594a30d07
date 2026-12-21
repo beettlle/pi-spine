@@ -1,0 +1,18 @@
+src/planner/format-plan.mjs
+  h_2a17159c706ba1 10,13-16,18,20,50-91,110-111,148
+tests/planner/format-plan.test.mjs
+  h_2a17159c706ba1 136-176
+tests/planner/plan-output-weights.test.mjs
+  h_2a17159c706ba1 1-184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cd2dd756a8c93c0fb8410d1486ddc14594a30d07",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
