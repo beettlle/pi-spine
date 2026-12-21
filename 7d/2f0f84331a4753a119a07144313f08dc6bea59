@@ -1,0 +1,19 @@
+spine-tasks/SP-973-overlap-aware-chunking/.reviews/0-20261220T232751.md
+  s_3890e3936005e0::t_8a083b722f2397 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7d2f0f84331a4753a119a07144313f08dc6bea59",
+  "prompts": {},
+  "sessions": {
+    "s_3890e3936005e0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-909c4074-890e-4009-929f-b62b9024135e",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
