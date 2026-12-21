@@ -41,7 +41,7 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 
 	const depsJson = loadDependenciesJson(tasksRoot);
 
-	/** @type {Record<string, { taskId: string, title: string|null, fileScope: string[], dependencies: string[], missionText?: string, folderName?: string, size?: string|null, reviewLevel?: number, testCommand?: string|null }> } */
+	/** @type {Record<string, { taskId: string, title: string|null, fileScope: string[], dependencies: string[], missionText?: string, folderName?: string, size?: string|null, reviewLevel?: number, profile?: string|null, testCommand?: string|null }> } */
 	const tasksById = {};
 	/** @type {Array<{ taskId: string, promptPath?: string, errors: string[] }>} */
 	const promptValidationFailures = [];
