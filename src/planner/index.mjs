@@ -21,6 +21,7 @@ import {
 	formatFileScopeOverlapWarnings,
 	partitionReadySets,
 	planWaves,
+	resolveTaskWeight,
 } from './waves.mjs';
 import { assertLocCapstoneReadinessForPlan } from '../config/preflight/loc-capstone.mjs';
 import { WAVE_DEFAULTS } from '../config/defaults.mjs';
@@ -40,7 +41,7 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 
 	const depsJson = loadDependenciesJson(tasksRoot);
 
-	/** @type {Record<string, { taskId: string, title: string|null, fileScope: string[], dependencies: string[], missionText?: string, folderName?: string, size?: string|null, reviewLevel?: number, testCommand?: string|null }> } */
+	/** @type {Record<string, { taskId: string, title: string|null, fileScope: string[], dependencies: string[], missionText?: string, folderName?: string, size?: string|null, reviewLevel?: number, profile?: string|null, testCommand?: string|null }> } */
 	const tasksById = {};
 	/** @type {Array<{ taskId: string, promptPath?: string, errors: string[] }>} */
 	const promptValidationFailures = [];
@@ -68,6 +69,7 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 			folderName: path.basename(discoveredTask.folderPath),
 			size: prompt.size ?? null,
 			reviewLevel: prompt.reviewLevel ?? 0,
+			profile: prompt.profile ?? null,
 			testCommand: packet.validation.contract?.testCommand ?? null,
 		};
 	}
@@ -127,10 +129,28 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 		maxParallel,
 		queueExcess,
 	});
-	const emittedWaves = wavesWithLanes.map((wave, index) => ({
-		...wave,
-		...waveMetadata[index],
-	}));
+	// SP-974 / #436: expose packing signals per wave so external tools can read
+	// why waves look the way they do without re-parsing PROMPT.md files.
+	const emittedWaves = wavesWithLanes.map((wave, index) => {
+		/** @type {Record<string, number>} */
+		const profileCounts = {};
+		let waveWeight = 0;
+		let reviewLevel2Count = 0;
+		for (const taskId of wave.taskIds) {
+			const task = tasksById[taskId];
+			waveWeight += resolveTaskWeight(task);
+			if ((task?.reviewLevel ?? 0) >= 2) reviewLevel2Count += 1;
+			const profile = task?.profile ?? null;
+			if (profile != null) profileCounts[profile] = (profileCounts[profile] ?? 0) + 1;
+		}
+		return {
+			...wave,
+			...waveMetadata[index],
+			weight: waveWeight,
+			reviewLevel2Count,
+			profileCounts,
+		};
+	});
 
 	const overlapWarnings = formatFileScopeOverlapWarnings(fileScopeOverlaps);
 	const waveSizeWarnings = waveMode === 'warn' ? collectWaveSizeWarnings(waves) : [];
@@ -151,6 +171,11 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 					title: tasksById[taskId]?.title ?? null,
 					fileScope: tasksById[taskId]?.fileScope ?? [],
 					dependencies: tasksById[taskId]?.dependencies ?? [],
+					// SP-974 / #436: plan-time signals for external plan consumers.
+					size: tasksById[taskId]?.size ?? null,
+					reviewLevel: tasksById[taskId]?.reviewLevel ?? 0,
+					profile: tasksById[taskId]?.profile ?? null,
+					weight: resolveTaskWeight(tasksById[taskId]),
 				},
 			]),
 		),

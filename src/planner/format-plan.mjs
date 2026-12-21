@@ -7,14 +7,17 @@ import { appendBatchSizeGuidanceToPlanOutput } from "../doctor/batch-size-guidan
 
 /**
  * @param {string} taskId
- * @param {Record<string, { title?: string|null }>|undefined} tasks
+ * @param {Record<string, { title?: string|null, weight?: number }>|undefined} tasks
  */
 function formatTaskLine(taskId, tasks) {
-	const title = tasks?.[taskId]?.title?.trim();
+	const task = tasks?.[taskId];
+	// SP-974 / #436: packing weight next to the task id.
+	const weight = Number.isFinite(task?.weight) ? ` (w${task.weight})` : "";
+	const title = task?.title?.trim();
 	if (title) {
-		return `${taskId} — ${title}`;
+		return `${taskId}${weight} — ${title}`;
 	}
-	return taskId;
+	return `${taskId}${weight}`;
 }
 
 /**
@@ -44,8 +47,48 @@ function summarizeWave(wave, rounds) {
 }
 
 /**
- * @param {{ index: number, taskIds: string[], sourceWaveIndex?: number, chunkIndex?: number, chunkCount?: number, ticks?: Array<{ index: number, lanes: string[][] }> }} wave
- * @param {Record<string, { title?: string|null }>|undefined} tasks
+ * @param {Record<string, number>|undefined} profileCounts
+ * @returns {string|null} `a=2,b=1` (keys sorted) or null when empty
+ */
+function formatProfileCounts(profileCounts) {
+	const entries = Object.entries(profileCounts ?? {});
+	if (entries.length === 0) return null;
+	return entries
+		.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+		.map(([name, count]) => `${name}=${count}`)
+		.join(",");
+}
+
+/**
+ * SP-974 / #436: one-line wave summary under the wave header — packing weight,
+ * review-level-2 count, profile mix, and the reason a ready-set split. Plans
+ * without weight info (legacy fixtures) omit the line entirely.
+ *
+ * @param {{ weight?: number, reviewLevel2Count?: number, profileCounts?: Record<string, number>, chunkReason?: string|null, taskIds?: string[] }} wave
+ * @param {Record<string, { weight?: number, reviewLevel?: number }>|undefined} tasks
+ * @returns {string|null}
+ */
+function formatWaveSummaryLine(wave, tasks) {
+	const taskIds = wave.taskIds ?? [];
+	let weight = wave.weight;
+	if (!Number.isFinite(weight)) {
+		const hasTaskWeights = taskIds.some((taskId) => Number.isFinite(tasks?.[taskId]?.weight));
+		if (!hasTaskWeights) return null;
+		weight = taskIds.reduce((sum, taskId) => sum + (tasks?.[taskId]?.weight ?? 0), 0);
+	}
+	const l2Count =
+		wave.reviewLevel2Count ??
+		taskIds.filter((taskId) => (tasks?.[taskId]?.reviewLevel ?? 0) >= 2).length;
+	const parts = [`weight ${weight}`, `L2 ${l2Count}`];
+	const profiles = formatProfileCounts(wave.profileCounts);
+	if (profiles) parts.push(`profiles ${profiles}`);
+	if (wave.chunkReason != null) parts.push(`split: ${wave.chunkReason}`);
+	return `  ${parts.join(" · ")}`;
+}
+
+/**
+ * @param {{ index: number, taskIds: string[], sourceWaveIndex?: number, chunkIndex?: number, chunkCount?: number, chunkReason?: string|null, weight?: number, reviewLevel2Count?: number, profileCounts?: Record<string, number>, ticks?: Array<{ index: number, lanes: string[][] }> }} wave
+ * @param {Record<string, { title?: string|null, weight?: number, reviewLevel?: number }>|undefined} tasks
  */
 function formatWaveLines(wave, tasks) {
 	const lines = [];
@@ -64,6 +107,8 @@ function formatWaveLines(wave, tasks) {
 	}
 
 	lines.push(`Wave ${wave.index} · ${summarizeWave(wave, rounds)}`);
+	const summaryLine = formatWaveSummaryLine(wave, tasks);
+	if (summaryLine) lines.push(summaryLine);
 	if (wave.chunkCount > 1) {
 		lines.push(
 			`  Chunked from ready-set ${wave.sourceWaveIndex} · chunk ${wave.chunkIndex + 1} of ${wave.chunkCount}`,
@@ -100,7 +145,7 @@ function formatWaveLines(wave, tasks) {
 }
 
 /**
- * @param {{ scope?: { mode?: string }, metadata?: { tasksSelected?: number, tasksExcluded?: number }, laneConfig?: { maxParallel?: number }, waves?: any[], tasks?: Record<string, { title?: string|null }> }} plan
+ * @param {{ scope?: { mode?: string }, metadata?: { tasksSelected?: number, tasksExcluded?: number }, laneConfig?: { maxParallel?: number }, waves?: any[], tasks?: Record<string, { title?: string|null, weight?: number, reviewLevel?: number }> }} plan
  */
 export function formatPlanHuman(plan) {
 	const lines = [];
