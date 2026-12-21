@@ -123,9 +123,9 @@ test('partitionReadySets under split with maxTasks 1 packs the highest-dependenc
 
 	assert.deepEqual(result.waves, [['SP-003'], ['SP-002'], ['SP-001']]);
 	assert.deepEqual(result.waveMetadata, [
-		{ sourceWaveIndex: 0, chunkIndex: 0, chunkCount: 3 },
-		{ sourceWaveIndex: 0, chunkIndex: 1, chunkCount: 3 },
-		{ sourceWaveIndex: 0, chunkIndex: 2, chunkCount: 3 },
+		{ sourceWaveIndex: 0, chunkIndex: 0, chunkCount: 3, chunkReason: 'count' },
+		{ sourceWaveIndex: 0, chunkIndex: 1, chunkCount: 3, chunkReason: 'count' },
+		{ sourceWaveIndex: 0, chunkIndex: 2, chunkCount: 3, chunkReason: null },
 	]);
 });
 
@@ -167,9 +167,9 @@ test("omitted priorityByTask keeps today's sorted-ID ordering (count slicing)", 
 
 	assert.deepEqual(result.waves, [['SP-001'], ['SP-002'], ['SP-003']]);
 	assert.deepEqual(result.waveMetadata, [
-		{ sourceWaveIndex: 0, chunkIndex: 0, chunkCount: 3 },
-		{ sourceWaveIndex: 0, chunkIndex: 1, chunkCount: 3 },
-		{ sourceWaveIndex: 0, chunkIndex: 2, chunkCount: 3 },
+		{ sourceWaveIndex: 0, chunkIndex: 0, chunkCount: 3, chunkReason: 'count' },
+		{ sourceWaveIndex: 0, chunkIndex: 1, chunkCount: 3, chunkReason: 'count' },
+		{ sourceWaveIndex: 0, chunkIndex: 2, chunkCount: 3, chunkReason: null },
 	]);
 });
 
