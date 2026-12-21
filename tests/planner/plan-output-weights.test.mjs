@@ -72,28 +72,37 @@ const FIXTURE_TASKS = [
 ];
 
 /**
- * Build a plan over the fixture with `waves.maxWeight: 3` in split mode so the
- * single ready-set packs into chunks closed by the weight cap.
+ * Create the fixture tasksRoot, build the plan, run `callback(plan)` while the
+ * directory still exists, then clean up. `formatPlanHuman` re-scans
+ * `plan.metadata.tasksRoot` (batch-size guidance via `discoverTasks`), so the
+ * fixture must stay alive through the callback — deleting it before that made
+ * standalone `node --test` / `npm test` fail with ENOENT (final review
+ * final-20261221T002315).
+ *
+ * @template T
+ * @param {(plan: ReturnType<typeof buildPlan>) => T} callback
+ * @returns {T}
  */
-function buildFixturePlan() {
+function withFixturePlan(callback) {
 	const tasksRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'spine-plan-weights-'));
 	try {
 		for (const { id, ...options } of FIXTURE_TASKS) {
 			writeWeightedTask(tasksRoot, id, options);
 		}
-		return buildPlan({
+		const plan = buildPlan({
 			scope: FIXTURE_TASKS.map((task) => task.id),
 			tasksRoot,
 			projectRoot: process.cwd(),
 			config: { waves: { maxTasks: 10, maxWeight: 3, mode: 'split' } },
 		});
+		return callback(plan);
 	} finally {
 		fs.rmSync(tasksRoot, { recursive: true, force: true });
 	}
 }
 
 test('plan.tasks entries expose size, reviewLevel, profile, and weight', () => {
-	const plan = buildFixturePlan();
+	const plan = withFixturePlan((fixturePlan) => fixturePlan);
 
 	assert.deepEqual(plan.tasks['TP-901'], {
 		taskId: 'TP-901',
@@ -120,7 +129,7 @@ test('plan.tasks entries expose size, reviewLevel, profile, and weight', () => {
 });
 
 test('wave entries expose weight sums, L2 counts, profile counts, and chunkReason', () => {
-	const plan = buildFixturePlan();
+	const plan = withFixturePlan((fixturePlan) => fixturePlan);
 
 	// One ready-set (no dependencies) split by the weight cap into three waves.
 	assert.equal(plan.waves.length, 3);
@@ -152,8 +161,9 @@ test('wave entries expose weight sums, L2 counts, profile counts, and chunkReaso
 });
 
 test('human output shows per-task weights and per-wave summary lines', () => {
-	const plan = buildFixturePlan();
-	const output = formatPlanHuman(plan);
+	// formatPlanHuman runs inside the callback so the fixture tasksRoot it
+	// re-scans still exists.
+	const output = withFixturePlan((plan) => formatPlanHuman(plan));
 
 	// Per-task weight next to the task id.
 	assert.match(output, /TP-903 \(w3\) — TP-903 weighted fixture/);
