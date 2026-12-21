@@ -1,0 +1,14 @@
+src/planner/index.mjs
+  h_2a17159c706ba1 24,72,132-153,174-178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f589a614c3e223afb17927e663fdc19e8f556ab1",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
