@@ -1,0 +1,16 @@
+spine-tasks/SP-974-plan-output-weights/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,22,24,29,31-33,38,40,45,47-48,63-69,78-82
+src/planner/index.mjs
+  h_2a17159c706ba1 44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9469cf8f07231f3d492048ed543f081a6a736f89",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
