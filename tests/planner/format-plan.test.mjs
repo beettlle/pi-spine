@@ -133,3 +133,44 @@ test("formatPlanHuman uses post-chunk indices and JSON retains chunk metadata", 
 		],
 	);
 });
+
+test("formatPlanHuman shows per-task weights and wave summary lines (SP-974)", () => {
+	const plan = {
+		scope: { mode: "custom" },
+		metadata: { tasksSelected: 3 },
+		laneConfig: { maxParallel: 2 },
+		tasks: {
+			"TP-060": { title: "Light", weight: 1 },
+			"TP-061": { title: "Heavy", weight: 4 },
+			"TP-062": { title: "Tail", weight: 2 },
+		},
+		waves: [
+			{
+				index: 0,
+				taskIds: ["TP-060", "TP-061"],
+				weight: 5,
+				reviewLevel2Count: 1,
+				profileCounts: { worker: 2 },
+				chunkReason: "count",
+				ticks: [{ index: 0, lanes: [["TP-060"], ["TP-061"]] }],
+			},
+			{
+				index: 1,
+				taskIds: ["TP-062"],
+				weight: 2,
+				reviewLevel2Count: 0,
+				profileCounts: {},
+				chunkReason: null,
+				ticks: [{ index: 0, lanes: [["TP-062"]] }],
+			},
+		],
+	};
+
+	const output = formatPlanHuman(plan);
+	assert.match(output, /TP-060 \(w1\) — Light/);
+	assert.match(output, /TP-061 \(w4\) — Heavy/);
+	assert.match(output, /weight 5 · L2 1 · profiles worker=2 · split: count/);
+	assert.match(output, /weight 2 · L2 0$/m);
+	assert.doesNotMatch(output, /split: null/);
+	assert.doesNotMatch(output, /profiles $/m);
+});
