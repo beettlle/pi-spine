@@ -1,0 +1,43 @@
+spine-tasks/SP-973-overlap-aware-chunking/.reviews/final-20261220T232954.md
+  s_20e21fc1d7dd5f::t_f68ed688c3053b 1-34
+spine-tasks/SP-973-overlap-aware-chunking/.reviews/final-20261220T235205.md
+  s_20e21fc1d7dd5f::t_d2ce6b03bbaeff 1-27
+spine-tasks/SP-973-overlap-aware-chunking/STATUS.md
+  s_20e21fc1d7dd5f::t_2b607b2375a13d 3-5,14,16-17,22,24-26,31,33-35,40,42-47,52,54-55,70-82,91-92,104-106
+src/planner/index.mjs
+  s_3890e3936005e0::t_981b91496d0a1f 119-121
+src/planner/overlap-components.mjs
+  s_3890e3936005e0::t_d276790ca97bfa 29,65,67
+src/planner/waves.mjs
+  s_3890e3936005e0::t_b2dbcf78552c4b 10-11,33-51,57-59,66,71-72,84,91-239,250-259,261,268-270,296-297,299-308,314-315,317-323,330-335
+tests/cli/sequence.test.mjs
+  s_3890e3936005e0::t_b102bfd2407bff 214-216,219,229-230
+tests/planner/critical-path-priority.test.mjs
+  s_3890e3936005e0::t_5825236baac487 126-128,170-172
+spine-tasks/SP-973-overlap-aware-chunking/.DONE
+  s_3890e3936005e0::t_a0e1d978f80a2b 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9b5afe793ce47a2c924ab7d7ef3e38afd672f5a0",
+  "prompts": {},
+  "sessions": {
+    "s_20e21fc1d7dd5f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-3cca496d-664b-45ba-9359-eaa319615798",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_3890e3936005e0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-909c4074-890e-4009-929f-b62b9024135e",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
