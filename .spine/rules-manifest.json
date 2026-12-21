@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-17T00:02:17.507Z",
+  "generatedAt": "2026-12-21T17:11:24.010Z",
   "rulesRoot": ".cursor/rules",
   "rules": [
     {
@@ -30,33 +30,33 @@
     },
     {
       "relPath": "general-llm-anti-patterns-04-06.mdc",
-      "spineClass": "always",
-      "alwaysApply": true,
-      "description": "Universal LLM anti-patterns pack part 2: Categories 4–6 (API/framework, security, testing)",
+      "spineClass": "manual",
+      "alwaysApply": false,
+      "description": "Apply when adding dependencies/packages, validating system boundaries, handling secrets/errors/resources/global state, or writing unit, mock, and error-path tests (Universal Pack Part 2: Categories 4–6 — API verification, slopsquatting, OWASP boundary checks, negative-space testing)",
       "globs": [],
       "parseStatus": "ok"
     },
     {
       "relPath": "general-llm-anti-patterns-07-09.mdc",
-      "spineClass": "always",
-      "alwaysApply": true,
-      "description": "Universal LLM anti-patterns pack part 3: Categories 7–9 (context, process, agent workflow)",
+      "spineClass": "manual",
+      "alwaysApply": false,
+      "description": "Apply when requirements are vague or multi-valued (undecided policy, delete vs archive vs promote), loading large context, planning multi-step features, refactoring legacy files, or writing user-facing chat/commit/PR prose (Universal Pack Part 3: Categories 7–9 — Ambiguity Stop, Strangler Fig, core-before-UI, cooperative prose)",
       "globs": [],
       "parseStatus": "ok"
     },
     {
       "relPath": "general-llm-anti-patterns-10-12.mdc",
-      "spineClass": "always",
-      "alwaysApply": true,
-      "description": "Universal LLM anti-patterns pack part 4: Categories 10–12 (modern LLM, operations, naming) + Summary",
+      "spineClass": "manual",
+      "alwaysApply": false,
+      "description": "Apply when choosing reasoning depth, batching tool calls, adding logging/metrics/observability/error tracking, or naming source files and artifacts (Universal Pack Part 4: Categories 10–12 + Summary)",
       "globs": [],
       "parseStatus": "ok"
     },
     {
       "relPath": "general-llm-anti-patterns.mdc",
-      "spineClass": "always",
-      "alwaysApply": true,
-      "description": "Universal LLM anti-patterns pack part 1: Categories 0–3 (optimization, architecture, performance, code quality)",
+      "spineClass": "manual",
+      "alwaysApply": false,
+      "description": "Apply when designing abstractions, writing loops or queues, optimizing hot paths, refactoring architecture, or checking build/test claims (Universal Pack Part 1: Categories 0–3 — clarity, YAGNI, ghost layers, bounded loops, explicit options, warning/verification honesty)",
       "globs": [],
       "parseStatus": "ok"
     },
