@@ -136,13 +136,22 @@ Close-out audit: [#360](https://github.com/beettlle/pi-spine/issues/360) and [#3
 
 ---
 
+## Recovery log
+
+- Wave 1: post-integrate fix `d949046b` — removed new `@ts-nocheck` in `src/config/cursor-rules/install.mjs` (SP-957); `spine deps` missing-file tests now delete the `dependencies.json` SP-958 scaffolds. One coverage-run flake in `reviewer-artifact-early-honor.test.mjs` (passed in isolation and on re-run).
+- Wave 3: post-integrate fix `f5c50ada` — `spine-config-testing` test ignores the SP-969 non-git `baseBranch` hint.
+- Wave 5: SP-966 failed `GitignoredDirtyWorktree` on the engine-written `worker-usage.json` in the lane worktree; diagnose suggested `git rm --cached` (file was never tracked). Deleted the file, `spine batch retry SP-966`, resumed.
+- Planner wave 2: SP-973 `contract_failed` on type-only JSDoc edits to `src/planner/overlap-components.mjs`; amended PROMPT (`f396eea5`), retried.
+
 ## Publish checklist (Phase 5–6)
 
-- [ ] All release-scoped tasks `.DONE` on `main`
-- [ ] Post-integrate `release:check` green after **each wave** (log paths recorded)
-- [ ] `spine preflight` green
-- [ ] `npm run release:check` green on final `HEAD`
-- [ ] `git status` clean
+- [x] All release-scoped tasks `.DONE` on `main` (21/21)
+- [x] Post-integrate `release:check` green after **each wave** — onboarding `/tmp/pi-spine-post-integrate-wave-{0..5}.log`, planner `/tmp/pi-spine-post-integrate-planner-{0..2}.log`
+- [x] `spine preflight` green
+- [x] `npm run release:check` green on `d756b1ca` — exit 0, 3862/3862 tests, line coverage 91.97% (`/tmp/pi-spine-release-check.log`)
+- [x] CI green on `d756b1ca` — https://github.com/beettlle/pi-spine/actions/runs/50705901015
+- [x] `git status` clean
+- [x] Issues closed on land: #436–#452
 - [ ] Operator approved publish bump type: minor
 - [ ] `npm version minor` + `git push && git push --tags`
 - [ ] `release.yml` succeeded
