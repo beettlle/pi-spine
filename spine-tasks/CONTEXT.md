@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-19 (v2.43.0 scope approved; #436 planner packets SP-970–SP-974 added; Next → SP-975)
+**Last Updated:** 2026-12-21 (v2.43.0 shipped to npm; Next → SP-975)
 **Status:** Active
 **Next Task ID:** SP-975
 
@@ -2822,31 +2822,33 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 | SP-* | Summary | Size | Bucket | Status |
 |------|---------|------|--------|--------|
-| SP-954 | dependencies.json v1 format in authoring rule + skill | S | Docs | Staged |
-| SP-955 | Split init into `src/init/*` (behavior-preserving) | S | Quality | Staged |
-| SP-956 | Pure `deps-file.mjs` module (empty file, shape detect, repair) | S | Enh | Staged |
-| SP-957 | Package spine rules + `spine rules install` | S | Enh | Staged |
-| SP-958 | Init scaffolds `dependencies.json` | S | Bug | Staged |
-| SP-959 | Preflight dependencies.json dead end | S | Bug | Staged |
-| SP-960 | Guard test for documented dependencies.json examples | S | Quality | Staged |
-| SP-961 | Commit-based release notes + remove stray `test.txt` | S | Quality | Staged |
-| SP-962 | Init testing-command detection | S | Bug | Staged |
-| SP-963 | Init next-steps output (commit before doctor) | S | Bug | Staged |
-| SP-964 | `spine init --repair` | M | Enh | Staged |
-| SP-965 | Greenfield onboarding E2E test | S | Quality | Staged |
-| SP-966 | Onboarding docs refresh (+ runbook `contract.enforceFileScope`) | S | Docs | Staged |
-| SP-967 | `spine deps init` / `spine deps repair` CLI | S | Enh | Staged |
-| SP-968 | Doctor advisory for drifted spine rules | S | Enh | Staged |
-| SP-969 | Init `baseBranch` detection, Flutter hook only for Flutter, no greenfield `TP-` prefix | S | Bug | Staged |
-| SP-970 | Merge lanes when a task overlaps several lanes (#436) | S | Bug | Staged |
-| SP-971 | Critical-path ordering of ready tasks (#436) | S | Enh | Staged |
-| SP-972 | Overlap components module (#436) | S | Enh | Staged |
-| SP-973 | Overlap-aware ready-set chunking (#436) | S | Enh | Staged |
-| SP-974 | Richer plan output: weights, profile, split reason (#436) | S | Enh | Staged |
+| SP-954 | dependencies.json v1 format in authoring rule + skill | S | Docs | **Done** |
+| SP-955 | Split init into `src/init/*` (behavior-preserving) | S | Quality | **Done** |
+| SP-956 | Pure `deps-file.mjs` module (empty file, shape detect, repair) | S | Enh | **Done** |
+| SP-957 | Package spine rules + `spine rules install` | S | Enh | **Done** |
+| SP-958 | Init scaffolds `dependencies.json` | S | Bug | **Done** |
+| SP-959 | Preflight dependencies.json dead end | S | Bug | **Done** |
+| SP-960 | Guard test for documented dependencies.json examples | S | Quality | **Done** |
+| SP-961 | Commit-based release notes + remove stray `test.txt` | S | Quality | **Done** |
+| SP-962 | Init testing-command detection | S | Bug | **Done** |
+| SP-963 | Init next-steps output (commit before doctor) | S | Bug | **Done** |
+| SP-964 | `spine init --repair` | M | Enh | **Done** |
+| SP-965 | Greenfield onboarding E2E test | S | Quality | **Done** |
+| SP-966 | Onboarding docs refresh (+ runbook `contract.enforceFileScope`) | S | Docs | **Done** |
+| SP-967 | `spine deps init` / `spine deps repair` CLI | S | Enh | **Done** |
+| SP-968 | Doctor advisory for drifted spine rules | S | Enh | **Done** |
+| SP-969 | Init `baseBranch` detection, Flutter hook only for Flutter, no greenfield `TP-` prefix | S | Bug | **Done** |
+| SP-970 | Merge lanes when a task overlaps several lanes (#436) | S | Bug | **Done** |
+| SP-971 | Critical-path ordering of ready tasks (#436) | S | Enh | **Done** |
+| SP-972 | Overlap components module (#436) | S | Enh | **Done** |
+| SP-973 | Overlap-aware ready-set chunking (#436) | S | Enh | **Done** |
+| SP-974 | Richer plan output: weights, profile, split reason (#436) | S | Enh | **Done** |
 
 **Release scope ID:** `SP-954,SP-955,SP-956,SP-957,SP-958,SP-959,SP-960,SP-961,SP-962,SP-963,SP-964,SP-965,SP-966,SP-967,SP-968,SP-969`
 
 **Planner scope ID (runs last):** `SP-970,SP-971,SP-972,SP-973,SP-974`
+
+**v2.43.0 release:** Shipped as npm `pi-spine@2.43.0` (tag `v2.43.0`) on 2026-12-21. All 21 tasks done across 10 batches (onboarding W0–W5, planner W0–W3); #436–#452 closed. Post-integrate fixes `d949046b`, `f5c50ada`; SP-973 contract amendment `f396eea5`. Lessons filed as #460–#466.
 
 **Planned waves (`spine plan`, 2026-12-18):** W0 SP-954/955/956/961 · W1 SP-957→SP-967 (serial lane, shared `bin/spine.mjs`)/958/960 · W2 SP-959/962/963/968 · W3 SP-969 (planner `split` chunk 2 of ready-set 2, maxTasks 4) · W4 SP-964/965 · W5 SP-966. Hot paths serialized by real deps or shared File Scope: `src/init/*`, `tests/spine-init.test.mjs`, `bin/spine.mjs`. Analyze overlap warnings (SP-957/SP-967, SP-962/SP-969) are intentional same-lane serialization.
 

@@ -152,7 +152,10 @@ Close-out audit: [#360](https://github.com/beettlle/pi-spine/issues/360) and [#3
 - [x] CI green on `d756b1ca` — https://github.com/beettlle/pi-spine/actions/runs/50705901015
 - [x] `git status` clean
 - [x] Issues closed on land: #436–#452
-- [ ] Operator approved publish bump type: minor
-- [ ] `npm version minor` + `git push && git push --tags`
-- [ ] `release.yml` succeeded
-- [ ] Post-publish smoke per `docs/release/npm-publish.md`
+- [x] Operator approved publish bump type: minor (2026-12-20)
+- [x] `release:check` re-run on `3c46194b` (exit 0, 3862/3862) + CI green on `3c46194b`
+- [x] `npm version minor` (`d4230043`) + `git push && git push --tags` (`v2.43.0`)
+- [x] `release.yml` succeeded — https://github.com/beettlle/pi-spine/actions/runs/50722134193
+- [x] Staged package `41ac5c0c-0ba7-418a-8740-b9f2101ff3ae` approved with 2FA (2026-12-21); `npm view pi-spine version` = 2.43.0
+- [x] Post-publish smoke `scripts/post-publish-smoke.sh 2.43.0` passed; global upgraded to 2.43.0
+- [x] Lessons filed: #460–#466
