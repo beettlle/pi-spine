@@ -1,0 +1,18 @@
+spine-tasks/SP-984-blocked-until-closed-field/.reviews/0-20261224T202920.md
+  h_2a17159c706ba1 1-16
+spine-tasks/SP-984-blocked-until-closed-field/.reviews/4-20261224T202942.md
+  h_2a17159c706ba1 1-23
+spine-tasks/SP-984-blocked-until-closed-field/.reviews/final-20261224T203558.md
+  h_2a17159c706ba1 1-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "54129f12a6c9ba3940cd007c00f579600ab82c2b",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
