@@ -1,0 +1,87 @@
+spine-tasks/SP-981-soft-edges-deps-format/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-66
+spine-tasks/SP-987-external-gates-plan-dispatch/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-69
+spine-tasks/CONTEXT.md
+  s_20298d43e1e06d::t_73af0945663f49 2817-2840
+  s_20298d43e1e06d::t_72221333aa85f7 3,5
+spine-tasks/SP-981-soft-edges-deps-format/PROMPT.md
+  s_20298d43e1e06d::t_3f1f79da567004 1-110
+spine-tasks/SP-989-authoring-docs-gates-soft-edges/PROMPT.md
+  s_20298d43e1e06d::t_2c755cd799f293 1-107
+spine-tasks/SP-979-heavy-verify-patterns/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-65
+spine-tasks/SP-975-sync-on-land-absolute-folder/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-59
+spine-tasks/SP-985-task-holds-cli/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-67
+spine-tasks/SP-986-external-gate-resolver/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-65
+spine-tasks/SP-988-planner-controls-operator-docs/PROMPT.md
+  s_20298d43e1e06d::t_5109bce7ff4997 1-106
+spine-tasks/SP-989-authoring-docs-gates-soft-edges/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-59
+spine-tasks/_authoring/release-v2.44.0/manifest.md
+  s_20298d43e1e06d::t_cc65b0eaa79655 1-150
+spine-tasks/SP-976-worker-usage-gitignored-recovery/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-70
+spine-tasks/SP-987-external-gates-plan-dispatch/PROMPT.md
+  s_20298d43e1e06d::t_4c5128a9e3a8cb 88
+  s_20298d43e1e06d::t_6ce1d9896397b5 1-9,11-87,89-123
+  s_20298d43e1e06d::t_63a57ffb1fab53 10
+spine-tasks/SP-983-soft-edges-wave-deferral/PROMPT.md
+  s_20298d43e1e06d::t_5839d6bc27429b 1-107
+spine-tasks/dependencies.json
+  s_20298d43e1e06d::t_4a721996115604 2436-2468
+spine-tasks/SP-975-sync-on-land-absolute-folder/PROMPT.md
+  s_20298d43e1e06d::t_d034652bd199cd 1-98
+spine-tasks/SP-985-task-holds-cli/PROMPT.md
+  s_20298d43e1e06d::t_0d8112f3f4a4d9 1-113
+spine-tasks/SP-977-complete-after-integrate/PROMPT.md
+  s_20298d43e1e06d::t_2219bfd66e4dd7 10
+  s_20298d43e1e06d::t_24676e060c7d15 1-9,11-115
+spine-tasks/SP-977-complete-after-integrate/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-69
+spine-tasks/SP-988-planner-controls-operator-docs/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-59
+spine-tasks/SP-976-worker-usage-gitignored-recovery/PROMPT.md
+  s_20298d43e1e06d::t_a6d9450b9cc63a 1-117
+spine-tasks/SP-984-blocked-until-closed-field/PROMPT.md
+  s_20298d43e1e06d::t_f6e509c6cddf5c 1-101
+spine-tasks/SP-983-soft-edges-wave-deferral/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-64
+spine-tasks/SP-979-heavy-verify-patterns/PROMPT.md
+  s_20298d43e1e06d::t_8c816049f288a2 1-106
+spine-tasks/SP-978-early-honor-test-deterministic/PROMPT.md
+  s_20298d43e1e06d::t_00ca90fa9117c0 1-104
+spine-tasks/SP-984-blocked-until-closed-field/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-59
+spine-tasks/SP-986-external-gate-resolver/PROMPT.md
+  s_20298d43e1e06d::t_bb74e005fb6f6c 1-113
+spine-tasks/SP-980-planner-policy-caps/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-66
+spine-tasks/SP-980-planner-policy-caps/PROMPT.md
+  s_20298d43e1e06d::t_3c551ca51a5f06 1-114
+spine-tasks/SP-978-early-honor-test-deterministic/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-60
+spine-tasks/SP-982-soft-edges-ordering/STATUS.md
+  s_20298d43e1e06d::t_e24ee80cc2767c 1-66
+spine-tasks/SP-982-soft-edges-ordering/PROMPT.md
+  s_20298d43e1e06d::t_93583778454330 1-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c1c0cd7841018c3bc108acacf41fc24eab81e2ed",
+  "prompts": {},
+  "sessions": {
+    "s_20298d43e1e06d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-d18b1e4f-4412-40fa-ab95-150de6e5027c",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
