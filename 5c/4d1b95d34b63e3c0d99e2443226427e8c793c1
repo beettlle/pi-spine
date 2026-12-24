@@ -1,0 +1,33 @@
+spine-tasks/SP-997-bump-pi-coding-agent-1-11-0/STATUS.md
+  s_9d51ef0e9a4a5d::t_5b5972c940e22f 1-54
+spine-tasks/_authoring/release-v2.44.0/manifest.md
+  s_9d51ef0e9a4a5d::t_1c7b99630eda07 14,25-27,29,39
+  s_9d51ef0e9a4a5d::t_15b2aaf24eb104 52,67,72,74,81,101,107,116,122,130-135,164-165,176,181
+spine-tasks/CONTEXT.md
+  s_9d51ef0e9a4a5d::t_5b5972c940e22f 3,5
+spine-tasks/SP-998-landed-orch-not-diverged/PROMPT.md
+  s_9d51ef0e9a4a5d::t_ac19c32ad7ead7 1-97
+spine-tasks/dependencies.json
+  s_9d51ef0e9a4a5d::t_5b5972c940e22f 2488-2490
+spine-tasks/SP-997-bump-pi-coding-agent-1-11-0/PROMPT.md
+  s_9d51ef0e9a4a5d::t_8b84da3c0bab4a 1-39,41-91
+  s_9d51ef0e9a4a5d::t_86b6c5fc1b3097 40
+spine-tasks/SP-998-landed-orch-not-diverged/STATUS.md
+  s_9d51ef0e9a4a5d::t_5b5972c940e22f 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5c4d1b95d34b63e3c0d99e2443226427e8c793c1",
+  "prompts": {},
+  "sessions": {
+    "s_9d51ef0e9a4a5d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-087dde7e-4f77-4894-bb73-da844f674773",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
