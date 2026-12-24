@@ -1,0 +1,19 @@
+spine-tasks/SP-977-complete-after-integrate/.DONE
+  s_9d51ef0e9a4a5d::t_02c88e89369f2c 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "970485ec8c000a6a28ab61b207a4a2cff359aa39",
+  "prompts": {},
+  "sessions": {
+    "s_9d51ef0e9a4a5d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-087dde7e-4f77-4894-bb73-da844f674773",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
