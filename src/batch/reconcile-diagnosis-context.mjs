@@ -53,6 +53,9 @@ export function buildReconcileDiagnosisContext(params) {
 	const quotaFallbackRaw = signals.raw?.resilience?.quotaFallback;
 	const quotaFallback = quotaFallbackRaw && typeof quotaFallbackRaw === "object" ? quotaFallbackRaw : null;
 	const journalEvents = Array.isArray(signals.journalEvents) ? signals.journalEvents : [];
+	// #463: host integrate already landed — drives the post-integrate evidence-tail
+	// headline (engine collecting gate evidence) that plain `running` used to mask.
+	const integrateCompleted = journalEvents.some((event) => event?.type === "integrate.completed");
 	let lastQuotaExhausted = null;
 	for (let index = journalEvents.length - 1; index >= 0; index -= 1) {
 		const event = journalEvents[index];
@@ -105,6 +108,7 @@ export function buildReconcileDiagnosisContext(params) {
 		staleEnginePid,
 		enginePid,
 		engineStillRunning,
+		integrateCompleted,
 		humanBaseSync,
 		overlapPaths: humanBaseSync?.overlapPaths ?? [],
 	};

@@ -1167,7 +1167,9 @@ spine batch complete
 git push origin main
 ```
 
-**First complete after integrate (#379, v2.33.x):** if the engine is still finishing its land-loop finalize (it clears its PID and persists the terminal phase as its last write, so the window can briefly outlive `spine integrate`), `spine batch complete` returns a **pending wait**, not an error:
+**First complete after integrate (#463, v2.44.x; supersedes the #379 v2.33.x pending window):** `spine batch complete` now closes the land loop itself when the land work is provably done — `gate.opened` + `integrate.completed` are journaled, orch is still an ancestor of `main`, all tasks succeeded, and the engine has already cleared its recorded PID (it is only finishing gate evidence collection, typically the full test suite). In that state the first complete archives immediately — no intervening `spine wait` is needed, and the engine's redundant finalize writes stay guard-rejected (#293) instead of resurrecting the batch.
+
+The **pending wait** remains for the narrower cases: a recorded **live** engine PID (#371), a gate approved but integrate not yet run (#379), or ancestry the git probe cannot confirm:
 
 ```text
 Batch lifecycle pending
@@ -1175,7 +1177,7 @@ Engine is finishing the land loop — wait for it to complete
   → spine wait --until completed --timeout 10m
 ```
 
-This is normal, not corruption: nothing was archived and no state was lost. Run the suggested `spine wait --until completed --timeout 10m` (or simply re-run `spine batch complete` after a few seconds) — the retry succeeds and archives the batch. A hard `batch_state_changed_during_terminal_write` after integrate still means a real mid-write change (e.g. a dead engine left `phase=running` on disk); follow **[Agent-safe state_drift recovery (#196)](#agent-safe-state_drift-recovery-196)** for that case.
+This is normal, not corruption: nothing was archived and no state was lost. Run the suggested `spine wait --until completed --timeout 10m` (or re-run `spine batch complete` once the engine exits) — the retry succeeds and archives the batch. After a successful integrate, `spine status --diagnose` names what the engine is doing (`engine collecting gate evidence (full test suite) after integrate`) with a bounded `spine wait --until completed --timeout 5m` suggestion — a plain `running` there is a diagnosis bug. A hard `batch_state_changed_during_terminal_write` after integrate still means a real mid-write change (e.g. a dead engine left `phase=running` on disk); follow **[Agent-safe state_drift recovery (#196)](#agent-safe-state_drift-recovery-196)** for that case.
 
 Dry-run integrate:
 

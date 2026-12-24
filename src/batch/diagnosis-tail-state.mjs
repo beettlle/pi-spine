@@ -69,11 +69,53 @@ export function buildPostIntegrateEngineLimboHeadline(batchLabel, ctx = {}) {
 }
 
 /**
+ * Post-integrate evidence tail (#463): the host already landed the land work
+ * (`integrate.completed` journaled), all tasks succeeded, but the engine is
+ * still in its finalize tail — typically `collectExtendedEvidenceBundle`
+ * running the full test suite (`gate.mjs` openIntegrateGate →
+ * `gate-evidence-collect.mjs`). The engine PID is normally already cleared
+ * (#198 clears it before gate open), so `isPostIntegrateEngineLimbo` — which
+ * requires a live recorded PID — misses this state and diagnosis fell back to
+ * a plain "running".
+ *
+ * @param {object} ctx
+ * @returns {boolean}
+ */
+export function isPostIntegrateEvidenceTail(ctx = {}) {
+	if (ctx.integrateCompleted !== true) {
+		return false;
+	}
+	if (ctx.allTasksTerminalSuccess !== true) {
+		return false;
+	}
+	if (ctx.hasRunningTasks === true) {
+		return false;
+	}
+	const phase = ctx.phase ?? "";
+	return phase === "running" || phase === "merging";
+}
+
+/**
+ * @param {string} batchLabel
+ * @param {object} ctx
+ * @returns {string|null}
+ */
+export function buildPostIntegrateEvidenceTailHeadline(batchLabel, ctx = {}) {
+	return `${batchLabel} engine collecting gate evidence (full test suite) after integrate — land work is merged; complete the batch or wait for the engine`;
+}
+
+/**
  * @param {string} batchLabel
  * @param {object} ctx
  * @returns {string|null}
  */
 export function buildRunningTailHeadline(batchLabel, ctx = {}) {
+	// #463: name the evidence-collection activity before the generic tail —
+	// this state must never surface as a plain "running".
+	if (isPostIntegrateEvidenceTail(ctx)) {
+		return buildPostIntegrateEvidenceTailHeadline(batchLabel, ctx);
+	}
+
 	if (isPostIntegrateEngineLimbo(ctx)) {
 		return buildPostIntegrateEngineLimboHeadline(batchLabel, ctx);
 	}

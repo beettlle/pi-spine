@@ -2,6 +2,7 @@
  * Alternative operator commands per diagnosis (extracted for module size budget).
  */
 import { buildWorkerDoneMissingAlternatives } from "./diagnosis-worker-done-missing.mjs";
+import { isPostIntegrateEvidenceTail } from "./diagnosis-tail-state.mjs";
 import { isReviewInfraExitReason } from "./diagnosis-review-infra.mjs";
 
 /**
@@ -76,6 +77,10 @@ export function buildAlternatives(diagnosis, ctx = {}) {
 				? [`spine batch skip ${ctx.failedTaskId}`, "spine handoff", ...common]
 				: ["spine handoff", ...common];
 		case "running":
+			// #463: the land work is already merged — batch complete is safe.
+			if (isPostIntegrateEvidenceTail(ctx)) {
+				return ["spine batch complete", ...common];
+			}
 			return ["/spine-pause", "/spine-abort", ...common];
 		case "paused":
 			return ["spine batch resume --force", "spine status --diagnose", ...common];

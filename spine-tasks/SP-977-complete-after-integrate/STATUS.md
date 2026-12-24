@@ -1,6 +1,6 @@
 # SP-977: batch complete works right after integrate — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 2
@@ -59,9 +59,11 @@
 ---
 
 ### Step 2: Diagnosis headline
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] After `integrate.completed`, diagnosis is not plain `running`; a busy engine is named with its activity and a bounded wait command
+- [x] After `integrate.completed`, diagnosis is not plain `running`; a busy engine is named with its activity and a bounded wait command
+
+**Implementation:** `isPostIntegrateEvidenceTail` + `buildPostIntegrateEvidenceTailHeadline` in `src/batch/diagnosis-tail-state.mjs` (checked first in `buildRunningTailHeadline`, before the live-PID limbo). `buildReconcileDiagnosisContext` (`src/batch/reconcile-diagnosis-context.mjs`) derives `integrateCompleted` from the journal events reconcile already read. `buildSuggestedCommand` returns the bounded `spine wait --until completed --timeout 5m`; `buildAlternatives` offers `spine batch complete`. Verified end-to-end via `reconcileBatch`: headline `engine collecting gate evidence (full test suite) after integrate — land work is merged; complete the batch or wait for the engine`.
 
 ---
 
