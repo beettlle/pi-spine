@@ -1,4 +1,4 @@
-# SP-982: Soft edges as planner tie-breakers — Status
+# SP-982: Soft-edge normalization and report module — Status
 
 **Current Step:** Step 0
 **Status:** ⬜ Not Started
@@ -6,48 +6,41 @@
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
-**Size:** M
+**Size:** S
 
 ---
 
 ### Step 0: Preflight
 **Status:** ⬜ Not Started
 
-- [ ] GitNexus impact on `compareTaskPriority`, `assignLanesToWaves`, `buildPlan` (upstream); record risk in STATUS
-- [ ] Confirm the critical-path test file name (`rg -l 'computeTaskPriority' tests/`); amend `testCommand` in Amendments if it differs
+- [ ] Confirm SP-981's `prefer` shape in `loadDependenciesJson` and the `plan.waves` lane shape in `buildPlan`; record both in STATUS
 
 ---
 
-### Step 1: Normalize soft edges
+### Step 1: Normalize and rank
 **Status:** ⬜ Not Started
 
-- [ ] `normalizeSoftEdges` drops not-selected, self, hard-conflict, and cycle-closing edges deterministically, with reasons
+- [ ] `normalizeSoftEdges` drops not-selected, self, hard-conflict (direct and transitive), and cycle-closing edges deterministically, with reasons
+- [ ] `softEdgeRank` ranks preferred predecessors lower
 
 ---
 
-### Step 2: Ordering
+### Step 2: Report
 **Status:** ⬜ Not Started
 
-- [ ] Soft-edge rank breaks `compareTaskPriority` ties; same-lane order honors soft edges; no `prefer` → identical plans
+- [ ] `reportSoftEdges` classifies honored, dropped, `earlier_wave`, and `lane_order`
 
 ---
 
-### Step 3: Reporting and tests
+### Step 3: Testing & Verification
 **Status:** ⬜ Not Started
 
-- [ ] `plan.softEdges` and the human "Unhonored soft edges" section list dropped and violated edges with reasons
-- [ ] `tests/planner/soft-edges.test.mjs`: the two #470 consumer cases (SP-358 after SP-341/348/350 in one ready-set; SP-345 after SP-338 in one lane), a soft cycle dropped with a warning (no throw), a hard-edge conflict, and the no-`prefer` baseline deep-equal
-
----
-
-### Step 4: Testing & Verification
-**Status:** ⬜ Not Started
-
+- [ ] `tests/planner/soft-edges.test.mjs`: the two #470 consumer cases (SP-358 after SP-341/348/350; SP-345 after SP-338), a soft cycle dropped deterministically (no throw), direct and transitive hard-edge conflicts, not-selected ends, rank order, and each report reason
 - [ ] Run Contract `testCommand` — exit 0
 
 ---
 
-### Step 5: Documentation & Delivery
+### Step 4: Documentation & Delivery
 **Status:** ⬜ Not Started
 
 - [ ] Discoveries logged in STATUS.md

@@ -14,7 +14,7 @@
 Partial #470 — Teach packet authors the two new authoring surfaces, matching the shipped code:
 
 - **`**Blocked Until Closed:**`** header (#469, SP-984): syntax (`#N`, `provider:N`), when to use it instead of a fake hard edge (the blocker is not a spine task), plus `spine tasks hold` for stages with no tracker signal.
-- **`prefer` soft edges** (#470, SP-981–SP-983): shape, "prefers to land after" semantics, that soft edges never block, and that preference-order belongs in `prefer` — not in `tasks` (reinforces the existing "False deps" rule).
+- **`prefer` soft edges** (#470, SP-981–SP-983 + SP-994): shape, "prefers to land after" semantics, that soft edges never block, and that preference-order belongs in `prefer` — not in `tasks` (reinforces the existing "False deps" rule).
 
 Targets:
 - `skills/create-spine-tasks/SKILL.md` — Dependencies Format section (soft edges) and Step B "False deps" row (point to `prefer`); a short header-field note for `**Blocked Until Closed:**`.
@@ -24,7 +24,7 @@ Targets:
 ## Dependencies
 
 - **Task:** SP-983 (soft-edge semantics final)
-- **Task:** SP-987 (gate behavior final)
+- **Task:** SP-996 (gate behavior final)
 
 ## Context to Read First
 

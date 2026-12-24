@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-24 (v2.44.0 packets SP-975–SP-991; Next → SP-992)
+**Last Updated:** 2026-12-24 (v2.44.0 packets SP-975–SP-996, M tasks split to S; Next → SP-997)
 **Status:** Active
-**Next Task ID:** SP-992
+**Next Task ID:** SP-997
 
 ---
 

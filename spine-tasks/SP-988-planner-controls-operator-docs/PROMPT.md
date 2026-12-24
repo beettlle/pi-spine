@@ -13,19 +13,19 @@
 
 Partial #453 — Document the v2.44.0 planner controls for operators, matching the shipped code (read the code; do not invent flags):
 
-- **Policy caps** (#453, SP-980): `waves.maxReviewLevel2`, `waves.reviewLevel2MaxPartners`, `lanes.maxConcurrentByProfile`; they split in every `waves.mode`; `policy:*` split reasons in `spine plan`.
+- **Policy caps** (#453, SP-980 + SP-993): `waves.maxReviewLevel2`, `waves.reviewLevel2MaxPartners`, `lanes.maxConcurrentByProfile`; they split in every `waves.mode`; `policy:*` split reasons in `spine plan`.
 - **Heavy verify weight** (#471, SP-979): the default non-JS full-suite commands and `waves.heavyVerifyPatterns`.
-- **Soft edges** (#470, SP-981–SP-983): `prefer` in `dependencies.json`, `waves.honorSoftEdges` (`tiebreak` | `strict` | `off`), the "Unhonored soft edges" plan section and its reasons.
-- **External gates and holds** (#469, SP-984–SP-987): `**Blocked Until Closed:**`, `spine tasks hold|release|holds`, the "Held (external gate)" plan section, codes `external_gate_open` / `manual_hold` / `held_by_dependency`, `all_tasks_held`, and fail-closed behavior when `gh` or the provider is unavailable (GitLab refs stay held until #468).
+- **Soft edges** (#470, SP-981–SP-983 + SP-994): `prefer` in `dependencies.json`, `waves.honorSoftEdges` (`tiebreak` | `strict` | `off`), the "Unhonored soft edges" plan section and its reasons.
+- **External gates and holds** (#469, SP-984–SP-987 + SP-995, SP-996): `**Blocked Until Closed:**`, `spine tasks hold|release|holds`, the "Held (external gate)" plan section, codes `external_gate_open` / `manual_hold` / `held_by_dependency`, `all_tasks_held`, and fail-closed behavior when `gh` or the provider is unavailable (GitLab refs stay held until #468).
 
 Add one new runbook subsection, "Planner controls (v2.44.0)", near "Planner wave sequences" in `docs/adoption/operator-runbook.md`, with a short example config block and a sample `spine plan` excerpt. Add a two-line pointer to it from `docs/adoption/agent-orchestrated-waves.md` and one row per new command/key in `docs/QUICK-REFERENCE.md`.
 
 ## Dependencies
 
 - **Task:** SP-979 (heavy verify patterns)
-- **Task:** SP-980 (policy caps)
+- **Task:** SP-993 (policy caps final; builds on SP-980)
 - **Task:** SP-983 (soft-edge deferral and config)
-- **Task:** SP-987 (external gates in plan and dispatch)
+- **Task:** SP-996 (external gates in dispatch; builds on SP-987)
 
 ## Context to Read First
 

@@ -1,37 +1,34 @@
-# Task: SP-982 — Soft edges as planner tie-breakers
+# Task: SP-982 — Soft-edge normalization and report module
 
 **Created:** 2026-12-24
-**Size:** M
+**Size:** S
 **Type:** llm
 
 ## Review Level: 1 (Plan Only)
 
-**Risk:** Changes task order inside ready-sets and lanes when `prefer` is present. With no `prefer` section, every plan must stay byte-identical. Soft edges must never raise a cycle error or block a task.
-**Score:** 4/8 — Blast radius: 1, Pattern novelty: 2, Security: 0, Reversibility: 1
+**Risk:** New pure module with no callers yet. It defines the soft-edge semantics SP-994 and SP-983 build on, so the drop rules and the honored/unhonored report must be deterministic.
+**Score:** 2/8 — Blast radius: 0, Pattern novelty: 2, Security: 0, Reversibility: 0
 
 ## Mission
 
-Partial #470 — Use the `prefer` soft edges loaded by SP-981 (`loadDependenciesJson(...).prefer`, shape `{ [taskId]: string[] }` = "task prefers to land after these") to order work, without blocking.
+Partial #470 — Build `src/planner/soft-edges.mjs`, a pure module (no I/O, no planner wiring) for the `prefer` soft edges loaded by SP-981 (`loadDependenciesJson(...).prefer`, shape `{ [taskId]: string[] }` = "task prefers to land after these").
 
-1. **New module** `src/planner/soft-edges.mjs`:
-   - `normalizeSoftEdges({ prefer, selectedTaskIds, depsByTask })` → keeps edges whose both ends are selected, drops self edges and edges that duplicate or contradict a hard dependency, and drops the edges that close a cycle among soft edges (deterministic: drop the edge whose `(after, before)` pair sorts last by `compareTaskIds`). Returns `{ edges, dropped: Array<{ after, before, reason }> }` with reasons `not_selected`, `self`, `hard_edge_conflict`, `cycle`.
-2. **Tie-breaker:** extend `compareTaskPriority` (`src/planner/graph.mjs`) with an optional soft-edge rank: after `dependents` and `chain` tie, a task that others prefer to follow sorts **before** them (a topological rank over soft edges). With no soft edges, ordering is unchanged.
-3. **Lane order:** in `assignLanesToWaves` (`src/planner/waves.mjs`), when two tasks land on the same virtual lane, a preferred predecessor runs first in that lane.
-4. **Reporting:** `buildPlan` (`src/planner/index.mjs`) adds `softEdges: { honored: [...], unhonored: [{ after, before, reason }] }` to the plan when `prefer` is non-empty. An edge is unhonored when it was dropped, or when `after` ends up in an **earlier** wave than `before`, or ahead of it in the same lane. `formatPlanHuman` (`src/planner/format-plan.mjs`) prints an "Unhonored soft edges" section listing each edge and reason, omitted when empty.
+1. `normalizeSoftEdges({ prefer, selectedTaskIds, depsByTask })` keeps edges whose both ends are selected. It drops self edges, edges that duplicate or contradict a hard dependency (direct or transitive), and the edges that close a cycle among soft edges (deterministic: drop the edge whose `(after, before)` pair sorts last by `compareTaskIds`). Returns `{ edges: Array<{ after, before }>, dropped: Array<{ after, before, reason }> }` with reasons `not_selected`, `self`, `hard_edge_conflict`, `cycle`. Never throws on cycles.
+2. `softEdgeRank(edges)` returns `Record<taskId, number>`: a topological rank over the soft edges, where a preferred predecessor gets a lower rank than the tasks that prefer to follow it. Tasks not in any edge get rank 0.
+3. `reportSoftEdges({ edges, dropped, waves })` takes the planned waves (each with lanes and ordered task IDs, the shape `buildPlan` emits) and returns `{ honored, unhonored }`. An edge is unhonored when it was dropped (keeps its reason), when `after` lands in an **earlier** wave than `before` (`reason: "earlier_wave"`), or ahead of it in the same lane (`reason: "lane_order"`). Same wave, different lanes counts as honored.
 
-Wave deferral (moving a task to a later wave) is **out of scope** here; it lands in SP-983.
+Planner wiring (tie-breaks, lane order, `plan.softEdges`, human output) is SP-994; wave deferral is SP-983.
 
 ## Dependencies
 
-- **Task:** SP-981 (`loadDependenciesJson` returns `prefer`)
+- **Task:** SP-981 (`prefer` shape from `loadDependenciesJson`)
 
 ## Context to Read First
 
-- `src/planner/graph.mjs` — `computeTaskPriority`, `compareTaskPriority`
-- `src/planner/waves.mjs` — `partitionReadySets` ordering, `assignLanesToWaves`
-- `src/planner/index.mjs` — `buildPlan`
-- `src/planner/format-plan.mjs` — `formatPlanHuman`
+- `src/tasks/packet/merge-deps.mjs` — `loadDependenciesJson` (`prefer` after SP-981)
 - `src/tasks/packet/discover.mjs` — `compareTaskIds`
+- `src/planner/index.mjs` — the emitted `plan.waves` shape (read only)
+- `src/planner/overlap-components.mjs` — style reference for a small pure planner module
 
 ## Environment
 
@@ -41,46 +38,38 @@ Wave deferral (moving a task to a later wave) is **out of scope** here; it lands
 ## File Scope
 
 - `src/planner/soft-edges.mjs`
-- `src/planner/graph.mjs`
-- `src/planner/waves.mjs`
-- `src/planner/index.mjs`
-- `src/planner/format-plan.mjs`
 - `tests/planner/soft-edges.test.mjs`
 
 ## Contract
 
 | Field | Value |
 |-------|-------|
-| testCommand | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --test --test-reporter=dot tests/planner/soft-edges.test.mjs tests/planner/critical-path-priority.test.mjs tests/planner/ready-set-chunking.test.mjs tests/planner/ready-set-overlap-packing.test.mjs tests/planner/format-plan.test.mjs tests/planner/integration.test.mjs tests/planner/wave-scope.test.mjs` |
-| fileScopeMustChange | `src/planner/soft-edges.mjs`, `src/planner/graph.mjs`, `src/planner/index.mjs`, `tests/planner/soft-edges.test.mjs` |
-| fileScopeMustNotChange | `src/batch/engine.mjs`, `src/tasks/packet/merge-deps.mjs` |
+| testCommand | `npm run lint && npm run typecheck && node --test --test-reporter=dot tests/planner/soft-edges.test.mjs` |
+| fileScopeMustChange | `src/planner/soft-edges.mjs`, `tests/planner/soft-edges.test.mjs` |
+| fileScopeMustNotChange | `src/planner/index.mjs`, `src/planner/graph.mjs`, `src/planner/waves.mjs`, `src/tasks/packet/merge-deps.mjs` |
 | artifactsMustExist | `src/planner/soft-edges.mjs`, `tests/planner/soft-edges.test.mjs` |
 
 ## Steps
 
 ### Step 0: Preflight
 
-- [ ] GitNexus impact on `compareTaskPriority`, `assignLanesToWaves`, `buildPlan` (upstream); record risk in STATUS
-- [ ] Confirm the critical-path test file name (`rg -l 'computeTaskPriority' tests/`); amend `testCommand` in Amendments if it differs
+- [ ] Confirm SP-981's `prefer` shape in `loadDependenciesJson` and the `plan.waves` lane shape in `buildPlan`; record both in STATUS
 
-### Step 1: Normalize soft edges
+### Step 1: Normalize and rank
 
-- [ ] `normalizeSoftEdges` drops not-selected, self, hard-conflict, and cycle-closing edges deterministically, with reasons
+- [ ] `normalizeSoftEdges` drops not-selected, self, hard-conflict (direct and transitive), and cycle-closing edges deterministically, with reasons
+- [ ] `softEdgeRank` ranks preferred predecessors lower
 
-### Step 2: Ordering
+### Step 2: Report
 
-- [ ] Soft-edge rank breaks `compareTaskPriority` ties; same-lane order honors soft edges; no `prefer` → identical plans
+- [ ] `reportSoftEdges` classifies honored, dropped, `earlier_wave`, and `lane_order`
 
-### Step 3: Reporting and tests
+### Step 3: Testing & Verification
 
-- [ ] `plan.softEdges` and the human "Unhonored soft edges" section list dropped and violated edges with reasons
-- [ ] `tests/planner/soft-edges.test.mjs`: the two #470 consumer cases (SP-358 after SP-341/348/350 in one ready-set; SP-345 after SP-338 in one lane), a soft cycle dropped with a warning (no throw), a hard-edge conflict, and the no-`prefer` baseline deep-equal
-
-### Step 4: Testing & Verification
-
+- [ ] `tests/planner/soft-edges.test.mjs`: the two #470 consumer cases (SP-358 after SP-341/348/350; SP-345 after SP-338), a soft cycle dropped deterministically (no throw), direct and transitive hard-edge conflicts, not-selected ends, rank order, and each report reason
 - [ ] Run Contract `testCommand` — exit 0
 
-### Step 5: Documentation & Delivery
+### Step 4: Documentation & Delivery
 
 - [ ] Discoveries logged in STATUS.md
 - [ ] Create `.DONE`
@@ -95,10 +84,9 @@ Wave deferral (moving a task to a later wave) is **out of scope** here; it lands
 
 ## Completion Criteria
 
-- [ ] Soft edges reorder ready-sets and lanes without blocking
-- [ ] Soft cycles never throw; dropped edges are reported
-- [ ] `spine plan` lists unhonored soft edges with reasons
-- [ ] No-`prefer` plans unchanged; scoped tests green
+- [ ] Soft edges normalize deterministically; cycles never throw
+- [ ] Rank and report functions cover every reason
+- [ ] Scoped tests green
 
 ## Git Commit Convention
 
@@ -107,8 +95,8 @@ Wave deferral (moving a task to a later wave) is **out of scope** here; it lands
 
 ## Do NOT
 
+- Wire the module into `buildPlan`, `compareTaskPriority`, or lane assignment (SP-994)
 - Move tasks between waves (SP-983)
-- Add soft edges to `depsByTask`, `findCyclePath`, or `topoWaves`
 - Modify `.spine/`, `AGENTS.md`, `CLAUDE.md`, or `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149))
 
 ## Amendments (Added During Execution)

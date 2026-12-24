@@ -1,4 +1,4 @@
-# SP-980: Planner policy caps (L2 and per-profile) — Status
+# SP-980: Planner Review Level 2 caps — Status
 
 **Current Step:** Step 0
 **Status:** ⬜ Not Started
@@ -6,7 +6,7 @@
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
-**Size:** M
+**Size:** S
 
 ---
 
@@ -18,36 +18,23 @@
 
 ---
 
-### Step 1: Config schema
+### Step 1: Config and enforcement
 **Status:** ⬜ Not Started
 
-- [ ] The three keys validate as specified, with a `suggestedCommand` on each error; unset is valid
+- [ ] The two keys validate as specified, with a `suggestedCommand` on each error; unset is valid
+- [ ] Caps split violating ready-sets in every `waves.mode`; no task crosses source waves; critical-path order kept; each policy chunk records its `policy:*` `chunkReason`
 
 ---
 
-### Step 2: Enforcement and reasons
+### Step 2: Testing & Verification
 **Status:** ⬜ Not Started
 
-- [ ] Caps split violating ready-sets in every `waves.mode`; no task crosses source waves; critical-path order kept
-- [ ] Each policy-caused chunk records its `policy:*` `chunkReason`; with no caps set, output is identical to today
-
----
-
-### Step 3: Tests
-**Status:** ⬜ Not Started
-
-- [ ] `tests/planner/policy-caps.test.mjs`: (a) three L2 tasks + `maxReviewLevel2: 1` → three waves with `policy:reviewLevel2`; (b) `reviewLevel2MaxPartners: 1`; (c) `maxConcurrentByProfile: { budget: 2 }` with three budget tasks; (d) unprofiled tasks uncapped; (e) no caps → plan deep-equals the uncapped baseline; (f) schema rejections; (g) human output prints the policy reason
-
----
-
-### Step 4: Testing & Verification
-**Status:** ⬜ Not Started
-
+- [ ] `tests/planner/policy-caps.test.mjs`: (a) three L2 tasks + `maxReviewLevel2: 1` → three waves with `policy:reviewLevel2`; (b) `reviewLevel2MaxPartners: 1`; (c) no caps → plan deep-equals the uncapped baseline; (d) schema rejections; (e) human output prints the policy reason
 - [ ] Run Contract `testCommand` — exit 0
 
 ---
 
-### Step 5: Documentation & Delivery
+### Step 3: Documentation & Delivery
 **Status:** ⬜ Not Started
 
 - [ ] Discoveries logged in STATUS.md

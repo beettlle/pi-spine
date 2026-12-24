@@ -11,9 +11,9 @@
 
 ## Mission
 
-Partial #470 — Defer a preferred-later task to a later topological wave when that is free, and add an opt-in strict mode. Builds on `src/planner/soft-edges.mjs` from SP-982.
+Partial #470 — Defer a preferred-later task to a later topological wave when that is free, and add an opt-in strict mode. Builds on `src/planner/soft-edges.mjs` (SP-982) and its planner wiring (SP-994).
 
-1. **Config** `waves.honorSoftEdges`: `"tiebreak"` (default — SP-982 ordering plus free deferral) | `"strict"` | `"off"` (ignore `prefer`). Validate in `src/config/spine-config-schema.mjs` with a `suggestedCommand` on error.
+1. **Config** `waves.honorSoftEdges`: `"tiebreak"` (default — SP-994 ordering plus free deferral) | `"strict"` | `"off"` (ignore `prefer`). Validate in `src/config/spine-config-schema.mjs` with a `suggestedCommand` on error.
 2. **Deferral** (new `deferSoftEdgeTasks({ waves, depsByTask, edges, mode })` in `src/planner/soft-edges.mjs`, applied in `buildPlan` to the `topoWaves` output **before** `partitionReadySets`): when `after` and `before` share a topological wave:
    - `tiebreak`: move `after` to the next wave only when that wave already exists **and** no task depending on `after` sits in that wave (the wave count does not grow and hard order holds).
    - `strict`: always move `after` behind `before`, shifting its transitive dependents as needed (the wave count may grow).
@@ -22,7 +22,7 @@ Partial #470 — Defer a preferred-later task to a later topological wave when t
 
 ## Dependencies
 
-- **Task:** SP-982 (`src/planner/soft-edges.mjs`, `plan.softEdges`)
+- **Task:** SP-994 (planner wiring and `plan.softEdges`; builds on SP-982 `src/planner/soft-edges.mjs`)
 
 ## Context to Read First
 
@@ -47,7 +47,7 @@ Partial #470 — Defer a preferred-later task to a later topological wave when t
 
 | Field | Value |
 |-------|-------|
-| testCommand | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --test --test-reporter=dot tests/planner/soft-edges-deferral.test.mjs tests/planner/soft-edges.test.mjs tests/planner/integration.test.mjs tests/planner/ready-set-chunking.test.mjs` |
+| testCommand | `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --test --test-reporter=dot tests/planner/soft-edges-deferral.test.mjs tests/planner/soft-edges.test.mjs tests/planner/soft-edges-plan.test.mjs tests/planner/integration.test.mjs tests/planner/ready-set-chunking.test.mjs` |
 | fileScopeMustChange | `src/planner/soft-edges.mjs`, `src/planner/index.mjs`, `src/config/spine-config-schema.mjs`, `tests/planner/soft-edges-deferral.test.mjs` |
 | fileScopeMustNotChange | `src/batch/engine.mjs`, `src/planner/graph.mjs` |
 | artifactsMustExist | `tests/planner/soft-edges-deferral.test.mjs` |
