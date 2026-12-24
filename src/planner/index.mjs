@@ -41,7 +41,7 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 
 	const depsJson = loadDependenciesJson(tasksRoot);
 
-	/** @type {Record<string, { taskId: string, title: string|null, fileScope: string[], dependencies: string[], missionText?: string, folderName?: string, size?: string|null, reviewLevel?: number, profile?: string|null, testCommand?: string|null }> } */
+	/** @type {Record<string, { taskId: string, title: string|null, fileScope: string[], dependencies: string[], missionText?: string, folderName?: string, size?: string|null, reviewLevel?: number, profile?: string|null, blockedUntilClosed?: Array<{ provider: string|null, number: number, raw: string }>, testCommand?: string|null }> } */
 	const tasksById = {};
 	/** @type {Array<{ taskId: string, promptPath?: string, errors: string[] }>} */
 	const promptValidationFailures = [];
@@ -70,6 +70,8 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 			size: prompt.size ?? null,
 			reviewLevel: prompt.reviewLevel ?? 0,
 			profile: prompt.profile ?? null,
+			// SP-984 / #469: external tracker issues that must close before dispatch.
+			blockedUntilClosed: Array.isArray(prompt.blockedUntilClosed) ? prompt.blockedUntilClosed : [],
 			testCommand: packet.validation.contract?.testCommand ?? null,
 		};
 	}
@@ -175,6 +177,8 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 					size: tasksById[taskId]?.size ?? null,
 					reviewLevel: tasksById[taskId]?.reviewLevel ?? 0,
 					profile: tasksById[taskId]?.profile ?? null,
+					// SP-984 / #469: plan-time signal for external plan consumers.
+					blockedUntilClosed: tasksById[taskId]?.blockedUntilClosed ?? [],
 					weight: resolveTaskWeight(tasksById[taskId]),
 				},
 			]),
