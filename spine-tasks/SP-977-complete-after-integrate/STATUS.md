@@ -1,6 +1,6 @@
 # SP-977: batch complete works right after integrate — Status
 
-**Current Step:** Step 0
+**Current Step:** Step 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 2
@@ -49,15 +49,17 @@
 ---
 
 ### Step 1: Fix the hand-off
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Detached mode: `integrate` → `batch complete` succeeds without an intervening `spine wait`, or completes within a bounded wait that the command performs itself (≤ 60 s)
-- [ ] #371/#379 protections remain: a live engine mid terminal write is never archived over
+- [x] Detached mode: `integrate` → `batch complete` succeeds without an intervening `spine wait`, or completes within a bounded wait that the command performs itself (≤ 60 s)
+- [x] #371/#379 protections remain: a live engine mid terminal write is never archived over
+
+**Implementation:** `reloadStateForTerminalWrite` gained opt-in `allowIntegrateLandedFinalize` (`src/batch/lifecycle-archive.mjs`): when the in-lock reloaded state is active but `gate.opened` + `integrate.completed` are journaled, no engine PID is recorded (live or dead), all tasks are terminal-success, and `git merge-base orch base == rev-parse base` still holds, it stamps the snapshot terminal (`phase: completed`, `endedAt`), journals `batch.land_loop_finalized` once (`source: host_batch_complete`), and returns it for archiving. `completeBatch` passes the flag (`src/batch/lifecycle.mjs:440`). Verified: complete succeeds immediately (no bounded wait needed — 0 s, well under 60 s); recorded live PID → #371 pending; recorded dead PID → hard refusal; running task or unconfirmable ancestry → #379 fallback pending, nothing archived; engine's post-archive finalize stays `archived_batch_resurrection`-rejected + `batch.late_finalize_skipped` (#293).
 
 ---
 
 ### Step 2: Diagnosis headline
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] After `integrate.completed`, diagnosis is not plain `running`; a busy engine is named with its activity and a bounded wait command
 
