@@ -17,7 +17,7 @@ import {
 	journalHasIntegrateProgressSignals,
 	reloadStateForTerminalWrite,
 } from "../../src/batch/lifecycle-archive.mjs";
-import { appendJournalEvent } from "../../src/batch/journal.mjs";
+import { appendJournalEvent, readJournalEvents } from "../../src/batch/journal.mjs";
 import { recordBatchEnginePid } from "../../src/batch/state.mjs";
 import { laneTaskBranch, laneWorktreePath } from "../../src/batch/worktree.mjs";
 import { destroyGitRepo, initGitRepo } from "../helpers/git-fixture.mjs";
@@ -565,15 +565,18 @@ test("completeBatch keeps the generic refusal when the land-loop engine PID is d
 	}
 });
 
-test("completeBatch reports pending — not a hard failure — for the first complete after integrate while finalize holds a PID-less active state (#379)", async () => {
+test("completeBatch closes the land loop itself once integrate has landed, even while finalize holds a PID-less active state (#463, supersedes the #379 pending window)", async () => {
 	const projectRoot = await initGitRepo("spine-complete-finalize-window-");
 	try {
 		const { fixture } = prepareCompletableBatch(projectRoot);
 		const statePath = path.join(projectRoot, ".spine", "batch-state.json");
-		// #379 finalize window: finalizeBatchForIntegrate clears the engine PID
+		// #463 finalize window: finalizeBatchForIntegrate clears the engine PID
 		// (#198) and saves BEFORE writing phase: completed, so the engine's
 		// finalize save leaves an active phase with no recorded PID on disk while
 		// the operator's pre-lock read already saw the terminal snapshot.
+		// Since the host integrate already landed (gate.opened + integrate.completed
+		// journaled, orch an ancestor of base), batch complete now closes the land
+		// loop on the engine's behalf instead of pending for the evidence window.
 		writeSpineBatchState(projectRoot, { ...fixture, phase: "running" });
 		const restore = serveStaleStateOnFirstRead(statePath, fixture);
 		let first;
@@ -583,28 +586,21 @@ test("completeBatch reports pending — not a hard failure — for the first com
 			restore();
 		}
 
-		assert.equal(first.ok, false);
-		assert.equal(first.exitCode, 1);
-		assert.equal(
-			first.pending,
-			true,
-			"first complete after integrate must be pending, not batch_state_changed_during_terminal_write",
-		);
-		assert.equal(first.error, "engine_finishing_land_loop");
-		assert.equal(first.headline, "Engine is finishing the land loop — wait for it to complete");
-		assert.equal(first.suggestedCommand, "spine wait --until completed --timeout 10m");
-		assert.ok(fs.existsSync(statePath), "active batch-state must not be archived");
-		assert.ok(!fs.existsSync(archiveBatchStatePath(projectRoot, fixture.batchId)));
-
-		// The engine's finalize lands: the terminal phase is persisted.
-		writeSpineBatchState(projectRoot, fixture);
-
-		// The reported symptom "retry works": the next complete succeeds.
-		const second = completeBatch({ projectRoot });
-		assert.equal(second.ok, true, second.headline ?? second.error);
-		assert.equal(second.diagnosis, "completed");
+		assert.equal(first.ok, true, first.headline ?? first.error);
+		assert.equal(first.diagnosis, "completed");
 		assert.ok(fs.existsSync(archiveBatchStatePath(projectRoot, fixture.batchId)));
 		assert.ok(!fs.existsSync(statePath), "active batch-state is cleared after complete");
+
+		// The archive carries the stamped terminal snapshot, not the stale running phase.
+		const archived = JSON.parse(fs.readFileSync(archiveBatchStatePath(projectRoot, fixture.batchId), "utf-8"));
+		assert.equal(archived.phase, "completed");
+
+		// The land loop is closed exactly once, with the host completion source.
+		const finalizeEvents = readJournalEvents(projectRoot, fixture.batchId).filter(
+			(event) => event.type === "batch.land_loop_finalized",
+		);
+		assert.equal(finalizeEvents.length, 1, "land_loop_finalized journaled exactly once");
+		assert.equal(finalizeEvents[0]?.payload?.source, "host_batch_complete");
 	} finally {
 		await destroyGitRepo(projectRoot);
 	}

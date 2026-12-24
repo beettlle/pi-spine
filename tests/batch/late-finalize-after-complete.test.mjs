@@ -8,7 +8,7 @@ import { loadSpineConfig } from "../../bin/spine-config.mjs";
 import { integrateOrchToBase } from "../../src/batch/integrate.mjs";
 import { archiveBatchStatePath, completeBatch } from "../../src/batch/lifecycle.mjs";
 import { destroyGitRepo, initGitRepo } from "../helpers/git-fixture.mjs";
-test("first complete after integrate reports pending during the finalize window, then succeeds once finalize lands (#379)", async () => {
+test("complete closes the land loop right after integrate while the engine is still finalizing (#463, supersedes the #379 pending window)", async () => {
 	const projectRoot = await initGitRepo("spine-complete-finalize-race-");
 	const batchId = "20261122T234441";
 	const orchBranch = `orch/spine-${batchId}`;
@@ -22,9 +22,9 @@ test("first complete after integrate reports pending during the finalize window,
 		execFileSync("git", ["commit", "-m", "orch work"], { cwd: projectRoot, stdio: "ignore" });
 		execFileSync("git", ["checkout", "main"], { cwd: projectRoot, stdio: "ignore" });
 
-		// #379 finalize window: the engine's PID-clear save (post-merge-limbo.mjs
+		// #463 finalize window: the engine's PID-clear save (post-merge-limbo.mjs
 		// finalizeBatchForIntegrate, #198) leaves phase running with no recorded
-		// PID while the terminal-phase write is still pending.
+		// PID while the engine is still collecting extended gate evidence.
 		const finalizeWindowState = {
 			batchId,
 			phase: "running",
@@ -60,44 +60,26 @@ test("first complete after integrate reports pending during the finalize window,
 		assert.ok(eventsBefore.includes("gate.approved"), "setup: gate.approved must be journaled");
 		assert.ok(eventsBefore.includes("integrate.completed"), "setup: integrate.completed must be journaled");
 
-		// First complete races the open finalize window: pending wait, not a
-		// batch_state_changed_during_terminal_write hard failure, and nothing is
-		// archived.
+		// #463: the first complete no longer pends for the whole evidence window —
+		// the land work is provably on base, so it closes the land loop and archives.
 		const first = completeBatch({ projectRoot, batchId });
-		assert.equal(first.ok, false);
-		assert.equal(first.exitCode, 1);
-		assert.equal(first.pending, true);
-		assert.equal(first.error, "engine_finishing_land_loop");
-		assert.equal(first.suggestedCommand, "spine wait --until completed --timeout 10m");
-		assert.ok(
-			fs.existsSync(path.join(projectRoot, ".spine", "batch-state.json")),
-			"first complete must not archive mid-finalize",
-		);
-		assert.ok(!fs.existsSync(archiveBatchStatePath(projectRoot, batchId)));
-
-		// The engine's finalize lands: phase completed is persisted (#293 guard
-		// still protects the reverse ordering tested above).
-		const landed = JSON.parse(fs.readFileSync(path.join(projectRoot, ".spine", "batch-state.json"), "utf-8"));
-		landed.phase = "completed";
-		landed.endedAt = landed.endedAt ?? Date.now();
-		fs.writeFileSync(
-			path.join(projectRoot, ".spine", "batch-state.json"),
-			`${JSON.stringify(landed, null, 2)}\n`,
-			"utf-8",
-			);
-
-		// The reported "retry works": the next complete succeeds and archives.
-		const second = completeBatch({ projectRoot, batchId });
-		assert.equal(second.ok, true, second.headline ?? second.error);
-		assert.equal(second.diagnosis, "completed");
+		assert.equal(first.ok, true, first.headline ?? first.error);
+		assert.equal(first.diagnosis, "completed");
 		assert.ok(fs.existsSync(archiveBatchStatePath(projectRoot, batchId)));
 		assert.ok(!fs.existsSync(path.join(projectRoot, ".spine", "batch-state.json")));
 
-		// This ordering (finalize beat complete) must not journal the #293 skip.
+		// The archive carries the stamped terminal snapshot.
+		const archived = JSON.parse(fs.readFileSync(archiveBatchStatePath(projectRoot, batchId), "utf-8"));
+		assert.equal(archived.phase, "completed");
+		assert.equal(archived.endedAt != null, true, "archived snapshot must carry endedAt");
+
+		const eventsAfter = readJournalEvents(projectRoot, batchId).map((event) => event.type);
+		assert.ok(eventsAfter.includes("batch.completed"), "batch.completed must be journaled");
+		assert.ok(eventsAfter.includes("batch.land_loop_finalized"), "land_loop_finalized must be journaled");
 		assert.equal(
-			readJournalEvents(projectRoot, batchId).some((event) => event.type === "batch.late_finalize_skipped"),
-			false,
-			"late_finalize_skipped is for archive-beats-finalize, not this ordering",
+			eventsAfter.filter((type) => type === "batch.land_loop_finalized").length,
+			1,
+			"land_loop_finalized journaled exactly once",
 		);
 	} finally {
 		await destroyGitRepo(projectRoot);

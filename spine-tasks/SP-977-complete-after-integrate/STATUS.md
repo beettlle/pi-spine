@@ -1,6 +1,6 @@
 # SP-977: batch complete works right after integrate — Status
 
-**Current Step:** Step 3
+**Current Step:** Step 4
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 2
@@ -68,10 +68,12 @@
 ---
 
 ### Step 3: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `tests/batch/complete-after-integrate.test.mjs`: integrate journaled + orch ancestor of base + live engine busy → `batch complete` succeeds (or the bounded path) and diagnosis names the activity
-- [ ] Negative case: engine mid terminal write still yields the pending refusal
+- [x] `tests/batch/complete-after-integrate.test.mjs`: integrate journaled + orch ancestor of base + live engine busy → `batch complete` succeeds (or the bounded path) and diagnosis names the activity
+- [x] Negative case: engine mid terminal write still yields the pending refusal
+
+**Tests:** new `tests/batch/complete-after-integrate.test.mjs` (6 tests: E2E complete-after-integrate; #293 late-finalize guard on the new path; diagnosis naming + predicate pins; #371/#379 refusal preservation incl. live-PID, dead-PID, running-task, stale-ancestry; approve-only #379 pending; dismiss scope pin). Updated two regression tests that asserted the superseded #379 pending for the land-complete state (`batch-complete-engine.test.mjs`, `late-finalize-after-complete.test.mjs`) — both added to the amended Contract run. All preserved refusal tests still pass.
 
 ---
 
@@ -95,6 +97,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| `docs/adoption/operator-runbook.md` "First complete after integrate" section documented the superseded #379 pending window; rewritten for #463 per Documentation Requirements "Check If Affected" (out-of-File-Scope edit, directed by PROMPT) | Accepted | `docs/adoption/operator-runbook.md` |
+| Engine PID is cleared BEFORE gate open (#198) while phase stays `running` through the whole evidence window — diagnosis `engineStillRunning` (derived only from the recorded PID) can never see this limbo | Traced (Step 0) | `src/batch/post-merge-limbo.mjs:307-311`, `src/batch/reconcile-batch.mjs:381-384` |
 
 ## Execution Log
 
