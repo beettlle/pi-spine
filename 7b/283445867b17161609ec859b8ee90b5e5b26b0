@@ -1,0 +1,29 @@
+spine-tasks/SP-990-wait-until-group-aliases/PROMPT.md
+  s_9d51ef0e9a4a5d::t_7fe2b287bd6a54 1-117
+spine-tasks/SP-991-wait-group-aliases-docs/PROMPT.md
+  s_9d51ef0e9a4a5d::t_9395c0a1482f90 1-109
+spine-tasks/SP-990-wait-until-group-aliases/STATUS.md
+  s_9d51ef0e9a4a5d::t_7bedced0a0bb49 1-61
+spine-tasks/dependencies.json
+  s_9d51ef0e9a4a5d::t_7bedced0a0bb49 2469-2473
+spine-tasks/CONTEXT.md
+  s_9d51ef0e9a4a5d::t_7bedced0a0bb49 3,5
+spine-tasks/SP-991-wait-group-aliases-docs/STATUS.md
+  s_9d51ef0e9a4a5d::t_7bedced0a0bb49 1-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7b283445867b17161609ec859b8ee90b5e5b26b0",
+  "prompts": {},
+  "sessions": {
+    "s_9d51ef0e9a4a5d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-087dde7e-4f77-4894-bb73-da844f674773",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
