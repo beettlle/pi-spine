@@ -29,7 +29,7 @@ import { WAVE_DEFAULTS } from '../config/defaults.mjs';
 import path from 'node:path';
 
 /**
- * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean }, waves?: { maxTasks?: number, maxWeight?: number | null, mode?: 'warn' | 'split' | 'fail' } }, tasksRoot: string, projectRoot?: string }} args
+ * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean }, waves?: { maxTasks?: number, maxWeight?: number | null, mode?: 'warn' | 'split' | 'fail', heavyVerifyPatterns?: string[] } }, tasksRoot: string, projectRoot?: string }} args
  */
 export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 	if (!tasksRoot) throw new Error('buildPlan requires tasksRoot');
