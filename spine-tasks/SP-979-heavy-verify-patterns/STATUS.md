@@ -1,6 +1,6 @@
 # SP-979: Non-JS full-suite commands in packing weight — Status
 
-**Current Step:** Step 3
+**Current Step:** Step 4
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -33,9 +33,9 @@
 ---
 
 ### Step 3: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `tests/planner/heavy-verify-patterns.test.mjs`: positive case per ecosystem, the negative cases above, a custom pattern via `buildPlan` config raising weight, and schema rejection of a non-array, an empty string, and an invalid regex
+- [x] `tests/planner/heavy-verify-patterns.test.mjs`: positive case per ecosystem, the negative cases above, a custom pattern via `buildPlan` config raising weight, and schema rejection of a non-array, an empty string, and an invalid regex
 
 ---
 
