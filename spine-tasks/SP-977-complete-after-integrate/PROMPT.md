@@ -113,3 +113,13 @@ Closes #463 — After `spine integrate` landed the merge commit (batch `20261220
 - Modify `.spine/`, `AGENTS.md`, `CLAUDE.md`, or `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149))
 
 ## Amendments (Added During Execution)
+
+**Contract `testCommand` amended (Step 0, test-hit list):** two existing regression tests assert the superseded #379 pending behavior for the land-complete state and were updated; per the Step 0 rule they join the Contract run:
+
+```
+npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --test --test-reporter=dot tests/batch/complete-after-integrate.test.mjs tests/batch/batch-complete-engine.test.mjs tests/batch/late-finalize-after-complete.test.mjs
+```
+
+(`tests/batch/abort.test.mjs`, `tests/batch/lifecycle.test.mjs` also matched the `rg` but assert dismiss/abort behavior that is unchanged — the new path is opt-in via `allowIntegrateLandedFinalize`, passed only by `completeBatch` — so they are not added.)
+
+**Do NOT amendment:** `src/batch/engine.mjs` untouched — Step 0 proved the blocking activity is gate evidence collection inside `openIntegrateGate`, and the safe fix lives in the terminal-write module (`lifecycle-archive.mjs`), not the engine.

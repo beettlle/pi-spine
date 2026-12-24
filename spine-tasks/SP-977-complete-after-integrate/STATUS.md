@@ -1,7 +1,7 @@
 # SP-977: batch complete works right after integrate — Status
 
-**Current Step:** Step 4
-**Status:** 🔄 In Progress
+**Current Step:** Done
+**Status:** ✅ All steps complete
 **Last Updated:** 2026-12-24
 **Review Level:** 2
 **Review Counter:** 0
@@ -78,18 +78,28 @@
 ---
 
 ### Step 4: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Run Contract `testCommand` (plus any amended test files) — exit 0
-- [ ] Touched `src/batch/*.mjs` files stay ≤ 500 lines (`wc -l`)
+- [x] Run Contract `testCommand` (plus any amended test files) — exit 0
+- [x] Touched `src/batch/*.mjs` files stay ≤ 500 lines (`wc -l`)
+
+**Contract run (amended, foreground):** `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --test --test-reporter=dot tests/batch/complete-after-integrate.test.mjs tests/batch/batch-complete-engine.test.mjs tests/batch/late-finalize-after-complete.test.mjs` → **exit 0** (lint clean, both tsconfig projects clean, 27 tests pass).
+
+**Adjacent regression sweep (all exit 0):** `lifecycle.test.mjs`, `abort.test.mjs`, `cli/spine-wait-diagnosis.test.mjs`, `diagnosis-suggested-command.test.mjs`, `reconcile-light-cache.test.mjs`, `evidence.test.mjs`, `diagnosis.test.mjs`, `reconcile.test.mjs`, `macro-phase-active.test.mjs`, `dashboard/ui-contract.test.mjs`, `cli/wait.test.mjs`, `quota-fallback-clear.test.mjs`, `status-json-progress.test.mjs`.
+
+**LOC caps:** lifecycle-archive 418, lifecycle 496, diagnosis-tail-state 172, diagnosis-suggested-command 202, diagnosis-alternatives 92, diagnosis 340, reconcile-diagnosis-context 117 — all ≤ 500.
+
+**Graph change analysis note:** this fresh lane worktree has no `.gitnexus` index and `detect-changes` requires a registered repo (MCP: repo not registered; registered sibling lanes fail `git ENOENT`; `npx gitnexus detect-changes` same). Substituted with (a) per-symbol upstream impact on all five changed functions (Step 0, all LOW) and (b) the closed change enumeration: 7 src files, +211/−1 (see Execution Log). Reviewers can re-run `analyze` + `detect-changes` on the merged branch.
 
 ---
 
 ### Step 5: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
+
+**Completion criteria:** integrate → batch complete works without an intervening wait in detached mode (new E2E test); diagnosis names the activity + bounded wait when the engine is slow (E2E reconcile test); scoped + amended tests green (contract exit 0). Runbook land-loop section updated. `src/batch/engine.mjs`, `.spine/`, `AGENTS.md`, `CLAUDE.md`, `.gitnexus/` untouched.
 
 ---
 
@@ -104,3 +114,8 @@
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-24 | Step 0 trace + impact + test-hit list | Commit ad074cd8 |
+| 2026-12-24 | Step 1 land-complete close path | Commit 5e381862 |
+| 2026-12-24 | Step 2 evidence-tail diagnosis | Commit db143b7b |
+| 2026-12-24 | Step 3 tests (new + 2 updated regressions) | Commit a725e772 |
+| 2026-12-24 | Step 4 contract + adjacent suites + LOC | Commits a2dbca35; contract exit 0 |
