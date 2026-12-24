@@ -1,0 +1,21 @@
+spine-tasks/SP-977-complete-after-integrate/PROMPT.md
+  s_9d51ef0e9a4a5d::t_23286b5ff02ee7 116-125
+spine-tasks/SP-977-complete-after-integrate/STATUS.md
+  s_9d51ef0e9a4a5d::t_8d36fd84d8b567 3-4,81-88,90-92,97-100,102,117-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "117c6a58116ab8d092443f15703f4c809e2327e2",
+  "prompts": {},
+  "sessions": {
+    "s_9d51ef0e9a4a5d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-087dde7e-4f77-4894-bb73-da844f674773",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
