@@ -11,7 +11,7 @@
 
 ## Mission
 
-Partial #470 — Defer a preferred-later task to a later topological wave when that is free, and add an opt-in strict mode. Builds on `src/planner/soft-edges.mjs` (SP-982) and its planner wiring (SP-994).
+Closes #470 — Defer a preferred-later task to a later topological wave when that is free, and add an opt-in strict mode. Builds on `src/planner/soft-edges.mjs` (SP-982) and its planner wiring (SP-994).
 
 1. **Config** `waves.honorSoftEdges`: `"tiebreak"` (default — SP-994 ordering plus free deferral) | `"strict"` | `"off"` (ignore `prefer`). Validate in `src/config/spine-config-schema.mjs` with a `suggestedCommand` on error.
 2. **Deferral** (new `deferSoftEdgeTasks({ waves, depsByTask, edges, mode })` in `src/planner/soft-edges.mjs`, applied in `buildPlan` to the `topoWaves` output **before** `partitionReadySets`): when `after` and `before` share a topological wave:
