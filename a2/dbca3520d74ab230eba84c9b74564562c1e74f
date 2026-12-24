@@ -1,0 +1,18 @@
+src/batch/diagnosis-tail-state.mjs
+  h_2a17159c706ba1 100,102,115
+src/batch/diagnosis.mjs
+  h_2a17159c706ba1 25
+src/batch/reconcile-diagnosis-context.mjs
+  h_2a17159c706ba1 58-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a2dbca3520d74ab230eba84c9b74564562c1e74f",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
