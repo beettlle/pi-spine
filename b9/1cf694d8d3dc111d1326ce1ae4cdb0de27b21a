@@ -1,0 +1,20 @@
+spine-tasks/SP-984-blocked-until-closed-field/STATUS.md
+  h_2a17159c706ba1 3-5,14-16,18-19,24,26-27,32,34-35,58-60,66-68
+src/planner/index.mjs
+  h_2a17159c706ba1 44,73-74,180-181
+tests/planner/plan-output-weights.test.mjs
+  h_2a17159c706ba1 115-116,127
+tests/tasks/blocked-until-closed.test.mjs
+  h_2a17159c706ba1 1-253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b91cf694d8d3dc111d1326ce1ae4cdb0de27b21a",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
