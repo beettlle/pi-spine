@@ -1,0 +1,18 @@
+spine-tasks/SP-979-heavy-verify-patterns/.DONE
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-979-heavy-verify-patterns/.reviews/0-20261224T204706.md
+  h_2a17159c706ba1 1-15
+spine-tasks/SP-979-heavy-verify-patterns/.reviews/final-20261224T204732.md
+  h_2a17159c706ba1 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c9c5b17fe099ac6042ecaa1870c83a7fd48ce0a0",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
