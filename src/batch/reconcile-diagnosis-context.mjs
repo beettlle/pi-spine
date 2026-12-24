@@ -55,7 +55,9 @@ export function buildReconcileDiagnosisContext(params) {
 	const journalEvents = Array.isArray(signals.journalEvents) ? signals.journalEvents : [];
 	// #463: host integrate already landed — drives the post-integrate evidence-tail
 	// headline (engine collecting gate evidence) that plain `running` used to mask.
-	const integrateCompleted = journalEvents.some((event) => event?.type === "integrate.completed");
+	const integrateCompleted = /** @type {{ type?: string }[]} */ (journalEvents).some(
+		(event) => event?.type === "integrate.completed",
+	);
 	let lastQuotaExhausted = null;
 	for (let index = journalEvents.length - 1; index >= 0; index -= 1) {
 		const event = journalEvents[index];

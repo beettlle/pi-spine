@@ -97,10 +97,9 @@ export function isPostIntegrateEvidenceTail(ctx = {}) {
 
 /**
  * @param {string} batchLabel
- * @param {object} ctx
- * @returns {string|null}
+ * @returns {string}
  */
-export function buildPostIntegrateEvidenceTailHeadline(batchLabel, ctx = {}) {
+export function buildPostIntegrateEvidenceTailHeadline(batchLabel) {
 	return `${batchLabel} engine collecting gate evidence (full test suite) after integrate — land work is merged; complete the batch or wait for the engine`;
 }
 
@@ -113,7 +112,7 @@ export function buildRunningTailHeadline(batchLabel, ctx = {}) {
 	// #463: name the evidence-collection activity before the generic tail —
 	// this state must never surface as a plain "running".
 	if (isPostIntegrateEvidenceTail(ctx)) {
-		return buildPostIntegrateEvidenceTailHeadline(batchLabel, ctx);
+		return buildPostIntegrateEvidenceTailHeadline(batchLabel);
 	}
 
 	if (isPostIntegrateEngineLimbo(ctx)) {
