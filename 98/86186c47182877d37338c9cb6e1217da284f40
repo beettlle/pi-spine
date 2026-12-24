@@ -1,0 +1,21 @@
+spine-tasks/SP-983-soft-edges-wave-deferral/PROMPT.md
+  s_9d51ef0e9a4a5d::t_dac84d175d1b08 14
+spine-tasks/_authoring/release-v2.44.0/manifest.md
+  s_9d51ef0e9a4a5d::t_0c10729de4a3ca 8,12-16,24-27,29,38-39,47-72,79-82,85,89-112,118-119,121-130,139-151,157-163,169-170,174-175,178-179,181,184-185
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9886186c47182877d37338c9cb6e1217da284f40",
+  "prompts": {},
+  "sessions": {
+    "s_9d51ef0e9a4a5d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-087dde7e-4f77-4894-bb73-da844f674773",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
