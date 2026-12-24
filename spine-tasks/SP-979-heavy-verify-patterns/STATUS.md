@@ -1,6 +1,6 @@
 # SP-979: Non-JS full-suite commands in packing weight — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -18,17 +18,17 @@
 ---
 
 ### Step 1: Default pattern
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Each listed ecosystem command matches; `-only-testing:` and single-package `go test` stay light; every existing JS match still matches
+- [x] Each listed ecosystem command matches; `-only-testing:` and single-package `go test` stay light; every existing JS match still matches
 
 ---
 
 ### Step 2: Config override
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `waves.heavyVerifyPatterns` validated in the config schema (array of non-empty, compilable strings) with a `suggestedCommand` on error
-- [ ] `buildPlan` precomputes `heavyVerify` per task; `resolveTaskWeight` honors it and falls back to the default regex
+- [x] `waves.heavyVerifyPatterns` validated in the config schema (array of non-empty, compilable strings) with a `suggestedCommand` on error
+- [x] `buildPlan` precomputes `heavyVerify` per task; `resolveTaskWeight` honors it and falls back to the default regex
 
 ---
 

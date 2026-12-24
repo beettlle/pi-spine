@@ -64,15 +64,22 @@ const HEAVY_VERIFY_COMMAND_RE = buildHeavyVerifyMatcher();
 /**
  * Resolve a task's deterministic packing weight from plan-time packet signals.
  * Review levels 2–3 and full-suite-style verification each add one point.
+ * `heavyVerify` is the plan-wide precomputation (defaults plus config
+ * patterns, SP-979 / #471): when it is a boolean it wins; otherwise the
+ * default regex decides from `testCommand`, which keeps existing callers and
+ * tests on plain task objects working with the default pattern only.
  *
- * @param {{ size?: string|null, reviewLevel?: number, testCommand?: string|null }} [task]
+ * @param {{ size?: string|null, reviewLevel?: number, testCommand?: string|null, heavyVerify?: boolean }} [task]
  * @returns {number}
  */
 export function resolveTaskWeight(task = {}) {
 	const baseWeight = TASK_SIZE_WEIGHTS[task.size] ?? TASK_SIZE_WEIGHTS.S;
 	const reviewBump = task.reviewLevel >= 2 ? 1 : 0;
-	const verifyBump = HEAVY_VERIFY_COMMAND_RE.test(task.testCommand ?? '') ? 1 : 0;
-	return baseWeight + reviewBump + verifyBump;
+	const heavyVerify =
+		typeof task.heavyVerify === 'boolean'
+			? task.heavyVerify
+			: HEAVY_VERIFY_COMMAND_RE.test(task.testCommand ?? '');
+	return baseWeight + reviewBump + (heavyVerify ? 1 : 0);
 }
 
 /**

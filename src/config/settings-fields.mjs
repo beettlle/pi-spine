@@ -76,6 +76,11 @@ export const SETTINGS_FIELDS = Object.freeze([
 		caseSensitive: true,
 	},
 	{
+		path: "waves.heavyVerifyPatterns",
+		label: "Extra heavy-verify regex sources (case-insensitive, comma-separated; appended to planner defaults)",
+		type: "stringList",
+	},
+	{
 		path: "waveStrategy",
 		label: "Wave failure strategy (all-or-nothing | best-effort | first-success | quorum)",
 		type: "enum",

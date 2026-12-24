@@ -17,6 +17,7 @@ import { buildGraph, computeTaskPriority, topoWaves } from './graph.mjs';
 import { findCyclePath } from './cycles.mjs';
 import { parseScope } from './scope.mjs';
 import {
+	buildHeavyVerifyMatcher,
 	collectWaveSizeWarnings,
 	formatFileScopeOverlapWarnings,
 	partitionReadySets,
@@ -41,7 +42,22 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 
 	const depsJson = loadDependenciesJson(tasksRoot);
 
-	/** @type {Record<string, { taskId: string, title: string|null, fileScope: string[], dependencies: string[], missionText?: string, folderName?: string, size?: string|null, reviewLevel?: number, profile?: string|null, blockedUntilClosed?: Array<{ provider: string|null, number: number, raw: string }>, testCommand?: string|null }> } */
+	// SP-979 / #471: one heavy-verify matcher for the whole plan. Config
+	// `waves.heavyVerifyPatterns` sources are appended to the planner defaults;
+	// the config schema (`validateWavesConfig`) validates them at load, so a
+	// malformed regex fails at config load instead of mid-plan. Non-string
+	// entries are normalized away here the same way
+	// `resolveLaneCommitKeepPaths` treats its list entries.
+	const heavyVerifyMatcher = buildHeavyVerifyMatcher(
+		Array.isArray(config.waves?.heavyVerifyPatterns)
+			? config.waves.heavyVerifyPatterns.filter(
+					/** @param {unknown} pattern */
+					(pattern) => typeof pattern === 'string' && pattern.trim() !== '',
+				)
+			: [],
+	);
+
+	/** @type {Record<string, { taskId: string, title: string|null, fileScope: string[], dependencies: string[], missionText?: string, folderName?: string, size?: string|null, reviewLevel?: number, profile?: string|null, blockedUntilClosed?: Array<{ provider: string|null, number: number, raw: string }>, testCommand?: string|null, heavyVerify?: boolean }> } */
 	const tasksById = {};
 	/** @type {Array<{ taskId: string, promptPath?: string, errors: string[] }>} */
 	const promptValidationFailures = [];
@@ -60,6 +76,8 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 		const prompt = packet.prompt;
 		const mergedDeps = mergeTaskDeps({ taskId, prompt }, depsJson);
 
+		const testCommand = packet.validation.contract?.testCommand ?? null;
+
 		tasksById[taskId] = {
 			taskId,
 			title: prompt.title ?? null,
@@ -72,7 +90,11 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 			profile: prompt.profile ?? null,
 			// SP-984 / #469: external tracker issues that must close before dispatch.
 			blockedUntilClosed: Array.isArray(prompt.blockedUntilClosed) ? prompt.blockedUntilClosed : [],
-			testCommand: packet.validation.contract?.testCommand ?? null,
+			testCommand,
+			// SP-979 / #471: plan-time heavy-verify signal (defaults plus config
+			// patterns). `resolveTaskWeight` prefers this boolean over its
+			// default-regex fallback on `testCommand`.
+			heavyVerify: heavyVerifyMatcher.test(testCommand ?? ''),
 		};
 	}
 

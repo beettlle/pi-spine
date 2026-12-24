@@ -128,6 +128,39 @@ export function validateWavesConfig(config) {
 			suggestedCommand: 'spine settings set waves.mode "split"',
 		};
 	}
+	// SP-979 / #471: extra heavy-verify regex sources appended to the planner
+	// defaults. Absent/null means defaults only. Every entry must be a
+	// non-empty string that compiles with the "i" flag, so a malformed source
+	// fails here at config load instead of mid-plan.
+	if (waves.heavyVerifyPatterns != null) {
+		const patterns = waves.heavyVerifyPatterns;
+		if (!Array.isArray(patterns)) {
+			return {
+				code: "CONFIG_WAVES_INVALID",
+				message:
+					"waves.heavyVerifyPatterns must be an array of non-empty regex source strings when set",
+				suggestedCommand: 'spine settings set waves.heavyVerifyPatterns "\\bmy-heavy-target\\b"',
+			};
+		}
+		for (const pattern of patterns) {
+			if (typeof pattern !== "string" || pattern.trim() === "") {
+				return {
+					code: "CONFIG_WAVES_INVALID",
+					message: "waves.heavyVerifyPatterns entries must be non-empty regex source strings",
+					suggestedCommand: 'spine settings set waves.heavyVerifyPatterns "\\bmy-heavy-target\\b"',
+				};
+			}
+			try {
+				new RegExp(pattern, "i");
+			} catch {
+				return {
+					code: "CONFIG_WAVES_INVALID",
+					message: `waves.heavyVerifyPatterns contains an invalid regex source: ${JSON.stringify(pattern)}`,
+					suggestedCommand: 'spine settings set waves.heavyVerifyPatterns "\\bmy-heavy-target\\b"',
+				};
+			}
+		}
+	}
 	return null;
 }
 
