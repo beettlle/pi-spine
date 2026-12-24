@@ -1,0 +1,26 @@
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 1170-1172,1180
+spine-tasks/SP-977-complete-after-integrate/STATUS.md
+  h_2a17159c706ba1 3,62-64,66
+src/batch/diagnosis-alternatives.mjs
+  h_2a17159c706ba1 5,80-83
+src/batch/diagnosis-suggested-command.mjs
+  h_2a17159c706ba1 22,178-183
+src/batch/diagnosis-tail-state.mjs
+  h_2a17159c706ba1 71-106,113-118
+src/batch/diagnosis.mjs
+  h_2a17159c706ba1 25,28,32
+src/batch/reconcile-diagnosis-context.mjs
+  h_2a17159c706ba1 56-58,111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "db143b7ba96ab5b4284cff615750ed61d57d8d01",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
