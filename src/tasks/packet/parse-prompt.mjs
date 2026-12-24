@@ -159,6 +159,14 @@ export const PROMPT_PROFILE_NAME_RE = /^[A-Za-z0-9._-]+$/;
 const PROFILE_LINE_RE = /^\*\*Profile:\*\*[ \t]*(.*?)[ \t]*$/im;
 const THINKING_LINE_RE = /^\*\*Thinking:\*\*[ \t]*(.*?)[ \t]*$/im;
 const REVIEWER_PROFILE_LINE_RE = /^\*\*Reviewer Profile:\*\*[ \t]*(.*?)[ \t]*$/im;
+const BLOCKED_UNTIL_CLOSED_LINE_RE = /^\*\*Blocked Until Closed:\*\*[ \t]*(.*?)[ \t]*$/im;
+
+/**
+ * One `**Blocked Until Closed:**` issue ref (SP-984 / partial #469): a bare
+ * `#N` or `<provider>:N` / `<provider>:#N`. `N` is a positive integer; the
+ * provider must be lowercase kebab-case (`/^[a-z][a-z0-9-]*$/`).
+ */
+const BLOCKED_UNTIL_CLOSED_REF_RE = /^(?:#(\d+)|([a-z][a-z0-9-]*):#?(\d+))$/;
 
 /**
  * @param {RegExp} re
@@ -168,6 +176,60 @@ const REVIEWER_PROFILE_LINE_RE = /^\*\*Reviewer Profile:\*\*[ \t]*(.*?)[ \t]*$/i
 function parseHeaderValue(re, markdown) {
 	const value = re.exec(markdown)?.[1]?.trim();
 	return value ? value : null;
+}
+
+/**
+ * Parse a `**Blocked Until Closed:**` header value into issue refs
+ * (SP-984 / partial #469). The value is a comma-separated list where each
+ * ref is a bare `#N` (resolved against the configured
+ * `integrations.issues.provider`) or `<provider>:N` / `<provider>:#N`
+ * naming the tracker explicitly; `N` is a positive integer. Tokens that do
+ * not match the grammar land in `malformed` so `validatePrompt` can report
+ * one error per bad ref; duplicates (same provider + number) collapse to
+ * the first occurrence.
+ *
+ * @param {string} value Trimmed non-empty header value
+ * @returns {{ refs: Array<{ provider: string|null, number: number, raw: string }>, malformed: string[] }}
+ */
+function parseBlockedUntilClosedValue(value) {
+	/** @type {Array<{ provider: string|null, number: number, raw: string }>} */
+	const refs = [];
+	/** @type {string[]} */
+	const malformed = [];
+	const seen = new Set();
+
+	for (const token of value.split(",")) {
+		const raw = token.trim();
+		if (!raw) continue;
+
+		const match = BLOCKED_UNTIL_CLOSED_REF_RE.exec(raw);
+		const number = match ? Number(match[1] ?? match[3]) : NaN;
+		if (!match || !Number.isSafeInteger(number) || number < 1) {
+			malformed.push(raw);
+			continue;
+		}
+
+		const provider = match[2] ?? null;
+		const key = `${provider ?? ""}#${number}`;
+		if (seen.has(key)) continue;
+		seen.add(key);
+		refs.push({ provider, number, raw });
+	}
+
+	return { refs, malformed };
+}
+
+/**
+ * Issue refs a packet declares under `**Blocked Until Closed:**` (SP-984).
+ * Absent or empty header → `[]`.
+ *
+ * @param {string} markdown PROMPT.md contents
+ * @returns {Array<{ provider: string|null, number: number, raw: string }>}
+ */
+export function parseBlockedUntilClosed(markdown) {
+	const value = parseHeaderValue(BLOCKED_UNTIL_CLOSED_LINE_RE, markdown);
+	if (!value) return [];
+	return parseBlockedUntilClosedValue(value).refs;
 }
 
 export const SEE_FILE_SCOPE_RE = /^see\s+file\s+scope$/i;
@@ -206,6 +268,7 @@ export function parsePrompt(markdown) {
 	const profile = parseHeaderValue(PROFILE_LINE_RE, markdown);
 	const thinking = parseHeaderValue(THINKING_LINE_RE, markdown);
 	const reviewerProfile = parseHeaderValue(REVIEWER_PROFILE_LINE_RE, markdown);
+	const blockedUntilClosed = parseBlockedUntilClosed(markdown);
 	
 	let matrix = null;
 	let matrixColumns = null;
@@ -225,6 +288,7 @@ export function parsePrompt(markdown) {
 		profile,
 		thinking,
 		reviewerProfile,
+		blockedUntilClosed,
 		headingLine,
 		sections,
 		steps,
@@ -281,6 +345,15 @@ export function validatePrompt(markdown) {
 		if (value !== null && !PROMPT_PROFILE_NAME_RE.test(value)) {
 			errors.push(
 				`**${label}:** malformed profile name "${value}" (allowed characters: A-Z a-z 0-9 . _ -)`,
+			);
+		}
+	}
+
+	const blockedUntilClosedValue = parseHeaderValue(BLOCKED_UNTIL_CLOSED_LINE_RE, markdown);
+	if (blockedUntilClosedValue) {
+		for (const raw of parseBlockedUntilClosedValue(blockedUntilClosedValue).malformed) {
+			errors.push(
+				`**Blocked Until Closed:** malformed issue ref "${raw}" (expected #N or provider:N)`,
 			);
 		}
 	}
