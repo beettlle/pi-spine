@@ -1,7 +1,7 @@
 # SP-984: `**Blocked Until Closed:**` packet header — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress
+**Current Step:** Done
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-24 (Step 0 done)
 **Review Level:** 2
 **Review Counter:** 0
@@ -37,17 +37,19 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Run Contract `testCommand` — exit 0
+- [x] Run Contract `testCommand` — exit 0
+
+  Foreground run: `npm run lint` clean (`--max-warnings 0`), `npm run typecheck` clean (both tsconfig projects), scoped tests 36/36 pass. Broader `tests/planner/` + `tests/tasks/` sweep: 362/362 pass.
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -66,3 +68,5 @@
 | 2026-12-24 | Step 0: GitNexus impact (`parsePrompt` upstream) | MEDIUM risk: 12 direct callers, 27 flows; change additive |
 | 2026-12-24 | Step 0: GitNexus impact (`buildPlan` upstream) | LOW risk: 3 direct callers |
 | 2026-12-24 | Step 1+2: parser/validator/planner + new test file | 16/16 new tests pass; scoped suite 28/28 pass |
+| 2026-12-24 | Step 3: Contract testCommand in foreground | exit 0 — lint clean, typecheck clean, 36/36 scoped tests |
+| 2026-12-24 | Step 3: broader sweep `node --test tests/planner/ tests/tasks/` | 362/362 pass, no regressions |
