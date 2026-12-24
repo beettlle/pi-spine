@@ -1,0 +1,69 @@
+spine-tasks/SP-983-soft-edges-wave-deferral/PROMPT.md
+  s_9d51ef0e9a4a5d::t_0a836eb9104f91 14,16,25
+  s_9d51ef0e9a4a5d::t_cfd32043869b28 50
+spine-tasks/SP-980-planner-policy-caps/PROMPT.md
+  s_9d51ef0e9a4a5d::t_33947f356ddff1 1,4,9,14,19-21,32,64,66-67,69,71,74,89,102
+spine-tasks/SP-995-issue-state-resolver/PROMPT.md
+  s_9d51ef0e9a4a5d::t_49781e49f19781 1-98
+spine-tasks/SP-982-soft-edges-ordering/STATUS.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 1,9,16,20,23-24,28,31,35,38,43
+spine-tasks/SP-976-worker-usage-gitignored-recovery/PROMPT.md
+  s_9d51ef0e9a4a5d::t_fcab286e79d011 4,10,14,16-18,26,28,45-46,53,60,64,66,77,82,93
+spine-tasks/SP-986-external-gate-resolver/PROMPT.md
+  s_9d51ef0e9a4a5d::t_950d41e2190ff7 1,4,9-10,14,16-21,29,31-32,48-51,57,59,61,63,65,68,84,94-95
+spine-tasks/SP-986-external-gate-resolver/STATUS.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 1,9,16,20,23,27,30,35
+spine-tasks/SP-993-planner-profile-cap/PROMPT.md
+  s_9d51ef0e9a4a5d::t_ab5f80b4b8847d 1-102
+spine-tasks/SP-987-external-gates-plan-dispatch/STATUS.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 1,6,9,16-17,25,29,36,39,44
+spine-tasks/SP-987-external-gates-plan-dispatch/PROMPT.md
+  s_9d51ef0e9a4a5d::t_84899a85236dc7 1,4,7,9-10,14,16-18,24-25,30-31,53-56,62-63,68,70,74,76-77,79,105
+spine-tasks/CONTEXT.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 3,5
+spine-tasks/SP-989-authoring-docs-gates-soft-edges/PROMPT.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 17,27
+spine-tasks/SP-992-gitignored-recovery-command/STATUS.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 1-55
+spine-tasks/SP-993-planner-profile-cap/STATUS.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 1-53
+spine-tasks/SP-996-external-gates-batch-dispatch/PROMPT.md
+  s_9d51ef0e9a4a5d::t_603c9f3acb3b40 1-103
+spine-tasks/SP-988-planner-controls-operator-docs/PROMPT.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 16,18-19,26,28
+spine-tasks/SP-994-soft-edges-planner-wiring/STATUS.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 1-58
+spine-tasks/SP-982-soft-edges-ordering/PROMPT.md
+  s_9d51ef0e9a4a5d::t_ade29c5aa5e8fd 1,4,9-10,14,16-18,20,24,28,30-31,47-49,56,58,60-61,63,65,67,69,72,87-89,98
+spine-tasks/SP-995-issue-state-resolver/STATUS.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 1-51
+spine-tasks/SP-996-external-gates-batch-dispatch/STATUS.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 1-59
+spine-tasks/dependencies.json
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 2448,2458-2459,2464-2465,2469,2475-2487
+spine-tasks/SP-994-soft-edges-planner-wiring/PROMPT.md
+  s_9d51ef0e9a4a5d::t_6f20b0cb3e01c1 1-107
+spine-tasks/SP-992-gitignored-recovery-command/PROMPT.md
+  s_9d51ef0e9a4a5d::t_58befafe37ce1f 1-81,83-101
+  s_9d51ef0e9a4a5d::t_c1a78706f58f51 82
+spine-tasks/SP-980-planner-policy-caps/STATUS.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 1,9,21,24-25,29,32,37
+spine-tasks/SP-976-worker-usage-gitignored-recovery/STATUS.md
+  s_9d51ef0e9a4a5d::t_9452ff729cf17f 9,16,28,33,37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f97dcb0a76fa5efe0a4b418dcea25a89d72c72f3",
+  "prompts": {},
+  "sessions": {
+    "s_9d51ef0e9a4a5d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-087dde7e-4f77-4894-bb73-da844f674773",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
