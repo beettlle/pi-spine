@@ -1,0 +1,21 @@
+CLAUDE.md
+  s_20298d43e1e06d::t_2eced4a7b33e12 4
+AGENTS.md
+  s_20298d43e1e06d::t_2eced4a7b33e12 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fcac53bc37ae0c332246c2b5697a23f2626066a7",
+  "prompts": {},
+  "sessions": {
+    "s_20298d43e1e06d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-d18b1e4f-4412-40fa-ab95-150de6e5027c",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
