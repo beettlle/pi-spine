@@ -1,0 +1,18 @@
+spine-tasks/SP-977-complete-after-integrate/STATUS.md
+  h_2a17159c706ba1 3,52-55,57,62
+src/batch/lifecycle-archive.mjs
+  h_2a17159c706ba1 16,29-140,216,221-222,231,273-304
+src/batch/lifecycle.mjs
+  h_2a17159c706ba1 442
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5e381862db12574bc81f8c684c1d97260202bab2",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
