@@ -1,0 +1,14 @@
+spine-tasks/SP-984-blocked-until-closed-field/STATUS.md
+  h_2a17159c706ba1 3-4,40,42-44,49,51-52,71-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e1009b71db19ad9a453c2c77f65d33a5296f1078",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
