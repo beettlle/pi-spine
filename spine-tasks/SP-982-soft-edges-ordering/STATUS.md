@@ -1,6 +1,6 @@
 # SP-982: Soft-edge normalization and report module — Status
 
-**Current Step:** Step 3
+**Current Step:** Step 4
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -39,10 +39,10 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `tests/planner/soft-edges.test.mjs`: the two #470 consumer cases (SP-358 after SP-341/348/350; SP-345 after SP-338), a soft cycle dropped deterministically (no throw), direct and transitive hard-edge conflicts, not-selected ends, rank order, and each report reason
-- [ ] Run Contract `testCommand` — exit 0
+- [x] `tests/planner/soft-edges.test.mjs`: the two #470 consumer cases (SP-358 after SP-341/348/350; SP-345 after SP-338), a soft cycle dropped deterministically (no throw), direct and transitive hard-edge conflicts, not-selected ends, rank order, and each report reason
+- [x] Run Contract `testCommand` — exit 0
 
 ---
 
@@ -58,6 +58,11 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Reason precedence pinned as `not_selected` → `self` → `hard_edge_conflict` → `cycle` (matches PROMPT reason list order); cycle drops = greedy acceptance of canonically-sorted candidates, so the dropped edge is the `(after, before)` pair sorting last among its cycle | Documented in module header JSDoc | `src/planner/soft-edges.mjs` |
+| `softEdgeRank` = longest-chain level ranking; absent keys read as 0 (`rank[id] ?? 0`); cyclic input never throws, cycle members stay 0 | Documented in JSDoc | `src/planner/soft-edges.mjs` |
+| `reportSoftEdges` positions scan `wave.ticks[].lanes` (buildPlan shape); waves without `ticks` fall back to single implicit lane ordered by `taskIds`; ends missing from waves count as honored (unhonored conditions are exhaustive) | Documented in JSDoc | `src/planner/soft-edges.mjs` |
+| Report outputs sort canonically by `(after, before)` so results are independent of input order | Documented in JSDoc | `src/planner/soft-edges.mjs` |
+| GitNexus `detect_changes` reports 0 affected processes — index is 35 commits behind and the new module has zero callers (SP-994 wires it) | No action | — |
 
 ## Execution Log
 
