@@ -1,0 +1,18 @@
+.gitignore
+  h_2a17159c706ba1 42
+bin/spine-tasks.mjs
+  h_2a17159c706ba1 30-35,37,156-158,187-200,224-226,544-834,923-934
+spine-tasks/SP-985-task-holds-cli/STATUS.md
+  h_2a17159c706ba1 3,30,32-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "763f94d5ae1d7d34b390b3d475c9789506481a05",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
