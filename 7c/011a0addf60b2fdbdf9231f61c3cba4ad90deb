@@ -1,0 +1,35 @@
+spine-tasks/SP-997-bump-pi-coding-agent-1-12-0/STATUS.md
+  s_a0e16b67741219::t_0170f803e8b762 1-55
+spine-tasks/SP-997-bump-pi-coding-agent-1-12-0/PROMPT.md
+  s_a0e16b67741219::t_5f4969bccf90bf 1-93
+spine-tasks/_authoring/release-v2.44.0/manifest.md
+  s_a0e16b67741219::t_75f5429840c9b8 15
+  s_a0e16b67741219::t_893cd454828340 68
+  s_a0e16b67741219::t_9a465fd096b23e 196-197
+  s_df1038fa5ca7c0::t_d049ee588e8672 4,13,17,25,27-28,30,38-39,69,73,75,77-81,88,100,108-113,128,134,150-151,162,176-177,181,186-187,202
+  s_a0e16b67741219::t_87f8218f15bae3 40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7c011a0addf60b2fdbdf9231f61c3cba4ad90deb",
+  "prompts": {},
+  "sessions": {
+    "s_a0e16b67741219": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-3b294348-4570-4ba6-a5e6-73a85110f3c8",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_df1038fa5ca7c0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-925a0bbb-53f1-4a45-9ab6-b30f7655d718",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
