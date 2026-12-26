@@ -27,7 +27,14 @@ import {
 	fetchIssueViaGh,
 	scaffoldTaskFolder,
 } from '../src/tasks/from-issue.mjs';
+import {
+	holdTask,
+	journalHoldEvent,
+	readTaskHolds,
+	releaseTask,
+} from '../src/tasks/holds.mjs';
 import { parseScope } from '../src/planner/scope.mjs';
+import { TASK_ID_RE } from '../src/tasks/packet/discover.mjs';
 
 /**
  * @param {{ failures: Array<{ taskId: string, promptPath?: string, errors: string[] }>, totalCount: number, passedCount: number, failedCount: number, warningsByTask?: Array<{ taskId: string, warnings: string[] }> }} args
@@ -146,6 +153,9 @@ ${c.bold}Usage:${c.reset}
   spine tasks validate <scope> [--json] [--warnings-only]
   spine tasks analyze <scope> [--json]
   spine tasks from-issue <n> [options]
+  spine tasks hold <ID> --reason "<text>"
+  spine tasks release <ID>
+  spine tasks holds [--json]
 
 ${c.bold}Scope:${c.reset}
   Same resolution as ${c.cyan}spine plan${c.reset}: all, pending, task IDs, globs.
@@ -174,6 +184,20 @@ ${c.bold}From-issue options:${c.reset}
   --gh CMD         gh command to invoke (default: gh)
   --json           Print scaffold summary as JSON
 
+${c.bold}Holds (SP-985):${c.reset}
+  Operator holds for stages with no tracker signal (device runs, hardware QA).
+  Holds persist in .spine/task-holds.json (operator-local, gitignored) and are
+  journalled as tasks.held / tasks.released while a batch is active. Consumers
+  fail closed: an unreadable or malformed store means holds are unknown, never
+  "no holds".
+
+${c.bold}Holds exit codes:${c.reset}
+  0  hold/release applied (releasing a task that is not held also exits 0);
+     holds listed
+  1  invalid task ID, empty --reason, unknown task folder, or unreadable or
+     malformed holds store
+  2  config or tasksRoot resolution error, or CLI usage error
+
 ${c.bold}Exit codes (validate):${c.reset}
   0  all selected tasks pass
   1  one or more PROMPT validation failures
@@ -197,6 +221,9 @@ ${c.bold}Examples:${c.reset}
   spine tasks analyze all --json
   spine tasks from-issue 384 --partial --id SP-890
   spine tasks from-issue 384 --next-id SP-891   # explicit CONTEXT.md update
+  spine tasks hold SP-356 --reason "device run"
+  spine tasks release SP-356
+  spine tasks holds --json
 `);
 }
 
@@ -515,6 +542,297 @@ export async function runSpineTasksFromIssue({
 }
 
 /**
+ * Resolve the configured tasks root and verify `taskId` has a discovered task
+ * folder (PROMPT.md present). Exit contract: config/tasksRoot failures → 2,
+ * invalid ID / unknown folder → 1.
+ *
+ * @param {string} projectRoot
+ * @param {string} taskId
+ * @returns {{ tasksRoot: string }}
+ */
+function requireDiscoveredTask(projectRoot, taskId) {
+	const configResult = loadSpineConfig(projectRoot);
+	if (configResult.error) {
+		throwTasksValidateError(configResult.error.message, {
+			suggestedCommand: configResult.error.suggestedCommand,
+		});
+	}
+	const tasksRoot = resolveTasksRootPath(projectRoot, configResult.config);
+	if (!tasksRoot) {
+		throwTasksValidateError('Cannot resolve tasks root: tasksRoot not configured', {
+			suggestedCommand: missingConfigHint(projectRoot).suggestedCommand,
+		});
+	}
+
+	const id = String(taskId ?? '').trim();
+	if (!TASK_ID_RE.test(id)) {
+		throwTasksValidateError(`Invalid task ID: ${id || '(missing)'}. Expected PREFIX-### (e.g. SP-356).`, {
+			exitCode: 1,
+		});
+	}
+
+	const discovered = discoverTasks(tasksRoot);
+	if (!discovered.some((task) => task.taskId === id)) {
+		throwTasksValidateError(`Unknown task folder for ${id} under ${tasksRoot}`, {
+			exitCode: 1,
+		});
+	}
+
+	return { tasksRoot };
+}
+
+/**
+ * Append `tasks.held` / `tasks.released` to the active batch journal.
+ * The hold/release is already applied at this point, so a journal failure is
+ * reported as a warning line instead of failing the command.
+ *
+ * @param {string} projectRoot
+ * @param {'tasks.held' | 'tasks.released'} type
+ * @param {{ taskId: string, reason?: string }} payload
+ * @returns {string[]} Output lines describing the journal outcome.
+ */
+function journalLines(projectRoot, type, payload) {
+	const journal = journalHoldEvent(projectRoot, type, payload);
+	if (journal.journalled) {
+		return [`Journal: ${type} appended to active batch journal.`];
+	}
+	if (journal.error) {
+		return [`Warning: journal append failed (${journal.error}); hold state saved to file only.`];
+	}
+	return ['Journal: no active batch — file only.'];
+}
+
+/**
+ * `spine tasks hold <ID> --reason "<text>"` (SP-985).
+ *
+ * @param {object} [options]
+ * @param {string} [options.projectRoot]
+ * @param {string} options.taskId
+ * @param {string} [options.reason]
+ * @returns {Promise<{output: string, exitCode: number}>}
+ */
+export async function runSpineTasksHold({
+	projectRoot = process.cwd(),
+	taskId,
+	reason = '',
+} = {}) {
+	requireDiscoveredTask(projectRoot, taskId);
+
+	const result = holdTask(projectRoot, taskId, reason);
+	if (!result.ok) {
+		throwTasksValidateError(result.error ?? 'Hold failed', { exitCode: 1 });
+	}
+
+	const lines = [
+		result.alreadyHeld
+			? `Held ${result.taskId} (already held; reason updated): ${result.reason}`
+			: `Held ${result.taskId}: ${result.reason}`,
+		...journalLines(projectRoot, 'tasks.held', { taskId: result.taskId, reason: result.reason }),
+	];
+	return { output: `${lines.join('\n')}\n`, exitCode: 0 };
+}
+
+/**
+ * `spine tasks release <ID>` (SP-985). Releasing a task that is not held is
+ * not an error: reports "not held" and exits 0.
+ *
+ * @param {object} [options]
+ * @param {string} [options.projectRoot]
+ * @param {string} options.taskId
+ * @returns {Promise<{output: string, exitCode: number}>}
+ */
+export async function runSpineTasksRelease({
+	projectRoot = process.cwd(),
+	taskId,
+} = {}) {
+	requireDiscoveredTask(projectRoot, taskId);
+
+	const result = releaseTask(projectRoot, taskId);
+	if (!result.ok) {
+		throwTasksValidateError(result.error ?? 'Release failed', { exitCode: 1 });
+	}
+
+	if (!result.released) {
+		return { output: `${result.taskId} is not held.\n`, exitCode: 0 };
+	}
+
+	const lines = [
+		`Released ${result.taskId}.`,
+		...journalLines(projectRoot, 'tasks.released', { taskId: result.taskId }),
+	];
+	return { output: `${lines.join('\n')}\n`, exitCode: 0 };
+}
+
+/**
+ * `spine tasks holds [--json]` (SP-985). Fail-closed: an unreadable or
+ * malformed store exits 1 rather than reporting an empty list.
+ *
+ * @param {object} [options]
+ * @param {string} [options.projectRoot]
+ * @param {boolean} [options.json]
+ * @returns {Promise<{output: string, exitCode: number}>}
+ */
+export async function runSpineTasksHoldsList({
+	projectRoot = process.cwd(),
+	json = false,
+} = {}) {
+	const result = readTaskHolds(projectRoot);
+	if (!result.ok) {
+		throwTasksValidateError(result.error ?? 'Cannot read task holds', { exitCode: 1 });
+	}
+
+	if (json) {
+		return { output: `${JSON.stringify({ ok: true, holds: result.holds }, null, '\t')}\n`, exitCode: 0 };
+	}
+
+	const holds = result.holds ?? [];
+	if (holds.length === 0) {
+		return { output: 'No task holds.\n', exitCode: 0 };
+	}
+
+	const lines = [`Task holds (${holds.length}):`];
+	for (const hold of holds) {
+		lines.push(`  ${hold.taskId}  held ${hold.heldAt}  ${hold.reason}`);
+	}
+	return { output: `${lines.join('\n')}\n`, exitCode: 0 };
+}
+
+/**
+ * Shared positional/flag parsing for `hold` / `release` / `holds` handlers.
+ * Usage errors exit 2; `--help` / `-h` prints the tasks help.
+ *
+ * @param {{ args: string[], command: string, flags: Record<string, boolean>, flagValues: Record<string, string|null> }} options
+ * @returns {{ positionals: string[], helpRequested: boolean }}
+ */
+function parseHoldsArgs({ args, command, flags, flagValues }) {
+	const rest = args.slice(1);
+	const positionals = [];
+	for (let i = 0; i < rest.length; i++) {
+		const arg = rest[i];
+		if (arg === '--help' || arg === '-h') {
+			printTasksHelp();
+			return { positionals, helpRequested: true };
+		}
+		if (arg in flags) {
+			flags[arg] = true;
+			continue;
+		}
+		if (arg in flagValues) {
+			const value = rest[++i];
+			if (value === undefined || value.startsWith('--')) {
+				console.error(`Error: ${arg} requires a value.`);
+				process.exit(2);
+			}
+			flagValues[arg] = value;
+			continue;
+		}
+		if (arg.startsWith('--')) {
+			console.error(`Error: unknown ${command} flag: ${arg}\nRun ${c.cyan}spine help tasks${c.reset} for usage.`);
+			process.exit(2);
+		}
+		positionals.push(arg);
+	}
+	return { positionals };
+}
+
+/**
+ * @param {string[]} args
+ */
+async function handleTasksHold(args) {
+	/** @type {Record<string, boolean>} */
+	const flags = {};
+	/** @type {Record<string, string|null>} */
+	const flagValues = { '--reason': null };
+	const { positionals, helpRequested } = parseHoldsArgs({ args, command: 'hold', flags, flagValues });
+	if (helpRequested) return;
+	if (positionals.length !== 1) {
+		console.error(`Error: ${c.cyan}spine tasks hold <ID> --reason "<text>"${c.reset} requires exactly one task ID.`);
+		process.exit(2);
+	}
+
+	try {
+		const result = await runSpineTasksHold({
+			projectRoot: process.cwd(),
+			taskId: positionals[0],
+			reason: flagValues['--reason'] ?? '',
+		});
+		writeCommandResult(result);
+	} catch (err) {
+		const msg = err?.message ?? String(err);
+		if (err?.suggestedCommand) {
+			console.error(`Error: ${msg}\nSuggested: ${err.suggestedCommand}`);
+		} else {
+			console.error(`Error: ${msg}`);
+		}
+		process.exit(err?.exitCode ?? 2);
+	}
+}
+
+/**
+ * @param {string[]} args
+ */
+async function handleTasksRelease(args) {
+	/** @type {Record<string, boolean>} */
+	const flags = {};
+	/** @type {Record<string, string|null>} */
+	const flagValues = {};
+	const { positionals, helpRequested } = parseHoldsArgs({ args, command: 'release', flags, flagValues });
+	if (helpRequested) return;
+	if (positionals.length !== 1) {
+		console.error(`Error: ${c.cyan}spine tasks release <ID>${c.reset} requires exactly one task ID.`);
+		process.exit(2);
+	}
+
+	try {
+		const result = await runSpineTasksRelease({
+			projectRoot: process.cwd(),
+			taskId: positionals[0],
+		});
+		writeCommandResult(result);
+	} catch (err) {
+		const msg = err?.message ?? String(err);
+		if (err?.suggestedCommand) {
+			console.error(`Error: ${msg}\nSuggested: ${err.suggestedCommand}`);
+		} else {
+			console.error(`Error: ${msg}`);
+		}
+		process.exit(err?.exitCode ?? 2);
+	}
+}
+
+/**
+ * @param {string[]} args
+ */
+async function handleTasksHoldsList(args) {
+	/** @type {Record<string, boolean>} */
+	const flags = { '--json': false };
+	/** @type {Record<string, string|null>} */
+	const flagValues = {};
+	const { positionals, helpRequested } = parseHoldsArgs({ args, command: 'holds', flags, flagValues });
+	if (helpRequested) return;
+	if (positionals.length > 0) {
+		console.error(`Error: ${c.cyan}spine tasks holds${c.reset} takes no positional arguments.`);
+		process.exit(2);
+	}
+
+	try {
+		const result = await runSpineTasksHoldsList({
+			projectRoot: process.cwd(),
+			json: flags['--json'],
+		});
+		writeCommandResult(result);
+	} catch (err) {
+		const msg = err?.message ?? String(err);
+		if (err?.suggestedCommand) {
+			console.error(`Error: ${msg}\nSuggested: ${err.suggestedCommand}`);
+		} else {
+			console.error(`Error: ${msg}`);
+		}
+		process.exit(err?.exitCode ?? 2);
+	}
+}
+
+/**
  * @param {string[]} args
  */
 async function handleTasksFromIssue(args) {
@@ -600,6 +918,18 @@ export async function handleTasks(args) {
 	}
 	if (sub === 'from-issue') {
 		await handleTasksFromIssue(args);
+		return;
+	}
+	if (sub === 'hold') {
+		await handleTasksHold(args);
+		return;
+	}
+	if (sub === 'release') {
+		await handleTasksRelease(args);
+		return;
+	}
+	if (sub === 'holds') {
+		await handleTasksHoldsList(args);
 		return;
 	}
 

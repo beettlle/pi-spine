@@ -1,6 +1,6 @@
 # SP-985: Manual task holds (`spine tasks hold` / `release`) — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -27,11 +27,11 @@
 ---
 
 ### Step 2: CLI and journal
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `hold`, `release`, `holds` (`--json`) work with the specified exit codes and help text
-- [ ] Journal events appended only when an active batch exists
-- [ ] `.spine/task-holds.json` is gitignored
+- [x] `hold`, `release`, `holds` (`--json`) work with the specified exit codes and help text
+- [x] Journal events appended only when an active batch exists
+- [x] `.spine/task-holds.json` is gitignored
 
 ---
 
