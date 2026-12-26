@@ -1,0 +1,14 @@
+tests/planner/external-gates.test.mjs
+  h_2a17159c706ba1 1-246
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "39fa136ea611f748deacef6de09f9629cf30d523",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
