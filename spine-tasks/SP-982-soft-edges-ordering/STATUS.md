@@ -1,6 +1,6 @@
 # SP-982: Soft-edge normalization and report module — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -24,10 +24,10 @@
 ---
 
 ### Step 1: Normalize and rank
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `normalizeSoftEdges` drops not-selected, self, hard-conflict (direct and transitive), and cycle-closing edges deterministically, with reasons
-- [ ] `softEdgeRank` ranks preferred predecessors lower
+- [x] `normalizeSoftEdges` drops not-selected, self, hard-conflict (direct and transitive), and cycle-closing edges deterministically, with reasons
+- [x] `softEdgeRank` ranks preferred predecessors lower
 
 ---
 
