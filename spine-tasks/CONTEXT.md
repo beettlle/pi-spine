@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-24 (v2.44.0 packets SP-975–SP-998; Next → SP-999)
+**Last Updated:** 2026-12-26 (v2.44.0 packets SP-975–SP-1001; Next → SP-1002)
 **Status:** Active
-**Next Task ID:** SP-999
+**Next Task ID:** SP-1002
 
 ---
 
@@ -2816,27 +2816,39 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 ### Phase 113 — Release v2.44.0: planner controls (#453, #469, #470, #471) + v2.43.0 lesson bugs
 
-**Authoring:** 2026-12-24 · Manifest [`spine-tasks/_authoring/release-v2.44.0/manifest.md`](_authoring/release-v2.44.0/manifest.md). Operator required #453, #469, #470, #471 in the release (4 enhancement features — override). #469 split into SP-984–SP-987 and #470 into SP-981–SP-983. Bugs from the v2.43.0 lessons: #460, #461, #463, #466.
+**Authoring:** 2026-12-24; #472 packets 2026-12-26 · Manifest [`spine-tasks/_authoring/release-v2.44.0/manifest.md`](_authoring/release-v2.44.0/manifest.md). Operator required #453, #469, #470, #471 (2026-12-24) and #472 (2026-12-26). Scope approved 2026-12-26. #469 split into SP-984–SP-987 and SP-995–SP-996; #470 into SP-981–SP-983 and SP-994; #472 into SP-999, SP-1001, SP-1000. Bugs from the v2.43.0 lessons: #460, #461, #462, #463, #466.
 
 | SP-* | Summary | Size | Bucket | Status |
 |------|---------|------|--------|--------|
 | SP-975 | Sync on land resolves absolute taskFolder (#460) | S | Bug | Pending |
-| SP-976 | Worker usage sidecar never fails a done task (#461) | M | Bug | Pending |
+| SP-976 | Worker usage sidecar never fails a done task (#461) | S | Bug | Pending |
 | SP-977 | `batch complete` works right after integrate (#463) | M | Bug | Pending |
 | SP-978 | Deterministic early-honor reviewer test (#466) | S | Bug | Pending |
 | SP-979 | Non-JS full-suite commands in packing weight (#471) | S | Enh | Pending |
-| SP-980 | Planner policy caps: L2 and per-profile (#453) | M | Enh | Pending |
+| SP-980 | Planner Review Level 2 caps (#453) | S | Enh | Pending |
 | SP-981 | `prefer` soft edges in dependencies.json (#470) | S | Enh | Pending |
-| SP-982 | Soft edges as planner tie-breakers (#470) | M | Enh | Pending |
+| SP-982 | Soft-edge normalization and report module (#470) | S | Enh | Pending |
 | SP-983 | Soft-edge wave deferral + `waves.honorSoftEdges` (#470) | S | Enh | Pending |
 | SP-984 | `**Blocked Until Closed:**` packet header (#469) | S | Enh | Pending |
 | SP-985 | Manual task holds CLI (#469) | S | Enh | Pending |
-| SP-986 | Issue-state lookup + external-gate resolver (#469) | M | Enh | Pending |
-| SP-987 | Honor external gates and holds in plan and batch start (#469) | M | Enh | Pending |
+| SP-986 | External-gate held-task resolver (#469) | S | Enh | Pending |
+| SP-987 | Honor external gates and holds in `spine plan` (#469) | S | Enh | Pending |
 | SP-988 | Operator docs: planner controls and external gates | S | Docs | Pending |
 | SP-989 | Authoring docs: `Blocked Until Closed` and soft edges | S | Docs | Pending |
+| SP-990 | `spine wait --until` group aliases (#458) | S | Enh | Pending |
+| SP-991 | `spine wait --until` group aliases in docs and skills (#459) | S | Docs | Pending |
+| SP-992 | Gitignored-dirt recovery command that works (#461) | S | Bug | Pending |
+| SP-993 | Planner per-profile concurrency cap (#453) | S | Enh | Pending |
+| SP-994 | Soft edges as planner tie-breakers (#470) | S | Enh | Pending |
+| SP-995 | Tracker issue-state lookup (#469) | S | Enh | Pending |
+| SP-996 | Honor external gates and holds in `batch start` (#469) | S | Enh | Pending |
+| SP-997 | Bump `pi-coding-agent` to 1.12.0 | S | Enh | Pending |
+| SP-998 | Post-land fix commits are not `human_base_diverged` (#462) | S | Bug | Pending |
+| SP-999 | Configurable Contract command character limit (#472) | S | Enh | Pending |
+| SP-1000 | Document `contract.testCommandMaxLength` (#472) | S | Docs | Pending |
+| SP-1001 | Honor configured Contract command length at parse call sites (#472) | S | Enh | Pending |
 
-**Release scope ID:** `SP-975,SP-976,SP-977,SP-978,SP-979,SP-980,SP-981,SP-982,SP-983,SP-984,SP-985,SP-986,SP-987,SP-988,SP-989`
+**Release scope ID:** `SP-975,SP-976,SP-977,SP-978,SP-979,SP-980,SP-981,SP-982,SP-983,SP-984,SP-985,SP-986,SP-987,SP-988,SP-989,SP-990,SP-991,SP-992,SP-993,SP-994,SP-995,SP-996,SP-997,SP-998,SP-999,SP-1000,SP-1001`
 
 ### Phase 112 — Release v2.43.0: onboarding overhaul + #436 core planner packing
 

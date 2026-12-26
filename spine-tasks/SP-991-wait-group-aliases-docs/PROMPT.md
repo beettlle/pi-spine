@@ -54,7 +54,7 @@ The suggested-command strings in `src/` (`diagnosis-suggested-command.mjs`, `int
 |-------|-------|
 | testCommand | `npm run lint && npm run typecheck && rg -q '@any' docs/QUICK-REFERENCE.md && node --test --test-reporter=dot tests/cli/release-workflow.test.mjs` |
 | fileScopeMustChange | `docs/QUICK-REFERENCE.md`, `docs/adoption/operator-runbook.md`, `extensions/spine/slash-commands.ts` |
-| fileScopeMustNotChange | `src/**`, `bin/**`, `spine-tasks/**`, `docs/release/**` |
+| fileScopeMustNotChange | `src/**`, `bin/**`, `docs/release/**` |
 
 ## Steps
 
