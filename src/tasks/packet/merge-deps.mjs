@@ -54,17 +54,37 @@ export function mergeTaskDeps(task, dependenciesJson) {
 }
 
 /**
+ * @param {unknown} value
+ * @returns {value is Record<string, unknown>}
+ */
+function isPlainObject(value) {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Load `dependencies.json` for planner/batch consumers.
+ *
+ * SP-981: the optional top-level `prefer` section (soft edges — task prefers
+ * to land AFTER the listed tasks) is surfaced next to `tasks` so SP-982/SP-983
+ * can use it for ordering. It defaults to `{}` and is never merged into hard
+ * dependencies: `mergeDeps` / `mergeTaskDeps` ignore it entirely. A malformed
+ * `prefer` (non-object) also normalizes to `{}` here — strict validation is
+ * preflight's job (`checkDependenciesJson`), and soft edges must never break
+ * loading.
+ *
  * @param {string} tasksRoot
+ * @returns {{ version: unknown, tasks: Record<string, string[]>, prefer: Record<string, string[]> }}
  */
 export function loadDependenciesJson(tasksRoot) {
 	const filePath = path.join(tasksRoot, "dependencies.json");
 	if (!fs.existsSync(filePath)) {
-		return { tasks: {} };
+		return { tasks: {}, prefer: {} };
 	}
 	const raw = JSON.parse(fs.readFileSync(filePath, "utf-8"));
 	return {
 		version: raw.version,
 		tasks: raw.tasks ?? {},
+		prefer: isPlainObject(raw) && isPlainObject(raw.prefer) ? raw.prefer : {},
 	};
 }
 
