@@ -269,3 +269,124 @@ export function softEdgeRank(edges) {
 	// Canonical key order for tidy output; lookups are order-independent.
 	return Object.fromEntries(sortedNodes.map((id) => [id, rank[id]]));
 }
+
+/**
+ * Where a task sits in a plan, for soft-edge reporting.
+ *
+ * @typedef {Object} TaskPosition
+ * @property {number} waveIndex Position of the wave in the `waves` array.
+ * @property {number} tickIndex Tick within the wave (0 when the wave has no `ticks`).
+ * @property {number} laneIndex Lane within the tick.
+ * @property {number} positionInLane Ordered slot of the task within its lane.
+ */
+
+/**
+ * Index each task's position by scanning `wave.ticks[].lanes` (the shape
+ * `buildPlan` emits). First occurrence wins. Waves without `ticks` fall
+ * back to a single implicit lane ordered by `taskIds`, so minimal fixtures
+ * work too.
+ *
+ * @param {Array<any>} waves
+ * @returns {Map<string, TaskPosition>}
+ */
+function buildPositionIndex(waves) {
+	/** @type {Map<string, TaskPosition>} */
+	const positions = new Map();
+	for (let waveIndex = 0; waveIndex < waves.length; waveIndex++) {
+		const wave = waves[waveIndex];
+		const ticks = Array.isArray(wave?.ticks) ? wave.ticks : null;
+		if (ticks) {
+			for (let tickIndex = 0; tickIndex < ticks.length; tickIndex++) {
+				const lanes = Array.isArray(ticks[tickIndex]?.lanes) ? ticks[tickIndex].lanes : [];
+				for (let laneIndex = 0; laneIndex < lanes.length; laneIndex++) {
+					const lane = Array.isArray(lanes[laneIndex]) ? lanes[laneIndex] : [];
+					for (let slot = 0; slot < lane.length; slot++) {
+						const taskId = lane[slot];
+						if (typeof taskId !== 'string' || positions.has(taskId)) continue;
+						positions.set(taskId, { waveIndex, tickIndex, laneIndex, positionInLane: slot });
+					}
+				}
+			}
+			continue;
+		}
+		const taskIds = Array.isArray(wave?.taskIds) ? wave.taskIds : [];
+		for (let slot = 0; slot < taskIds.length; slot++) {
+			const taskId = taskIds[slot];
+			if (typeof taskId !== 'string' || positions.has(taskId)) continue;
+			positions.set(taskId, { waveIndex, tickIndex: 0, laneIndex: 0, positionInLane: slot });
+		}
+	}
+	return positions;
+}
+
+/**
+ * @param {TaskPosition} a
+ * @param {TaskPosition} b
+ * @returns {number}
+ */
+function compareLaneOrder(a, b) {
+	if (a.tickIndex !== b.tickIndex) return a.tickIndex - b.tickIndex;
+	if (a.laneIndex !== b.laneIndex) return a.laneIndex - b.laneIndex;
+	return a.positionInLane - b.positionInLane;
+}
+
+/**
+ * Report which soft edges the executed wave plan honored.
+ *
+ * An edge `{ after, before }` is **unhonored** when:
+ * - it was dropped by `normalizeSoftEdges` (keeps its drop reason), or
+ * - `after` landed in an earlier wave than `before` (`reason: 'earlier_wave'`), or
+ * - `after` is ahead of `before` within the same lane of the same wave
+ *   (`reason: 'lane_order'`).
+ *
+ * Same wave, different lanes counts as honored (lanes run concurrently).
+ * An edge whose ends are missing from `waves` cannot show an observed
+ * violation and counts as honored — the three unhonored conditions above
+ * are exhaustive. Both outputs sort canonically by `(after, before)`.
+ *
+ * @param {{
+ *   edges: Array<SoftEdge>,
+ *   dropped: Array<DroppedSoftEdge>,
+ *   waves: Array<any>,
+ * }} args
+ * @returns {{
+ *   honored: SoftEdge[],
+ *   unhonored: Array<SoftEdge & { reason: string }>,
+ * }}
+ */
+export function reportSoftEdges({ edges, dropped, waves }) {
+	const positions = buildPositionIndex(Array.isArray(waves) ? waves : []);
+	const reportEdges = Array.isArray(edges) ? edges : [];
+	const droppedEdges = Array.isArray(dropped) ? dropped : [];
+
+	/** @type {Array<SoftEdge & { reason: string }>} */
+	const unhonored = [];
+	for (const { after, before, reason } of droppedEdges) {
+		unhonored.push({ after, before, reason: String(reason) });
+	}
+
+	/** @type {SoftEdge[]} */
+	const honored = [];
+	for (const { after, before } of reportEdges) {
+		const afterPos = positions.get(after);
+		const beforePos = positions.get(before);
+		if (!afterPos || !beforePos) {
+			honored.push({ after, before });
+			continue;
+		}
+		if (afterPos.waveIndex < beforePos.waveIndex) {
+			unhonored.push({ after, before, reason: 'earlier_wave' });
+			continue;
+		}
+		const sameLane =
+			afterPos.waveIndex === beforePos.waveIndex && compareLaneOrder(afterPos, beforePos) < 0;
+		if (sameLane) {
+			// `after` runs ahead of its preferred predecessor in one lane.
+			unhonored.push({ after, before, reason: 'lane_order' });
+			continue;
+		}
+		honored.push({ after, before });
+	}
+
+	return { honored: sortEdges(honored), unhonored: unhonored.sort(compareDroppedEdges) };
+}

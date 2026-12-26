@@ -1,6 +1,6 @@
 # SP-982: Soft-edge normalization and report module — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -32,9 +32,9 @@
 ---
 
 ### Step 2: Report
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `reportSoftEdges` classifies honored, dropped, `earlier_wave`, and `lane_order`
+- [x] `reportSoftEdges` classifies honored, dropped, `earlier_wave`, and `lane_order`
 
 ---
 
