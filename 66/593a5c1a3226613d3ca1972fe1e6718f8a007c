@@ -1,0 +1,14 @@
+spine-tasks/SP-985-task-holds-cli/STATUS.md
+  h_2a17159c706ba1 3-4,47-49,51,56,58-59,67-72,78-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "66593a5c1a3226613d3ca1972fe1e6718f8a007c",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
