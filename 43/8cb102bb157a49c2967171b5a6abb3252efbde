@@ -1,0 +1,16 @@
+spine-tasks/SP-982-soft-edges-ordering/.reviews/0-20261226T203953.md
+  h_2a17159c706ba1 1-19
+spine-tasks/SP-982-soft-edges-ordering/.reviews/final-20261226T204019.md
+  h_2a17159c706ba1 1-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "438cb102bb157a49c2967171b5a6abb3252efbde",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
