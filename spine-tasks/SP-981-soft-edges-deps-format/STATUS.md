@@ -1,6 +1,6 @@
 # SP-981: `prefer` soft edges in dependencies.json (load, validate, preserve) — Status
 
-**Current Step:** Step 4
+**Current Step:** Step 5
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-26
 **Review Level:** 1
@@ -41,9 +41,9 @@
 ---
 
 ### Step 4: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Run Contract `testCommand` — exit 0
+- [x] Run Contract `testCommand` — exit 0
 
 ---
 
@@ -64,8 +64,10 @@
 | Preflight order: `tasks` failures still win over `prefer` failures; unknown prefer keys/targets and self edges return `ok: true, warning: true` with `details.preferWarnings`. | decided | Step 1 |
 | `repairDependencies` drops self edges from `prefer` (reason `self-edge`) — a task cannot prefer to land after itself; PROMPT's "invalid or unknown IDs" is read to include self edges, and the drop is a reported change, never silent. Post-repair the preflight advisory disappears. | decided | Step 2 |
 | New repair change types: `invalid-prefer`, `dropped-prefer-key`, `dropped-prefer-target`; `describeDepsChange` renders them generically, no CLI change needed. | recorded | Step 2 |
+| First Contract run: typecheck failed on `next.prefer = prefer` (TS2339, literal inference); fixed by folding `prefer` into the literal via conditional spread. Re-run: lint + typecheck + 85 tests, exit 0. detect-changes: 1 symbol (`repairDependencies`), 5 processes, all in `RepairDependenciesFile` CLI flow — matches Step 0 impact, no HIGH/CRITICAL. | resolved | Step 4 |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-26 | Contract testCommand (lint + typecheck + scoped tests) | exit 0 |

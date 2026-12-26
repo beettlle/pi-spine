@@ -340,10 +340,8 @@ export function repairDependencies({ raw, discoveredTasks } = {}) {
 			...rawV1,
 			version: DEPENDENCIES_SCHEMA_VERSION,
 			tasks: sortTasks(tasks),
+			...(prefer !== undefined ? { prefer } : {}),
 		};
-		if (prefer !== undefined) {
-			next.prefer = prefer;
-		}
 		return { /** @type {DependenciesFile} */ next, changes };
 	}
 
