@@ -142,6 +142,7 @@ export function normalizeSoftEdges({ prefer, selectedTaskIds, depsByTask }) {
 	const selected = selectedTaskIds instanceof Set ? selectedTaskIds : new Set(selectedTaskIds ?? []);
 	const hardDeps = depsByTask ?? {};
 
+	/** @type {DroppedSoftEdge[]} */
 	const dropped = [];
 	const survivors = [];
 	for (const edge of collectCandidateEdges(prefer)) {
@@ -203,8 +204,11 @@ function softReaches(adjacency, start, target) {
 }
 
 /**
- * @param {DroppedSoftEdge} a
- * @param {DroppedSoftEdge} b
+ * Param type is the structural supertype of dropped and unhonored edges
+ * (`reason` as plain `string`) so this comparator can order both lists.
+ *
+ * @param {{ after: string, before: string, reason: string }} a
+ * @param {{ after: string, before: string, reason: string }} b
  * @returns {number}
  */
 function compareDroppedEdges(a, b) {
