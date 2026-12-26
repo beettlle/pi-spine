@@ -21,10 +21,10 @@ export const DEPENDENCIES_SCHEMA_VERSION = 1;
  * One mutation (or noteworthy observation) made by `repairDependencies`.
  *
  * @typedef {object} DependenciesChange
- * @property {"converted-edges" | "wrapped-bare-map" | "invalid-shape" | "added-task" | "dropped-task" | "dropped-edge" | "dropped-dependency" | "invalid-value"} type
+ * @property {"converted-edges" | "wrapped-bare-map" | "invalid-shape" | "added-task" | "dropped-task" | "dropped-edge" | "dropped-dependency" | "invalid-value" | "invalid-prefer" | "dropped-prefer-key" | "dropped-prefer-target"} type
  * @property {string} [taskId] Task ID the change concerns (key side for dropped-task).
  * @property {string} [depId] Dependency ID the change concerns (edge target side).
- * @property {string} [reason] Machine-readable reason (e.g. "unknown-task", "invalid-id").
+ * @property {string} [reason] Machine-readable reason (e.g. "unknown-task", "invalid-id", "self-edge").
  * @property {string} [detail] Human-readable description for CLI output.
  */
 
@@ -44,6 +44,9 @@ export const DEPENDENCIES_SCHEMA_VERSION = 1;
  * @typedef {object} DependenciesFile
  * @property {number} version Schema version (always 1 here).
  * @property {Record<string, string[]>} tasks Map of task ID → dependency IDs.
+ * @property {Record<string, string[]>} [prefer] Optional soft edges (SP-981):
+ *   `prefer.TASK` lists tasks TASK prefers to land AFTER. Never merged into
+ *   `tasks`; preserved and normalized on v1 repair.
  */
 
 /**
@@ -197,6 +200,74 @@ function sortTasks(tasks) {
 }
 
 /**
+ * Normalize the optional top-level `prefer` section (SP-981 soft edges).
+ *
+ * Keys must be conforming, discovered task IDs; values must be arrays of
+ * conforming, discovered task IDs. Anything else is dropped and reported
+ * (never silently), including self edges (a task cannot prefer to land after
+ * itself). Surviving entries are deduped and sorted like `tasks`. When the
+ * input has no `prefer` key, none is invented.
+ *
+ * @param {unknown} prefer Raw `prefer` value from a v1 file.
+ * @param {Set<string>} discoveredIds Known task IDs.
+ * @param {DependenciesChange[]} changes Mutation log.
+ * @returns {Record<string, string[]>}
+ */
+function normalizePrefer(prefer, discoveredIds, changes) {
+	if (!isPlainObject(prefer)) {
+		changes.push({
+			type: "invalid-prefer",
+			detail: "prefer was not an object; replaced with {}",
+		});
+		return {};
+	}
+	/** @type {Record<string, string[]>} */
+	const kept = {};
+	for (const [taskId, targets] of Object.entries(prefer)) {
+		if (!TASK_ID_RE.test(taskId) || !discoveredIds.has(taskId)) {
+			changes.push({
+				type: "dropped-prefer-key",
+				taskId,
+				reason: TASK_ID_RE.test(taskId) ? "unknown-task" : "invalid-id",
+			});
+			continue;
+		}
+		if (!Array.isArray(targets)) {
+			changes.push({
+				type: "dropped-prefer-key",
+				taskId,
+				reason: "invalid-value",
+				detail: "prefer entry was not an array; dropped",
+			});
+			continue;
+		}
+		const keptTargets = new Set();
+		for (const target of targets) {
+			if (typeof target !== "string" || !TASK_ID_RE.test(target)) {
+				changes.push({
+					type: "dropped-prefer-target",
+					taskId,
+					depId: String(target),
+					reason: "invalid-id",
+				});
+				continue;
+			}
+			if (target === taskId) {
+				changes.push({ type: "dropped-prefer-target", taskId, depId: target, reason: "self-edge" });
+				continue;
+			}
+			if (!discoveredIds.has(target)) {
+				changes.push({ type: "dropped-prefer-target", taskId, depId: target, reason: "unknown-task" });
+				continue;
+			}
+			keptTargets.add(target);
+		}
+		kept[taskId] = [...keptTargets].sort(compareTaskIds);
+	}
+	return sortTasks(kept);
+}
+
+/**
  * Repair any known `dependencies.json` shape into a valid v1 file.
  *
  * Behaviour per input shape:
@@ -258,11 +329,18 @@ export function repairDependencies({ raw, discoveredTasks } = {}) {
 			tasks[taskId] = [...deps];
 		}
 		fillMissingTasks(tasks, discovered, discoveredIds, changes);
+		// SP-981: an optional `prefer` section survives a v1 repair, normalized
+		// (valid entries kept sorted; invalid or unknown IDs dropped and reported).
+		// Files without `prefer` gain none.
+		const prefer = Object.hasOwn(rawV1, "prefer")
+			? normalizePrefer(rawV1.prefer, discoveredIds, changes)
+			: undefined;
 		// Extra top-level fields (generatedAt, source, …) survive a v1 repair.
 		const next = {
 			...rawV1,
 			version: DEPENDENCIES_SCHEMA_VERSION,
 			tasks: sortTasks(tasks),
+			...(prefer !== undefined ? { prefer } : {}),
 		};
 		return { /** @type {DependenciesFile} */ next, changes };
 	}

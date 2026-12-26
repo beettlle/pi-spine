@@ -175,6 +175,32 @@ function checkExampleBlock(block) {
 			}
 		}
 	}
+
+	// SP-981: optional `prefer` section (soft edges) follows the same ID rules
+	// as `tasks`. The engine accepts unknown folders / self edges with only a
+	// warning, so this guard validates shape and IDs, not discovery.
+	if (parsed.prefer !== undefined) {
+		if (typeof parsed.prefer !== "object" || parsed.prefer === null || Array.isArray(parsed.prefer)) {
+			problems.push('"prefer" must be an object mapping task IDs to arrays of task IDs to land after');
+			return problems;
+		}
+		for (const [taskId, targets] of Object.entries(parsed.prefer)) {
+			if (!TASK_ID_RE.test(taskId)) {
+				problems.push(`"prefer" key ${JSON.stringify(taskId)} is not a valid task ID (PREFIX-###)`);
+			}
+			if (!Array.isArray(targets)) {
+				problems.push(`"prefer"${taskId ? `.${JSON.stringify(taskId)}` : ""} must be an array of task IDs`);
+				continue;
+			}
+			for (const target of targets) {
+				if (typeof target !== "string" || !TASK_ID_RE.test(target)) {
+					problems.push(
+						`"prefer"${taskId ? `.${JSON.stringify(taskId)}` : ""} has invalid task ID ${JSON.stringify(target ?? null)} (expected PREFIX-### string)`,
+					);
+				}
+			}
+		}
+	}
 	return problems;
 }
 
@@ -256,6 +282,49 @@ test("self-test: accepts a valid v1 example", () => {
 		code: JSON.stringify({ version: 1, tasks: { "SP-042": ["SP-041"], "SP-1000": [] } }),
 	});
 	assert.deepEqual(problems, []);
+});
+
+test("self-test: accepts a valid v1 example with a prefer section (SP-981)", () => {
+	const problems = checkExampleBlock({
+		code: JSON.stringify({
+			version: 1,
+			tasks: { "SP-981": [], "SP-982": [], "SP-983": [] },
+			prefer: { "SP-982": ["SP-981"], "SP-983": ["SP-981"] },
+		}),
+	});
+	assert.deepEqual(problems, []);
+});
+
+test("self-test: rejects a malformed prefer section (SP-981)", () => {
+	const nonObject = checkExampleBlock({
+		code: JSON.stringify({ version: 1, tasks: {}, prefer: ["SP-001"] }),
+	});
+	assert.ok(
+		nonObject.some((p) => p.includes('"prefer" must be an object')),
+		`non-object prefer not rejected: ${nonObject.join("; ")}`,
+	);
+
+	const badIds = checkExampleBlock({
+		code: JSON.stringify({ version: 1, tasks: { "SP-982": [] }, prefer: { "SP-982": ["nope", 7] } }),
+	});
+	assert.equal(badIds.length, 2, badIds.join("; "));
+	assert.ok(badIds.every((p) => p.includes("has invalid task ID")), badIds.join("; "));
+
+	const badKey = checkExampleBlock({
+		code: JSON.stringify({ version: 1, tasks: { "SP-982": [] }, prefer: { "not-an-id": ["SP-982"] } }),
+	});
+	assert.ok(
+		badKey.some((p) => p.includes('"prefer" key')),
+		`invalid prefer key not rejected: ${badKey.join("; ")}`,
+	);
+
+	const nonArray = checkExampleBlock({
+		code: JSON.stringify({ version: 1, tasks: { "SP-982": [] }, prefer: { "SP-982": "SP-981" } }),
+	});
+	assert.ok(
+		nonArray.some((p) => p.includes('"prefer"."SP-982" must be an array')),
+		`non-array prefer value not rejected: ${nonArray.join("; ")}`,
+	);
 });
 
 test("self-test: labeled counter-examples are skipped, unlabeled ones kept", () => {

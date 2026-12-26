@@ -214,10 +214,100 @@ export function checkDependenciesJson(ctx) {
 		);
 	}
 
+	// Soft edges (SP-981 / partial #470): optional top-level `prefer` with the
+	// same shape as `tasks`. `prefer.TASK` lists tasks that TASK prefers to land
+	// AFTER. Soft edges never block, so only malformed shapes fail here;
+	// unknown task folders and self edges are advisory warnings.
+	if (parsed.prefer !== undefined) {
+		if (typeof parsed.prefer !== "object" || parsed.prefer === null || Array.isArray(parsed.prefer)) {
+			return makeCheck(
+				"dependencies-json",
+				false,
+				"dependencies.json prefer must be an object mapping task IDs to arrays of task IDs",
+				{
+					details: { hint: DEPS_REPAIR_WRITE_HINT },
+					suggestedCommand: DEPS_REPAIR_COMMAND,
+				},
+			);
+		}
+
+		const preferWarnings = [];
+		for (const [taskId, preferredAfter] of Object.entries(parsed.prefer)) {
+			if (!TASK_ID_RE.test(taskId)) {
+				return makeCheck(
+					"dependencies-json",
+					false,
+					`dependencies.json prefer has invalid task IDs: ${taskId}`,
+					{
+						details: { hint: DEPS_REPAIR_WRITE_HINT },
+						suggestedCommand: DEPS_REPAIR_COMMAND,
+					},
+				);
+			}
+			if (!Array.isArray(preferredAfter)) {
+				return makeCheck(
+					"dependencies-json",
+					false,
+					`dependencies.json prefer entry for ${taskId} must be an array of task IDs`,
+					{
+						details: { hint: DEPS_REPAIR_WRITE_HINT },
+						suggestedCommand: DEPS_REPAIR_COMMAND,
+					},
+				);
+			}
+			if (!discovered.has(taskId)) {
+				preferWarnings.push(`prefer.${taskId} has no task folder`);
+			}
+			for (const afterId of preferredAfter) {
+				if (typeof afterId !== "string" || !TASK_ID_RE.test(afterId)) {
+					return makeCheck(
+						"dependencies-json",
+						false,
+						`dependencies.json prefer entry for ${taskId} has invalid task IDs: ${String(afterId)}`,
+						{
+							details: { hint: DEPS_REPAIR_WRITE_HINT },
+							suggestedCommand: DEPS_REPAIR_COMMAND,
+						},
+					);
+				}
+				if (afterId === taskId) {
+					preferWarnings.push(`prefer.${taskId} includes itself (self edge)`);
+					continue;
+				}
+				if (!discovered.has(afterId)) {
+					preferWarnings.push(`prefer.${taskId} references unknown task folder: ${afterId}`);
+				}
+			}
+		}
+
+		if (preferWarnings.length > 0) {
+			return makeCheck(
+				"dependencies-json",
+				true,
+				`dependencies.json valid with soft-edge warnings: ${preferWarnings.slice(0, 5).join("; ")}`,
+				{
+					warning: true,
+					details: {
+						path: path.relative(ctx.projectRoot, depsPath),
+						taskIds,
+						preferWarnings,
+						hint: DEPS_REPAIR_WRITE_HINT,
+					},
+					suggestedCommand: DEPS_REPAIR_COMMAND,
+				},
+			);
+		}
+	}
+
+	const preferCount =
+		typeof parsed.prefer === "object" && parsed.prefer !== null && !Array.isArray(parsed.prefer)
+			? Object.keys(parsed.prefer).length
+			: 0;
+	const preferSuffix = parsed.prefer !== undefined ? `, ${preferCount} prefer entr${preferCount === 1 ? "y" : "ies"}` : "";
 	return makeCheck(
 		"dependencies-json",
 		true,
-		`dependencies.json valid (${taskIds.length} task(s))`,
+		`dependencies.json valid (${taskIds.length} task(s)${preferSuffix})`,
 		{ details: { path: path.relative(ctx.projectRoot, depsPath), taskIds } },
 	);
 }
