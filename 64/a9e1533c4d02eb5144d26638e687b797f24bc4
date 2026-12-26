@@ -1,0 +1,22 @@
+spine-tasks/SP-980-planner-policy-caps/STATUS.md
+  h_2a17159c706ba1 3-4,22,24-25,55-57
+src/config/settings-fields.mjs
+  h_2a17159c706ba1 71-84
+src/config/spine-config-schema.mjs
+  h_2a17159c706ba1 80-85,126-151
+src/planner/index.mjs
+  h_2a17159c706ba1 33,150-152,166-167
+src/planner/waves.mjs
+  h_2a17159c706ba1 90-93,96,99-264,487-501,504,514-522,526,548,550-572,579,581-583
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "64a9e1533c4d02eb5144d26638e687b797f24bc4",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
