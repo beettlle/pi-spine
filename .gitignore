@@ -39,6 +39,7 @@ snap-*/
 .spine/batch-state.json
 .spine/batch-history.json
 .spine/run-metrics.jsonl
+.spine/task-holds.json
 .spine/reports/
 .spine/handoff.md
 .pi-smart-router/

@@ -1,0 +1,8 @@
+SP-985 complete.
+
+- Store: src/tasks/holds.mjs — readTaskHolds (fail-closed), holdTask/releaseTask (TASK_ID_RE, non-empty reason, atomic temp+rename writes), getActiveBatchId, journalHoldEvent (tasks.held / tasks.released, file-only without an active batch).
+- CLI: bin/spine-tasks.mjs — spine tasks hold <ID> --reason "<text>", spine tasks release <ID> (not-held exits 0), spine tasks holds [--json]; unknown task folder exits 1; help text updated.
+- Ignore: .spine/task-holds.json added to repo .gitignore runtime block.
+- Tests: tests/tasks/holds.test.mjs (13), tests/cli/spine-tasks-hold.test.mjs (8) — 21/21 pass.
+- Verification: Contract testCommand (lint && typecheck && scoped tests) exit 0, run in foreground.
+- STATUS.md current; discoveries logged (init-template gitignore gap flagged for SP-988 follow-up).
