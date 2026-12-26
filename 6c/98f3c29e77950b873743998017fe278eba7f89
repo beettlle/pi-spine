@@ -1,0 +1,31 @@
+docs/adoption/operator-runbook.md
+  s_3890e3936005e0::t_a8c129e7cd7e85 1170-1172,1180
+spine-tasks/SP-977-complete-after-integrate/PROMPT.md
+  s_20298d43e1e06d::t_8b2b55d67989e2 116-125
+spine-tasks/SP-977-complete-after-integrate/STATUS.md
+  s_20298d43e1e06d::t_1c59907b1fd4ff 3-4,14,16-47,52,54-57,62-64,66,71,73-76,81-84,86-92,97-100,102,110-111,117-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6c98f3c29e77950b873743998017fe278eba7f89",
+  "prompts": {},
+  "sessions": {
+    "s_20298d43e1e06d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-d18b1e4f-4412-40fa-ab95-150de6e5027c",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_3890e3936005e0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-909c4074-890e-4009-929f-b62b9024135e",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
