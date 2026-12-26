@@ -1,0 +1,22 @@
+spine-tasks/SP-980-planner-policy-caps/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-980-planner-policy-caps/.reviews/0-20261226T211748.md
+  h_2a17159c706ba1 1-11
+spine-tasks/SP-980-planner-policy-caps/.reviews/final-20261226T211814.md
+  h_2a17159c706ba1 1-30
+spine-tasks/SP-980-planner-policy-caps/.reviews/final-20261226T214243.md
+  h_2a17159c706ba1 1-21
+spine-tasks/SP-994-soft-edges-planner-wiring/.reviews/0-20261226T210932.md
+  h_2a17159c706ba1 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "aa466ed6448905b60ef307fce566cb740e18291b",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
