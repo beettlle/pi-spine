@@ -1,0 +1,1 @@
+SP-980 complete — REVISE feedback resolved 2026-12-26: settings-fields registration tests added; Contract testCommand exit 0; env -u SPINE_IS_WORKER npm run coverage:check exit 0 (3990/3990 pass, 92.09% >= 77%). Commit 879bbf52.
