@@ -87,11 +87,180 @@ export function resolveTaskWeight(task = {}) {
  * adding the next segment would breach `maxTasks`; `weight` — it would breach
  * `maxWeight`; `overlap` — every `maxParallel` lane slot is used or the next
  * segment belongs to a component already placed in the chunk (a cut component
- * serializes across consecutive chunks). The final chunk of a ready-set and
+ * serializes across consecutive chunks); `policy:*` — adding the next task
+ * would breach an opt-in policy cap (`waves.maxReviewLevel2` reads as
+ * `policy:reviewLevel2`, `waves.reviewLevel2MaxPartners` as
+ * `policy:reviewLevel2Partners`, SP-980). The final chunk of a ready-set and
  * any unsplit wave close because nothing remains, so they record `null`.
  *
- * @typedef {'count' | 'weight' | 'overlap' | null} ChunkReason
+ * @typedef {'count' | 'weight' | 'overlap' | 'policy:reviewLevel2' | 'policy:reviewLevel2Partners' | null} ChunkReason
  */
+
+/**
+ * One opt-in policy cap (SP-980): a named predicate deciding whether `taskId`
+ * may join `chunkTaskIds` without breaching the cap. `fits` sees the chunk as
+ * it stands plus the candidate task, so a cap closes a chunk on the first
+ * breach. SP-993 adds the per-profile cap (`lanes.maxConcurrentByProfile`) as
+ * one more entry in the cap list built for each `partitionReadySets` call.
+ *
+ * @typedef {{ reason: ChunkReason, fits: (chunkTaskIds: string[], taskId: string, tasksById: Record<string, { reviewLevel?: number }>) => boolean }} PolicyCap
+ */
+
+/**
+ * One policy-conformant run of a ready-set (SP-980): consecutive tasks that
+ * can share one emitted wave under every configured policy cap. `closedBy`
+ * names the cap whose breach ended the run; the final run — and any run when
+ * no cap is configured — closes because nothing remains and records `null`.
+ *
+ * @typedef {{ taskIds: string[], closedBy: ChunkReason }} PolicyGroup
+ */
+
+/**
+ * Count tasks with Review Level ≥ 2 (`resolveTaskWeight` gives the same
+ * tasks their +1 packing bump, but policy caps read the review level
+ * directly).
+ *
+ * @param {string[]} taskIds
+ * @param {Record<string, { reviewLevel?: number }>} tasksById
+ * @returns {number}
+ */
+function countReviewLevel2(taskIds, tasksById) {
+	let count = 0;
+	for (const taskId of taskIds) {
+		if ((tasksById[taskId]?.reviewLevel ?? 0) >= 2) count += 1;
+	}
+	return count;
+}
+
+/**
+ * Build the Review-Level-2 policy caps (SP-980 / #453) from validated config
+ * values. Null/omitted caps are omitted from the list, so unset config keeps
+ * the list empty and every existing plan stays byte-identical. A cap set but
+ * satisfied by the whole ready-set yields a single group, which packs through
+ * the existing machinery unchanged.
+ *
+ * - `maxReviewLevel2` (positive integer): at most N tasks with Review Level ≥ 2
+ *   per emitted wave.
+ * - `reviewLevel2MaxPartners` (non-negative integer): a wave holding any L2
+ *   task holds at most N other tasks.
+ *
+ * @param {{ maxReviewLevel2?: number | null, reviewLevel2MaxPartners?: number | null }} [caps]
+ * @returns {PolicyCap[]}
+ */
+export function buildReviewLevel2PolicyCaps({ maxReviewLevel2 = null, reviewLevel2MaxPartners = null } = {}) {
+	/** @type {PolicyCap[]} */
+	const caps = [];
+	if (maxReviewLevel2 != null) {
+		caps.push({
+			reason: 'policy:reviewLevel2',
+			fits: (chunkTaskIds, taskId, tasksById) =>
+				countReviewLevel2(chunkTaskIds, tasksById) +
+					((tasksById[taskId]?.reviewLevel ?? 0) >= 2 ? 1 : 0) <=
+				maxReviewLevel2,
+		});
+	}
+	if (reviewLevel2MaxPartners != null) {
+		caps.push({
+			reason: 'policy:reviewLevel2Partners',
+			fits: (chunkTaskIds, taskId, tasksById) => {
+				const l2After =
+					countReviewLevel2(chunkTaskIds, tasksById) +
+					((tasksById[taskId]?.reviewLevel ?? 0) >= 2 ? 1 : 0);
+				if (l2After === 0) return true;
+				return chunkTaskIds.length + 1 - l2After <= reviewLevel2MaxPartners;
+			},
+		});
+	}
+	return caps;
+}
+
+/**
+ * Greedy order-preserving split of an ordered ready-set into policy-conformant
+ * runs (SP-980). Tasks are walked in the caller's order — already critical-path
+ * sorted when `priorityByTask` is given — and a task breaching any cap starts a
+ * new run, so unblockers land in the earliest group and no task crosses source
+ * waves. A singleton run never breaches either built-in cap (one L2 task reads
+ * as 1 ≤ N and zero partners, and a wave with no L2 task has none), so the
+ * split always terminates with every task placed.
+ *
+ * @param {string[]} orderedTaskIds
+ * @param {Record<string, { reviewLevel?: number }>} tasksById
+ * @param {PolicyCap[]} policyCaps
+ * @returns {PolicyGroup[]}
+ */
+function splitIntoPolicyGroups(orderedTaskIds, tasksById, policyCaps) {
+	if (orderedTaskIds.length === 0) return [{ taskIds: [], closedBy: null }];
+	/** @type {PolicyGroup[]} */
+	const groups = [];
+	/** @type {string[]} */
+	let current = [];
+	for (const taskId of orderedTaskIds) {
+		const failingCap = policyCaps.find((cap) => !cap.fits(current, taskId, tasksById));
+		if (current.length > 0 && failingCap) {
+			groups.push({ taskIds: current, closedBy: failingCap.reason });
+			current = [];
+		}
+		current.push(taskId);
+	}
+	if (current.length > 0) {
+		groups.push({ taskIds: current, closedBy: null });
+	}
+	return groups;
+}
+
+/**
+ * Pack one ordered task slice through the existing mode machinery (SP-980).
+ * The plain ready-set path and every policy group use this same helper, so a
+ * policy split composes with count/weight/overlap packing instead of
+ * bypassing it. `split: false` (`warn`/`fail` modes) keeps the slice whole,
+ * exactly like the pre-policy paths.
+ *
+ * @param {{ orderedTaskIds: string[], tasksById: Record<string, { fileScope?: string[], size?: string|null, reviewLevel?: number, testCommand?: string|null }>, maxTasks: number, maxWeight: number | null, maxParallel: number | null, priorityByTask: Record<string, import('./graph.mjs').TaskPriority> | null, softRankByTask: import('./graph.mjs').SoftRankByTask | null, split: boolean }} args
+ * @returns {{ chunks: string[][], chunkReasons: ChunkReason[] }}
+ */
+function packOrderedSlice({ orderedTaskIds, tasksById, maxTasks, maxWeight, maxParallel, priorityByTask, softRankByTask, split }) {
+	const totalWeight =
+		maxWeight === null
+			? null
+			: orderedTaskIds.reduce((sum, taskId) => sum + resolveTaskWeight(tasksById[taskId]), 0);
+	const overweight = totalWeight !== null && totalWeight > maxWeight;
+	const oversized = orderedTaskIds.length > maxTasks || overweight;
+
+	/** @type {string[][]} */
+	let chunks = [[...orderedTaskIds]];
+	/** @type {ChunkReason[]} */
+	let chunkReasons = [null];
+	if (oversized && split) {
+		if (maxParallel != null) {
+			({ chunks, chunkReasons } = packOverlapAwareReadySet(
+				orderedTaskIds,
+				tasksById,
+				maxTasks,
+				maxWeight,
+				maxParallel,
+				priorityByTask,
+				softRankByTask,
+			));
+		} else if (maxWeight === null) {
+			const chunkCount = Math.ceil(orderedTaskIds.length / maxTasks);
+			chunks = Array.from({ length: chunkCount }, (_, chunkIndex) => {
+				const offset = chunkIndex * maxTasks;
+				return orderedTaskIds.slice(offset, offset + maxTasks);
+			});
+			// Every slice but the last fills exactly to the maxTasks cap.
+			chunkReasons = chunks.map((_, chunkIndex) => (chunkIndex === chunkCount - 1 ? null : 'count'));
+		} else {
+			({ chunks, chunkReasons } = packWeightedReadySet(
+				orderedTaskIds,
+				tasksById,
+				maxTasks,
+				maxWeight,
+				priorityByTask,
+			));
+		}
+	}
+	return { chunks, chunkReasons };
+}
 
 /**
  * One packing segment: a contiguous slice of one overlap component. A segment
@@ -315,10 +484,24 @@ function packOverlapAwareReadySet(taskIds, tasksById, maxTasks, maxWeight, maxPa
  * after `dependents` and `chain` tie. Null or empty keeps the ordering
  * byte-identical to the priority-only behavior.
  *
- * @param {{ waves: string[][], tasksById?: Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>, maxTasks: number, maxWeight?: number|null, mode: 'warn' | 'split' | 'fail', priorityByTask?: Record<string, import('./graph.mjs').TaskPriority> | null, maxParallel?: number|null, softRankByTask?: import('./graph.mjs').SoftRankByTask | null }} args
+ * SP-980 / #453: `maxReviewLevel2` and `reviewLevel2MaxPartners` are opt-in,
+ * default-off policy caps built into a `policyCaps` list
+ * ({@link buildReviewLevel2PolicyCaps}). When the caps are set and a ready-set
+ * violates one of them, the ready-set splits into policy-conformant runs
+ * **regardless of `waves.mode`** — the caps are explicit policy, so `warn` and
+ * `fail` still split violating sets too. Each run then packs through the
+ * existing count/weight/overlap machinery with the configured mode, so policy
+ * composes with (not replaces) the existing packers; runs never merge across
+ * a policy boundary, tasks keep critical-path order, and no task crosses
+ * source waves. The chunk closing a policy boundary records the breaching
+ * cap's `policy:*` reason; with no caps configured — or when a ready-set
+ * already satisfies them — every output stays byte-identical to the
+ * pre-policy behavior.
+ *
+ * @param {{ waves: string[][], tasksById?: Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>, maxTasks: number, maxWeight?: number|null, mode: 'warn' | 'split' | 'fail', priorityByTask?: Record<string, import('./graph.mjs').TaskPriority> | null, maxParallel?: number|null, softRankByTask?: import('./graph.mjs').SoftRankByTask | null, maxReviewLevel2?: number|null, reviewLevel2MaxPartners?: number|null }} args
  * @returns {{ waves: string[][], waveMetadata: Array<{ sourceWaveIndex: number, chunkIndex: number, chunkCount: number, chunkReason: ChunkReason }> }}
  */
-export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight = null, mode, priorityByTask = null, maxParallel = null, softRankByTask = null }) {
+export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight = null, mode, priorityByTask = null, maxParallel = null, softRankByTask = null, maxReviewLevel2 = null, reviewLevel2MaxPartners = null }) {
 	if (typeof maxTasks !== 'number' || !Number.isInteger(maxTasks) || maxTasks < 1) {
 		throw new Error('waves.maxTasks must be a positive integer');
 	}
@@ -328,9 +511,19 @@ export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight 
 	if (maxParallel != null && (!Number.isInteger(maxParallel) || maxParallel < 1)) {
 		throw new Error('maxParallel must be a positive integer or null');
 	}
+	if (maxReviewLevel2 != null && (!Number.isInteger(maxReviewLevel2) || maxReviewLevel2 < 1)) {
+		throw new Error('maxReviewLevel2 must be a positive integer or null');
+	}
+	if (
+		reviewLevel2MaxPartners != null &&
+		(!Number.isInteger(reviewLevel2MaxPartners) || reviewLevel2MaxPartners < 0)
+	) {
+		throw new Error('reviewLevel2MaxPartners must be a non-negative integer or null');
+	}
 	if (!WAVE_MODES.includes(mode)) {
 		throw new Error(`waves.mode must be one of ${WAVE_MODES.join(', ')}`);
 	}
+	const policyCaps = buildReviewLevel2PolicyCaps({ maxReviewLevel2, reviewLevel2MaxPartners });
 
 	const partitionedWaves = [];
 	const waveMetadata = [];
@@ -352,36 +545,42 @@ export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight 
 		}
 
 		/** @type {string[][]} */
-		let chunks = [[...orderedTaskIds]];
+		let chunks;
 		/** @type {ChunkReason[]} */
-		let chunkReasons = [null];
-		if (oversized && mode === 'split') {
-			if (maxParallel != null) {
-				({ chunks, chunkReasons } = packOverlapAwareReadySet(
-					taskIds,
+		let chunkReasons;
+		const policyGroups =
+			policyCaps.length > 0 ? splitIntoPolicyGroups(orderedTaskIds, tasksById, policyCaps) : null;
+		if (policyGroups === null) {
+			({ chunks, chunkReasons } = packOrderedSlice({
+				orderedTaskIds,
+				tasksById,
+				maxTasks,
+				maxWeight,
+				maxParallel,
+				priorityByTask,
+				softRankByTask,
+				split: mode === 'split',
+			}));
+		} else {
+			// SP-980: policy runs pack through the same machinery, then the run's
+			// final chunk inherits the run's closure reason — the `policy:*` cap
+			// that ended the run (`null` for the last run, nothing remains).
+			chunks = [];
+			chunkReasons = [];
+			for (const group of policyGroups) {
+				const packed = packOrderedSlice({
+					orderedTaskIds: group.taskIds,
 					tasksById,
 					maxTasks,
 					maxWeight,
 					maxParallel,
 					priorityByTask,
 					softRankByTask,
-				));
-			} else if (maxWeight === null) {
-				const chunkCount = Math.ceil(taskIds.length / maxTasks);
-				chunks = Array.from({ length: chunkCount }, (_, chunkIndex) => {
-					const offset = chunkIndex * maxTasks;
-					return orderedTaskIds.slice(offset, offset + maxTasks);
+					split: mode === 'split',
 				});
-				// Every slice but the last fills exactly to the maxTasks cap.
-				chunkReasons = chunks.map((_, chunkIndex) => (chunkIndex === chunkCount - 1 ? null : 'count'));
-			} else {
-				({ chunks, chunkReasons } = packWeightedReadySet(
-					orderedTaskIds,
-					tasksById,
-					maxTasks,
-					maxWeight,
-					priorityByTask,
-				));
+				packed.chunkReasons[packed.chunkReasons.length - 1] = group.closedBy;
+				chunks.push(...packed.chunks);
+				chunkReasons.push(...packed.chunkReasons);
 			}
 		}
 

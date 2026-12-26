@@ -1,7 +1,7 @@
 # SP-980: Planner Review Level 2 caps — Status
 
-**Current Step:** Step 1
-**Status:** 🔄 In Progress (Step 0 complete)
+**Current Step:** Step 2
+**Status:** 🔄 In Progress (Steps 0–1 complete)
 **Last Updated:** 2026-12-26
 **Review Level:** 1
 **Review Counter:** 0
@@ -19,10 +19,10 @@
 ---
 
 ### Step 1: Config and enforcement
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] The two keys validate as specified, with a `suggestedCommand` on each error; unset is valid
-- [ ] Caps split violating ready-sets in every `waves.mode`; no task crosses source waves; critical-path order kept; each policy chunk records its `policy:*` `chunkReason`
+- [x] The two keys validate as specified, with a `suggestedCommand` on each error; unset is valid
+- [x] Caps split violating ready-sets in every `waves.mode`; no task crosses source waves; critical-path order kept; each policy chunk records its `policy:*` `chunkReason`
 
 ---
 
@@ -52,6 +52,9 @@
 | `formatPlanHuman` already prints `split: <chunkReason>` verbatim → `policy:*` reasons print readably with no format-plan.mjs change needed. | recorded | src/planner/format-plan.mjs L85 |
 | `spine settings set` validates paths against `SETTINGS_FIELDS` (src/config/settings-fields.mjs); unknown paths fail with "Unknown setting path". Schema `suggestedCommand`s reference `spine settings set waves.maxReviewLevel2/…`, so both fields must be registered there or the repair hints are broken. Advisory-scope edit (not deny-listed). | accepted, advisory scope | src/config/settings-fields.mjs, src/cli/settings-set.mjs |
 | Policy design: policy caps split as a pre-pass into order-preserving, policy-conformant groups; each group then packs through the existing count/weight/overlap machinery (mode as configured), so policy composes with existing packing without bypassing it. Without caps (or when the ready-set already satisfies them) the existing code path stays byte-identical. | recorded | src/planner/waves.mjs |
+| Implementation notes: `buildReviewLevel2PolicyCaps` (exported for SP-993 reuse) builds `policyCaps: Array<{ reason, fits(chunkTaskIds, taskId, tasksById) }>`; `splitIntoPolicyGroups` pre-splits; `packOrderedSlice` is the shared packer factored out of the old inline branch (same code, so plain paths stay byte-identical — verified by the 48 pre-existing planner tests passing unchanged). A group's final chunk inherits the group's `policy:*` closure reason; the last group records `null`. Smoke-verified: warn/split/fail all split 3 L2 tasks under `maxReviewLevel2: 1`; `reviewLevel2MaxPartners: 1` yields `[p,a]|[b,c]`; policy+count compose (`['count','policy:reviewLevel2Partners',null]`); `fail` mode does not throw for policy-only violations (no count/weight oversize). | recorded | src/planner/waves.mjs, src/planner/index.mjs |
+| `waves.maxReviewLevel2`/`waves.reviewLevel2MaxPartners` validate in `validateWavesConfig` (positive / non-negative integer, unset + null valid, `spine settings set …` hints). Fields registered in `src/config/settings-fields.mjs` (min 1 / min 0) so the hints execute — advisory-scope edit, not deny-listed. | recorded | src/config/spine-config-schema.mjs, src/config/settings-fields.mjs |
+| `buildPlan` passes `maxReviewLevel2`/`reviewLevel2MaxPartners` from `config.waves ?? null`; deny-listed consumers (`engine.mjs`, `sequence-plan.mjs`) need no changes. | recorded | src/planner/index.mjs |
 
 ## Execution Log
 

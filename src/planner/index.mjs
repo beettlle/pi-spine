@@ -30,7 +30,7 @@ import { WAVE_DEFAULTS } from '../config/defaults.mjs';
 import path from 'node:path';
 
 /**
- * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean }, waves?: { maxTasks?: number, maxWeight?: number | null, mode?: 'warn' | 'split' | 'fail', heavyVerifyPatterns?: string[] } }, tasksRoot: string, projectRoot?: string }} args
+ * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean }, waves?: { maxTasks?: number, maxWeight?: number | null, mode?: 'warn' | 'split' | 'fail', heavyVerifyPatterns?: string[], maxReviewLevel2?: number | null, reviewLevel2MaxPartners?: number | null } }, tasksRoot: string, projectRoot?: string }} args
  */
 export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 	if (!tasksRoot) throw new Error('buildPlan requires tasksRoot');
@@ -147,6 +147,9 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 	const maxTasks = config.waves?.maxTasks ?? WAVE_DEFAULTS.maxTasks;
 	const maxWeight = config.waves?.maxWeight ?? WAVE_DEFAULTS.maxWeight;
 	const waveMode = config.waves?.mode ?? WAVE_DEFAULTS.mode;
+	// SP-980 / #453: opt-in Review-Level-2 policy caps, default-off. `spine plan`
+	// and `batch start --wave` both route through buildPlan, so the caps are
+	// enforced identically in both entry points.
 	const { waves: readySetWaves, waveMetadata } = partitionReadySets({
 		waves,
 		tasksById,
@@ -160,6 +163,8 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 		// SP-994 / #470: soft-edge rank breaks dependents/chain ties inside
 		// ready-sets; null when there is no `prefer` section.
 		softRankByTask,
+		maxReviewLevel2: config.waves?.maxReviewLevel2 ?? null,
+		reviewLevel2MaxPartners: config.waves?.reviewLevel2MaxPartners ?? null,
 	});
 
 	const { waves: wavesWithLanes, fileScopeOverlaps } = planWaves({
