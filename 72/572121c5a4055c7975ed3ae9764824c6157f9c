@@ -1,0 +1,18 @@
+spine-tasks/SP-985-task-holds-cli/STATUS.md
+  h_2a17159c706ba1 3,39,41-42
+tests/cli/spine-tasks-hold.test.mjs
+  h_2a17159c706ba1 1-224
+tests/tasks/holds.test.mjs
+  h_2a17159c706ba1 1-278
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "72572121c5a4055c7975ed3ae9764824c6157f9c",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
