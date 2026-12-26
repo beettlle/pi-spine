@@ -1,0 +1,16 @@
+spine-tasks/SP-982-soft-edges-ordering/STATUS.md
+  h_2a17159c706ba1 3,42,44-45,61-65
+tests/planner/soft-edges.test.mjs
+  h_2a17159c706ba1 1-314
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e9ce2c633aa2c87ac79480aaa16ac0f17b678971",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
