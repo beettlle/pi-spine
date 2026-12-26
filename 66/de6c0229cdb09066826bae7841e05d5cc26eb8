@@ -1,0 +1,19 @@
+src/tasks/packet/merge-deps.mjs
+  s_6c000dae8741fa::t_56f3453d1a82e0 57-74,76,81,87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "66de6c0229cdb09066826bae7841e05d5cc26eb8",
+  "prompts": {},
+  "sessions": {
+    "s_6c000dae8741fa": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-c9f40525-6318-4668-bbfd-ff20285c95ba",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
