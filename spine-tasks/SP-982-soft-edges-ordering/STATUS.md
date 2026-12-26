@@ -1,6 +1,6 @@
 # SP-982: Soft-edge normalization and report module — Status
 
-**Current Step:** Step 4
+**Current Step:** — (all steps complete)
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -47,10 +47,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
