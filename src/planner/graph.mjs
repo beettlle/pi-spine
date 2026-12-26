@@ -104,6 +104,14 @@ export function topoWaves(graph) {
 /** @typedef {{ dependents: number, chain: number }} TaskPriority */
 
 /**
+ * SP-994 / #470: optional soft-edge rank map (`softEdgeRank` output) used as a
+ * tie-breaker after `dependents` and `chain`. Tasks absent from the map read
+ * as rank 0, so an empty/omitted map leaves the ordering byte-identical.
+ *
+ * @typedef {Record<string, number>} SoftRankByTask
+ */
+
+/**
  * Compute critical-path priority for every task in the graph (SP-971 / #436).
  *
  * `dependents` is the number of unique transitive dependents (diamond shapes
@@ -181,19 +189,27 @@ export function computeTaskPriority(graph) {
 
 /**
  * Comparator factory ordering task IDs by critical-path priority (SP-971 / #436):
- * more transitive dependents first, then longer downstream chain, then task ID
- * ascending (compareTaskIds) as a deterministic tiebreak. Task IDs missing from
- * the map rank lowest on both axes.
+ * more transitive dependents first, then longer downstream chain, then — when a
+ * soft-edge rank map is given (SP-994 / #470) — lower soft-edge rank first, and
+ * finally task ID ascending (compareTaskIds) as a deterministic tiebreak. Task
+ * IDs missing from the maps rank lowest on every axis, so omitting
+ * `softRankByTask` (no `prefer` section) keeps the ordering unchanged.
  *
  * @param {Record<string, TaskPriority>} priorityByTask
+ * @param {SoftRankByTask} [softRankByTask]
  * @returns {(a: string, b: string) => number}
  */
-export function compareTaskPriority(priorityByTask) {
+export function compareTaskPriority(priorityByTask, softRankByTask = null) {
 	return (a, b) => {
 		const pa = priorityByTask[a] ?? { dependents: 0, chain: 0 };
 		const pb = priorityByTask[b] ?? { dependents: 0, chain: 0 };
 		if (pb.dependents !== pa.dependents) return pb.dependents - pa.dependents;
 		if (pb.chain !== pa.chain) return pb.chain - pa.chain;
+		if (softRankByTask) {
+			const rankA = softRankByTask[a] ?? 0;
+			const rankB = softRankByTask[b] ?? 0;
+			if (rankA !== rankB) return rankA - rankB;
+		}
 		return compareTaskIds(a, b);
 	};
 }

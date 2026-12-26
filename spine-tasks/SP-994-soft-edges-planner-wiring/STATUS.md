@@ -1,6 +1,6 @@
 # SP-994: Soft edges as planner tie-breakers — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-26
 **Review Level:** 1
@@ -24,16 +24,21 @@
 ---
 
 ### Step 1: Ordering
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Soft-edge rank breaks `compareTaskPriority` ties; same-lane order honors soft edges; no `prefer` → identical plans
+- [x] Soft-edge rank breaks `compareTaskPriority` ties; same-lane order honors soft edges; no `prefer` → identical plans
 
----
+  - `compareTaskPriority(priorityByTask, softRankByTask = null)` (`src/planner/graph.mjs`): after `dependents` and `chain` tie, lower `softEdgeRank` sorts first; missing rank reads 0; null/empty map keeps ordering byte-identical.
+  - `partitionReadySets` + `packOverlapAwareReadySet` (`src/planner/waves.mjs`): optional `softRankByTask` threaded through both comparators (`packWeightedReadySet` untouched — it preserves the already-ranked caller order).
+  - `assignLanesToWaves` / `planWaves`: optional `softRankByTask`; after greedy placement, each output lane is stable-sorted by soft rank, so a preferred predecessor runs first even when critical-path priority placed the follower earlier in the wave. Stable sort + rank-less-reads-0 keeps no-`prefer` plans byte-identical (verified by test).
 
 ### Step 2: Plan field and output
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `plan.softEdges` from `reportSoftEdges`; human "Unhonored soft edges" section, omitted when empty
+- [x] `plan.softEdges` from `reportSoftEdges`; human "Unhonored soft edges" section, omitted when empty
+
+  - `buildPlan` (`src/planner/index.mjs`): when `depsJson.prefer` is non-empty, normalizes edges against selected tasks + filtered hard `depsByTask`, computes `softEdgeRank`, passes it into `partitionReadySets` and `planWaves`, and adds `softEdges: { honored, unhonored }` from `reportSoftEdges` over the emitted waves. No `prefer` → no `softEdges` key (gated on `Object.keys(prefer).length > 0`, so an empty `prefer` behaves like absence). Soft edges never touch `findCyclePath`/`topoWaves`/`depsByTask`.
+  - `formatPlanHuman` (`src/planner/format-plan.mjs`): "Unhonored soft edges:" section after the wave listing, one line per edge — `  <after> prefers to land after <before> (<reason>)` — omitted when `softEdges` is absent/empty.
 
 ---
 

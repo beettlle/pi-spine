@@ -145,7 +145,7 @@ function formatWaveLines(wave, tasks) {
 }
 
 /**
- * @param {{ scope?: { mode?: string }, metadata?: { tasksSelected?: number, tasksExcluded?: number }, laneConfig?: { maxParallel?: number }, waves?: any[], tasks?: Record<string, { title?: string|null, weight?: number, reviewLevel?: number }> }} plan
+ * @param {{ scope?: { mode?: string }, metadata?: { tasksSelected?: number, tasksExcluded?: number }, laneConfig?: { maxParallel?: number }, waves?: any[], tasks?: Record<string, { title?: string|null, weight?: number, reviewLevel?: number }>, softEdges?: { honored?: any[], unhonored?: Array<{ after: string, before: string, reason: string }> } }} plan
  */
 export function formatPlanHuman(plan) {
 	const lines = [];
@@ -164,6 +164,18 @@ export function formatPlanHuman(plan) {
 
 	for (const wave of plan.waves ?? []) {
 		lines.push(...formatWaveLines(wave, plan.tasks));
+		lines.push("");
+	}
+
+	// SP-994 / #470: soft-edge preferences the executed layout could not honor
+	// (dropped at normalization, wrong lane order, or an earlier wave). The
+	// section is omitted entirely when there is nothing to report.
+	const unhonoredSoftEdges = Array.isArray(plan.softEdges?.unhonored) ? plan.softEdges.unhonored : [];
+	if (unhonoredSoftEdges.length > 0) {
+		lines.push("Unhonored soft edges:");
+		for (const { after, before, reason } of unhonoredSoftEdges) {
+			lines.push(`  ${after} prefers to land after ${before} (${reason})`);
+		}
 		lines.push("");
 	}
 

@@ -117,6 +117,8 @@ export function resolveTaskWeight(task = {}) {
  * @param {Record<string, import('./graph.mjs').TaskPriority> | null} [priorityByTask]
  * @returns {{ chunks: string[][], chunkReasons: ChunkReason[] }}
  */
+// SP-994 / #470: no softRankByTask parameter here — this packer preserves the
+// caller's order, and partitionReadySets hands it already rank-sorted IDs.
 function packWeightedReadySet(taskIds, tasksById, maxTasks, maxWeight, priorityByTask = null) {
 	/** @type {string[][]} */
 	const chunks = [];
@@ -203,7 +205,8 @@ function cutComponentIntoSegments(component, tasksById, laneCap) {
  *
  * Deterministic regardless of input order: components sort canonically and
  * equal-weight segments tie-break on their first task ID (`compareTaskPriority`
- * under priority, else `compareTaskIds`).
+ * under priority — with the SP-994 / #470 soft-edge rank as tie-breaker when
+ * given — else `compareTaskIds`).
  *
  * @param {string[]} taskIds
  * @param {Record<string, { fileScope?: string[], size?: string|null, reviewLevel?: number, testCommand?: string|null }>} tasksById
@@ -211,11 +214,12 @@ function cutComponentIntoSegments(component, tasksById, laneCap) {
  * @param {number|null} maxWeight
  * @param {number} maxParallel
  * @param {Record<string, import('./graph.mjs').TaskPriority> | null} priorityByTask
+ * @param {import('./graph.mjs').SoftRankByTask | null} [softRankByTask]
  * @returns {{ chunks: string[][], chunkReasons: ChunkReason[] }}
  */
-function packOverlapAwareReadySet(taskIds, tasksById, maxTasks, maxWeight, maxParallel, priorityByTask) {
+function packOverlapAwareReadySet(taskIds, tasksById, maxTasks, maxWeight, maxParallel, priorityByTask, softRankByTask = null) {
 	const laneCap = maxWeight === null ? null : Math.max(1, Math.floor(maxWeight / maxParallel));
-	const compareIds = priorityByTask ? compareTaskPriority(priorityByTask) : compareTaskIds;
+	const compareIds = priorityByTask ? compareTaskPriority(priorityByTask, softRankByTask) : compareTaskIds;
 	const components = buildOverlapComponents(
 		taskIds,
 		tasksById,
@@ -307,10 +311,14 @@ function packOverlapAwareReadySet(taskIds, tasksById, maxTasks, maxWeight, maxPa
  * its chunk — `count`, `weight`, or `overlap` — and the last chunk of a
  * ready-set, like any unsplit wave, records `null`.
  *
- * @param {{ waves: string[][], tasksById?: Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>, maxTasks: number, maxWeight?: number|null, mode: 'warn' | 'split' | 'fail', priorityByTask?: Record<string, import('./graph.mjs').TaskPriority> | null, maxParallel?: number|null }} args
+ * SP-994 / #470: `softRankByTask` (the `softEdgeRank` map) orders ready-sets
+ * after `dependents` and `chain` tie. Null or empty keeps the ordering
+ * byte-identical to the priority-only behavior.
+ *
+ * @param {{ waves: string[][], tasksById?: Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>, maxTasks: number, maxWeight?: number|null, mode: 'warn' | 'split' | 'fail', priorityByTask?: Record<string, import('./graph.mjs').TaskPriority> | null, maxParallel?: number|null, softRankByTask?: import('./graph.mjs').SoftRankByTask | null }} args
  * @returns {{ waves: string[][], waveMetadata: Array<{ sourceWaveIndex: number, chunkIndex: number, chunkCount: number, chunkReason: ChunkReason }> }}
  */
-export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight = null, mode, priorityByTask = null, maxParallel = null }) {
+export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight = null, mode, priorityByTask = null, maxParallel = null, softRankByTask = null }) {
 	if (typeof maxTasks !== 'number' || !Number.isInteger(maxTasks) || maxTasks < 1) {
 		throw new Error('waves.maxTasks must be a positive integer');
 	}
@@ -331,7 +339,7 @@ export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight 
 	for (let sourceWaveIndex = 0; sourceWaveIndex < waves.length; sourceWaveIndex++) {
 		const taskIds = waves[sourceWaveIndex];
 		const orderedTaskIds = priorityByTask
-			? [...taskIds].sort(compareTaskPriority(priorityByTask))
+			? [...taskIds].sort(compareTaskPriority(priorityByTask, softRankByTask))
 			: taskIds;
 		const totalWeight =
 			maxWeight === null
@@ -356,6 +364,7 @@ export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight 
 					maxWeight,
 					maxParallel,
 					priorityByTask,
+					softRankByTask,
 				));
 			} else if (maxWeight === null) {
 				const chunkCount = Math.ceil(taskIds.length / maxTasks);
@@ -422,10 +431,17 @@ function taskOverlapsLane(taskScope, laneTaskScopes) {
 /**
  * Greedy lane packing using glob-aware overlap checks from file-scope.mjs.
  *
- * @param {{ waves: string[][], tasksById: Record<string, { fileScope?: string[] }>, maxParallel: number, queueExcess?: boolean }} args
+ * SP-994 / #470: when `softRankByTask` is given (the `softEdgeRank` map for a
+ * non-empty `prefer` section), every output lane is re-ordered by soft rank —
+ * a preferred predecessor runs before the tasks that prefer to follow it, even
+ * when critical-path priority placed the follower earlier in the wave. The
+ * sort is stable and rank-less tasks read as 0, so plans without soft edges
+ * keep the greedy placement order byte-identical.
+ *
+ * @param {{ waves: string[][], tasksById: Record<string, { fileScope?: string[] }>, maxParallel: number, queueExcess?: boolean, softRankByTask?: import('./graph.mjs').SoftRankByTask | null }} args
  * @returns {Array<{ index: number, taskIds: string[], virtualLaneCount: number, ticks: Array<{ index: number, lanes: string[][] }>, laneAssignments: Record<string, { virtualLane: number, tick: number, laneInTick: number }> }>}
  */
-export function assignLanesToWaves({ waves, tasksById, maxParallel, queueExcess = true }) {
+export function assignLanesToWaves({ waves, tasksById, maxParallel, queueExcess = true, softRankByTask = null }) {
 	const planned = [];
 
 	for (let waveIndex = 0; waveIndex < waves.length; waveIndex++) {
@@ -537,6 +553,21 @@ export function assignLanesToWaves({ waves, tasksById, maxParallel, queueExcess 
 			ticks[tick].lanes[laneInTick].push(taskId);
 		}
 
+		// SP-994 / #470: lane placement follows wave order, and critical-path
+		// priority may legitimately place a soft-edge follower before its
+		// preferred predecessor. Re-ordering each output lane by soft rank
+		// (stable) makes the predecessor run first without moving tasks across
+		// lanes, ticks, or waves.
+		if (softRankByTask) {
+			for (const tick of ticks) {
+				for (const lane of tick.lanes) {
+					if (lane.length > 1) {
+						lane.sort((a, b) => (softRankByTask[a] ?? 0) - (softRankByTask[b] ?? 0));
+					}
+				}
+			}
+		}
+
 		planned.push({
 			index: waveIndex,
 			taskIds: waveTaskIds,
@@ -556,16 +587,17 @@ export function assignLanesToWaves({ waves, tasksById, maxParallel, queueExcess 
 /**
  * Detect same-wave file-scope overlaps and assign lanes that serialize conflicts.
  *
- * @param {{ waves: string[][], tasksById: Record<string, { fileScope?: string[] }>, maxParallel: number, queueExcess?: boolean }} args
+ * @param {{ waves: string[][], tasksById: Record<string, { fileScope?: string[] }>, maxParallel: number, queueExcess?: boolean, softRankByTask?: import('./graph.mjs').SoftRankByTask | null }} args
  * @returns {{ waves: ReturnType<typeof assignLanesToWaves>, fileScopeOverlaps: FileScopeOverlapPair[] }}
  */
-export function planWaves({ waves, tasksById, maxParallel, queueExcess = true }) {
+export function planWaves({ waves, tasksById, maxParallel, queueExcess = true, softRankByTask = null }) {
 	const fileScopeOverlaps = findWaveFileScopeOverlaps(waves, tasksById);
 	const wavesWithLanes = assignLanesToWaves({
 		waves,
 		tasksById,
 		maxParallel,
 		queueExcess,
+		softRankByTask,
 	});
 
 	return { waves: wavesWithLanes, fileScopeOverlaps };

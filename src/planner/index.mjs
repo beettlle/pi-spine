@@ -15,6 +15,7 @@ import {
 
 import { buildGraph, computeTaskPriority, topoWaves } from './graph.mjs';
 import { findCyclePath } from './cycles.mjs';
+import { normalizeSoftEdges, reportSoftEdges, softEdgeRank } from './soft-edges.mjs';
 import { parseScope } from './scope.mjs';
 import {
 	buildHeavyVerifyMatcher,
@@ -123,6 +124,17 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 		throw new Error('Dependency cycle detected: ' + cycle.join(' -> '));
 	}
 
+	// SP-994 / #470: soft edges from the `prefer` section act only as ordering
+	// tie-breakers. They never join the hard graph — no `depsByTask`,
+	// `findCyclePath`, or `topoWaves` input — so a cyclic `prefer` is reported
+	// as unhonored instead of blocking the plan.
+	const prefer = depsJson.prefer ?? {};
+	const hasSoftEdges = Object.keys(prefer).length > 0;
+	const normalizedSoftEdges = hasSoftEdges
+		? normalizeSoftEdges({ prefer, selectedTaskIds, depsByTask })
+		: { edges: [], dropped: [] };
+	const softRankByTask = hasSoftEdges ? softEdgeRank(normalizedSoftEdges.edges) : null;
+
 	const { waves, remainingWithDeps } = topoWaves(graph);
 	if (remainingWithDeps.length > 0) {
 		throw new Error(
@@ -145,6 +157,9 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 		// SP-973 / #436: pass the configured value, not the defaulted 1, so plans
 		// without lanes.maxParallel keep the legacy packing paths untouched.
 		maxParallel: config.lanes?.maxParallel ?? null,
+		// SP-994 / #470: soft-edge rank breaks dependents/chain ties inside
+		// ready-sets; null when there is no `prefer` section.
+		softRankByTask,
 	});
 
 	const { waves: wavesWithLanes, fileScopeOverlaps } = planWaves({
@@ -152,6 +167,8 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 		tasksById,
 		maxParallel,
 		queueExcess,
+		// SP-994 / #470: preferred predecessors run first within their lane.
+		softRankByTask,
 	});
 	// SP-974 / #436: expose packing signals per wave so external tools can read
 	// why waves look the way they do without re-parsing PROMPT.md files.
@@ -212,8 +229,20 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 			...(scopeResult.mode === 'pending'
 				? { tasksExcluded: scopeResult.excludedCount ?? 0 }
 				: {}),
-			...(fileScopeOverlaps.length > 0 ? { fileScopeOverlaps } : {}),
+		...(fileScopeOverlaps.length > 0 ? { fileScopeOverlaps } : {}),
 		},
+		// SP-994 / #470: soft-edge report over the final wave layout. Key is
+		// present iff the `prefer` section is non-empty — an empty `prefer` (or
+		// its absence) keeps the plan shape byte-identical to pre-SP-994.
+		...(hasSoftEdges
+			? {
+					softEdges: reportSoftEdges({
+						edges: normalizedSoftEdges.edges,
+						dropped: normalizedSoftEdges.dropped,
+						waves: emittedWaves,
+					}),
+				}
+			: {}),
 		...(overlapWarnings.length > 0 ? { overlapWarnings } : {}),
 		...(waveSizeWarnings.length > 0 ? { waveSizeWarnings } : {}),
 	};
