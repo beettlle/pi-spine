@@ -1,7 +1,7 @@
 # SP-980: Planner Review Level 2 caps — Status
 
-**Current Step:** Step 2
-**Status:** 🔄 In Progress (Steps 0–1 complete)
+**Current Step:** .DONE
+**Status:** ✅ All steps complete
 **Last Updated:** 2026-12-26
 **Review Level:** 1
 **Review Counter:** 0
@@ -27,18 +27,18 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `tests/planner/policy-caps.test.mjs`: (a) three L2 tasks + `maxReviewLevel2: 1` → three waves with `policy:reviewLevel2`; (b) `reviewLevel2MaxPartners: 1`; (c) no caps → plan deep-equals the uncapped baseline; (d) schema rejections; (e) human output prints the policy reason
-- [ ] Run Contract `testCommand` — exit 0
+- [x] `tests/planner/policy-caps.test.mjs`: (a) three L2 tasks + `maxReviewLevel2: 1` → three waves with `policy:reviewLevel2`; (b) `reviewLevel2MaxPartners: 1`; (c) no caps → plan deep-equals the uncapped baseline; (d) schema rejections; (e) human output prints the policy reason
+- [x] Run Contract `testCommand` — exit 0
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -55,8 +55,13 @@
 | Implementation notes: `buildReviewLevel2PolicyCaps` (exported for SP-993 reuse) builds `policyCaps: Array<{ reason, fits(chunkTaskIds, taskId, tasksById) }>`; `splitIntoPolicyGroups` pre-splits; `packOrderedSlice` is the shared packer factored out of the old inline branch (same code, so plain paths stay byte-identical — verified by the 48 pre-existing planner tests passing unchanged). A group's final chunk inherits the group's `policy:*` closure reason; the last group records `null`. Smoke-verified: warn/split/fail all split 3 L2 tasks under `maxReviewLevel2: 1`; `reviewLevel2MaxPartners: 1` yields `[p,a]|[b,c]`; policy+count compose (`['count','policy:reviewLevel2Partners',null]`); `fail` mode does not throw for policy-only violations (no count/weight oversize). | recorded | src/planner/waves.mjs, src/planner/index.mjs |
 | `waves.maxReviewLevel2`/`waves.reviewLevel2MaxPartners` validate in `validateWavesConfig` (positive / non-negative integer, unset + null valid, `spine settings set …` hints). Fields registered in `src/config/settings-fields.mjs` (min 1 / min 0) so the hints execute — advisory-scope edit, not deny-listed. | recorded | src/config/spine-config-schema.mjs, src/config/settings-fields.mjs |
 | `buildPlan` passes `maxReviewLevel2`/`reviewLevel2MaxPartners` from `config.waves ?? null`; deny-listed consumers (`engine.mjs`, `sequence-plan.mjs`) need no changes. | recorded | src/planner/index.mjs |
+| Contract `testCommand` run in foreground: lint ✓, typecheck ✓, scoped tests 55/55 pass, exit 0 (`npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --test --test-reporter=dot …policy-caps …ready-set-chunking …ready-set-weight-packing …ready-set-overlap-packing …plan-output-weights …format-plan …integration`). One lint fix during the run (unused destructured `generatedAt` renamed to `_generatedAt`). | verified | tests/planner/policy-caps.test.mjs (16 tests) |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-26 | Step 0 preflight: GitNexus impact (`partitionReadySets`, `buildPlan`) + `rg chunkReason` consumer audit | risk LOW both; recorded in Discoveries |
+| 2026-12-26 | Step 1: schema validation, `policyCaps` enforcement in `partitionReadySets`, `buildPlan` plumbing, settings fields | smoke-verified; committed 64a9e153 |
+| 2026-12-26 | Step 2: `tests/planner/policy-caps.test.mjs` (16 tests) + Contract `testCommand` | lint ✓ typecheck ✓ 55/55 pass exit 0 |
+| 2026-12-26 | Step 3: `.DONE` created; all completion criteria met | delivered |
