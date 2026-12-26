@@ -80,3 +80,4 @@ Completion criteria: soft edges reorder ready-sets and lanes without blocking (c
 | 2026-12-26 | Steps 1–2: rank tie-break, lane order, `plan.softEdges`, human section | committed `ed1a2cee` |
 | 2026-12-26 | Step 3: contract testCommand + type-only soft-edges fix | exit 0; 73/73 scoped, 212/212 planner |
 | 2026-12-26 | Step 4: discoveries logged, .DONE | complete |
+| 2026-12-26 | Retry after contract failure (PROMPT amendment: JSDoc/type-only edits to `src/planner/soft-edges.mjs` now allowed; fix already on main): packet re-synced (`be0e7032`), all SP-994 wiring + test artifacts verified present, Contract `testCommand` re-run in foreground → **exit 0** (lint clean, both tsconfig projects clean, 73/73 scoped tests). | .DONE recreated |
