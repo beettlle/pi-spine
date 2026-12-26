@@ -1,0 +1,18 @@
+spine-tasks/SP-994-soft-edges-planner-wiring/STATUS.md
+  h_2a17159c706ba1 3,46,48,50-53,56,67-71,77-79
+src/planner/soft-edges.mjs
+  h_2a17159c706ba1 145,207-215
+tests/planner/soft-edges-plan.test.mjs
+  h_2a17159c706ba1 84-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7f140a4153ff54ca4c9fac974bd2fa3c74aab036",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
