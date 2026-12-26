@@ -40,6 +40,7 @@ const EXPECTED_PATHS = [
 	"review.maxCodeReviewAttempts",
 	"review.maxPlanReviewAttempts",
 	"waveStrategy",
+	"waves.heavyVerifyPatterns",
 	"waves.maxTasks",
 	"waves.maxWeight",
 	"waves.mode",

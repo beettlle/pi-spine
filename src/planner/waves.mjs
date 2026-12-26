@@ -13,21 +13,73 @@ import { compareTaskIds } from '../tasks/packet/discover.mjs';
 /** Base ready-set packing weights (SP-919 / #406). Unknown sizes use the S weight. */
 export const TASK_SIZE_WEIGHTS = Object.freeze({ S: 1, M: 2, L: 3, XL: 4 });
 
-const HEAVY_VERIFY_COMMAND_RE =
-	/(?:\bcoverage:check\b|\brelease:check\b|\b(?:npm|pnpm|yarn)(?:\s+run)?\s+test\b|\bplaywright\b|\be2e\b)/i;
+/**
+ * Default heavy-verify command patterns as case-insensitive regex sources
+ * (SP-979 / #471). The first five keep the original JavaScript-only behavior;
+ * the rest recognize full-suite commands from other ecosystems so they also
+ * earn the +1 packing weight. Targeted runs stay light by construction:
+ * `xcodebuild … -only-testing:` is excluded with a lookahead, and `go test`
+ * only matches the whole-module `./...` form, not single-package or subtree
+ * paths. `buildHeavyVerifyMatcher` joins these with user-supplied
+ * `waves.heavyVerifyPatterns` sources.
+ */
+export const DEFAULT_HEAVY_VERIFY_PATTERN_SOURCES = Object.freeze([
+	'\\bcoverage:check\\b',
+	'\\brelease:check\\b',
+	'\\b(?:npm|pnpm|yarn)(?:\\s+run)?\\s+test\\b',
+	'\\bplaywright\\b',
+	'\\be2e\\b',
+	'\\bxcodebuild\\s+(?:build-)?test\\b(?![\\s\\S]*-only-testing:)',
+	'\\bswift\\s+test\\b',
+	'\\bgr?adlew?\\s+test\\b',
+	'\\bconnectedCheck\\b',
+	'\\bgo\\s+test\\b[\\s\\S]*\\./\\.\\.\\.',
+	'\\bcargo\\s+test\\b',
+	'\\bpytest\\b',
+	'\\bflutter\\s+test\\b',
+	'\\bdotnet\\s+test\\b',
+	'\\bmvn\\s+test\\b',
+]);
+
+/**
+ * Build one case-insensitive heavy-verify matcher from the default pattern
+ * sources plus any config-provided `waves.heavyVerifyPatterns` sources
+ * (SP-979 / #471). Sources are joined as alternatives, so each entry keeps
+ * its own anchors. The config schema (`validateWavesConfig`) guarantees every
+ * user source is a non-empty string that compiles; `buildPlan` normalizes
+ * non-string entries away before calling this.
+ *
+ * @param {readonly string[]} [extraPatternSources]
+ * @returns {RegExp}
+ */
+export function buildHeavyVerifyMatcher(extraPatternSources = []) {
+	return new RegExp(
+		[...DEFAULT_HEAVY_VERIFY_PATTERN_SOURCES, ...extraPatternSources].join('|'),
+		'i',
+	);
+}
+
+const HEAVY_VERIFY_COMMAND_RE = buildHeavyVerifyMatcher();
 
 /**
  * Resolve a task's deterministic packing weight from plan-time packet signals.
  * Review levels 2–3 and full-suite-style verification each add one point.
+ * `heavyVerify` is the plan-wide precomputation (defaults plus config
+ * patterns, SP-979 / #471): when it is a boolean it wins; otherwise the
+ * default regex decides from `testCommand`, which keeps existing callers and
+ * tests on plain task objects working with the default pattern only.
  *
- * @param {{ size?: string|null, reviewLevel?: number, testCommand?: string|null }} [task]
+ * @param {{ size?: string|null, reviewLevel?: number, testCommand?: string|null, heavyVerify?: boolean }} [task]
  * @returns {number}
  */
 export function resolveTaskWeight(task = {}) {
 	const baseWeight = TASK_SIZE_WEIGHTS[task.size] ?? TASK_SIZE_WEIGHTS.S;
 	const reviewBump = task.reviewLevel >= 2 ? 1 : 0;
-	const verifyBump = HEAVY_VERIFY_COMMAND_RE.test(task.testCommand ?? '') ? 1 : 0;
-	return baseWeight + reviewBump + verifyBump;
+	const heavyVerify =
+		typeof task.heavyVerify === 'boolean'
+			? task.heavyVerify
+			: HEAVY_VERIFY_COMMAND_RE.test(task.testCommand ?? '');
+	return baseWeight + reviewBump + (heavyVerify ? 1 : 0);
 }
 
 /**

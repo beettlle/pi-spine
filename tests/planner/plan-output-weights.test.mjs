@@ -112,6 +112,8 @@ test('plan.tasks entries expose size, reviewLevel, profile, and weight', () => {
 		size: 'S',
 		reviewLevel: 0,
 		profile: 'alpha',
+		// SP-984 / #469: plan.tasks entries carry blockedUntilClosed (empty without the header).
+		blockedUntilClosed: [],
 		weight: 1,
 	});
 	assert.deepEqual(plan.tasks['TP-903'], {
@@ -122,6 +124,7 @@ test('plan.tasks entries expose size, reviewLevel, profile, and weight', () => {
 		size: 'M',
 		reviewLevel: 2,
 		profile: 'alpha',
+		blockedUntilClosed: [],
 		weight: 3,
 	});
 	assert.equal(plan.tasks['TP-904'].profile, null);

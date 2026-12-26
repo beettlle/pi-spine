@@ -17,6 +17,7 @@ import { buildGraph, computeTaskPriority, topoWaves } from './graph.mjs';
 import { findCyclePath } from './cycles.mjs';
 import { parseScope } from './scope.mjs';
 import {
+	buildHeavyVerifyMatcher,
 	collectWaveSizeWarnings,
 	formatFileScopeOverlapWarnings,
 	partitionReadySets,
@@ -28,7 +29,7 @@ import { WAVE_DEFAULTS } from '../config/defaults.mjs';
 import path from 'node:path';
 
 /**
- * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean }, waves?: { maxTasks?: number, maxWeight?: number | null, mode?: 'warn' | 'split' | 'fail' } }, tasksRoot: string, projectRoot?: string }} args
+ * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean }, waves?: { maxTasks?: number, maxWeight?: number | null, mode?: 'warn' | 'split' | 'fail', heavyVerifyPatterns?: string[] } }, tasksRoot: string, projectRoot?: string }} args
  */
 export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 	if (!tasksRoot) throw new Error('buildPlan requires tasksRoot');
@@ -41,7 +42,22 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 
 	const depsJson = loadDependenciesJson(tasksRoot);
 
-	/** @type {Record<string, { taskId: string, title: string|null, fileScope: string[], dependencies: string[], missionText?: string, folderName?: string, size?: string|null, reviewLevel?: number, profile?: string|null, testCommand?: string|null }> } */
+	// SP-979 / #471: one heavy-verify matcher for the whole plan. Config
+	// `waves.heavyVerifyPatterns` sources are appended to the planner defaults;
+	// the config schema (`validateWavesConfig`) validates them at load, so a
+	// malformed regex fails at config load instead of mid-plan. Non-string
+	// entries are normalized away here the same way
+	// `resolveLaneCommitKeepPaths` treats its list entries.
+	const heavyVerifyMatcher = buildHeavyVerifyMatcher(
+		Array.isArray(config.waves?.heavyVerifyPatterns)
+			? config.waves.heavyVerifyPatterns.filter(
+					/** @param {unknown} pattern */
+					(pattern) => typeof pattern === 'string' && pattern.trim() !== '',
+				)
+			: [],
+	);
+
+	/** @type {Record<string, { taskId: string, title: string|null, fileScope: string[], dependencies: string[], missionText?: string, folderName?: string, size?: string|null, reviewLevel?: number, profile?: string|null, blockedUntilClosed?: Array<{ provider: string|null, number: number, raw: string }>, testCommand?: string|null, heavyVerify?: boolean }> } */
 	const tasksById = {};
 	/** @type {Array<{ taskId: string, promptPath?: string, errors: string[] }>} */
 	const promptValidationFailures = [];
@@ -60,6 +76,8 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 		const prompt = packet.prompt;
 		const mergedDeps = mergeTaskDeps({ taskId, prompt }, depsJson);
 
+		const testCommand = packet.validation.contract?.testCommand ?? null;
+
 		tasksById[taskId] = {
 			taskId,
 			title: prompt.title ?? null,
@@ -70,7 +88,13 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 			size: prompt.size ?? null,
 			reviewLevel: prompt.reviewLevel ?? 0,
 			profile: prompt.profile ?? null,
-			testCommand: packet.validation.contract?.testCommand ?? null,
+			// SP-984 / #469: external tracker issues that must close before dispatch.
+			blockedUntilClosed: Array.isArray(prompt.blockedUntilClosed) ? prompt.blockedUntilClosed : [],
+			testCommand,
+			// SP-979 / #471: plan-time heavy-verify signal (defaults plus config
+			// patterns). `resolveTaskWeight` prefers this boolean over its
+			// default-regex fallback on `testCommand`.
+			heavyVerify: heavyVerifyMatcher.test(testCommand ?? ''),
 		};
 	}
 
@@ -175,6 +199,8 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot }) {
 					size: tasksById[taskId]?.size ?? null,
 					reviewLevel: tasksById[taskId]?.reviewLevel ?? 0,
 					profile: tasksById[taskId]?.profile ?? null,
+					// SP-984 / #469: plan-time signal for external plan consumers.
+					blockedUntilClosed: tasksById[taskId]?.blockedUntilClosed ?? [],
 					weight: resolveTaskWeight(tasksById[taskId]),
 				},
 			]),

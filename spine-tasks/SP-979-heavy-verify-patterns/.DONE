@@ -1,0 +1,8 @@
+SP-979 complete — all steps done, contract testCommand exit 0.
+
+- `src/planner/waves.mjs`: `DEFAULT_HEAVY_VERIFY_PATTERN_SOURCES` (JS defaults preserved + xcodebuild/swift/gradle+connectedCheck/go ./.../cargo/pytest/flutter/dotnet/mvn), `buildHeavyVerifyMatcher(extraSources)`; `resolveTaskWeight(task)` honors boolean `task.heavyVerify`, falls back to the default regex — signature unchanged.
+- `src/config/spine-config-schema.mjs`: `waves.heavyVerifyPatterns` validated (array of non-empty compilable regex sources) with `CONFIG_WAVES_INVALID` + `suggestedCommand`.
+- `src/planner/index.mjs`: `buildPlan` builds one matcher from config and precomputes `heavyVerify` on each `tasksById` entry.
+- Advisory-scope: registered `waves.heavyVerifyPatterns` in `src/config/settings-fields.mjs` + `tests/config/settings-fields.test.mjs` EXPECTED_PATHS so the schema's `suggestedCommand` names a real setting.
+- `tests/planner/heavy-verify-patterns.test.mjs`: 9 tests (per-ecosystem positives, targeted-run negatives, precomputed-flag semantics, custom pattern via buildPlan, schema accept/reject).
+- Verification: `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --test …` exit 0 (76 tests).
