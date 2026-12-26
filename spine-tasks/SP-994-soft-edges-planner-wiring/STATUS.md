@@ -1,7 +1,7 @@
 # SP-994: Soft edges as planner tie-breakers — Status
 
-**Current Step:** Step 4
-**Status:** 🔄 In Progress
+**Current Step:** Done
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-26
 **Review Level:** 1
 **Review Counter:** 0
@@ -53,10 +53,12 @@
   `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --test …` (all 8 scoped files) → **exit 0**; scoped total 73/73 pass. Extra diligence: full `tests/planner/*.test.mjs` 212/212 pass. An extended set of batch/sequence tests (10 files, beyond the contract) shows 9 failures, verified **pre-existing at the lane base commit** (`ac61fb1f`) — unrelated to SP-994.
 
 ### Step 4: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
+
+Completion criteria: soft edges reorder ready-sets and lanes without blocking (cycle drops are reported, never thrown) ✓; the plan lists unhonored soft edges with reasons (`plan.softEdges` + human "Unhonored soft edges" section) ✓; no-`prefer` plans byte-identical with no `softEdges` key, scoped tests green (contract exit 0, 73/73) ✓. Documentation itself lands in SP-988/SP-989 per PROMPT. SP-983 (wave deferral) remains open by design.
 
 ---
 
@@ -77,3 +79,4 @@
 | 2026-12-26 | Step 0: GitNexus upstream impact ×3 | LOW risk on all; additive-param plan |
 | 2026-12-26 | Steps 1–2: rank tie-break, lane order, `plan.softEdges`, human section | committed `ed1a2cee` |
 | 2026-12-26 | Step 3: contract testCommand + type-only soft-edges fix | exit 0; 73/73 scoped, 212/212 planner |
+| 2026-12-26 | Step 4: discoveries logged, .DONE | complete |
