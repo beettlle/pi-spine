@@ -1,0 +1,24 @@
+spine-tasks/SP-994-soft-edges-planner-wiring/PROMPT.md
+  s_7c9fd9575da861::t_d8fc9378d68e61 55
+  s_7c9fd9575da861::t_74e59122be08a8 109-110
+  s_7c9fd9575da861::t_da9fe743c3170a 46
+src/planner/soft-edges.mjs
+  s_7c9fd9575da861::t_cebb3dd6df79dd 145
+  s_7c9fd9575da861::t_2402497c5ceacf 207-211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6949b613eeb0c00a02d644fcc3b41cd9c48f0b34",
+  "prompts": {},
+  "sessions": {
+    "s_7c9fd9575da861": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-4f4c19c8-9aef-44ae-a814-0fc000e1b81b",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
