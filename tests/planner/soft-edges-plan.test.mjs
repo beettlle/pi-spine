@@ -81,8 +81,8 @@ function planFixture(prefer, tasksById = makeFixtureTasks()) {
  * @param {any} plan
  */
 function normalizePlan(plan) {
-	const { generatedAt, ...rest } = plan;
-	const { tasksRoot, ...metadata } = rest.metadata ?? {};
+	const { generatedAt: _generatedAt, ...rest } = plan;
+	const { tasksRoot: _tasksRoot, ...metadata } = rest.metadata ?? {};
 	return { ...rest, metadata };
 }
 

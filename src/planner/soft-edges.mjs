@@ -142,6 +142,7 @@ export function normalizeSoftEdges({ prefer, selectedTaskIds, depsByTask }) {
 	const selected = selectedTaskIds instanceof Set ? selectedTaskIds : new Set(selectedTaskIds ?? []);
 	const hardDeps = depsByTask ?? {};
 
+	/** @type {DroppedSoftEdge[]} */
 	const dropped = [];
 	const survivors = [];
 	for (const edge of collectCandidateEdges(prefer)) {
@@ -203,8 +204,15 @@ function softReaches(adjacency, start, target) {
 }
 
 /**
- * @param {DroppedSoftEdge} a
- * @param {DroppedSoftEdge} b
+ * SP-994: param type widened from `DroppedSoftEdge` to a structural supertype
+ * (reason as plain `string`) so this comparator can order both the
+ * normalization drop list (`reason: SoftEdgeDropReason`) and the report's
+ * `SoftEdge & { reason: string }` unhonored list. JSDoc-only change — no
+ * runtime effect; surfacing the file in the tsconfig.batch typecheck project
+ * exposed the latent inference error (see SP-994 STATUS Discoveries).
+ *
+ * @param {{ after: string, before: string, reason: string }} a
+ * @param {{ after: string, before: string, reason: string }} b
  * @returns {number}
  */
 function compareDroppedEdges(a, b) {

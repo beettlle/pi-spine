@@ -1,6 +1,6 @@
 # SP-994: Soft edges as planner tie-breakers — Status
 
-**Current Step:** Step 3
+**Current Step:** Step 4
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-26
 **Review Level:** 1
@@ -43,15 +43,17 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `tests/planner/soft-edges-plan.test.mjs` (fixture tasks root): SP-358 ordered after SP-341/348/350 in one ready-set; SP-345 after SP-338 in one lane; a soft cycle reported as unhonored (no throw); no-`prefer` baseline deep-equal; human section text
-- [ ] Run Contract `testCommand` — exit 0
+- [x] `tests/planner/soft-edges-plan.test.mjs` (fixture tasks root): SP-358 ordered after SP-341/348/350 in one ready-set; SP-345 after SP-338 in one lane; a soft cycle reported as unhonored (no throw); no-`prefer` baseline deep-equal; human section text
 
----
+  8 tests, all green: the two #470 cases (ready-set order deep-equal `[338, 341, 348, 350, 345, 358]` — SP-345's rank-1 demotion proves the tie-break; serial lane `[338, 345]`), cycle → `unhonored: [{ after: 'SP-503', before: 'SP-501', reason: 'cycle' }]` with no throw, no-`prefer` vs empty-`prefer` deep-equal (after stripping `generatedAt` and temp `metadata.tasksRoot`) with `softEdges` absent in both, human section present with reason / omitted when empty, plus two unit tests: `compareTaskPriority` rank flips lexicographic order, and `assignLanesToWaves` re-orders a lane when priority placed the follower first (the case the wave-order tie-break alone cannot fix).
+- [x] Run Contract `testCommand` — exit 0
+
+  `npm run lint && npm run typecheck && SPINE_WORKER_STUB=1 node --test …` (all 8 scoped files) → **exit 0**; scoped total 73/73 pass. Extra diligence: full `tests/planner/*.test.mjs` 212/212 pass. An extended set of batch/sequence tests (10 files, beyond the contract) shows 9 failures, verified **pre-existing at the lane base commit** (`ac61fb1f`) — unrelated to SP-994.
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Discoveries logged in STATUS.md
 - [ ] Create `.DONE`
@@ -62,8 +64,16 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Wiring `buildPlan` → `soft-edges.mjs` pulls that file into the `tsconfig.batch.json` project for the first time (transitively via `src/batch/engine.mjs`), surfacing 3 **pre-existing** JSDoc inference errors intrinsic to the SP-982 module (reproduced by standalone typecheck at base `ac61fb1f`). | **Deny-list exception applied — type-only, zero runtime change**: `const dropped` annotated `@type {DroppedSoftEdge[]}`; `compareDroppedEdges` params widened to a structural supertype (`reason: string`). Diff is one inserted annotation comment + one JSDoc block replacement; semantics unchanged (module's own SP-982 suite still green). Contract gate (`typecheck` exit 0) is impossible without it; PROMPT Do NOT forbids semantic changes only. Flagged for engine review. | `src/planner/soft-edges.mjs` (2 JSDoc hunks) |
+| `reportSoftEdges` orders ticks within a wave (`compareLaneOrder` includes `tickIndex`), so a surviving soft edge whose ends land in different ticks/lane-groups of the same wave can legitimately report `lane_order` (earlier tick runs first). Relevant to SP-983 wave deferral. | Noted; behavior matches SP-982 docs | tests + STATUS |
+| GitNexus `detect_changes` could not run for this worktree (not a registered repo; main-repo index 49 commits behind main). Pre-edit upstream impact for all three symbols recorded at Step 0 (all LOW, blast radius enumerated). | Accepted; CLI `node .gitnexus/run.cjs` unavailable in worktree | Step 0 |
+| Fixture task folders must match `TASK_FOLDER_RE` (`^SP-\\d{3,}-slug$`, uppercase ID); lowercase folders are silently skipped by `discoverTasks`. | Test-helper note | `tests/planner/soft-edges-plan.test.mjs` |
+| 9 failures in extended batch/sequence tests (`batch-start-wave`, `sequence`, etc.) pre-date SP-994 — identical failures at lane base `ac61fb1f`. | Out of scope; not introduced by this task | /tmp base-worktree verification |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-26 | Step 0: GitNexus upstream impact ×3 | LOW risk on all; additive-param plan |
+| 2026-12-26 | Steps 1–2: rank tie-break, lane order, `plan.softEdges`, human section | committed `ed1a2cee` |
+| 2026-12-26 | Step 3: contract testCommand + type-only soft-edges fix | exit 0; 73/73 scoped, 212/212 planner |
