@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * SP-982 / #470: soft-edge normalization, ranking, and reporting for the
  * `prefer` section of `dependencies.json` (soft edges).
