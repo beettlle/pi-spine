@@ -1,0 +1,24 @@
+spine-tasks/SP-994-soft-edges-planner-wiring/STATUS.md
+  h_2a17159c706ba1 3,27,29,31-33,36-38,40-41
+src/planner/format-plan.mjs
+  h_2a17159c706ba1 148,170-181
+src/planner/graph.mjs
+  h_2a17159c706ba1 106-113,192-196,199,202,208-212
+src/planner/index.mjs
+  h_2a17159c706ba1 18,127-137,160-162,170-171,232,234-245
+src/planner/waves.mjs
+  h_2a17159c706ba1 120-121,208-209,217,220,222,314-318,321,342,367,434-441,444,556-570,590,593,600
+tests/planner/soft-edges-plan.test.mjs
+  h_2a17159c706ba1 1-251
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ed1a2cee74780fe8ca3ebe27451a13c36a3aaf5f",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
