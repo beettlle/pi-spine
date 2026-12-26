@@ -1,8 +1,8 @@
 # SP-994: Soft edges as planner tie-breakers — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
-**Last Updated:** 2026-12-24
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
+**Last Updated:** 2026-12-26
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,9 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `compareTaskPriority`, `assignLanesToWaves`, `buildPlan` (upstream); record risk in STATUS
+- [x] GitNexus impact on `compareTaskPriority`, `assignLanesToWaves`, `buildPlan` (upstream); record risk in STATUS
+
+  Risk (GitNexus, main-repo index — this worktree is not separately registered; call structure verified against worktree files by reading them):
+  - `compareTaskPriority` upstream: **LOW** — direct callers `packOverlapAwareReadySet`, `partitionReadySets` (src/planner/waves.mjs); depth-2 `buildPlan`; depth-3 `startBatch`, `buildSequencePlan`, `runPreflightPlanCheck`. No other src callers (grep-confirmed).
+  - `assignLanesToWaves` upstream: **LOW** — direct caller `planWaves` → `buildPlan` → batch/preflight flows. Also called directly by tests/planner/ready-set-overlap-packing.test.mjs (named-args object → additive optional param is safe).
+  - `buildPlan` upstream: **LOW** — direct callers `startBatch` (src/batch/engine.mjs), `buildSequencePlan` (src/batch/sequence-plan.mjs), `runPreflightPlanCheck` (src/config/preflight/integrate-plan.mjs).
+  - Plan: all changes are additive optional parameters (`softRankByTask = null`); null/absent rank keeps every existing ordering path byte-identical.
 
 ---
 
