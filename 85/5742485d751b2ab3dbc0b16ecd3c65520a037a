@@ -1,0 +1,16 @@
+spine-tasks/SP-981-soft-edges-deps-format/STATUS.md
+  h_2a17159c706ba1 3,5,21,23-24,29,31-32,37,39,63-66
+tests/tasks/soft-edges-format.test.mjs
+  h_2a17159c706ba1 1-300
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "855742485d751b2ab3dbc0b16ecd3c65520a037a",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
