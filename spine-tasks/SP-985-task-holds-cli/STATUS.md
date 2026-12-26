@@ -1,7 +1,7 @@
 # SP-985: Manual task holds (`spine tasks hold` / `release`) — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,9 +11,11 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `handleTasks` (upstream); record risk in STATUS
+- [x] GitNexus impact on `handleTasks` (upstream); record risk in STATUS
+
+**Risk record:** index `risk: UNKNOWN` — this worktree is not indexed and the main-repo index is 21 commits behind, so `handleTasks` was unresolvable there. Confirmed callers by text search per standing orders: only `bin/spine.mjs:174` (`spine tasks` router) and the `isCliEntrypoint` guard in `bin/spine-tasks.mjs`. Change is additive (new subcommand branches inside `handleTasks`); existing branches untouched → low blast radius.
 
 ---
 
