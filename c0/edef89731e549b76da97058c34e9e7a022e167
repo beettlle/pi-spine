@@ -1,0 +1,16 @@
+spine-tasks/SP-994-soft-edges-planner-wiring/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-994-soft-edges-planner-wiring/.reviews/final-20261226T215001.md
+  h_2a17159c706ba1 1-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c0edef89731e549b76da97058c34e9e7a022e167",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
