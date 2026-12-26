@@ -1,6 +1,6 @@
 # SP-985: Manual task holds (`spine tasks hold` / `release`) — Status
 
-**Current Step:** Step 3
+**Current Step:** Step 4
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -36,10 +36,10 @@
 ---
 
 ### Step 3: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `tests/tasks/holds.test.mjs`: round-trip, missing file, malformed file, invalid ID, empty reason
-- [ ] `tests/cli/spine-tasks-hold.test.mjs`: CLI hold → holds lists it → release removes it; unknown task exits 1; journal event written with a fixture active batch
+- [x] `tests/tasks/holds.test.mjs`: round-trip, missing file, malformed file, invalid ID, empty reason
+- [x] `tests/cli/spine-tasks-hold.test.mjs`: CLI hold → holds lists it → release removes it; unknown task exits 1; journal event written with a fixture active batch
 
 ---
 
