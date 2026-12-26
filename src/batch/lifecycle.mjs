@@ -439,6 +439,7 @@ export function completeBatch(ctx) {
 			batchId,
 			action: "complete",
 			requireTerminalPhase: true,
+			allowIntegrateLandedFinalize: true,
 		});
 		if (refusal) return { refusal, archivePath: null, fresh: null, endedAt: 0 };
 

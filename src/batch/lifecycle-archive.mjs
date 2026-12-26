@@ -13,6 +13,7 @@ import {
 } from "./batch-state-io.mjs";
 import { removeLaneWorktrees, maxLaneNumberFromBatchState } from "./worktree.mjs";
 import { isEngineProcessAlive } from "../process/liveness.mjs";
+import { gitExec } from "./git-exec.mjs";
 import { readBatchEnginePid, readBatchEngineStartedAt } from "./state-guards.mjs";
 
 /**
@@ -24,6 +25,118 @@ import { readBatchEnginePid, readBatchEngineStartedAt } from "./state-guards.mjs
  * allows dismiss (limbo_stale).
  */
 const ACTIVE_RESUME_PHASES = new Set(["planning", "running", "paused", "merging"]);
+
+/** Task-row statuses that count as terminal success on a raw batch-state snapshot. */
+const TERMINAL_SUCCESS_TASK_STATUSES = new Set(["succeeded", "skipped"]);
+
+/**
+ * Journal event types present for a batch, or `null` when the journal is
+ * unreadable (callers fail closed on `null`).
+ *
+ * @param {string} projectRoot
+ * @param {string} batchId
+ * @returns {Set<string>|null}
+ */
+function readJournalEventTypes(projectRoot, batchId) {
+	if (!batchId) return null;
+	try {
+		return new Set(
+			readJournalEvents(projectRoot, batchId).map((event) =>
+				String(/** @type {{ type?: string }} */ (event)?.type ?? ""),
+			),
+		);
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Land-complete journal proof (#463): `gate.opened` (the engine only opens the
+ * integrate gate after the last wave merged — no further waves/tasks to drive)
+ * plus `integrate.completed` (the host landed orch onto base).
+ *
+ * @param {string} projectRoot
+ * @param {string} batchId
+ * @returns {boolean}
+ */
+export function journalHasLandCompleteSignals(projectRoot, batchId) {
+	const types = readJournalEventTypes(projectRoot, batchId);
+	return types?.has("gate.opened") === true && types.has("integrate.completed") === true;
+}
+
+/**
+ * Every task row on the raw snapshot is terminal-success — the engine cannot
+ * be driving real work anymore (#463 in-lock guard).
+ *
+ * @param {unknown} raw
+ * @returns {boolean}
+ */
+function allRawTasksTerminalSuccess(raw) {
+	const tasks = Array.isArray(/** @type {{ tasks?: unknown }} */ (raw)?.tasks)
+		? /** @type {{ tasks: unknown[] }} */ (raw).tasks
+		: [];
+	return (
+		tasks.length > 0 &&
+		tasks.every((task) =>
+			TERMINAL_SUCCESS_TASK_STATUSES.has(
+				String(/** @type {{ status?: string }} */ (task)?.status ?? "").toLowerCase(),
+			)
+		)
+	);
+}
+
+/**
+ * Default git probe: orch tip is an ancestor of the base tip right now
+ * (`git merge-base` output equals the base tip). Guards against a stale
+ * `integrate.completed` journal event (rebased/reset refs after the fact).
+ *
+ * @param {string} projectRoot
+ * @param {string} baseBranch
+ * @param {string} orchBranch
+ * @returns {boolean}
+ */
+function defaultOrchAncestorOfBase(projectRoot, baseBranch, orchBranch) {
+	if (!baseBranch || !orchBranch) return false;
+	const baseSha = gitExec(projectRoot, ["rev-parse", "--verify", `${baseBranch}^{commit}`], {
+		throwOnError: false,
+		projectRoot,
+	});
+	const mergeBase = gitExec(projectRoot, ["merge-base", orchBranch, baseBranch], {
+		throwOnError: false,
+		projectRoot,
+	});
+	return Boolean(baseSha && mergeBase && mergeBase.trim() === baseSha.trim());
+}
+
+/**
+ * Whether the land work is provably done so `batch complete` may close the
+ * land loop on the engine's behalf (#463): `gate.opened` + `integrate.completed`
+ * journaled, no engine PID recorded on the snapshot (live or dead — recorded
+ * PIDs keep the #371/#379 handling), all tasks terminal-success, and the orch
+ * tip still an ancestor of the base tip per git.
+ *
+ * @param {string} projectRoot
+ * @param {string} batchId
+ * @param {object} raw in-lock reloaded batch state
+ * @param {object} [deps]
+ * @param {(projectRoot: string, baseBranch: string, orchBranch: string) => boolean} [deps.isOrchAncestorOfBase] injectable git probe
+ * @returns {boolean}
+ */
+export function isLandWorkCompleteAfterIntegrate(projectRoot, batchId, raw, deps = {}) {
+	if (!raw || typeof raw !== "object") return false;
+	if (readBatchEnginePid(raw) != null) return false;
+	if (!journalHasLandCompleteSignals(projectRoot, batchId)) return false;
+	if (!allRawTasksTerminalSuccess(raw)) return false;
+	const state = /** @type {{ baseBranch?: string, orchBranch?: string }} */ (raw);
+	const baseBranch = String(state.baseBranch ?? "");
+	const orchBranch = String(state.orchBranch ?? "");
+	try {
+		const probe = deps.isOrchAncestorOfBase ?? defaultOrchAncestorOfBase;
+		return Boolean(probe(projectRoot, baseBranch, orchBranch));
+	} catch {
+		return false;
+	}
+}
 
 /**
  * True when the batch is in an active resume phase and the recorded engine
@@ -100,11 +213,13 @@ export function journalHasIntegrateProgressSignals(projectRoot, batchId) {
  * @param {"abort"|"dismiss"|"complete"} params.action action name for the refusal headline
  * @param {boolean} [params.requireTerminalPhase] re-validate the terminal-phase precondition on the in-lock state
  * @param {boolean} [params.force] `dismiss --force` skips the phase re-validation
+ * @param {boolean} [params.allowIntegrateLandedFinalize] opt-in (complete only, #463): when the land work is provably done — `gate.opened` + `integrate.completed` journaled, no recorded engine PID, all tasks terminal-success, orch still an ancestor of base — close the land loop on the engine's behalf: stamp the reloaded snapshot terminal and return it for archiving instead of refusing. The engine's redundant finalize tail stays guarded post-archive (#293: `archived_batch_resurrection` / `batch.late_finalize_skipped`), so a live engine mid terminal write is never archived over.
  * @param {string|null} [params.diagnosis] pre-lock diagnosis echoed on refusal
  * @param {object} [params.deps]
  * @param {(raw: object) => boolean} [params.deps.isEngineAlive] injectable engine liveness probe (#371)
  * @param {(raw: object) => boolean} [params.deps.isFinalizeInFlight] injectable extra finalize-window probe (#379); OR-ed with `journalHasIntegrateProgressSignals` — a `false` return defers to the journal fallback
- * @returns {{ state: { path: string, raw: object }|null, refusal: object|null }}
+ * @param {(projectRoot: string, baseBranch: string, orchBranch: string) => boolean} [params.deps.isOrchAncestorOfBase] injectable git ancestry probe (#463)
+ * @returns {{ state: { path: string, raw: object, landWorkCompleted?: boolean }|null, refusal: object|null }}
  */
 export function reloadStateForTerminalWrite({
 	projectRoot,
@@ -113,6 +228,7 @@ export function reloadStateForTerminalWrite({
 	action,
 	requireTerminalPhase = false,
 	force = false,
+	allowIntegrateLandedFinalize = false,
 	diagnosis = null,
 	deps = {},
 }) {
@@ -154,6 +270,38 @@ export function reloadStateForTerminalWrite({
 					batchId,
 				},
 			});
+			// #463: when the host already landed the land work (integrate completed,
+			// orch ancestor of base) and the engine has no recorded PID — it is in
+			// its finalize tail (gate evidence collection), not driving real work.
+			// Close the land loop on its behalf instead of pending for the whole
+			// evidence window. A recorded PID (live or dead) never takes this path,
+			// and the engine's post-archive writes stay guard-rejected (#293).
+			if (
+				allowIntegrateLandedFinalize &&
+				!isLiveEngineInActivePhase(reloaded.raw, deps) &&
+				isLandWorkCompleteAfterIntegrate(projectRoot, batchId, reloaded.raw, deps)
+			) {
+				const journalTypes = readJournalEventTypes(projectRoot, batchId);
+				if (journalTypes?.has("batch.land_loop_finalized") !== true) {
+					appendJournalEvent(projectRoot, batchId, "batch.land_loop_finalized", {
+						resumed: false,
+						source: "host_batch_complete",
+					});
+				}
+				const rawState = /** @type {Record<string, any>} */ (reloaded.raw);
+				return {
+					state: {
+						path: reloaded.path,
+						raw: {
+							...rawState,
+							phase: "completed",
+							endedAt: rawState.endedAt ?? Date.now(),
+						},
+						landWorkCompleted: true,
+					},
+					refusal: null,
+				};
+			}
 			// #371: a live engine turned the batch active again between the pre-lock
 			// read and this reload — it is finishing its land loop, not crashing.
 			if (isLiveEngineInActivePhase(reloaded.raw, deps)) {

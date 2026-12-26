@@ -25,9 +25,11 @@ export {
 import { buildRunningTailHeadline, isPostIntegrateEngineLimbo, buildPostIntegrateEngineLimboHeadline } from "./diagnosis-tail-state.mjs";
 export {
 	buildPostIntegrateEngineLimboHeadline,
+	buildPostIntegrateEvidenceTailHeadline,
 	buildRunningTailHeadline,
 	isEngineStillRunning,
 	isPostIntegrateEngineLimbo,
+	isPostIntegrateEvidenceTail,
 	isRunningWithoutActiveWorkers,
 } from "./diagnosis-tail-state.mjs";
 export { buildReviewHonorHeadlineSuffix, findLatestReviewHonorSignal } from "./review.mjs";

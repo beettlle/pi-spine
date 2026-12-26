@@ -19,6 +19,7 @@ import { buildPrimaryFailureSuggestedCommand } from "./diagnosis-primary-failure
 import { buildEngineOrphanParentExitSuggestedCommand } from "./diagnosis-parent-exit.mjs";
 import { sanitizeRetrySuggestedCommand } from "./diagnosis-retry-command.mjs";
 import { buildPendingLaneLandSuggestedCommand } from "./diagnosis-pending-lane.mjs";
+import { isPostIntegrateEvidenceTail } from "./diagnosis-tail-state.mjs";
 import { isReviewInfraExitReason } from "./diagnosis-review-infra.mjs";
 
 /**
@@ -174,6 +175,12 @@ export function buildSuggestedCommand(diagnosis, ctx = {}) {
 				: "spine status --diagnose";
 		}
 		case "running":
+			// #463: engine is in its post-integrate evidence tail — a plain
+			// diagnose pointer would mask the activity. Suggest a bounded wait;
+			// `spine batch complete` (now land-complete safe) stays an alternative.
+			if (isPostIntegrateEvidenceTail(ctx)) {
+				return "spine wait --until completed --timeout 5m";
+			}
 			return "/spine-status --diagnose";
 		case "paused":
 			return "spine batch resume";
