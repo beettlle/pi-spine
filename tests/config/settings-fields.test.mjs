@@ -41,9 +41,11 @@ const EXPECTED_PATHS = [
 	"review.maxPlanReviewAttempts",
 	"waveStrategy",
 	"waves.heavyVerifyPatterns",
+	"waves.maxReviewLevel2",
 	"waves.maxTasks",
 	"waves.maxWeight",
 	"waves.mode",
+	"waves.reviewLevel2MaxPartners",
 ];
 
 test("SETTINGS_FIELDS lists editable paths including reviewer per-type pins", () => {
@@ -258,6 +260,56 @@ test("review per-phase attempt caps accept integers within range (SP-725)", () =
 		assert.equal(high.ok, false, field);
 		if (!high.ok) assert.match(high.error, /<= 10/);
 	}
+});
+
+test("waves.maxReviewLevel2 accepts integers >= 1 and rejects the rest (SP-980)", () => {
+	const field = SETTINGS_FIELDS.find((f) => f.path === "waves.maxReviewLevel2");
+	assert.ok(field, "expected waves.maxReviewLevel2 in SETTINGS_FIELDS");
+	assert.equal(field.type, "number");
+	assert.equal(field.min, 1);
+
+	for (const [raw, expected] of [
+		[1, 1],
+		["2", 2],
+		[64, 64],
+	]) {
+		const result = validateSettingValue("waves.maxReviewLevel2", raw);
+		assert.equal(result.ok, true, String(raw));
+		if (result.ok) assert.equal(result.normalizedValue, expected);
+	}
+
+	for (const invalid of [0, "0", -1, 1.5, "abc", 65]) {
+		const result = validateSettingValue("waves.maxReviewLevel2", invalid);
+		assert.equal(result.ok, false, String(invalid));
+	}
+	assert.match(validateSettingValue("waves.maxReviewLevel2", 0).error, />= 1/);
+	assert.match(validateSettingValue("waves.maxReviewLevel2", 65).error, /<= 64/);
+	assert.match(validateSettingValue("waves.maxReviewLevel2", 1.5).error, /Expected an integer/);
+});
+
+test("waves.reviewLevel2MaxPartners accepts integers >= 0 and rejects the rest (SP-980)", () => {
+	const field = SETTINGS_FIELDS.find((f) => f.path === "waves.reviewLevel2MaxPartners");
+	assert.ok(field, "expected waves.reviewLevel2MaxPartners in SETTINGS_FIELDS");
+	assert.equal(field.type, "number");
+	assert.equal(field.min, 0);
+
+	for (const [raw, expected] of [
+		[0, 0],
+		["1", 1],
+		[64, 64],
+	]) {
+		const result = validateSettingValue("waves.reviewLevel2MaxPartners", raw);
+		assert.equal(result.ok, true, String(raw));
+		if (result.ok) assert.equal(result.normalizedValue, expected);
+	}
+
+	for (const invalid of [-1, "-1", 0.5, "abc", 65]) {
+		const result = validateSettingValue("waves.reviewLevel2MaxPartners", invalid);
+		assert.equal(result.ok, false, String(invalid));
+	}
+	assert.match(validateSettingValue("waves.reviewLevel2MaxPartners", -1).error, />= 0/);
+	assert.match(validateSettingValue("waves.reviewLevel2MaxPartners", 65).error, /<= 64/);
+	assert.match(validateSettingValue("waves.reviewLevel2MaxPartners", 0.5).error, /Expected an integer/);
 });
 
 test("validateSettingValue rejects unknown path", () => {
