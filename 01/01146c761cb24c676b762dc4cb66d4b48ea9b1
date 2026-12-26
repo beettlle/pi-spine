@@ -1,0 +1,19 @@
+spine-tasks/SP-981-soft-edges-deps-format/.reviews/0-20261226T201816.md
+  s_6c000dae8741fa::t_3422ac25059786 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0101146c761cb24c676b762dc4cb66d4b48ea9b1",
+  "prompts": {},
+  "sessions": {
+    "s_6c000dae8741fa": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-c9f40525-6318-4668-bbfd-ff20285c95ba",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
