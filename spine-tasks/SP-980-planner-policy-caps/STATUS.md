@@ -1,8 +1,8 @@
 # SP-980: Planner Review Level 2 caps — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
-**Last Updated:** 2026-12-24
+**Current Step:** Step 1
+**Status:** 🔄 In Progress (Step 0 complete)
+**Last Updated:** 2026-12-26
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `partitionReadySets` and `buildPlan` (upstream); record callers and risk in STATUS
-- [ ] `rg -l 'chunkReason' tests/ src/` — list consumers; new reason strings must not break them
+- [x] GitNexus impact on `partitionReadySets` and `buildPlan` (upstream); record callers and risk in STATUS
+- [x] `rg -l 'chunkReason' tests/ src/` — list consumers; new reason strings must not break them
 
 ---
 
@@ -46,6 +46,12 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| GitNexus impact `partitionReadySets` upstream (depth 3): risk LOW, epistemic exact. Depth1: `buildPlan` (src/planner/index.mjs); depth2: `startBatch` (src/batch/engine.mjs), `buildSequencePlan` (src/batch/sequence-plan.mjs), `runPreflightPlanCheck` (src/config/preflight/integrate-plan.mjs); depth3: `runSpineSequence` (src/cli/sequence.mjs), `runBatchPreflight` (src/config/spine-preflight-lib.mjs). All consumption flows through `buildPlan`, so shared enforcement in `buildPlan` covers `spine plan` and `batch start --wave`. | recorded | GitNexus CLI vs indexed main repo (this worktree not indexed; index 49 commits behind main — planner symbol layout matches this lane) |
+| GitNexus impact `buildPlan` upstream: risk LOW, epistemic exact. Same caller set plus depth3 `runDetachedStartPreflight`/`runSequence`. `engine.mjs`/`sequence-plan.mjs` are consume-only → no edits needed (consistent with deny-list). | recorded | GitNexus CLI |
+| `chunkReason` consumers (6 files): tests/planner/critical-path-priority.test.mjs, plan-output-weights.test.mjs, format-plan.test.mjs, ready-set-overlap-packing.test.mjs, src/planner/format-plan.mjs, src/planner/waves.mjs. All assert exact legacy strings (`count`/`weight`/`overlap`/null) or print the string verbatim; new `policy:*` reasons only appear when caps are configured → no consumer breaks. | recorded | rg |
+| `formatPlanHuman` already prints `split: <chunkReason>` verbatim → `policy:*` reasons print readably with no format-plan.mjs change needed. | recorded | src/planner/format-plan.mjs L85 |
+| `spine settings set` validates paths against `SETTINGS_FIELDS` (src/config/settings-fields.mjs); unknown paths fail with "Unknown setting path". Schema `suggestedCommand`s reference `spine settings set waves.maxReviewLevel2/…`, so both fields must be registered there or the repair hints are broken. Advisory-scope edit (not deny-listed). | accepted, advisory scope | src/config/settings-fields.mjs, src/cli/settings-set.mjs |
+| Policy design: policy caps split as a pre-pass into order-preserving, policy-conformant groups; each group then packs through the existing count/weight/overlap machinery (mode as configured), so policy composes with existing packing without bypassing it. Without caps (or when the ready-set already satisfies them) the existing code path stays byte-identical. | recorded | src/planner/waves.mjs |
 
 ## Execution Log
 
