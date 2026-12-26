@@ -77,10 +77,12 @@ export function resolveLaneCommitKeepPaths({ config = {} } = {}) {
 }
 
 /**
- * Validate `waves.maxTasks`, `waves.maxWeight`, and `waves.mode` (SP-916 / #403,
- * SP-919 / #406). Missing values are valid and receive defaults during config
- * loading; a null maxWeight explicitly disables weight-aware packing. Malformed
- * values fail closed with a field-specific repair hint.
+ * Validate `waves.maxTasks`, `waves.maxWeight`, `waves.mode`, and the opt-in
+ * Review-Level-2 policy caps (SP-916 / #403, SP-919 / #406, SP-980 / #453).
+ * Missing values are valid and receive defaults during config loading; a null
+ * maxWeight explicitly disables weight-aware packing and null/omitted policy
+ * caps disable policy splitting. Malformed values fail closed with a
+ * field-specific repair hint.
  *
  * @param {Record<string, any>} config
  * @returns {null | { code: string; message: string; suggestedCommand: string }}
@@ -119,6 +121,32 @@ export function validateWavesConfig(config) {
 			code: "CONFIG_WAVES_INVALID",
 			message: "waves.maxWeight must be a positive integer or null when set",
 			suggestedCommand: "spine settings set waves.maxWeight 6",
+		};
+	}
+	// SP-980 / #453: opt-in Review-Level-2 policy caps, both default-off. A cap
+	// set but satisfied by every ready-set leaves plans untouched.
+	if (
+		waves.maxReviewLevel2 != null &&
+		(typeof waves.maxReviewLevel2 !== "number" ||
+			!Number.isInteger(waves.maxReviewLevel2) ||
+			waves.maxReviewLevel2 < 1)
+	) {
+		return {
+			code: "CONFIG_WAVES_INVALID",
+			message: "waves.maxReviewLevel2 must be a positive integer when set",
+			suggestedCommand: "spine settings set waves.maxReviewLevel2 1",
+		};
+	}
+	if (
+		waves.reviewLevel2MaxPartners != null &&
+		(typeof waves.reviewLevel2MaxPartners !== "number" ||
+			!Number.isInteger(waves.reviewLevel2MaxPartners) ||
+			waves.reviewLevel2MaxPartners < 0)
+	) {
+		return {
+			code: "CONFIG_WAVES_INVALID",
+			message: "waves.reviewLevel2MaxPartners must be a non-negative integer when set",
+			suggestedCommand: "spine settings set waves.reviewLevel2MaxPartners 1",
 		};
 	}
 	if (waves.mode != null && !WAVE_MODES.includes(waves.mode)) {

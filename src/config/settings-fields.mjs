@@ -69,6 +69,20 @@ export const SETTINGS_FIELDS = Object.freeze([
 		max: 64,
 	},
 	{
+		path: "waves.maxReviewLevel2",
+		label: "Max Review Level >= 2 tasks per emitted wave (default off via omit/config)",
+		type: "number",
+		min: 1,
+		max: 64,
+	},
+	{
+		path: "waves.reviewLevel2MaxPartners",
+		label: "Max other tasks in a wave holding any Review Level >= 2 task (default off via omit/config)",
+		type: "number",
+		min: 0,
+		max: 64,
+	},
+	{
 		path: "waves.mode",
 		label: "Ready-set oversize mode (split | warn | fail)",
 		type: "enum",
