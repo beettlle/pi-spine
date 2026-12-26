@@ -1,0 +1,16 @@
+spine-tasks/SP-980-planner-policy-caps/STATUS.md
+  h_2a17159c706ba1 3-4,30,32-33,38,40-41,58,64-67
+tests/planner/policy-caps.test.mjs
+  h_2a17159c706ba1 1-330
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "98607d49dfb5d718c950c55ee977f0da583158d4",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
