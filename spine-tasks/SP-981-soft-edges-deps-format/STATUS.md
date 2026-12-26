@@ -1,7 +1,7 @@
 # SP-981: `prefer` soft edges in dependencies.json (load, validate, preserve) — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,9 +11,9 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `loadDependenciesJson`, `checkDependenciesJson`, `repairDependencies` (upstream); record risk in STATUS
+- [x] GitNexus impact on `loadDependenciesJson`, `checkDependenciesJson`, `repairDependencies` (upstream); record risk in STATUS
 
 ---
 
@@ -59,6 +59,7 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| GitNexus impact (upstream): `loadDependenciesJson` → 11 impacted, risk LOW (callers: `buildPlan`, `buildDepsReport`, `analyzeTasksScope`, `collectSharedScopeSatisfiedDeps` — all consume `tasks`, adding a `prefer` field is additive); `checkDependenciesJson` → 6 impacted, risk LOW (caller: `runBatchPreflight`); `repairDependencies` → 1 impacted, risk LOW (caller: `repairDependenciesFile` in `src/cli/deps.mjs`, which renders changes generically via `describeDepsChange` — new change types need no CLI change). Index 21 commits behind HEAD but epistemic `exact`. | recorded | Step 0 |
 
 ## Execution Log
 
