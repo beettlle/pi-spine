@@ -25,6 +25,7 @@ import { loadBatchStateFile } from "./batch-state-io.mjs";
 import { makeBlocker } from "./blocker-codes.mjs";
 import { GATE_CATEGORIES } from "./gate-posture-defaults.mjs";
 import { resolveGateTargetRevision, validateGateTargetRevision } from "./gate-revision.mjs";
+import { refreshEvidenceSummaryLiveStatus } from "./gate-summary-refresh.mjs";
 import { appendJournalEvent } from "./journal.mjs";
 import { reconcileBatch } from "./reconcile.mjs";
 
@@ -130,6 +131,7 @@ export function openIntegrateGate(ctx) {
 	};
 
 	saveGateRecord(projectRoot, gate);
+	refreshEvidenceSummaryLiveStatus({ projectRoot, batchId, reconciliation });
 	appendJournalEvent(projectRoot, batchId, "gate.opened", {
 		gateId: gate.gateId,
 		kind: gate.kind,
