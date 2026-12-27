@@ -1,0 +1,16 @@
+spine-tasks/SP-993-planner-profile-cap/.DONE
+  h_2a17159c706ba1 1-9
+spine-tasks/SP-993-planner-profile-cap/STATUS.md
+  h_2a17159c706ba1 3-4,30,33,38,40-41,53-55,61-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7ae336fa3b28405f19dcbdfee8df65fa3372629e",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
