@@ -1,0 +1,18 @@
+spine-tasks/SP-996-external-gates-batch-dispatch/STATUS.md
+  h_2a17159c706ba1 3-4,38,40-42,47,49-50,58-64
+src/planner/external-gates-load.mjs
+  h_2a17159c706ba1 41
+src/tasks/holds.mjs
+  h_2a17159c706ba1 211,241
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a412e490f88202f5940858f2296d1b4f375bbb32",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
