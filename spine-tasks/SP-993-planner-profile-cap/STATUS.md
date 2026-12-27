@@ -29,7 +29,7 @@
 ### Step 2: Testing & Verification
 **Status:** ⬜ Not Started
 
-- [ ] `tests/planner/policy-caps-profile.test.mjs`: `{ budget: 2 }` with three budget tasks → split with `policy:profile:budget`; unprofiled tasks uncapped; combined with `maxReviewLevel2`; no cap → baseline deep-equal; schema rejections (bad name, zero, non-integer); human output prints the reason
+- [x] `tests/planner/policy-caps-profile.test.mjs`: `{ budget: 2 }` with three budget tasks → split with `policy:profile:budget`; unprofiled tasks uncapped; combined with `maxReviewLevel2`; no cap → baseline deep-equal; schema rejections (bad name, zero, non-integer); human output prints the reason
 - [ ] Run Contract `testCommand` — exit 0
 
 ---
