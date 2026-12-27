@@ -966,6 +966,7 @@ Part of the [Operator monitoring toolkit epic (#43)](https://github.com/beettlle
 | Live compact reconcile poll in the terminal (default 5s)? | `spine watch` |
 | Single reconcile snapshot for scripts or CI? | `spine watch --json --once` or `spine status --json` |
 | Block until diagnosis reaches a target set (CI/automation)? | `spine wait --until completed,needs_integrate,failed,aborted --timeout 2h` |
+| Wake on anything actionable (catch-all, group alias)? | `spine wait --until @any --timeout 4h` — `@any` = every diagnosis except steady states (`running`, `engine_still_running`); groups: `@done`, `@recovery`, `@gate`, `@paused`, `@any` (see QUICK-REFERENCE group table) |
 | Multi-lane wave: block without waking under live siblings? | Same quiet-wave set first; add `needs_retry` only after `spine status --diagnose` shows no live workers (#375) |
 | Block until integrate gate opens during land loop? | `spine wait --until gate_open,needs_approval --timeout 30m` |
 | Block until post-merge limbo clears (gate not yet open)? | `spine wait --until post_merge_limbo --timeout 15m` |
