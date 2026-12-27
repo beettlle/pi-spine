@@ -1,0 +1,25 @@
+src/batch/engine-scope.mjs
+  s_befdd07b6f6d35::t_4e60f244d0b423 13,45-91
+src/batch/engine.mjs
+  s_befdd07b6f6d35::t_601b7f22a9594c 7,39-40,125-137,186-187,191-196
+src/batch/sequence-plan.mjs
+  s_befdd07b6f6d35::t_bb6003dba33a1b 8,258-262
+src/planner/format-plan.mjs
+  s_befdd07b6f6d35::t_3a27010c20bd48 173-174,176-177,182-183,185-196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "168977f8a7ad64d9cc78d813023f5ff07b9446ca",
+  "prompts": {},
+  "sessions": {
+    "s_befdd07b6f6d35": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f6a2202c-04e8-445c-9533-7ff20174be81",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
