@@ -1,7 +1,7 @@
 # SP-996: Honor external gates and holds in `batch start` — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 2
 **Review Counter:** 0
@@ -11,9 +11,12 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `startBatch` and `buildSequencePlan` (upstream); record risk in STATUS and stop to amend if any is CRITICAL
+- [x] GitNexus impact on `startBatch` and `buildSequencePlan` (upstream); record risk in STATUS and stop to amend if any is CRITICAL
+  - `startBatch`: MCP has no index for this worktree; CLI against main-repo index (49 commits behind) returned `risk: UNKNOWN` (0 resolved callers). Confirmed by text search per standing orders: callers are `src/batch/sequence-run.mjs` (runSequence), `bin/spine-batch.mjs` (attached start + dry-run), tests. Blast radius small, no CRITICAL → proceeding.
+  - `buildSequencePlan`: CLI upstream risk `LOW` (impactedCount 1); text confirms callers `src/cli/sequence.mjs` + re-export `src/batch/sequence.mjs` + tests.
+  - `resolveHeldTasks` propagation (SP-986) already holds dependents transitively, so `buildPlan` leaves no held task in waves; dispatch-side work is reporting + all-held fail-closed.
 
 ---
 
