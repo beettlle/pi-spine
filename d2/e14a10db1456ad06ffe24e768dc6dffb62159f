@@ -1,0 +1,18 @@
+skills/create-spine-tasks/SKILL.md
+  h_2a17159c706ba1 194,483-513
+skills/create-spine-tasks/references/prompt-template.md
+  h_2a17159c706ba1 20,24-25
+spine-tasks/SP-989-authoring-docs-gates-soft-edges/STATUS.md
+  h_2a17159c706ba1 3,21,23-24,67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d2e14a10db1456ad06ffe24e768dc6dffb62159f",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
