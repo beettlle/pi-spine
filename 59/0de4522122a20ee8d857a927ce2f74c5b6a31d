@@ -1,0 +1,18 @@
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 269,280-281
+skills/create-spine-tasks/references/contract-template.md
+  h_2a17159c706ba1 39,47
+spine-tasks/SP-1000-contract-max-length-docs/STATUS.md
+  h_2a17159c706ba1 3-4,24,26-27,60-61,71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "590de4522122a20ee8d857a927ce2f74c5b6a31d",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
