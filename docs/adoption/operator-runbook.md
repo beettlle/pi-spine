@@ -1104,7 +1104,7 @@ pi-spine ships an **opt-in supervisor monitor** behind `agents.supervisor.enable
 | Event | When |
 |-------|------|
 | `supervisor.started` | Monitor spawned (batchId, model, pid) |
-| `supervisor.observation` | Each poll — diagnosis, macro phase, task counts |
+| `supervisor.observation` | On diagnosis/phase/task-count change, plus a heartbeat every `agents.supervisor.heartbeatTicks` polls (default 20) — unchanged idle polls append nothing |
 | `supervisor.nudge` | Actionable diagnosis transition (e.g. `needs_retry`, `engine_orphaned`) |
 | `supervisor.stopped` | Batch terminal, dismiss/complete, or explicit kill |
 

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { mkdtemp, rm } from "node:fs/promises";
-import test from "node:test";
+import test, { mock } from "node:test";
 import {
 	appendJournalEvent,
 	capPayloadSize,
@@ -36,6 +36,35 @@ test("appendJournalEvent writes schema v1 with ISO timestamp and payload", async
 		const events = readJournalEvents(root, "20260601T120000");
 		assert.equal(events.length, 1);
 		assert.equal(events[0].schemaVersion, 1);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test("appendJournalEvent skips fsync only when fsync:false is requested (SP-1006)", async () => {
+	const root = await mkdtemp(path.join(os.tmpdir(), "spine-journal-fsync-"));
+	try {
+		const fsyncSpy = mock.method(fs, "fsyncSync", () => {});
+		try {
+			// Default (structural) append keeps the durability fsync.
+			appendJournalEvent(root, "20261227T110000", "batch.started", { baseBranch: "main" });
+			// Advisory append opts out; `fsync` must not leak into the payload.
+			appendJournalEvent(root, "20261227T110000", "supervisor.observation", {
+				index: 2,
+				fsync: false,
+			});
+		} finally {
+			fsyncSpy.mock.restore();
+		}
+
+		assert.equal(fsyncSpy.mock.callCount(), 1);
+
+		const events = readJournalEvents(root, "20261227T110000");
+		assert.equal(events.length, 2);
+		assert.equal(events[1].type, "supervisor.observation");
+		assert.equal(events[1].payload.index, 2);
+		assert.equal(events[1].payload.fsync, undefined);
+		assert.ok(verifyJournalChecksum(events[1]));
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}

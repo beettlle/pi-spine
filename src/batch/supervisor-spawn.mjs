@@ -10,6 +10,11 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadSpineConfig } from "../config/spine-config-load.mjs";
 import { appendJournalEvent } from "./journal.mjs";
+import {
+	buildSupervisorObservationSignature,
+	resolveSupervisorHeartbeatTicks,
+	shouldEmitSupervisorObservation,
+} from "./supervisor-observation-policy.mjs";
 import { reconcileBatch } from "./reconcile.mjs";
 import { buildDiagnosisOutput } from "./diagnosis.mjs";
 import { TERMINAL_BATCH_PHASES } from "./state.mjs";
@@ -199,6 +204,7 @@ export async function runSupervisorMonitorLoop({
 }) {
 	const pollIntervalMs = resolveSupervisorPollIntervalMs(config);
 	const model = resolveSupervisorModel(config);
+	const heartbeatTicks = resolveSupervisorHeartbeatTicks(config);
 	const pid = supervisorPid ?? process.pid;
 
 	appendJournalEvent(projectRoot, batchId, "supervisor.started", {
@@ -206,10 +212,14 @@ export async function runSupervisorMonitorLoop({
 		model,
 		pid,
 		pollIntervalMs,
+		heartbeatTicks,
 	});
 
 	/** @type {string|null} */
 	let lastNudgeDiagnosis = null;
+	/** @type {string|null} */
+	let lastObservationSignature = null;
+	let ticksSinceLastObservation = 0;
 
 	while (true) {
 		const reconciliation = reconcileBatch({ projectRoot, verbose: true });
@@ -222,12 +232,27 @@ export async function runSupervisorMonitorLoop({
 			return;
 		}
 
-		appendJournalEvent(
-			projectRoot,
-			batchId,
-			"supervisor.observation",
-			buildSupervisorObservationPayload(reconciliation),
-		);
+		// SP-1006 (partial #312): journal observations only on change plus a
+		// periodic heartbeat; unchanged idle ticks append nothing. Advisory
+		// observations skip the durability fsync — structural events keep it.
+		const observationPayload = buildSupervisorObservationPayload(reconciliation);
+		const observationSignature = buildSupervisorObservationSignature(observationPayload);
+		if (
+			shouldEmitSupervisorObservation(
+				{ lastSignature: lastObservationSignature, ticksSinceLast: ticksSinceLastObservation },
+				observationSignature,
+				heartbeatTicks,
+			)
+		) {
+			appendJournalEvent(projectRoot, batchId, "supervisor.observation", {
+				...observationPayload,
+				fsync: false,
+			});
+			lastObservationSignature = observationSignature;
+			ticksSinceLastObservation = 0;
+		} else {
+			ticksSinceLastObservation += 1;
+		}
 
 		const diagnosis = reconciliation.diagnosis ?? null;
 		if (

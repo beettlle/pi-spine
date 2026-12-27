@@ -75,10 +75,14 @@ function appendNewlineIfTornTail(filePath) {
  * Append one jsonl line with fsync and bounded EBUSY/ENOENT retry.
  * Does not rewrite the journal file. In-process callers remain serialized
  * because this function is fully synchronous.
+ * `fsync: false` (SP-1006) skips only the durability fsync for advisory
+ * events (e.g. supervisor.observation); append and torn-tail isolation
+ * still apply, and the default keeps the fsync for structural events.
  * @param {string} filePath
  * @param {string} line
+ * @param {{ fsync?: boolean }} [options]
  */
-export function appendJsonlLineSync(filePath, line) {
+export function appendJsonlLineSync(filePath, line, { fsync = true } = {}) {
 	let lastError;
 	let appended = false;
 	for (let attempt = 1; attempt <= APPEND_RETRY_ATTEMPTS; attempt += 1) {
@@ -90,6 +94,7 @@ export function appendJsonlLineSync(filePath, line) {
 				appended = true;
 			}
 
+			if (!fsync) return;
 			const fd = fs.openSync(filePath, "r+");
 			try {
 				fs.fsyncSync(fd);
