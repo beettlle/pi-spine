@@ -1,7 +1,8 @@
 # SP-1008: Fail fast when agentSession cannot isolate lanes — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
+**Last Updated:** 2026-12-27
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -28,18 +29,18 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Test: multi-lane agentSession config fails the guard
-- [ ] Test: single-lane agentSession still allowed
-- [ ] Run Contract `testCommand` — exit 0
+- [x] Test: multi-lane agentSession config fails the guard
+- [x] Test: single-lane agentSession still allowed
+- [x] Run Contract `testCommand` — exit 0
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
-- [ ] Discoveries logged in STATUS.md
+- [x] Discoveries logged in STATUS.md
 - [ ] Create `.DONE`
 
 ---
@@ -53,7 +54,16 @@
 | Engine default `lanes.maxParallel` is 1 (`engine-lanes.mjs` uses `?? 1`), so the guard treats unset maxParallel as single-lane; this repo sets `maxParallel: 2` so the guard fires here. Doctor line ~458 `?? 3` is the advisory CPU-suggestion default, unrelated. | applied | Step 1 |
 | Matrix LLM rows always inject `SPINE_MATRIX_*` extraEnv (`buildMatrixRowEnv`); `runMatrixSubLane` passes it to the worker and agentSession drops it (#317). Doctor detects "extraEnv required" by scanning task packets for a `## Matrix` table (reuses `discoverTasks` + `parseMatrixTable`). | applied | `src/doctor/run-doctor-checks.mjs` |
 | Doctor currently has NO multi-lane guard: the agentSession branch returns `ok: true, warning: true` regardless of `maxParallel` or matrix usage (peer resolvable). Confirmed empirically. | confirmed | Step 0 |
+| Contract `testCommand` (`npm run lint && npm run typecheck && node --test --test-reporter=dot tests/doctor/agentsession-multilane-guard.test.mjs`) — exit 0: lint clean, both tsc projects clean, 8/8 guard tests pass. Scoped suites also green: tests/doctor/ + tests/batch/worker-backend.test.mjs + tests/batch/matrix-run.test.mjs, tests/config/ (preflight embeds doctor) — exit 0. | verified | Step 2 |
+| First test run exposed a wrong assertion of mine (pure helper is backend-agnostic; subprocess filtering happens in the builder) — fixed in the test, not the implementation. | fixed | Step 2 |
+| Peer-detection fix (import.meta.resolve) revived the `ok: true, warning: true` single-lane branch: `buildWorkerBackendDoctorCheck({ lanes: { workerBackend: "agentSession", maxParallel: 1 } })` now passes (previously always "not installed"). Existing env-agnostic test in tests/batch/worker-backend.test.mjs still passes in both branches. | verified | Step 2 |
+| `docs/adoption/operator-runbook.md` checked: it already scopes agentSession to "Single-lane trials" and defers to doctor output — nothing becomes inaccurate; operator docs land in SP-1012 per PROMPT. Left untouched. | checked | Step 3 |
 
+## Completion Criteria
+
+- [x] Multi-lane `agentSession` cannot start through doctor/preflight (`buildWorkerBackendDoctorCheck` returns `ok: false`; `runDoctorChecks` → `checkDoctor` → `runBatchPreflight` surfaces it)
+- [x] Default subprocess is unchanged (subprocess branch untouched; guard options ignored)
+- [x] Scoped tests green (8/8 new + existing doctor/batch/config suites)
 ## Execution Log
 
 | Timestamp | Action | Outcome |
