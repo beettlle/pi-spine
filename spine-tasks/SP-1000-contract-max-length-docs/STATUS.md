@@ -1,7 +1,7 @@
 # SP-1000: Document contract.testCommandMaxLength — Status
 
-**Current Step:** Step 0
-**Status:** 🟡 Step 0 In Progress
+**Current Step:** Step 2
+**Status:** 🟡 Step 2 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 0
 **Review Counter:** 0
@@ -21,10 +21,10 @@
 ---
 
 ### Step 1: Runbook and Contract template
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Runbook documents the key next to the other `contract.*` keys
-- [ ] Contract template cites the configured limit instead of a hard 500-character cap
+- [x] Runbook documents the key next to the other `contract.*` keys
+- [x] Contract template cites the configured limit instead of a hard 500-character cap
 
 ---
 
@@ -57,6 +57,8 @@
 |-----------|-------------|----------|
 | Shipped key shape: default 500, bounds 100–4000, one limit shared by `testCommand`/`runCommand`/`reviewCommand` | Documented verbatim in runbook + template | Step 0 |
 | `docs/PRD-v2.0-implementation-handoff.md` historical "max 500 chars" note | Left as-is per PROMPT (historical PRD) | Step 1 |
+| Runbook row placed directly beside `contract.testTimeoutMs` (line 269); settings example + bounds + fail-closed error code added in the prose under the config table | Done | Step 1 |
+| Template `testCommand` (line 39) and `runCommand` (line 47) now cite `contract.testCommandMaxLength` (default 500); #268 metacharacter rules untouched | Done | Step 1 |
 
 ---
 
@@ -66,6 +68,7 @@
 |-----------|--------|---------|
 | 2026-12-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-27 | Step 0 preflight | SP-999/SP-1001 confirmed landed; default 500, bounds 100–4000 recorded; grep baseline captured |
+| 2026-12-27 | Step 1 doc edits | Runbook row + example; template cites configured limit |
 
 ---
 
