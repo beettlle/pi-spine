@@ -12,7 +12,7 @@ import path from "node:path";
 
 import { reconcileBatch } from "../batch/reconcile.mjs";
 import {
-	parseUntilDiagnoses,
+	parseUntilSelection,
 	matchReconciliationUntil,
 	reconciliationMatchesUntil,
 } from "./spine-wait.mjs";
@@ -64,9 +64,10 @@ export function parseDurationMs(raw) {
  * @param {string[]} argv
  */
 export function parseWaitArgs(argv) {
-	/** @type {{ until: Set<string> | null, timeoutMs: number | null, intervalSec: number, json: boolean }} */
+	/** @type {{ until: Set<string> | null, untilTokens: string[] | null, timeoutMs: number | null, intervalSec: number, json: boolean }} */
 	const args = {
 		until: null,
+		untilTokens: null,
 		timeoutMs: null,
 		intervalSec: DEFAULT_WATCH_INTERVAL_SEC,
 		json: false,
@@ -75,7 +76,11 @@ export function parseWaitArgs(argv) {
 	for (let i = 0; i < argv.length; i++) {
 		const arg = argv[i];
 		if (arg === "--until") {
-			args.until = parseUntilDiagnoses(argv[++i] ?? "");
+			const selection = parseUntilSelection(argv[++i] ?? "");
+			args.until = selection.diagnoses;
+			// Raw tokens (#458): what the operator typed (e.g. `@any,state_drift`), kept
+			// alongside the expanded set so human output can echo it verbatim.
+			args.untilTokens = selection.tokens;
 		} else if (arg === "--timeout") {
 			args.timeoutMs = parseDurationMs(argv[++i] ?? "");
 		} else if (arg === "--interval") {
@@ -135,6 +140,23 @@ function describeMatchedDiagnosis(result, untilDiagnoses) {
 }
 
 /**
+ * Label for the `--until` selection in banner/timeout/interrupt lines (#458): the raw
+ * tokens the operator typed (e.g. `@any,state_drift`) when provided, falling back to
+ * the sorted expanded set so direct `runSpineWait` callers keep the #286 output.
+ *
+ * @param {string | null | undefined} untilLabel
+ * @param {Set<string>} untilDiagnoses
+ * @returns {string}
+ */
+function formatUntilDisplay(untilLabel, untilDiagnoses) {
+	const label = typeof untilLabel === "string" ? untilLabel.trim() : "";
+	if (label.length > 0) {
+		return label;
+	}
+	return formatUntilList(untilDiagnoses);
+}
+
+/**
  * @param {Set<string>} untilDiagnoses
  * @returns {string}
  */
@@ -157,17 +179,18 @@ function formatBatchSuffix(scopedBatchId) {
  *
  * @param {object} options
  * @param {Set<string>} options.untilDiagnoses
+ * @param {string | null} [options.untilLabel]
  * @param {string | null} options.batchId
  * @param {number} options.intervalSec
  * @param {number | null} options.timeoutMs
  * @returns {string}
  */
-function formatWaitBanner({ untilDiagnoses, batchId, intervalSec, timeoutMs }) {
+function formatWaitBanner({ untilDisplay, batchId, intervalSec, timeoutMs }) {
 	const timeoutPart =
 		timeoutMs != null
 			? `timeout ${formatWaitElapsed(timeoutMs) ?? `${timeoutMs}ms`}`
 			: "no timeout";
-	return `Waiting for ${formatUntilList(untilDiagnoses)}${formatBatchSuffix(batchId)} — polling every ${intervalSec}s, ${timeoutPart}`;
+	return `Waiting for ${untilDisplay}${formatBatchSuffix(batchId)} — polling every ${intervalSec}s, ${timeoutPart}`;
 }
 
 /**
@@ -277,6 +300,7 @@ function buildSupersededSnapshot({ scopedBatchId, activeBatchId, batchScope, arc
  * @param {object} options
  * @param {string} options.projectRoot
  * @param {Set<string>} options.untilDiagnoses
+ * @param {string | null} [options.untilLabel] Raw `--until` tokens for human output (#458); falls back to the sorted set.
  * @param {number} [options.intervalSec]
  * @param {number | null} [options.timeoutMs]
  * @param {boolean} [options.json]
@@ -289,6 +313,7 @@ export async function runSpineWait(options) {
 	const {
 		projectRoot,
 		untilDiagnoses,
+		untilLabel = null,
 		intervalSec = DEFAULT_WATCH_INTERVAL_SEC,
 		timeoutMs = null,
 		json = false,
@@ -298,6 +323,10 @@ export async function runSpineWait(options) {
 		writeStdout = (text) => process.stdout.write(text),
 		writeStderr = (text) => process.stderr.write(text),
 	} = options;
+
+	// Human label for what we are waiting on (#458): raw tokens when available so
+	// group waits print `Waiting for @any` instead of the ~20-name expansion.
+	const untilDisplay = formatUntilDisplay(untilLabel, untilDiagnoses);
 
 	const startedAt = nowFn();
 	const deadline = timeoutMs != null ? startedAt + timeoutMs : null;
@@ -410,7 +439,7 @@ export async function runSpineWait(options) {
 					// stdout and is clearly distinct from the match line.
 					const elapsed = formatWaitElapsed(nowFn() - startedAt);
 					writeStderr(
-						`Wait timed out${elapsed != null ? ` after ${elapsed}` : ""} waiting for ${formatUntilList(untilDiagnoses)}${formatBatchSuffix(scopedBatchId)} — last diagnosis: ${diagnosis ?? "none"}\n`,
+						`Wait timed out${elapsed != null ? ` after ${elapsed}` : ""} waiting for ${untilDisplay}${formatBatchSuffix(scopedBatchId)} — last diagnosis: ${diagnosis ?? "none"}\n`,
 					);
 				}
 				return {
@@ -428,7 +457,7 @@ export async function runSpineWait(options) {
 					// instant matches keep their single-line output. batchId was captured above.
 					bannerPrinted = true;
 					writeStdout(
-						`${formatWaitBanner({ untilDiagnoses, batchId: scopedBatchId, intervalSec, timeoutMs })}\n`,
+						`${formatWaitBanner({ untilDisplay, batchId: scopedBatchId, intervalSec, timeoutMs })}\n`,
 					);
 				} else {
 					// Interval-aligned progress (#286, SP-754): one line per non-matching poll.
@@ -442,7 +471,7 @@ export async function runSpineWait(options) {
 		if (!json) {
 			// Terminal headline (#286): SIGINT must not exit silently either.
 			writeStderr(
-				`Wait interrupted — exited without matching ${formatUntilList(untilDiagnoses)}${formatBatchSuffix(scopedBatchId)}\n`,
+				`Wait interrupted — exited without matching ${untilDisplay}${formatBatchSuffix(scopedBatchId)}\n`,
 			);
 		}
 		return { exitCode: 130, matched: false, diagnosis: null, timedOut: false, interrupted: true };
