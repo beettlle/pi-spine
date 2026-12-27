@@ -1,0 +1,14 @@
+src/integrations/issues/sync-on-land.mjs
+  h_2a17159c706ba1 95-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1b7b281b96f438b1ebef19d6ec56bbae01fecde0",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
