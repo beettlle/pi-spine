@@ -1,0 +1,28 @@
+spine-tasks/SP-1001-contract-max-length-call-sites/STATUS.md
+  h_2a17159c706ba1 3,41-44,46-53,93
+src/batch/engine-lanes/matrix-run.mjs
+  h_2a17159c706ba1 51,54,57,312,672
+src/batch/engine-lanes/review-final.mjs
+  h_2a17159c706ba1 39-52,296-297
+src/batch/lane-commit.mjs
+  h_2a17159c706ba1 255,261,298
+src/batch/worker-host.mjs
+  h_2a17159c706ba1 262-264
+src/config/preflight/integrate-plan.mjs
+  h_2a17159c706ba1 290-293
+src/config/spine-preflight-lib.mjs
+  h_2a17159c706ba1 305-308
+tests/batch/contract-command-max-length-call-sites.test.mjs
+  h_2a17159c706ba1 1-213
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e43cbed5c95c113a3dfbf2f14734e0e3dd028373",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
