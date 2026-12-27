@@ -1,6 +1,6 @@
 # SP-987: Honor external gates and holds in `spine plan` — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -27,9 +27,9 @@
 ---
 
 ### Step 2: Output
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Human "Held (external gate)" section as specified
+- [x] Human "Held (external gate)" section as specified
 
 ---
 
@@ -65,3 +65,4 @@
 |-----------|--------|---------|
 | 2026-12-27 | Step 0: GitNexus impact buildPlan/formatPlanHuman upstream; caller census via rg | LOW/LOW risk; callers D1/D2; no CRITICAL — proceed |
 | 2026-12-27 | Step 1: externalGates param in buildPlan; held removed from waves; external-gates-load.mjs; bin wiring | 28 planner tests pass (external-gates, integration, soft-edges-plan, pending-scope) |
+| 2026-12-27 | Step 2: formatPlanHuman "Held (external gate)" section, omitted when nothing held | format-plan + plan-output-weights tests pass (9/9) |
