@@ -1,0 +1,14 @@
+spine-tasks/SP-975-sync-on-land-absolute-folder/STATUS.md
+  h_2a17159c706ba1 3,48-50,52,57-60,62,70-73,79-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "13c88e59fc4db8adddddc53366def110d202d71c",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
