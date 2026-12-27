@@ -1,0 +1,20 @@
+spine-tasks/SP-1001-contract-max-length-call-sites/.reviews/0-20261227T042321.md
+  h_2a17159c706ba1 1-21
+spine-tasks/SP-1001-contract-max-length-call-sites/.reviews/final-20261227T042351.md
+  h_2a17159c706ba1 1-46
+spine-tasks/SP-1001-contract-max-length-call-sites/STATUS.md
+  h_2a17159c706ba1 3,7-8,13-28,99-100,114-115
+src/batch/worker-host.mjs
+  h_2a17159c706ba1 262,272
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f64f28c0469e066a44f0a10b2bfbd2f4e1ee64c2",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
