@@ -1,6 +1,6 @@
 # SP-978: Deterministic early-honor reviewer test — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -26,10 +26,15 @@
 ---
 
 ### Step 1: Deterministic signal
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] The artifact is written after an observable "review is polling" signal, not a fixed timer
-- [ ] Test `SPINE_REVIEW_TIMEOUT_MS` and the `node:test` timeout bound a miss well below 300 s, with a clear failure message
+- [x] The artifact is written after an observable "review is polling" signal, not a fixed timer
+- [x] Test `SPINE_REVIEW_TIMEOUT_MS` and the `node:test` timeout bound a miss well below 300 s, with a clear failure message
+
+Implementation (`tests/batch/reviewer-artifact-early-honor.test.mjs`):
+- Replaced the fixed `setTimeout(50)` with `waitForJournalEvent(projectRoot, batchId, "review.started", 10_000)`. `review.started` is written by `appendJsonlLineSync` (fully synchronous, `src/batch/journal.mjs:187`) before `spawnReviewerPi` arms the poll loop in the same synchronous block — so observing the event guarantees polling is armed. Partial-line reads mid-append are skipped safely by `parseJournalLines` (`src/batch/journal.mjs:223-250`).
+- `SPINE_REVIEW_TIMEOUT_MS` lowered 300 s → 30 s (`TEST_REVIEW_TIMEOUT_MS`); `node:test` timeout 45 s (`TEST_TIMEOUT_MS`); signal wait bounded at 10 s with an explicit error naming the missed stage. A regression now resolves at ~30 s and fails the `ok`/`honored` asserts with messages naming the timeout/miss cause.
+- Sanity run: 2/2 pass, 385 ms (plain `node --test`).
 
 ---
 
