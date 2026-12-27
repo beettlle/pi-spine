@@ -1,0 +1,26 @@
+spine-tasks/SP-992-gitignored-recovery-command/STATUS.md
+  h_2a17159c706ba1 3,22,24-26,54-55,61-62
+src/batch/diagnosis-merge-failure.mjs
+  h_2a17159c706ba1 71-79,81-91,93-105,107-110,167-281
+src/batch/diagnosis-suggested-command.mjs
+  h_2a17159c706ba1 37-38,47-55
+src/batch/reconcile-batch.mjs
+  h_2a17159c706ba1 52,415-420
+src/batch/reconcile-diagnosis-context.mjs
+  h_2a17159c706ba1 32-33,104-105
+src/batch/reconcile-diagnosis-enrich.mjs
+  h_2a17159c706ba1 9-10,176-206
+src/batch/reconcile-diagnosis.mjs
+  h_2a17159c706ba1 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "05afea0a4d1f22cbfd60208303b446aef015f74e",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
