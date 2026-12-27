@@ -1,7 +1,7 @@
 # SP-1008: Fail fast when agentSession cannot isolate lanes — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-27
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -38,10 +38,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Create `.DONE`
 
 ---
 
@@ -58,6 +58,7 @@
 | First test run exposed a wrong assertion of mine (pure helper is backend-agnostic; subprocess filtering happens in the builder) — fixed in the test, not the implementation. | fixed | Step 2 |
 | Peer-detection fix (import.meta.resolve) revived the `ok: true, warning: true` single-lane branch: `buildWorkerBackendDoctorCheck({ lanes: { workerBackend: "agentSession", maxParallel: 1 } })` now passes (previously always "not installed"). Existing env-agnostic test in tests/batch/worker-backend.test.mjs still passes in both branches. | verified | Step 2 |
 | `docs/adoption/operator-runbook.md` checked: it already scopes agentSession to "Single-lane trials" and defers to doctor output — nothing becomes inaccurate; operator docs land in SP-1012 per PROMPT. Left untouched. | checked | Step 3 |
+| Graph change analysis post-commit: `.gitnexus/run.cjs` not bootstrapped in this worktree (CLI unavailable) and MCP detect_changes has no lane registration; pre-edit MCP impact on both symbols returned LOW and all lane changes are confined to the 3 in-scope files (git status clean after commits). | noted | Step 3 |
 
 ## Completion Criteria
 
@@ -68,3 +69,7 @@
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-27 | Step 0: GitNexus impact (upstream) on `buildWorkerBackendDoctorCheck` + `startAgentSessionWorker`; doctor behavior confirmed | LOW risk; guard route doctor → preflight confirmed; STATUS committed (bf7a1920) |
+| 2026-12-27 | Step 1: Guard + peer-resolution fix in `worker-backend.mjs`; matrix scan wiring in `run-doctor-checks.mjs` | Fail-closed branches verified live; committed (c4407ad4) |
+| 2026-12-27 | Step 2: 8 tests in `tests/doctor/agentsession-multilane-guard.test.mjs`; Contract testCommand | exit 0 (lint + typecheck + 8/8); scoped doctor/batch/config suites exit 0; committed (2d0d21cc) |
+| 2026-12-27 | Step 3: STATUS finalized, `.DONE` created | all completion criteria met |
