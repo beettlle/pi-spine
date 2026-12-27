@@ -105,6 +105,35 @@ function planFixture(tasks, scope, externalGates) {
 }
 
 /**
+ * Plan a fixture set and run `callback(plan)` while the tasks root still
+ * exists. `formatPlanHuman` re-scans `plan.metadata.tasksRoot` for batch-size
+ * guidance, so deleting the fixture first makes unstubbed `npm test` fail
+ * with ENOENT.
+ *
+ * @template T
+ * @param {Record<string, { blocked?: string[], dep?: string }>} tasks
+ * @param {string} scope
+ * @param {object | undefined} externalGates
+ * @param {(plan: ReturnType<typeof buildPlan>) => T} callback
+ * @returns {T}
+ */
+function withPlanFixture(tasks, scope, externalGates, callback) {
+	const tasksRoot = makeTasksRoot(tasks);
+	try {
+		const plan = buildPlan({
+			scope,
+			config: { lanes: { maxParallel: 2, queueExcess: true } },
+			tasksRoot,
+			projectRoot: path.dirname(tasksRoot),
+			...(externalGates !== undefined ? { externalGates } : {}),
+		});
+		return callback(plan);
+	} finally {
+		fs.rmSync(tasksRoot, { recursive: true, force: true });
+	}
+}
+
+/**
  * Strip the two intentionally run-specific fields (`generatedAt` timestamp and
  * the temp `metadata.tasksRoot` path) so two plans can be compared.
  *
@@ -207,7 +236,7 @@ test('#469: a plan with no refs and no holds is byte-identical with and without 
 });
 
 test('#469: formatPlanHuman renders the Held (external gate) section with codes and blockers', () => {
-	const plan = planFixture(
+	withPlanFixture(
 		{
 			'SP-910': { blocked: ['#453'] },
 			'SP-911': { dep: 'SP-910' },
@@ -223,37 +252,39 @@ test('#469: formatPlanHuman renders the Held (external gate) section with codes 
 				'gitlab#7': { state: 'unknown', error: 'provider_unsupported:gitlab' },
 			}),
 		},
-	);
+		(plan) => {
+			// Sorted by compareTaskIds regardless of scope order.
+			assert.deepEqual(
+				plan.held.map((entry) => entry.taskId),
+				['SP-910', 'SP-911', 'SP-913', 'SP-914'],
+			);
 
-	// Sorted by compareTaskIds regardless of scope order.
-	assert.deepEqual(
-		plan.held.map((entry) => entry.taskId),
-		['SP-910', 'SP-911', 'SP-913', 'SP-914'],
+			const output = formatPlanHuman(plan);
+			assert.match(output, /Held \(external gate\):/);
+			assert.match(output, /SP-910 {2}external_gate_open {2}#453 open/);
+			assert.match(output, /SP-911 {2}held_by_dependency {2}SP-910/);
+			assert.match(output, /SP-913 {2}external_gate_open {2}gitlab:7 unknown \(provider_unsupported:gitlab\)/);
+			assert.match(output, /SP-914 {2}manual_hold {2}device run/);
+			// Held tasks must not appear in any wave line.
+			assert.doesNotMatch(output, /Lane 1: SP-910/);
+		},
 	);
-
-	const output = formatPlanHuman(plan);
-	assert.match(output, /Held \(external gate\):/);
-	assert.match(output, /SP-910 {2}external_gate_open {2}#453 open/);
-	assert.match(output, /SP-911 {2}held_by_dependency {2}SP-910/);
-	assert.match(output, /SP-913 {2}external_gate_open {2}gitlab:7 unknown \(provider_unsupported:gitlab\)/);
-	assert.match(output, /SP-914 {2}manual_hold {2}device run/);
-	// Held tasks must not appear in any wave line.
-	assert.doesNotMatch(output, /Lane 1: SP-910/);
 });
 
 test('#469: formatPlanHuman omits the held section when nothing is held', () => {
-	const plan = planFixture(
+	withPlanFixture(
 		{ 'SP-910': { blocked: ['#453'] } },
 		'SP-910',
 		{ holds: [], resolveIssueState: stubResolver({ '#453': { state: 'closed' } }) },
+		(plan) => {
+			const output = formatPlanHuman(plan);
+			assert.doesNotMatch(output, /Held \(external gate\)/);
+		},
 	);
-
-	const output = formatPlanHuman(plan);
-	assert.doesNotMatch(output, /Held \(external gate\)/);
 });
 
 test('#469: an unreadable holds file holds every task and says why', () => {
-	const plan = planFixture(
+	withPlanFixture(
 		{ 'SP-910': {}, 'SP-912': {} },
 		'SP-910,SP-912',
 		{
@@ -261,25 +292,26 @@ test('#469: an unreadable holds file holds every task and says why', () => {
 			holdsError: 'Cannot read task holds (/repo/.spine/task-holds.json): EACCES',
 			resolveIssueState: stubResolver({}),
 		},
+		(plan) => {
+			assert.deepEqual(plan.held, [
+				{
+					taskId: 'SP-910',
+					code: 'manual_hold',
+					blockers: [{ kind: 'hold', error: 'Cannot read task holds (/repo/.spine/task-holds.json): EACCES' }],
+				},
+				{
+					taskId: 'SP-912',
+					code: 'manual_hold',
+					blockers: [{ kind: 'hold', error: 'Cannot read task holds (/repo/.spine/task-holds.json): EACCES' }],
+				},
+			]);
+			assert.deepEqual(plannedWaveTaskIds(plan), []);
+
+			const output = formatPlanHuman(plan);
+			assert.match(output, /SP-910 {2}manual_hold {2}holds file unreadable \(Cannot read task holds/);
+			assert.match(output, /SP-912 {2}manual_hold {2}holds file unreadable/);
+		},
 	);
-
-	assert.deepEqual(plan.held, [
-		{
-			taskId: 'SP-910',
-			code: 'manual_hold',
-			blockers: [{ kind: 'hold', error: 'Cannot read task holds (/repo/.spine/task-holds.json): EACCES' }],
-		},
-		{
-			taskId: 'SP-912',
-			code: 'manual_hold',
-			blockers: [{ kind: 'hold', error: 'Cannot read task holds (/repo/.spine/task-holds.json): EACCES' }],
-		},
-	]);
-	assert.deepEqual(plannedWaveTaskIds(plan), []);
-
-	const output = formatPlanHuman(plan);
-	assert.match(output, /SP-910 {2}manual_hold {2}holds file unreadable \(Cannot read task holds/);
-	assert.match(output, /SP-912 {2}manual_hold {2}holds file unreadable/);
 });
 
 test('#469: loadExternalGates reads holds from disk and fails closed on a malformed store', () => {
