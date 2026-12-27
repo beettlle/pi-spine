@@ -1,0 +1,1 @@
+SP-1021 complete: gitPorcelain env hook replaced by injectable seam (lane-commit-testing.mjs); contract testCommand exit 0.

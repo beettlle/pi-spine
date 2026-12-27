@@ -1,0 +1,1 @@
+SP-1023 complete: strip-DONE env hook removed from production engine-lanes; failure seam injected via stripDoneBeforeLaneCommit; contract exit 0.

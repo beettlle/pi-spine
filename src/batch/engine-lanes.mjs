@@ -90,6 +90,7 @@ export { transitionPhase } from "./engine-lanes/phase.mjs";
  * @param {Record<string, any>} params.lane
  * @param {string} params.taskFolderRel
  * @param {string} params.laneCorrelationId
+ * @param {((taskFolderInWorktree: string) => void) | undefined} [params.stripDoneBeforeLaneCommit] test-injected seam (SP-1023); production omits
  * @returns {Promise<{ ok: boolean, [key: string]: any }>}
  */
 export async function runTaskOnLane({
@@ -102,6 +103,7 @@ export async function runTaskOnLane({
 	lane,
 	taskFolderRel,
 	laneCorrelationId,
+	stripDoneBeforeLaneCommit,
 }) {
 	const scopeResult = loadTaskFileScopePaths(path.join(projectRoot, taskFolderRel));
 	if (!scopeResult.ok) {
@@ -159,6 +161,7 @@ export async function runTaskOnLane({
 			taskFolderRel,
 			laneCorrelationId,
 			fileScopePaths,
+			stripDoneBeforeLaneCommit,
 		}), { projectRoot, batchId, state, taskId: task.taskId, config, workerBackend: resolveWorkerBackend(config) });
 	} finally {
 		releaseLaneSlot(state, laneSlot);
@@ -180,6 +183,7 @@ export async function runTaskOnLane({
  * @param {string} params.taskFolderRel
  * @param {string} params.laneCorrelationId
  * @param {string[]} params.fileScopePaths
+ * @param {((taskFolderInWorktree: string) => void) | undefined} [params.stripDoneBeforeLaneCommit] test-injected strip-DONE seam (SP-1023)
  * @returns {Promise<{ ok: boolean, [key: string]: any }>}
  */
 async function runNonMatrixTaskOnLane({
@@ -193,6 +197,7 @@ async function runNonMatrixTaskOnLane({
 	taskFolderRel,
 	laneCorrelationId,
 	fileScopePaths,
+	stripDoneBeforeLaneCommit,
 }) {
 	const taskId = task.taskId;
 	const laneNumber = lane.laneNumber;
@@ -441,12 +446,7 @@ async function runNonMatrixTaskOnLane({
 		return finalReview;
 	}
 
-	if (process.env.SPINE_TEST_STRIP_DONE_BEFORE_LANE_COMMIT === "1") {
-		const donePath = path.join(taskFolderInWorktree, ".DONE");
-		if (fs.existsSync(donePath)) {
-			fs.unlinkSync(donePath);
-		}
-	}
+	stripDoneBeforeLaneCommit?.(taskFolderInWorktree); // SP-1023 (#318): test-injected strip-DONE seam; production keeps .DONE intact
 
 	const ignorePatterns = resolveWorktreeSetupIgnorePaths(config);
 	const commitResult = commitLaneAndValidateWorktree({
