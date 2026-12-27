@@ -1,7 +1,7 @@
 # SP-998: Post-land fix commits are not human_base_diverged — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ Done
 **Last Updated:** 2026-12-24
 **Review Level:** 1
 **Review Counter:** 0
@@ -35,10 +35,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -57,3 +57,7 @@
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-27 | Step 0: GitNexus impact + L118 test shape review | Callers `reconcileBatch`, `syncHumanCheckoutWithBase`; risk LOW; L118 orch not ancestor of HEAD — shape compatible |
+| 2026-12-27 | Step 1: overlap guard gated on `!gitIsAncestor(orchContentRef, humanHead)` in `inspectHumanBaseSync` | `src/batch/reconcile-classify.mjs` 493 lines; committed b6e12372 |
+| 2026-12-27 | Step 2: new `tests/batch/human-base-post-land-fix.test.mjs` (2 tests); Contract `testCommand` foreground | exit 0 (lint + typecheck + 14 tests); committed 9319f898 |
+| 2026-12-27 | Step 3: `.DONE` created | All completion criteria met |
