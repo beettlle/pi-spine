@@ -1,0 +1,23 @@
+spine-tasks/SP-999-contract-command-max-length/.DONE
+  s_befdd07b6f6d35::t_a354e775023d27 1
+spine-tasks/SP-999-contract-command-max-length/.reviews/0-20261227T021245.md
+  s_befdd07b6f6d35::t_021b2d11fe785b 1-18
+spine-tasks/SP-999-contract-command-max-length/.reviews/final-20261227T021314.md
+  s_befdd07b6f6d35::t_4805087136a654 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c8eebcb33cbd44523ff9a197e57909ac6d66264d",
+  "prompts": {},
+  "sessions": {
+    "s_befdd07b6f6d35": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f6a2202c-04e8-445c-9533-7ff20174be81",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
