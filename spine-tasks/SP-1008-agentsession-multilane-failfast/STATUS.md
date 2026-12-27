@@ -1,6 +1,6 @@
 # SP-1008: Fail fast when agentSession cannot isolate lanes — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -19,11 +19,11 @@
 ---
 
 ### Step 1: Fail closed on unsafe agentSession
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `agentSession` + `maxParallel > 1` → doctor/preflight `ok: false` with a clear message
-- [ ] Single-lane `agentSession` and default subprocess still pass the backend check
-- [ ] Matrix `extraEnv` required → same fail-closed message
+- [x] `agentSession` + `maxParallel > 1` → doctor/preflight `ok: false` with a clear message
+- [x] Single-lane `agentSession` and default subprocess still pass the backend check
+- [x] Matrix `extraEnv` required → same fail-closed message
 
 ---
 

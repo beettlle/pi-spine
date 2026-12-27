@@ -48,6 +48,8 @@ import {
 import { buildPiCliResolutionDoctorCheck } from "./pi-cli-resolution.mjs";
 import { CURSOR_RULES_ROOT_REL } from "../config/cursor-rules/discover.mjs";
 import { RULES_PROFILE_REL_PATH } from "../config/cursor-rules/profile.mjs";
+import { discoverTasks } from "../tasks/packet/discover.mjs";
+import { parseMatrixTable } from "../planner/matrix.mjs";
 import {
 	formatConfigSourceDetail,
 	resolveTasksRootPath,
@@ -280,6 +282,45 @@ function resolveTasksRoot(projectRoot, configResult) {
 }
 
 /**
+ * True when a PROMPT.md declares a `## Matrix` section holding a real table
+ * (matching the parser in parse-prompt: a heading plus at least one data row).
+ *
+ * @param {string} markdown Task packet PROMPT.md content.
+ * @returns {boolean}
+ */
+function hasMatrixTableSection(markdown) {
+	const heading = /^##\s+Matrix\s*$/im.exec(markdown);
+	if (!heading) return false;
+	const rest = markdown.slice(heading.index + heading[0].length);
+	const nextHeading = /^##\s/im.exec(rest);
+	const section = nextHeading ? rest.slice(0, nextHeading.index) : rest;
+	return parseMatrixTable(section).rows.length > 0;
+}
+
+/**
+ * True when any task packet under tasksRoot declares a `## Matrix` table —
+ * matrix rows inject `SPINE_MATRIX_*` extraEnv (#229) that the agentSession
+ * backend drops (#317), so doctor must fail closed for that backend
+ * (SP-1008). Scans every packet, not only pending ones: resume can re-run
+ * rows from previously started tasks. Unreadable packets are skipped —
+ * packet-level doctor checks surface their own errors.
+ *
+ * @param {string | null} tasksRoot Absolute or relative tasks root path.
+ * @returns {boolean}
+ */
+export function hasMatrixTaskPackets(tasksRoot) {
+	if (!tasksRoot || !fs.existsSync(tasksRoot)) return false;
+	for (const task of discoverTasks(tasksRoot)) {
+		try {
+			if (hasMatrixTableSection(fs.readFileSync(task.promptPath, "utf-8"))) return true;
+		} catch {
+			// Unreadable packet — skip; dedicated packet checks report their errors.
+		}
+	}
+	return false;
+}
+
+/**
  * @param {unknown} command
  */
 function isTestingCommandEmpty(command) {
@@ -499,7 +540,9 @@ export function runDoctorChecks(projectRoot = process.cwd()) {
 		});
 		checks.push(pubspecAssetsCheck);
 		if (!pubspecAssetsCheck.ok) issueCount++;
-		const workerBackendCheck = buildWorkerBackendDoctorCheck(configResult.config);
+		const workerBackendCheck = buildWorkerBackendDoctorCheck(configResult.config, {
+			matrixExtraEnvRequired: hasMatrixTaskPackets(resolveTasksRoot(projectRoot, configResult)),
+		});
 		checks.push(workerBackendCheck);
 		if (!workerBackendCheck.ok) issueCount++;
 		for (const testingCheck of buildTestingEvidenceDoctorChecks(configResult.config)) {
