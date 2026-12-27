@@ -1,0 +1,21 @@
+tests/planner/soft-edges-plan.test.mjs
+  s_c288b027559146::t_8ddc2eb3981bf8 215,220,222-223,225-228,232-233,235-239
+  s_c288b027559146::t_e9b68fc1e946e9 78-103
+  s_c288b027559146::t_a2a983c72f4f4e 77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1f998c4233435e61cea160bd2feae5934aa3e5e1",
+  "prompts": {},
+  "sessions": {
+    "s_c288b027559146": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-cb4a4bf5-0995-4e62-b24e-d6b3d6c6952e",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
