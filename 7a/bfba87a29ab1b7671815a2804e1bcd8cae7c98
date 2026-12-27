@@ -1,0 +1,14 @@
+spine-tasks/SP-991-wait-group-aliases-docs/STATUS.md
+  h_2a17159c706ba1 3-5,14,16-20,57-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7abfba87a29ab1b7671815a2804e1bcd8cae7c98",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
