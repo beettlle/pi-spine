@@ -44,8 +44,10 @@ test("startBatch records lane commit before task.completed", async () => {
 	const projectRoot = await initGitRepo("spine-lane-commit-order-");
 	const prevStub = process.env.SPINE_WORKER_STUB;
 	const prevTouch = process.env.SPINE_WORKER_STUB_TOUCH;
+	const prevIsWorker = process.env.SPINE_IS_WORKER;
 	process.env.SPINE_WORKER_STUB = "1";
 	process.env.SPINE_WORKER_STUB_TOUCH = "1";
+	delete process.env.SPINE_IS_WORKER;
 	try {
 		const taskId = "TP-104";
 		writeSmokeTask(projectRoot, taskId);
@@ -73,6 +75,8 @@ test("startBatch records lane commit before task.completed", async () => {
 		else process.env.SPINE_WORKER_STUB = prevStub;
 		if (prevTouch === undefined) delete process.env.SPINE_WORKER_STUB_TOUCH;
 		else process.env.SPINE_WORKER_STUB_TOUCH = prevTouch;
+		if (prevIsWorker === undefined) delete process.env.SPINE_IS_WORKER;
+		else process.env.SPINE_IS_WORKER = prevIsWorker;
 		await destroyGitRepo(projectRoot);
 	}
 });
@@ -80,9 +84,7 @@ test("startBatch records lane commit before task.completed", async () => {
 test("runTaskOnLane emits task.failed not task.completed when lane commit fails", async () => {
 	const projectRoot = await initGitRepo("spine-lane-commit-fail-");
 	const prevStub = process.env.SPINE_WORKER_STUB;
-	const prevStripDone = process.env.SPINE_TEST_STRIP_DONE_BEFORE_LANE_COMMIT;
 	process.env.SPINE_WORKER_STUB = "1";
-	process.env.SPINE_TEST_STRIP_DONE_BEFORE_LANE_COMMIT = "1";
 	try {
 		const batchId = "20260605T120000";
 		const taskId = "TP-104";
@@ -158,6 +160,11 @@ test("runTaskOnLane emits task.failed not task.completed when lane commit fails"
 			lane,
 			taskFolderRel,
 			laneCorrelationId: "corr-104-fail",
+			// SP-1023 (#318): strip .DONE via the injected seam so the dirty worktree fails lane commit.
+			stripDoneBeforeLaneCommit(taskFolderInWorktree) {
+				const donePath = path.join(taskFolderInWorktree, ".DONE");
+				if (fs.existsSync(donePath)) fs.unlinkSync(donePath);
+			},
 		});
 
 		assert.equal(result.ok, false);
@@ -172,8 +179,6 @@ test("runTaskOnLane emits task.failed not task.completed when lane commit fails"
 	} finally {
 		if (prevStub === undefined) delete process.env.SPINE_WORKER_STUB;
 		else process.env.SPINE_WORKER_STUB = prevStub;
-		if (prevStripDone === undefined) delete process.env.SPINE_TEST_STRIP_DONE_BEFORE_LANE_COMMIT;
-		else process.env.SPINE_TEST_STRIP_DONE_BEFORE_LANE_COMMIT = prevStripDone;
 		await destroyGitRepo(projectRoot);
 	}
 });
