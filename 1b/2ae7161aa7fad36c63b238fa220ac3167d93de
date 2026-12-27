@@ -1,0 +1,21 @@
+spine-tasks/SP-999-contract-command-max-length/STATUS.md
+  s_befdd07b6f6d35::t_fc42e95493babc 3-4,14,16-17,22,24-25,30,32-34,39,41-42,65-71,80-83
+tests/batch/contract-command-max-length.test.mjs
+  s_befdd07b6f6d35::t_7c451a79c4c6ce 1-198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1b2ae7161aa7fad36c63b238fa220ac3167d93de",
+  "prompts": {},
+  "sessions": {
+    "s_befdd07b6f6d35": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f6a2202c-04e8-445c-9533-7ff20174be81",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
