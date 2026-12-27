@@ -1,7 +1,7 @@
 # SP-1017: Incremental journal reader leaf — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-27
 **Review Level:** 2
 **Review Counter:** 0
@@ -37,10 +37,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -68,6 +68,7 @@
 | 2026-12-27 | Step 0 preflight: GitNexus impact + line-cap check | HIGH risk recorded; 499 lines confirmed; leaf approach locked |
 | 2026-12-27 | Step 1: leaf module written + manual parity sanity run across appends/torn-tail/truncation/rotation/corruption | All scenarios PARITY-OK |
 | 2026-12-27 | Step 2: 12-test parity suite + Contract testCommand | lint clean, typecheck clean, 37 tests pass, exit 0; detect_changes clean |
+| 2026-12-27 | Step 3: docs checked (runbook unaffected until SP-1018), final Contract re-run at final tree, .DONE | Exit 0 re-confirmed; task complete |
 
 ---
 
