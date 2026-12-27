@@ -1,0 +1,110 @@
+spine-tasks/SP-1011-diagnostics-docs/STATUS.md
+  s_c9ce9a04901372::t_0ea217520e225e 1-52
+spine-tasks/SP-1003-gate-requires-test-evidence/PROMPT.md
+  s_c9ce9a04901372::t_25d8198a47e531 36
+  s_c9ce9a04901372::t_074cd97068d0a0 66
+  s_c9ce9a04901372::t_884a0c53ea2a34 1-10,12-35,37-53,55-65,67-94,96-98
+  s_c9ce9a04901372::t_5f5e0e825331a5 11
+  s_c9ce9a04901372::t_42bf1527723ab8 95
+  s_c9ce9a04901372::t_aaccd425897d2d 54
+spine-tasks/SP-1009-agentsession-lane-tool-context/PROMPT.md
+  s_c9ce9a04901372::t_65a9fb24215ac9 1-112
+spine-tasks/SP-1008-agentsession-multilane-failfast/PROMPT.md
+  s_c9ce9a04901372::t_1f74c2c4dd3871 1-16,18-99
+  s_c9ce9a04901372::t_0c39409568722d 17
+spine-tasks/SP-1006-supervisor-observation-on-change/PROMPT.md
+  s_c9ce9a04901372::t_1eeaddcfa13e08 38,40
+  s_c9ce9a04901372::t_f3695781514709 69
+  s_c9ce9a04901372::t_fde3b984da7aff 1-37,39,41-55,57-68,70-101
+  s_c9ce9a04901372::t_5db5a040235272 56
+spine-tasks/SP-1016-ci-coverage-docs/PROMPT.md
+  s_c9ce9a04901372::t_dea79957ecea9c 1-98
+spine-tasks/SP-1007-incremental-journal-reader/PROMPT.md
+  s_c9ce9a04901372::t_48fe953ea1cfab 1-108
+spine-tasks/SP-1013-prelanded-ignore-dependency-paths/STATUS.md
+  s_c9ce9a04901372::t_0b405e79fbb169 1-55
+spine-tasks/SP-1013-prelanded-ignore-dependency-paths/PROMPT.md
+  s_c9ce9a04901372::t_385281e3c9fa04 1-101
+spine-tasks/SP-1008-agentsession-multilane-failfast/STATUS.md
+  s_c9ce9a04901372::t_6dc34cc033bf7a 1-55
+spine-tasks/SP-1009-agentsession-lane-tool-context/STATUS.md
+  s_c9ce9a04901372::t_6bf0ac3bd894bb 1-57
+spine-tasks/SP-1003-gate-requires-test-evidence/STATUS.md
+  s_c9ce9a04901372::t_c1e5b21ad0094d 1-17,19-35,37-56
+  s_c9ce9a04901372::t_0fe58c45c50bb0 18
+  s_c9ce9a04901372::t_81652b4ed19ba0 36
+spine-tasks/SP-1015-real-pi-ci-gate/STATUS.md
+  s_c9ce9a04901372::t_1503dadf65e284 1-56
+spine-tasks/SP-1012-p2-operator-docs/STATUS.md
+  s_c9ce9a04901372::t_6970f7e4916d05 1-52
+spine-tasks/SP-1014-branch-coverage-floors/STATUS.md
+  s_c9ce9a04901372::t_92bd7abe6db8ae 1-56
+spine-tasks/dependencies.json
+  s_c9ce9a04901372::t_9dbf4a9cf9616f 2498-2533
+spine-tasks/SP-1007-incremental-journal-reader/STATUS.md
+  s_c9ce9a04901372::t_cb9cc6db6e0ac6 1-56
+spine-tasks/SP-1005-preflight-failure-reason/PROMPT.md
+  s_c9ce9a04901372::t_bb7873ec0e189c 1-98
+spine-tasks/SP-1002-evidence-summary-live-gate/STATUS.md
+  s_c9ce9a04901372::t_92c5baf0694787 1-17,19-35,37-56
+  s_c9ce9a04901372::t_4b862d93c25f4a 36
+  s_c9ce9a04901372::t_0e250888d16bb6 18
+spine-tasks/SP-1006-supervisor-observation-on-change/STATUS.md
+  s_c9ce9a04901372::t_8cd19f74357717 1-16,18-35,37-56
+  s_c9ce9a04901372::t_8cdbc72ddaa588 36
+  s_c9ce9a04901372::t_96eb3384c3b9bd 17
+spine-tasks/SP-1012-p2-operator-docs/PROMPT.md
+  s_c9ce9a04901372::t_cf7a2313607761 1-97
+spine-tasks/SP-1010-remove-spine-test-hooks/STATUS.md
+  s_c9ce9a04901372::t_cc3fb541a72f0c 1-55
+spine-tasks/SP-1004-quiet-stale-engine-pid/STATUS.md
+  s_c9ce9a04901372::t_e97f3056c7f66d 1-54
+spine-tasks/SP-1005-preflight-failure-reason/STATUS.md
+  s_c9ce9a04901372::t_ee385c42ab628d 1-54
+spine-tasks/SP-1011-diagnostics-docs/PROMPT.md
+  s_c9ce9a04901372::t_62d9aea577f9d5 1-97
+spine-tasks/SP-1015-real-pi-ci-gate/PROMPT.md
+  s_c9ce9a04901372::t_895c1b7780c310 25
+  s_c9ce9a04901372::t_3a2574b23789f5 1-24,26-106
+spine-tasks/_authoring/release-v2.45.0/manifest.md
+  s_c9ce9a04901372::t_14094117034fc0 114,127
+  s_c9ce9a04901372::t_5888de581328e9 113,116-125,128
+  s_c9ce9a04901372::t_1cba6393a3760c 1-3,5-8,10-12,14,16,19-24,29,31-48,50,54,65-72,74-75,78-81,83-84,88-102,104-106,108-112,115,126,129-136,138-140,143-147,149-156,161,165-170,173-177,179-187
+  s_c9ce9a04901372::t_4e1499360a0e26 4,9,13,15,17-18,25-28,30,49,51-53,55-64,73,76-77,82,85-87,103,107,137,141-142,148,157-160,162-164,171-172,178
+spine-tasks/SP-1002-evidence-summary-live-gate/PROMPT.md
+  s_c9ce9a04901372::t_11ce57fa5c43b2 59
+  s_c9ce9a04901372::t_ecfcd90f2a820c 40
+  s_c9ce9a04901372::t_45d62e4878760c 101
+  s_c9ce9a04901372::t_583f60e717cd23 11
+  s_c9ce9a04901372::t_d8d55a1b1beb3d 71
+  s_c9ce9a04901372::t_6e674072764ce7 1-10,12-39,41-58,60-70,72-100,102-104
+spine-tasks/_authoring/release-v2.45.0/intake-snapshot-20261227.md
+  s_c9ce9a04901372::t_67c27195ddc1e2 1-36
+spine-tasks/SP-1010-remove-spine-test-hooks/PROMPT.md
+  s_c9ce9a04901372::t_248f0a45695867 1-113
+spine-tasks/SP-1014-branch-coverage-floors/PROMPT.md
+  s_c9ce9a04901372::t_3cba0f0bb0a493 1-108
+spine-tasks/SP-1004-quiet-stale-engine-pid/PROMPT.md
+  s_c9ce9a04901372::t_5948ad6af3e84e 1-95
+spine-tasks/SP-1016-ci-coverage-docs/STATUS.md
+  s_c9ce9a04901372::t_716f0139bfbce9 1-53
+spine-tasks/CONTEXT.md
+  s_c9ce9a04901372::t_a03fea03af158e 2817-2840
+  s_c9ce9a04901372::t_90e7ddd154e687 3,5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "87d08f02b0df668a04bdf0192367eff917e898f5",
+  "prompts": {},
+  "sessions": {
+    "s_c9ce9a04901372": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-0f43c5b6-c4f0-4a6d-b232-6789dc96319d",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
