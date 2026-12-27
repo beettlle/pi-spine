@@ -1,7 +1,7 @@
 # SP-990: `spine wait --until` group aliases — Status
 
-**Current Step:** Step 4
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ All Steps Complete
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -43,10 +43,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -67,3 +67,4 @@
 |-----------|--------|---------|
 | 2026-12-27 | Step 0 preflight: GitNexus impact (parseUntilDiagnoses LOW, parseWaitArgs UNKNOWN→text-search confirmed), group membership audit | no missing members |
 | 2026-12-27 | Steps 1–3 implemented + tests; Contract testCommand lint+typecheck+4 suites | exit 0 |
+| 2026-12-27 | Step 4: no docs/skills updates required (SP-991 owns docs); completion criteria verified | .DONE |
