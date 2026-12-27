@@ -1,0 +1,1 @@
+SP-1017 complete: incremental journal reader leaf landed (src/batch/journal-incremental.mjs + tests/batch/journal-incremental.test.mjs). Contract testCommand exit 0 at final tree. journal.mjs untouched at 499 lines. Wiring deferred to SP-1018.
