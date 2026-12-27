@@ -47,12 +47,78 @@ export function resolveWorkerBackend(config = {}) {
 }
 
 /**
+ * Resolve the pi-coding-agent peer URL, or throw when it is not installed.
+ *
+ * `import.meta.resolve` is tried first because the peer is ESM-only (its exports
+ * map has no `require` condition, so plain `require.resolve` throws
+ * ERR_PACKAGE_PATH_NOT_EXPORTED even for an installed package); the CJS probe
+ * stays as a fallback for hypothetical CJS-only peers.
+ *
+ * @returns {string} Resolved module URL.
+ * @throws {Error} When the peer is not installed.
+ */
+function resolvePiCodingAgentPeer() {
+	try {
+		return import.meta.resolve("@earendil-works/pi-coding-agent");
+	} catch (importError) {
+		try {
+			return require.resolve("@earendil-works/pi-coding-agent");
+		} catch {
+			throw importError;
+		}
+	}
+}
+
+/**
+ * Fail-closed suggestion for isolation-guard rejections (SP-1008). Switching to
+ * subprocess fixes every guard cause; the per-lane isolation gap itself is
+ * tracked as SP-1020 (#317).
+ */
+export const AGENT_SESSION_FAIL_CLOSED_COMMAND =
+	"spine settings set lanes.workerBackend subprocess";
+
+/**
+ * Isolation-guard issues for the opt-in agentSession backend (SP-1008, #317).
+ *
+ * agentSession runs the worker inside one shared session, so it cannot scope
+ * worker tools per lane: with `maxParallel > 1` tools can leak across lanes or
+ * misattribute work, and matrix rows inject `SPINE_MATRIX_*` extraEnv (#229)
+ * that the agentSession spawn path drops. Per-lane tool context is SP-1020.
+ *
+ * Pure — no fs or peer resolution; deterministic for tests.
+ *
+ * @param {object} [config] Spine config (reads `lanes.maxParallel`, engine default 1).
+ * @param {{ matrixExtraEnvRequired?: boolean }} [options]
+ * @returns {string[]} Empty when the agentSession run shape is safe.
+ */
+export function agentSessionIsolationIssues(config = {}, options = {}) {
+	/** @type {string[]} */
+	const issues = [];
+	const maxParallel = config.lanes?.maxParallel ?? 1;
+	if (typeof maxParallel === "number" && maxParallel > 1) {
+		issues.push(
+			`lanes.maxParallel=${maxParallel}: agentSession workers share tool context, so per-lane isolation is not guaranteed (per-lane tool context is SP-1020, #317)`,
+		);
+	}
+	if (options.matrixExtraEnvRequired === true) {
+		issues.push(
+			"matrix task packets present: matrix rows inject SPINE_MATRIX_* extraEnv that the agentSession backend drops (#317)",
+		);
+	}
+	return issues;
+}
+
+/**
  * Doctor/preflight check for lanes.workerBackend.
  * Subprocess is the default; agentSession is opt-in and requires the pi-coding-agent peer.
+ * SP-1008: agentSession also fails closed when it cannot isolate lanes —
+ * multi-lane runs (`maxParallel > 1`) or matrix packets that require `extraEnv`
+ * (options.matrixExtraEnvRequired, detected by the doctor wiring).
  *
  * @param {object} [config]
+ * @param {{ matrixExtraEnvRequired?: boolean }} [options]
  */
-export function buildWorkerBackendDoctorCheck(config = {}) {
+export function buildWorkerBackendDoctorCheck(config = {}, options = {}) {
 	const backend = resolveWorkerBackend(config);
 	const configuredRaw = config.lanes?.workerBackend;
 
@@ -66,9 +132,10 @@ export function buildWorkerBackendDoctorCheck(config = {}) {
 	}
 
 	/** @type {string[]} */
-	const issues = [];
+	const isolationIssues = agentSessionIsolationIssues(config, options);
+	const issues = [...isolationIssues];
 	try {
-		require.resolve("@earendil-works/pi-coding-agent");
+		resolvePiCodingAgentPeer();
 	} catch {
 		issues.push("@earendil-works/pi-coding-agent not installed");
 	}
@@ -84,11 +151,14 @@ export function buildWorkerBackendDoctorCheck(config = {}) {
 		};
 	}
 
+	const isolationBlocked = isolationIssues.length > 0;
 	return {
 		label: WORKER_BACKEND_DOCTOR_LABEL,
 		ok: false,
 		detail: `agentSession (opt-in): ${issues.join("; ")}`,
-		suggestedCommand: "npm install @earendil-works/pi-coding-agent",
+		suggestedCommand: isolationBlocked
+			? AGENT_SESSION_FAIL_CLOSED_COMMAND
+			: "npm install @earendil-works/pi-coding-agent",
 	};
 }
 
