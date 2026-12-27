@@ -1,8 +1,8 @@
 # SP-1001: Honor configured Contract command length at parse call sites — Status
 
-**Current Step:** Not Started
-**Status:** 🔵 Ready for Execution
-**Last Updated:** 2026-12-26
+**Current Step:** 1
+**Status:** 🔄 In Progress
+**Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,10 +11,29 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Confirm SP-999 landed: `contract.testCommandMaxLength` exists and `parseContract` accepts options
-- [ ] `rg -n 'parseContract\\(' src` and record every caller plus whether that caller has loaded config
+- [x] Confirm SP-999 landed: `contract.testCommandMaxLength` exists and `parseContract` accepts options
+- [x] `rg -n 'parseContract\\(' src` and record every caller plus whether that caller has loaded config
+
+**SP-999 confirmation:** `parseContract(markdown, options = {})` at `src/tasks/packet/parse-prompt.mjs:452` resolves the cap via `resolveContractCommandMaxLength(options.contract)`; `contract.testCommandMaxLength` validated fail-closed in `src/config/contract.mjs` (`validateContractConfig`), editable via `src/config/settings-fields.mjs`.
+
+**Caller inventory (rg 2026-12-27):**
+
+| Caller | Config available? | Action |
+|--------|-------------------|--------|
+| `src/tasks/packet/validate-prompt.mjs:189` | forwards `options.contract` | none — already honors configured limit |
+| `src/tasks/packet/parse-prompt.mjs:389` (`validatePrompt(markdown)` structure validator) | no config (structure-only; production packet load goes through validate-prompt.mjs) | none — config-less, keeps default 500 |
+| `src/tasks/packet/parse-prompt.mjs:452` | definition | n/a |
+| `src/batch/engine-lanes/review-final.mjs:282` (`runContractVerifyGate`) | yes — `config` param | pass `{ contract: config?.contract }` |
+| `src/batch/worker-host.mjs:262` (`runWorker`) | yes — `config = {}` param | pass `{ contract: config?.contract }` |
+| `src/batch/engine-lanes/matrix-run.mjs:56` (`readParentContract`) | no — but both callers (`runMatrixSubLane`:311, `runMatrixTaskOnLane`:671) have `config` | add `options` param, pass through at both call sites |
+| `src/batch/lane-commit.mjs:297` (`commitLaneWorktree`) | loads config ad hoc for keepPaths (line 260) | hoist `loadSpineConfig(identityRoot)` result, pass `{ contract }` |
+| `src/config/preflight/integrate-plan.mjs:290` (`listPrelandedFileScopeStaleTasks`) | yes — `configResult` | pass `{ contract: configResult?.config?.contract }` |
+| `src/config/spine-preflight-lib.mjs:305` (`checkStubReleaseCritical`) | yes — `configResult` | pass `{ contract: configResult?.config?.contract }` |
+| `src/config/preflight/discovery.mjs:438` (`checkTasksValidate`) | yes — already passes `contract: config.contract` into `validatePrompt` | none — SP-999 path confirmed |
+
+**GitNexus impact (parseContract upstream):** MEDIUM risk — 8 direct callers, 23 processes affected, 10 modules (Batch, Engine-lanes, Preflight, Packet). Changes are additive option-forwarding only; no signature breaks.
 
 ---
 
@@ -61,6 +80,7 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-26 | Task staged | PROMPT.md and STATUS.md created |
+| 2026-12-27 | Step 0 preflight | SP-999 confirmed landed; 10 call sites inventoried; impact MEDIUM |
 
 ---
 
