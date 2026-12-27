@@ -1,8 +1,8 @@
 # SP-993: Planner per-profile concurrency cap — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
-**Last Updated:** 2026-12-24
+**Current Step:** Step 1
+**Status:** 🔄 In Progress (Step 0 done)
+**Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `partitionReadySets` (upstream); record risk in STATUS
-- [ ] Confirm SP-980's policy predicate shape in `waves.mjs`; record how the profile cap plugs in
+- [x] GitNexus impact on `partitionReadySets` (upstream); record risk in STATUS
+- [x] Confirm SP-980's policy predicate shape in `waves.mjs`; record how the profile cap plugs in
 
 ---
 
@@ -46,6 +46,10 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| GitNexus impact `partitionReadySets` upstream (main-repo index; worktree not indexed): risk **LOW**, epistemic `exact`. Direct caller `buildPlan` (d1); `startBatch`, `buildSequencePlan`, `runPreflightPlanCheck` (d2); `runSpineSequence`, `runBatchPreflight` (d3). Deny-listed files (`src/batch/engine.mjs`, `src/batch/sequence-plan.mjs`) are indirect callers only — new `partitionReadySets` param defaults to null, so no caller changes needed. | Informational | GitNexus impact output, Step 0 |
+| SP-980 predicate shape confirmed: `PolicyCap { reason, fits(chunkTaskIds, taskId, tasksById) }`; caps list built per `partitionReadySets` call by `buildReviewLevel2PolicyCaps`; `splitIntoPolicyGroups` closes a run on the first failing cap and the run's final chunk inherits `closedBy`. Profile cap plugs in as one `PolicyCap` per configured profile (`reason: 'policy:profile:<name>'`, `fits` counts chunk members with that profile), appended after the L2 caps; keys walked in sorted order for deterministic reason precedence. | Informational | `src/planner/waves.mjs` |
+| `formatPlanHuman` already prints any chunk reason generically (`split: ${wave.chunkReason}` in `formatWaveSummaryLine`), so `policy:profile:<name>` renders readably with **no format-plan.mjs edit needed** — file-scope entry stays zero-diff. | Informational | `src/planner/format-plan.mjs` |
+| Out-of-file-scope edit (advisory mode): `src/config/spine-config-load.mjs` — wire the new `validateLanesMaxConcurrentByProfileConfig` into `validateSpineConfig` (next to the existing lanes checks) so a malformed map fails at config load with a `suggestedCommand`, matching SP-980's load-time behavior. Not deny-listed; `fileScopeMustChange` trio still all change. | Accepted, noted per advisory scope | `src/config/spine-config-load.mjs` |
 
 ## Execution Log
 
