@@ -1,0 +1,18 @@
+spine-tasks/SP-1017-incremental-journal-reader/.reviews/0-20261227T232417.md
+  h_2a17159c706ba1 1-18
+spine-tasks/SP-1017-incremental-journal-reader/.reviews/3-20261227T232451.md
+  h_2a17159c706ba1 1-26
+spine-tasks/SP-1017-incremental-journal-reader/.reviews/final-20261227T233206.md
+  h_2a17159c706ba1 1-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "53a854e0cdc7214773f6e26810149ba9792113a5",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
