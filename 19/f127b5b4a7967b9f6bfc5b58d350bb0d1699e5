@@ -1,0 +1,20 @@
+spine-tasks/SP-1023-inject-strip-done-seam/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-1023-inject-strip-done-seam/.reviews/0-20261227T202003.md
+  h_2a17159c706ba1 1-16
+spine-tasks/SP-1023-inject-strip-done-seam/.reviews/3-20261227T202023.md
+  h_2a17159c706ba1 1-20
+spine-tasks/SP-1023-inject-strip-done-seam/.reviews/final-20261227T202740.md
+  h_2a17159c706ba1 1-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "19f127b5b4a7967b9f6bfc5b58d350bb0d1699e5",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
