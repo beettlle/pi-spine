@@ -1,7 +1,7 @@
 # SP-976: Worker usage sidecar never fails a done task — Status
 
-**Current Step:** Step 1
-**Status:** 🔄 In Progress (Step 1)
+**Current Step:** Step 2
+**Status:** 🔄 In Progress (Step 2)
 **Last Updated:** 2026-12-24
 **Review Level:** 1
 **Review Counter:** 0
@@ -19,9 +19,9 @@
 ---
 
 ### Step 1: Sidecar filter in lane commit
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Sidecar-only gitignored dirt returns `ok: true, committed: false`; mixed sidecar plus a real ignored path still fails closed and lists only the real path
+- [x] Sidecar-only gitignored dirt returns `ok: true, committed: false`; mixed sidecar plus a real ignored path still fails closed and lists only the real path
 
 ---
 
@@ -54,3 +54,4 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-27 | Step 0 preflight: impact analysis + sanitize root-cause investigation | Both findings recorded; Step 0 complete |
+| 2026-12-27 | Step 1: filtered `isWorkerUsageSidecarPath` from `gitignoredPaths` (initial set + post-sanitize re-list) in `commitLaneWorktree`; sidecar-only dirt now returns `ok:true, committed:false`; sidecar retained in `skippedGitignoredPaths` for observability | GitNexus detect_changes: 1 changed symbol, 0 affected processes, low risk |

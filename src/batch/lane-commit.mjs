@@ -17,6 +17,7 @@ import {
 	sanitizeGitignoredArtifactsBeforeLaneCommit,
 } from "./lane-dirty-check.mjs";
 import { gitExec } from "./git-exec.mjs";
+import { isWorkerUsageSidecarPath } from "./worker-usage-sidecar.mjs";
 import { deriveMatrixRowId } from "../planner/matrix.mjs";
 import { parseContract, parsePrompt } from "../tasks/packet/parse-prompt.mjs";
 import { substituteMatrixVariables } from "../planner/matrix.mjs";
@@ -343,8 +344,17 @@ export function commitLaneWorktree({
 			worktreePath,
 			stageCandidatePaths,
 		);
-		let gitignoredPaths = [...new Set([...gitignoredDirtyPaths, ...ignoredUntrackedPaths])].filter(
-			(filePath) => !isPathUnderKeptRoot(filePath, effectiveKeepPaths),
+		const gitignoredCandidates = [
+			...new Set([...gitignoredDirtyPaths, ...ignoredUntrackedPaths]),
+		].filter((filePath) => !isPathUnderKeptRoot(filePath, effectiveKeepPaths));
+		// SP-976: the runner rewrites the engine-owned worker usage sidecar after the
+		// worker exits, so it is present at lane-commit time through no fault of the
+		// worker. It never contributes to the fail-closed GitignoredDirtyWorktree decision.
+		const sidecarSkippedPaths = gitignoredCandidates.filter((filePath) =>
+			isWorkerUsageSidecarPath(filePath),
+		);
+		let gitignoredPaths = gitignoredCandidates.filter(
+			(filePath) => !isWorkerUsageSidecarPath(filePath),
 		);
 		if (stageable.length === 0 && gitignoredPaths.length > 0) {
 			let { indexTracked, worktreeOnly } = classifyGitignoredPaths(worktreePath, gitignoredPaths);
@@ -359,9 +369,9 @@ export function commitLaneWorktree({
 					projectRoot: identityRoot,
 					keepPaths: effectiveKeepPaths,
 				});
-				gitignoredPaths = listIgnoredUntrackedPaths(worktreePath).filter(
-					(filePath) => !isPathUnderKeptRoot(filePath, effectiveKeepPaths),
-				);
+				gitignoredPaths = listIgnoredUntrackedPaths(worktreePath)
+					.filter((filePath) => !isPathUnderKeptRoot(filePath, effectiveKeepPaths))
+					.filter((filePath) => !isWorkerUsageSidecarPath(filePath));
 				if (gitignoredPaths.length === 0) {
 					return {
 						ok: true,
@@ -393,7 +403,7 @@ export function commitLaneWorktree({
 				ok: true,
 				committed: false,
 				skippedIgnorePaths,
-				skippedGitignoredPaths: gitignoredPaths,
+				skippedGitignoredPaths: [...gitignoredPaths, ...sidecarSkippedPaths],
 			};
 		}
 
@@ -414,7 +424,7 @@ export function commitLaneWorktree({
 			ok: true,
 			committed: true,
 			commitSha,
-			skippedGitignoredPaths: [...addResult.skipped, ...gitignoredPaths],
+			skippedGitignoredPaths: [...addResult.skipped, ...gitignoredPaths, ...sidecarSkippedPaths],
 			skippedIgnorePaths,
 		};
 	} catch (err) {
