@@ -1,7 +1,7 @@
 # SP-998: Post-land fix commits are not human_base_diverged — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `inspectHumanBaseSync` (upstream); record callers and risk in STATUS
-- [ ] Read the L118 overlap test in `tests/batch/integrate-sync-base.test.mjs`; record whether its orch ref is an ancestor of `HEAD` (it must not be, or the test shape needs discussion in STATUS before changing it)
+- [x] GitNexus impact on `inspectHumanBaseSync` (upstream); record callers and risk in STATUS
+- [x] Read the L118 overlap test in `tests/batch/integrate-sync-base.test.mjs`; record whether its orch ref is an ancestor of `HEAD` (it must not be, or the test shape needs discussion in STATUS before changing it)
 
 ---
 
@@ -46,6 +46,9 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| GitNexus impact `inspectHumanBaseSync` upstream: risk LOW (epistemic exact), 31 impacted symbols; depth-1 callers exactly `reconcileBatch` (src/batch/reconcile-batch.mjs) and `syncHumanCheckoutWithBase` (src/cli/sync-base.mjs); 12 processes / 5 modules affected indirectly | Recorded — matches PROMPT expectation | Step 0 |
+| L118 overlap test (`"inspectHumanBaseSync reports human_base_diverged when human commits overlap orch paths"`): orch branch commits `shared.txt` from `snapshotHead`, then `main` gets an independent human commit — branches diverged, `orchMergedToBase: false`, `journalEvents: []`, `baseTip === snapshot` → orch ref is NOT an ancestor of `HEAD`. Test shape compatible with the landed-orch short-circuit; no change needed | Recorded — test must stay green unchanged | Step 0 |
+| `.gitnexus/run.cjs` not present in lane worktree; MCP impact run against registered repo `/Users/cdelgado/Documents/github/pi-spine` (same file/symbol) | Note | Step 0 |
 
 ## Execution Log
 
