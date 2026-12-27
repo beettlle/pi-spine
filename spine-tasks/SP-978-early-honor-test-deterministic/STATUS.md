@@ -1,7 +1,7 @@
 # SP-978: Deterministic early-honor reviewer test — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ All Steps Complete
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -48,18 +48,20 @@ Implementation (`tests/batch/reviewer-artifact-early-honor.test.mjs`):
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Run Contract `testCommand` — exit 0
-- [ ] If `src/batch/review*.mjs` changed: also run `node --test --test-reporter=dot` on every `tests/batch/*review*` file that `rg -l 'runStepReview|ARTIFACT_READY_HONOR_REASON' tests/` finds — exit 0
+- [x] Run Contract `testCommand` — exit 0
+- [x] If `src/batch/review*.mjs` changed: also run `node --test --test-reporter=dot` on every `tests/batch/*review*` file that `rg -l 'runStepReview|ARTIFACT_READY_HONOR_REASON' tests/` finds — exit 0
+
+Contract `testCommand` run in foreground, sequential segments: `npm run lint` exit 0, `npm run typecheck` exit 0, `SPINE_WORKER_STUB=1 node --test --test-reporter=dot tests/batch/reviewer-artifact-early-honor.test.mjs` exit 0 (2/2 tests). Conditional scoped-review-file run not required — no `src/batch/review*.mjs` file was changed (test-only fix per Step 0 refutation).
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -67,8 +69,17 @@ Implementation (`tests/batch/reviewer-artifact-early-honor.test.mjs`):
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Cleanup-race hypothesis refuted: no artifact deletion exists in the review path; poll loop arms synchronously before any test timer can fire | Closed — no production change; test-only fix | STATUS Step 0 findings; `review-step-run.mjs:114/246`, `review-spawn.mjs:415-416` |
+| Issue #466 failure shape (300170ms, `false !== true`) matches spawn-timeout terminal path `{ok:false, spawnFailed:true, exitCode:124}`; lines 128/130 asserts share the identical message | Documented | STATUS Step 0 finding 3 |
+| `review.started` journal write (`appendJsonlLineSync`, sync) + poll arming share one synchronous block — observing the event proves polling is armed; usable as deterministic test signal | Used by fix | `tests/batch/reviewer-artifact-early-honor.test.mjs` `waitForJournalEvent` |
+| Graphify rebuild hooks fired on lane commits (background, non-blocking) | No action | commit output |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-27 | Step 0 preflight: read runStepReview→spawn path, refuted cleanup-race, GitNexus impact LOW | commit a2960ff8 |
+| 2026-12-27 | Step 1: deterministic `review.started` signal + 30 s bounded miss; sanity run 2/2 pass 385 ms | commit b8c5224a |
+| 2026-12-27 | Step 2: 20/20 coverage-mode runs pass | commit (Step 2) |
+| 2026-12-27 | Step 3: Contract testCommand all segments exit 0 | commit (Step 3/4) |
+| 2026-12-27 | Step 4: STATUS finalized, `.DONE` created | done |
