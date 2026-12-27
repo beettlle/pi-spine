@@ -69,23 +69,46 @@ function git(worktreePath, args, projectRoot) {
 }
 
 /**
+ * Production default porcelain read: `git status --porcelain` for a worktree.
+ *
  * @param {string} worktreePath
  */
-export function gitPorcelain(worktreePath) {
-	if (process.env.SPINE_TEST_GIT_PORCELAIN_THROW === "after_commit") {
-		process.env.SPINE_TEST_GIT_PORCELAIN_THROW = "throw";
-		return "";
-	}
-	if (process.env.SPINE_TEST_GIT_PORCELAIN_THROW === "throw") {
-		throw new Error("git status failure: not a git repository");
-	}
-
+export function defaultGitPorcelain(worktreePath) {
 	return execFileSync("git", ["status", "--porcelain"], {
 		cwd: worktreePath,
 		encoding: "utf-8",
 		stdio: ["ignore", "pipe", "pipe"],
 		maxBuffer: 10 * 1024 * 1024,
 	}).trim();
+}
+
+/**
+ * Current porcelain implementation. Defaults to {@link defaultGitPorcelain}; tests
+ * swap it via `setGitPorcelainForTesting` in `lane-commit-testing.mjs`, which
+ * production code never imports (SP-1021 / #318 — no env hooks).
+ *
+ * @type {(worktreePath: string) => string}
+ */
+let gitPorcelainImpl = defaultGitPorcelain;
+
+/**
+ * Seam plumbing for `lane-commit-testing.mjs` — swap to `impl`, or restore the
+ * production default when `impl` is not a function. Production code never calls this.
+ *
+ * @param {((worktreePath: string) => string) | undefined} [impl]
+ */
+export function setGitPorcelainImpl(impl) {
+	gitPorcelainImpl = typeof impl === "function" ? impl : defaultGitPorcelain;
+}
+
+/**
+ * `git status --porcelain` output for a worktree (trimmed). Injectable seam —
+ * default behavior is unchanged for production callers.
+ *
+ * @param {string} worktreePath
+ */
+export function gitPorcelain(worktreePath) {
+	return gitPorcelainImpl(worktreePath);
 }
 
 /**
