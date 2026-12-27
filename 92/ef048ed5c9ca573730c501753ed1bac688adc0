@@ -1,0 +1,18 @@
+docs/QUICK-REFERENCE.md
+  h_2a17159c706ba1 157-166,476-485
+docs/adoption/agent-orchestrated-waves.md
+  h_2a17159c706ba1 69-70
+spine-tasks/SP-988-planner-controls-operator-docs/STATUS.md
+  h_2a17159c706ba1 3-4,28,30-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "92ef048ed5c9ca573730c501753ed1bac688adc0",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
