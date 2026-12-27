@@ -1,7 +1,7 @@
 # SP-1000: Document contract.testCommandMaxLength — Status
 
-**Current Step:** Step 3
-**Status:** 🟡 Step 3 In Progress
+**Current Step:** Complete — .DONE created
+**Status:** ✅ Task Complete
 **Last Updated:** 2026-12-27
 **Review Level:** 0
 **Review Counter:** 0
@@ -37,10 +37,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -70,6 +70,7 @@
 | 2026-12-27 | Step 0 preflight | SP-999/SP-1001 confirmed landed; default 500, bounds 100–4000 recorded; grep baseline captured |
 | 2026-12-27 | Step 1 doc edits | Runbook row + example; template cites configured limit |
 | 2026-12-27 | Step 2 verification | Scoped hits: `tests/batch/adoption-doc-merge.test.mjs` 3 pass/0 fail exit 0 (`tests/fixtures/scenarios/registry.json` is a fixture, not runnable); Contract `testCommand` (`true`) exit 0 |
+| 2026-12-27 | Step 3 delivery | Completion criteria verified; `.DONE` created |
 
 ---
 
