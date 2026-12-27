@@ -26,6 +26,7 @@ import { makeBlocker } from "./blocker-codes.mjs";
 import { GATE_CATEGORIES } from "./gate-posture-defaults.mjs";
 import { resolveGateTargetRevision, validateGateTargetRevision } from "./gate-revision.mjs";
 import { refreshEvidenceSummaryLiveStatus } from "./gate-summary-refresh.mjs";
+import { rejectGateWithoutRequiredTestEvidence } from "./gate-test-evidence.mjs";
 import { appendJournalEvent } from "./journal.mjs";
 import { reconcileBatch } from "./reconcile.mjs";
 
@@ -37,10 +38,7 @@ export {
 } from "./gate-posture-approve.mjs";
 
 /** @typedef {import("./gate-posture-defaults.mjs").GateCategory} GateCategory */
-/**
- * Default category stamped on integrate gates (SP-630 / FR-REL250-08 / #123).
- * Explore decision: execute mapped to locked posture until config opts in (SP-632).
- */
+/** Default execute category; posture config must contain the stamped category. */
 export const DEFAULT_INTEGRATE_GATE_CATEGORY = /** @type {GateCategory} */ ("execute");
 
 const CATEGORY_SET = new Set(/** @type {string[]} */ ([...GATE_CATEGORIES]));
@@ -165,6 +163,8 @@ export function openIntegrateGate(ctx) {
 	}
 
 	gate.evidenceRefs = evidenceRefs;
+	const testEvidenceError = rejectGateWithoutRequiredTestEvidence({ projectRoot, batchId, gate, config, extendedError });
+	if (testEvidenceError) extendedError = testEvidenceError;
 	gate.summary = formatGateSummary({ kind: "integrate", status: "pending", evidenceRefs: gate.evidenceRefs });
 	saveGateRecord(projectRoot, gate);
 
@@ -323,6 +323,7 @@ export function reopenIntegrateGateForCompletedBatch(ctx) {
 		reason: "reopened",
 		gate: gateResult.gate,
 		extendedError: gateResult.extendedError ?? null,
+		error: gateResult.extendedError ?? undefined,
 		headline: `Integrate gate re-opened — ${formatGateSummary(gateResult.gate)}; targetRevision re-pinned to current orch tip`,
 		suggestedCommand: "spine gate approve",
 		alternatives: ["spine gate status", "/spine-gate approve"],
@@ -369,7 +370,7 @@ export function getIntegrateGateStatus(ctx) {
 		ok: true,
 		exitCode: 0,
 		gate,
-		headline: formatGateSummary(gate),
+		headline: `${formatGateSummary(gate)}${gate.rejectionReason ? ` — ${gate.rejectionReason}` : ""}`,
 		...commands,
 	};
 }

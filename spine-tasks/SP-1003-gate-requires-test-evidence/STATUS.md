@@ -1,6 +1,6 @@
 # SP-1003: Gate stays closed when required test evidence is missing — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** ⬜ Not Started
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -20,10 +20,10 @@
 ---
 
 ### Step 1: Fail closed without required test evidence
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Required `evidence/test-output.txt` missing → gate is not left pending
-- [ ] Journal and operator output name why the file is absent
+- [x] Required `evidence/test-output.txt` missing → gate is not left pending
+- [x] Journal and operator output name why the file is absent
 
 ---
 
