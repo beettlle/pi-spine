@@ -1,0 +1,18 @@
+spine-tasks/SP-1023-inject-strip-done-seam/STATUS.md
+  h_2a17159c706ba1 3-4,23,25-26,31,33-34,54-58,64-66
+src/batch/engine-lanes.mjs
+  h_2a17159c706ba1 93,106,164,186,200,449
+tests/batch/engine-lanes-commit-order.test.mjs
+  h_2a17159c706ba1 47,50,78-79,163-167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d9fe21548cd350f3b6f47136fb2c8084087a292b",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
