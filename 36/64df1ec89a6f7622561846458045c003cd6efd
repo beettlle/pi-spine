@@ -1,0 +1,24 @@
+spine-tasks/SP-992-gitignored-recovery-command/STATUS.md
+  h_2a17159c706ba1 3,31,33-35,56-57,64-65
+src/batch/diagnosis-suggested-command.mjs
+  h_2a17159c706ba1 38,51-53
+src/batch/reconcile-batch.mjs
+  h_2a17159c706ba1 415
+src/batch/reconcile-diagnosis-context.mjs
+  h_2a17159c706ba1 33,105
+src/batch/reconcile-diagnosis-enrich.mjs
+  h_2a17159c706ba1 189,201-204
+tests/batch/merge-gitignored-paths.test.mjs
+  h_2a17159c706ba1 6,8-10,309,313,315,317-361,370-371,376-463,519-520,522
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3664df1ec89a6f7622561846458045c003cd6efd",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
