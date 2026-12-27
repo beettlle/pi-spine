@@ -1,0 +1,14 @@
+spine-tasks/SP-990-wait-until-group-aliases/.DONE
+  h_2a17159c706ba1 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b20e7e3bcb3a4211f1acdbb3e05d74eeae2cb2fc",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
