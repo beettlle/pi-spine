@@ -170,21 +170,30 @@ function formatHeldBlocker(blocker) {
 }
 
 /**
- * SP-987 / #469: "Held (external gate)" lines — one line per held task with
- * its resolved code and every blocker, e.g.
+ * SP-996 / #469: per-task held lines — one line per held task with its
+ * resolved code and every blocker, e.g.
  * `  SP-356  external_gate_open  #453 open` or
- * `  SP-349  manual_hold  device run`.
+ * `  SP-349  manual_hold  device run`. Shared by `formatPlanHuman` and the
+ * `batch start` held output (engine-scope.mjs) so both render identically.
  *
  * @param {Array<{ taskId: string, code: string, blockers?: Array<{ kind: 'issue'|'hold'|'dependency', ref?: { provider?: string|null, number?: number }, state?: 'open'|'closed'|'unknown', error?: string, reason?: string, taskId?: string }> }>} held
  * @returns {string[]}
  */
-function formatHeldSection(held) {
-	const lines = ["Held (external gate):"];
-	for (const { taskId, code, blockers } of held) {
+export function formatHeldLines(held) {
+	return held.map(({ taskId, code, blockers }) => {
 		const detail = (Array.isArray(blockers) ? blockers : []).map(formatHeldBlocker).join("; ");
-		lines.push(`  ${taskId}  ${code}  ${detail}`);
-	}
-	return lines;
+		return `  ${taskId}  ${code}  ${detail}`;
+	});
+}
+
+/**
+ * SP-987 / #469: "Held (external gate)" section lines.
+ *
+ * @param {Array<{ taskId: string, code: string, blockers?: any[] }>} held
+ * @returns {string[]}
+ */
+function formatHeldSection(held) {
+	return ["Held (external gate):", ...formatHeldLines(held)];
 }
 
 /**

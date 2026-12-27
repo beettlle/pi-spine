@@ -1,6 +1,6 @@
 # SP-996: Honor external gates and holds in `batch start` — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 2
@@ -21,16 +21,16 @@
 ---
 
 ### Step 1: Wire gates
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `startBatch` and `buildSequencePlan` pass `loadExternalGates` to `buildPlan`
+- [x] `startBatch` and `buildSequencePlan` pass `loadExternalGates` to `buildPlan`
 
 ---
 
 ### Step 2: Dispatch behavior
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `batch start` skips held tasks and prints them; all held → exit 1 `all_tasks_held`; held tasks reported as held in scope checks
+- [x] `batch start` skips held tasks and prints them; all held → exit 1 `all_tasks_held`; held tasks reported as held in scope checks
 
 ---
 

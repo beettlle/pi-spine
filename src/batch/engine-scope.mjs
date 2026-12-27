@@ -10,6 +10,7 @@ import {
 } from "../planner/pending.mjs";
 import { NO_PENDING_TASKS_ERROR, parseScope } from "../planner/scope.mjs";
 import { filterPlanToWave } from "../planner/wave-scope.mjs";
+import { formatHeldLines } from "../planner/format-plan.mjs";
 import { appendJournalEvent } from "./journal.mjs";
 import {
 	loadSpineBatchState,
@@ -39,6 +40,53 @@ export function countPlanTasks(plan) {
 		}
 	}
 	return [...ids];
+}
+
+/**
+ * SP-996 / #469: the held-task list `batch start` prints on stdout — the same
+ * per-task rendering as the planner's "Held (external gate)" section, under a
+ * start-specific header. Each line names the task, the resolved code
+ * (`manual_hold` | `external_gate_open` | `held_by_dependency`) and every
+ * blocker, so a held task is always reported as held — never as "not in
+ * plan" or "not found".
+ *
+ * @param {Array<{ taskId: string, code: string, blockers?: any[] }>} heldEntries
+ * @returns {string}
+ */
+export function formatHeldTasksOutput(heldEntries) {
+	return `${["Held (external gate) — skipped by batch start:", ...formatHeldLines(heldEntries)].join("\n")}\n`;
+}
+
+/**
+ * SP-996 / #469: gate-held scope check for `batch start`. `buildPlan` (with
+ * `externalGates` from `loadExternalGates`) already removes held tasks and
+ * their dependents from the waves and reports them in `plan.held`; this check
+ * turns that list into dispatch behavior:
+ *
+ * - mixed plan → `{ ok: true, heldEntries }`; the caller skips the held tasks
+ *   (already out of the waves) and prints `formatHeldTasksOutput(heldEntries)`.
+ * - every selected task held → fail closed with `all_tasks_held` and the held
+ *   list, instead of starting a zero-task batch.
+ *
+ * Gates are evaluated at start time only; an active batch blocks a new start
+ * entirely (`assertNoActiveBatch`) and resume never rebuilds the plan, so
+ * running tasks are never re-evaluated.
+ *
+ * @param {object} plan Planner plan (`buildPlan` output; `held` present iff
+ *   gates were evaluated).
+ * @returns {{ ok: true, heldEntries: Array<{ taskId: string, code: string, blockers?: any[] }> } | { ok: false, heldEntries: Array<{ taskId: string, code: string, blockers?: any[] }>, error: "all_tasks_held", output: string }}
+ */
+export function checkHeldTasksForStart(plan) {
+	const heldEntries = Array.isArray(plan?.held) ? plan.held : [];
+	if (heldEntries.length === 0 || countPlanTasks(plan).length > 0) {
+		return { ok: /** @type {const} */ (true), heldEntries };
+	}
+	return {
+		ok: /** @type {const} */ (false),
+		heldEntries,
+		error: "all_tasks_held",
+		output: formatHeldTasksOutput(heldEntries),
+	};
 }
 
 /**

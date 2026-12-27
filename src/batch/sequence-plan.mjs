@@ -5,6 +5,7 @@
 import { loadSpineConfig } from "../config/spine-config-load.mjs";
 import { resolveTasksRoot } from "../config/spine-preflight-lib.mjs";
 import { buildPlan } from "../planner/index.mjs";
+import { loadExternalGates } from "../planner/external-gates-load.mjs";
 import { resolveWaveTaskIds } from "../planner/wave-scope.mjs";
 
 /** Release sequence profile (FR-STA-25 / SP-536). See docs/release/manifest-v1.10.0-example.md. */
@@ -254,7 +255,11 @@ export function buildSequencePlan(projectRoot, scope, { profile = null } = {}) {
 
 	return {
 		ok: true,
-		plan: buildPlan({ scope, config: planConfig, tasksRoot }),
+		// SP-996 / #469: honor external gates at sequence-plan time too — held
+		// tasks leave the waves (their dependents hold transitively) and land in
+		// `plan.held`; `resolveSequenceWaves` fails `plan_has_no_waves` when
+		// nothing remains.
+		plan: buildPlan({ scope, config: planConfig, tasksRoot, externalGates: loadExternalGates({ projectRoot, config }) }),
 		config,
 		tasksRoot,
 	};
