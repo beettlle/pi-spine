@@ -4,6 +4,7 @@
  */
 
 import { WAVE_MODES } from '../config/spine-config-schema.mjs';
+import { PROMPT_PROFILE_NAME_RE } from '../tasks/packet/parse-prompt.mjs';
 import { compareTaskPriority } from './graph.mjs';
 import { fileScopesOverlap, findWaveFileScopeOverlaps } from './file-scope.mjs';
 import { deriveMatrixRowId } from './matrix.mjs';
@@ -90,10 +91,11 @@ export function resolveTaskWeight(task = {}) {
  * serializes across consecutive chunks); `policy:*` — adding the next task
  * would breach an opt-in policy cap (`waves.maxReviewLevel2` reads as
  * `policy:reviewLevel2`, `waves.reviewLevel2MaxPartners` as
- * `policy:reviewLevel2Partners`, SP-980). The final chunk of a ready-set and
- * any unsplit wave close because nothing remains, so they record `null`.
+ * `policy:reviewLevel2Partners`, SP-980; `lanes.maxConcurrentByProfile`
+ * reads as `policy:profile:<name>`, SP-993). The final chunk of a ready-set
+ * and any unsplit wave close because nothing remains, so they record `null`.
  *
- * @typedef {'count' | 'weight' | 'overlap' | 'policy:reviewLevel2' | 'policy:reviewLevel2Partners' | null} ChunkReason
+ * @typedef {'count' | 'weight' | 'overlap' | 'policy:reviewLevel2' | 'policy:reviewLevel2Partners' | `policy:profile:${string}` | null} ChunkReason
  */
 
 /**
@@ -103,7 +105,7 @@ export function resolveTaskWeight(task = {}) {
  * breach. SP-993 adds the per-profile cap (`lanes.maxConcurrentByProfile`) as
  * one more entry in the cap list built for each `partitionReadySets` call.
  *
- * @typedef {{ reason: ChunkReason, fits: (chunkTaskIds: string[], taskId: string, tasksById: Record<string, { reviewLevel?: number }>) => boolean }} PolicyCap
+ * @typedef {{ reason: ChunkReason, fits: (chunkTaskIds: string[], taskId: string, tasksById: Record<string, { reviewLevel?: number, profile?: string|null }>) => boolean }} PolicyCap
  */
 
 /**
@@ -128,6 +130,24 @@ function countReviewLevel2(taskIds, tasksById) {
 	let count = 0;
 	for (const taskId of taskIds) {
 		if ((tasksById[taskId]?.reviewLevel ?? 0) >= 2) count += 1;
+	}
+	return count;
+}
+
+/**
+ * Count tasks carrying exactly the given `**Profile:**` name (SP-993). Tasks
+ * without a profile — or with a different one — never count, so a profile cap
+ * only ever constrains tasks that opt into that profile.
+ *
+ * @param {string[]} taskIds
+ * @param {Record<string, { profile?: string|null }>} tasksById
+ * @param {string} profile
+ * @returns {number}
+ */
+function countTasksWithProfile(taskIds, tasksById, profile) {
+	let count = 0;
+	for (const taskId of taskIds) {
+		if (tasksById[taskId]?.profile === profile) count += 1;
 	}
 	return count;
 }
@@ -175,12 +195,40 @@ export function buildReviewLevel2PolicyCaps({ maxReviewLevel2 = null, reviewLeve
 }
 
 /**
+ * Build the per-profile concurrency policy caps (SP-993 / #453) from a
+ * validated `lanes.maxConcurrentByProfile` map. Null/omitted maps — and empty
+ * ones — yield an empty list, so default-off config keeps the cap list empty
+ * and every existing plan stays byte-identical. Keys are walked in sorted
+ * order so the reason recorded when several caps breach at once is
+ * deterministic. A task without a matching `**Profile:**` never counts
+ * against a cap, so unprofiled tasks are uncapped by construction; a cap
+ * naming a profile no selected task carries is satisfied by every ready-set
+ * and never splits.
+ *
+ * @param {Record<string, number> | null} [maxConcurrentByProfile]
+ * @returns {PolicyCap[]}
+ */
+export function buildProfilePolicyCaps(maxConcurrentByProfile = null) {
+	if (maxConcurrentByProfile == null) return [];
+	return Object.keys(maxConcurrentByProfile)
+		.sort()
+		.map((profile) => ({
+			reason: `policy:profile:${profile}`,
+			fits: (chunkTaskIds, taskId, tasksById) =>
+				countTasksWithProfile(chunkTaskIds, tasksById, profile) +
+					(tasksById[taskId]?.profile === profile ? 1 : 0) <=
+				maxConcurrentByProfile[profile],
+		}));
+}
+
+/**
  * Greedy order-preserving split of an ordered ready-set into policy-conformant
- * runs (SP-980). Tasks are walked in the caller's order — already critical-path
+ * runs (SP-980, SP-993). Tasks are walked in the caller's order — already critical-path
  * sorted when `priorityByTask` is given — and a task breaching any cap starts a
  * new run, so unblockers land in the earliest group and no task crosses source
- * waves. A singleton run never breaches either built-in cap (one L2 task reads
- * as 1 ≤ N and zero partners, and a wave with no L2 task has none), so the
+ * waves. A singleton run never breaches any built-in cap (one L2 task reads
+ * as 1 ≤ N, a wave with no L2 task has no partners, and every profile cap is
+ * a positive integer so one matching task reads as 1 ≤ N), so the
  * split always terminates with every task placed.
  *
  * @param {string[]} orderedTaskIds
@@ -498,10 +546,15 @@ function packOverlapAwareReadySet(taskIds, tasksById, maxTasks, maxWeight, maxPa
  * already satisfies them — every output stays byte-identical to the
  * pre-policy behavior.
  *
- * @param {{ waves: string[][], tasksById?: Record<string, { size?: string|null, reviewLevel?: number, testCommand?: string|null }>, maxTasks: number, maxWeight?: number|null, mode: 'warn' | 'split' | 'fail', priorityByTask?: Record<string, import('./graph.mjs').TaskPriority> | null, maxParallel?: number|null, softRankByTask?: import('./graph.mjs').SoftRankByTask | null, maxReviewLevel2?: number|null, reviewLevel2MaxPartners?: number|null }} args
+ * SP-993 / #453: `maxConcurrentByProfile` (`lanes.maxConcurrentByProfile`)
+ * joins the same cap list via {@link buildProfilePolicyCaps} — one
+ * `policy:profile:<name>` cap per configured profile, on top of the L2 caps
+ * under the same run-splitting rules.
+ *
+ * @param {{ waves: string[][], tasksById?: Record<string, { size?: string|null, reviewLevel?: number, profile?: string|null, testCommand?: string|null }>, maxTasks: number, maxWeight?: number|null, mode: 'warn' | 'split' | 'fail', priorityByTask?: Record<string, import('./graph.mjs').TaskPriority> | null, maxParallel?: number|null, softRankByTask?: import('./graph.mjs').SoftRankByTask | null, maxReviewLevel2?: number|null, reviewLevel2MaxPartners?: number|null, maxConcurrentByProfile?: Record<string, number>|null }} args
  * @returns {{ waves: string[][], waveMetadata: Array<{ sourceWaveIndex: number, chunkIndex: number, chunkCount: number, chunkReason: ChunkReason }> }}
  */
-export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight = null, mode, priorityByTask = null, maxParallel = null, softRankByTask = null, maxReviewLevel2 = null, reviewLevel2MaxPartners = null }) {
+export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight = null, mode, priorityByTask = null, maxParallel = null, softRankByTask = null, maxReviewLevel2 = null, reviewLevel2MaxPartners = null, maxConcurrentByProfile = null }) {
 	if (typeof maxTasks !== 'number' || !Number.isInteger(maxTasks) || maxTasks < 1) {
 		throw new Error('waves.maxTasks must be a positive integer');
 	}
@@ -520,10 +573,38 @@ export function partitionReadySets({ waves, tasksById = {}, maxTasks, maxWeight 
 	) {
 		throw new Error('reviewLevel2MaxPartners must be a non-negative integer or null');
 	}
+	// SP-993 / #453: per-profile concurrency caps. The schema
+	// (`validateLanesMaxConcurrentByProfileConfig`) rejects malformed maps at
+	// config load; this re-check keeps direct callers fail-closed too.
+	if (
+		maxConcurrentByProfile != null &&
+		(typeof maxConcurrentByProfile !== 'object' || Array.isArray(maxConcurrentByProfile))
+	) {
+		throw new Error(
+			'maxConcurrentByProfile must be an object mapping profile names to positive integers or null',
+		);
+	}
+	if (maxConcurrentByProfile != null) {
+		for (const [profile, cap] of Object.entries(maxConcurrentByProfile)) {
+			if (!PROMPT_PROFILE_NAME_RE.test(profile)) {
+				throw new Error(
+					`maxConcurrentByProfile key "${profile}" is not a valid profile name (allowed characters: A-Z a-z 0-9 . _ -)`,
+				);
+			}
+			if (typeof cap !== 'number' || !Number.isInteger(cap) || cap < 1) {
+				throw new Error(
+					`maxConcurrentByProfile["${profile}"] must be a positive integer or null`,
+				);
+			}
+		}
+	}
 	if (!WAVE_MODES.includes(mode)) {
 		throw new Error(`waves.mode must be one of ${WAVE_MODES.join(', ')}`);
 	}
-	const policyCaps = buildReviewLevel2PolicyCaps({ maxReviewLevel2, reviewLevel2MaxPartners });
+	const policyCaps = [
+		...buildReviewLevel2PolicyCaps({ maxReviewLevel2, reviewLevel2MaxPartners }),
+		...buildProfilePolicyCaps(maxConcurrentByProfile),
+	];
 
 	const partitionedWaves = [];
 	const waveMetadata = [];

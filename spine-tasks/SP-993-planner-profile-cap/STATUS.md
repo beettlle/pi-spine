@@ -1,7 +1,7 @@
 # SP-993: Planner per-profile concurrency cap — Status
 
-**Current Step:** Step 1
-**Status:** 🔄 In Progress (Step 0 done)
+**Current Step:** Step 2
+**Status:** 🔄 In Progress (Step 1 done)
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -19,10 +19,10 @@
 ---
 
 ### Step 1: Config and enforcement
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `lanes.maxConcurrentByProfile` validates as specified; unset is valid
-- [ ] Cap splits violating ready-sets with `policy:profile:<name>`; unprofiled tasks uncapped
+- [x] `lanes.maxConcurrentByProfile` validates as specified; unset is valid
+- [x] Cap splits violating ready-sets with `policy:profile:<name>`; unprofiled tasks uncapped
 
 ---
 

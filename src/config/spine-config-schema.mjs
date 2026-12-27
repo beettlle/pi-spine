@@ -4,6 +4,7 @@
  */
 
 import { FILE_SCOPE_MODES } from "./file-scope-mode.mjs";
+import { PROMPT_PROFILE_NAME_RE } from "../tasks/packet/parse-prompt.mjs";
 
 /** Default attached milestone reporter poll interval. */
 export const DEFAULT_ATTACHED_MILESTONE_POLL_MS = 2_000;
@@ -246,6 +247,51 @@ export function validateLanesFileScopeModeConfig(config) {
 		message: `lanes.fileScopeMode must be one of ${FILE_SCOPE_MODES.map((m) => JSON.stringify(m)).join(" | ")} when set (got ${JSON.stringify(raw)})`,
 		suggestedCommand: 'spine settings set lanes.fileScopeMode "strict"',
 	};
+}
+
+// --- Lanes per-profile concurrency cap (SP-993 / #453) ---
+
+/**
+ * Validate `lanes.maxConcurrentByProfile` (SP-993 / #453). Absent/null values
+ * are valid and disable the cap (default-off: every existing plan stays
+ * byte-identical). When set it must be a plain object mapping a profile name
+ * — the same `PROMPT_PROFILE_NAME_RE` the `**Profile:**` packet field accepts
+ * — to a positive integer: at most N tasks with that profile per emitted
+ * wave. Malformed names or values fail closed with a repair hint instead of
+ * silently ignoring the map.
+ *
+ * @param {Record<string, any>} config
+ * @returns {null | { code: string; message: string; suggestedCommand: string }}
+ */
+export function validateLanesMaxConcurrentByProfileConfig(config) {
+	const raw = config?.lanes?.maxConcurrentByProfile;
+	if (raw == null) {
+		return null;
+	}
+	if (!isPlainObject(raw)) {
+		return {
+			code: "CONFIG_LANES_INVALID",
+			message: "lanes.maxConcurrentByProfile must be an object mapping profile names to positive integers when set",
+			suggestedCommand: 'spine settings set lanes.maxConcurrentByProfile \'{"budget":2}\'',
+		};
+	}
+	for (const [profile, cap] of Object.entries(raw)) {
+		if (!PROMPT_PROFILE_NAME_RE.test(profile)) {
+			return {
+				code: "CONFIG_LANES_INVALID",
+				message: `lanes.maxConcurrentByProfile key ${JSON.stringify(profile)} is not a valid profile name (allowed characters: A-Z a-z 0-9 . _ -)`,
+				suggestedCommand: 'spine settings set lanes.maxConcurrentByProfile \'{"budget":2}\'',
+			};
+		}
+		if (typeof cap !== "number" || !Number.isInteger(cap) || cap < 1) {
+			return {
+				code: "CONFIG_LANES_INVALID",
+				message: `lanes.maxConcurrentByProfile.${profile} must be a positive integer when set`,
+				suggestedCommand: `spine settings set lanes.maxConcurrentByProfile \'{"${profile}":2}\'`,
+			};
+		}
+	}
+	return null;
 }
 
 /**

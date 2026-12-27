@@ -41,7 +41,7 @@ import { WAVE_DEFAULTS } from '../config/defaults.mjs';
 import path from 'node:path';
 
 /**
- * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean }, waves?: { maxTasks?: number, maxWeight?: number | null, mode?: 'warn' | 'split' | 'fail', heavyVerifyPatterns?: string[], maxReviewLevel2?: number | null, reviewLevel2MaxPartners?: number | null, honorSoftEdges?: import('./soft-edges.mjs').HonorSoftEdgesMode } }, tasksRoot: string, projectRoot?: string, externalGates?: { holds?: Array<{ taskId: string, reason: string, heldAt?: string }>, holdsError?: string, resolveIssueState?: (ref: { provider: string | null, number: number }) => { state: 'open' | 'closed' | 'unknown', error?: string } } }} args
+ * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean, maxConcurrentByProfile?: Record<string, number> | null }, waves?: { maxTasks?: number, maxWeight?: number | null, mode?: 'warn' | 'split' | 'fail', heavyVerifyPatterns?: string[], maxReviewLevel2?: number | null, reviewLevel2MaxPartners?: number | null, honorSoftEdges?: import('./soft-edges.mjs').HonorSoftEdgesMode } }, tasksRoot: string, projectRoot?: string, externalGates?: { holds?: Array<{ taskId: string, reason: string, heldAt?: string }>, holdsError?: string, resolveIssueState?: (ref: { provider: string | null, number: number }) => { state: 'open' | 'closed' | 'unknown', error?: string } } }} args
  */
 export function buildPlan({ scope, config, tasksRoot, projectRoot, externalGates }) {
 	if (!tasksRoot) throw new Error('buildPlan requires tasksRoot');
@@ -251,6 +251,9 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot, externalGates
 		softRankByTask,
 		maxReviewLevel2: config.waves?.maxReviewLevel2 ?? null,
 		reviewLevel2MaxPartners: config.waves?.reviewLevel2MaxPartners ?? null,
+		// SP-993 / #453: per-profile concurrency cap (`lanes.maxConcurrentByProfile`),
+		// default-off. Null/omitted keeps every plan byte-identical.
+		maxConcurrentByProfile: config.lanes?.maxConcurrentByProfile ?? null,
 	});
 
 	const { waves: wavesWithLanes, fileScopeOverlaps } = planWaves({
