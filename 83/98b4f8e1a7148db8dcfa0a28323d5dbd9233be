@@ -1,0 +1,18 @@
+docs/QUICK-REFERENCE.md
+  h_2a17159c706ba1 255-266
+docs/adoption/agent-orchestrated-waves.md
+  h_2a17159c706ba1 85,181
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 969
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8398b4f8e1a7148db8dcfa0a28323d5dbd9233be",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
