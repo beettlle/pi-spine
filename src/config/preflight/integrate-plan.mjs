@@ -287,7 +287,10 @@ export function listPrelandedFileScopeStaleTasks(ctx) {
 
 	for (const { discoveredTask, promptPath } of pendingPrompts) {
 		const promptMarkdown = promptContents.get(promptPath);
-		const parsedContract = parseContract(promptMarkdown);
+		// SP-1001 (partial #472): honor the configured contract.testCommandMaxLength.
+		const parsedContract = parseContract(promptMarkdown, {
+			contract: configResult?.config?.contract,
+		});
 		const promptRelPath = path.relative(ctx.projectRoot, promptPath);
 		const warnings = collectStaleFileScopeMustChangeWarnings(
 			ctx.projectRoot,

@@ -252,12 +252,13 @@ export function commitLaneWorktree({
 	keepPaths,
 }) {
 	const identityRoot = projectRoot ?? worktreePath;
+	const spineConfig = loadSpineConfig(identityRoot).config;
 	const effectiveIgnorePatterns = Array.isArray(ignorePatterns)
 		? ignorePatterns
 		: [...DEFAULT_WORKTREE_SETUP_IGNORE_PATHS];
 	const effectiveKeepPaths = Array.isArray(keepPaths)
 		? keepPaths
-		: resolveLaneCommitKeepPaths({ config: loadSpineConfig(identityRoot).config ?? {} });
+		: resolveLaneCommitKeepPaths({ config: spineConfig ?? {} });
 	try {
 		const porcelain = gitPorcelain(worktreePath);
 		const dirtyPaths = listPorcelainPaths(porcelain);
@@ -294,7 +295,7 @@ export function commitLaneWorktree({
 				? fs.readFileSync(promptPath, "utf-8")
 				: "";
 			const parsedContract = promptText
-				? parseContract(promptText)
+				? parseContract(promptText, { contract: spineConfig?.contract })
 				: { fileScopeMustChange: [] };
 			if (hasReleaseCriticalContract(parsedContract)) {
 				// Matrix tasks carry `{matrix.<column>}` placeholders in fileScopeMustChange.

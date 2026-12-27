@@ -1,6 +1,6 @@
 # SP-1001: Honor configured Contract command length at parse call sites — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -38,10 +38,19 @@
 ---
 
 ### Step 1: Pass the configured limit
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Each config-aware `parseContract` caller listed in the Mission passes the configured limit
-- [ ] Config-less callers still use the default 500
+- [x] Each config-aware `parseContract` caller listed in the Mission passes the configured limit
+- [x] Config-less callers still use the default 500
+
+**Edits:**
+- `src/batch/engine-lanes/review-final.mjs` — new exported `parseContractForReviewGate(promptMarkdown, config)` seam; `runContractVerifyGate` uses it (passes `config?.contract`).
+- `src/batch/worker-host.mjs` — `runWorker` passes `{ contract: config?.contract }`.
+- `src/batch/engine-lanes/matrix-run.mjs` — `readParentContract(parentTaskFolderAbs, options)` forwards options; both callers (`runMatrixSubLane`, `runMatrixTaskOnLane`) pass `{ contract: config?.contract }`.
+- `src/batch/lane-commit.mjs` — hoisted `loadSpineConfig(identityRoot)` into `spineConfig`; lane-commit stub gate passes `{ contract: spineConfig?.contract }`.
+- `src/config/preflight/integrate-plan.mjs` — `listPrelandedFileScopeStaleTasks` passes `{ contract: configResult?.config?.contract }`.
+- `src/config/spine-preflight-lib.mjs` — `checkStubReleaseCritical` passes `{ contract: configResult?.config?.contract }`.
+- Config-less callers unchanged (default 500): `parse-prompt.mjs:389` structure validator; omitted/null `{ contract }` keeps default via `resolveContractCommandMaxLength`.
 
 ---
 
@@ -81,6 +90,7 @@
 |-----------|--------|---------|
 | 2026-12-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-27 | Step 0 preflight | SP-999 confirmed landed; 10 call sites inventoried; impact MEDIUM |
+| 2026-12-27 | Step 1 config-aware limit | 6 files edited; review-gate seam extracted; default preserved |
 
 ---
 

@@ -302,7 +302,10 @@ export function checkStubReleaseCritical(ctx) {
 				path.join(discoveredTask.folderPath, "PROMPT.md"),
 				"utf-8",
 			);
-			const parsedContract = parseContract(promptMarkdown);
+			const parsedContract = parseContract(promptMarkdown, {
+				// SP-1001 (partial #472): honor the configured contract.testCommandMaxLength.
+				contract: configResult?.config?.contract,
+			});
 			if (hasReleaseCriticalContract(parsedContract)) {
 				criticalTaskIds.push(discoveredTask.taskId);
 			}

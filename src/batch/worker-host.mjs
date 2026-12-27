@@ -259,7 +259,9 @@ export async function runWorker({
 	const promptPath = path.join(taskFolder, "PROMPT.md");
 	const promptText = fs.existsSync(promptPath) ? fs.readFileSync(promptPath, "utf-8") : "";
 	const parsedPrompt = promptText ? parsePrompt(promptText) : null;
-	const contract = promptText ? parseContract(promptText) : { stallTimeoutMinutes: null, extendGraceOnFileScope: null, runCommand: null, testCommand: null, errors: [] };
+	// SP-1001 (partial #472): pass the configured contract.testCommandMaxLength so
+	// preflight parses long commands with the same limit as `spine tasks validate`.
+	const contract = promptText ? parseContract(promptText, { contract: config?.contract }) : { stallTimeoutMinutes: null, extendGraceOnFileScope: null, runCommand: null, testCommand: null, errors: [] };
 	const stallConfig = resolveStallConfigForTask({ config, taskSize, contract });
 	const piTimeoutMs = resolveWorkerPiTimeoutMs({ config, taskSize, contract });
 	const startedAt = Date.now();
