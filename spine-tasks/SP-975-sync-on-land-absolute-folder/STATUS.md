@@ -1,6 +1,6 @@
 # SP-975: Sync on land resolves absolute taskFolder — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -26,17 +26,21 @@
 ---
 
 ### Step 1: Fix path resolution
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] PROMPT path resolves correctly for absolute `taskFolder`, relative `taskFolder`, and missing `taskFolder` (falls back to `taskId`)
+- [x] PROMPT path resolves correctly for absolute `taskFolder`, relative `taskFolder`, and missing `taskFolder` (falls back to `taskId`)
+
+`collectIssueLinksFromTasks` now builds the PROMPT path with `path.resolve(tasksRoot, folder, "PROMPT.md")` — absolute `folder` wins, relative resolves against tasksRoot, and missing `taskFolder` still falls back to `taskId`.
 
 ---
 
 ### Step 2: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Unit tests for all three `taskFolder` shapes
-- [ ] End-to-end test: absolute `taskFolder` + `Closes #N` Mission + stubbed `gh` runner → comment and close calls for `#N`, no `issues.sync_failed`
+- [x] Unit tests for all three `taskFolder` shapes
+- [x] End-to-end test: absolute `taskFolder` + `Closes #N` Mission + stubbed `gh` runner → comment and close calls for `#N`, no `issues.sync_failed`
+
+Regression check: reverting to `path.join` makes exactly the two new `#460` tests fail (unit + e2e); with `path.resolve` all 26 tests in the file pass.
 
 ---
 
