@@ -1,0 +1,18 @@
+.cursor/rules/spine-task-authoring.mdc
+  h_2a17159c706ba1 103,133-149
+spine-tasks/SP-989-authoring-docs-gates-soft-edges/STATUS.md
+  h_2a17159c706ba1 3,29,31,68
+templates/cursor-rules/spine-task-authoring.mdc
+  h_2a17159c706ba1 103,133-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a5f0cf4444493f8381afae14c8d9997900d8ad3b",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
