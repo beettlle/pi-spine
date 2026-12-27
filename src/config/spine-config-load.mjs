@@ -15,6 +15,7 @@ import {
 	validateAgentProfilesConfig,
 	validateIntegrationsConfig,
 	validateWavesConfig,
+	validateLanesMaxConcurrentByProfileConfig,
 } from "./spine-config-schema.mjs";
 import { missingConfigHint } from "./missing-config-hint.mjs";
 
@@ -313,6 +314,14 @@ export function validateSpineConfig(config) {
 	const wavesError = validateWavesConfig(config);
 	if (wavesError) {
 		return wavesError;
+	}
+
+	// SP-993 / #453: per-profile concurrency cap, default-off. A malformed map
+	// (bad profile name, non-positive-integer cap) fails at config load with a
+	// repair hint, exactly like the waves policy caps above.
+	const lanesMaxConcurrentByProfileError = validateLanesMaxConcurrentByProfileConfig(config);
+	if (lanesMaxConcurrentByProfileError) {
+		return lanesMaxConcurrentByProfileError;
 	}
 
 	const orchestratorError = validateOrchestratorConfig(config);

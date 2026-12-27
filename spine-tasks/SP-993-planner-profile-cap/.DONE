@@ -1,0 +1,9 @@
+SP-993 complete — planner per-profile concurrency cap.
+
+- `lanes.maxConcurrentByProfile` validated in `src/config/spine-config-schema.mjs` (unset/null/empty valid; bad name, zero, non-integer rejected with `suggestedCommand`), wired into `validateSpineConfig`.
+- Enforcement: `buildProfilePolicyCaps` in `src/planner/waves.mjs` appends one `policy:profile:<name>` cap per configured profile next to SP-980's L2 caps; splits in every `waves.mode`, never crosses source waves, keeps caller order; unprofiled tasks uncapped; default-off byte-identical.
+- `buildPlan` (`src/planner/index.mjs`) passes the cap from config; `formatPlanHuman` prints `split: policy:profile:budget` via the existing generic reason line (no format-plan.mjs change needed).
+- Tests: `tests/planner/policy-caps-profile.test.mjs` — 17 tests green.
+- Contract testCommand (lint + typecheck + 6 planner test files): exit 0.
+
+STATUS.md current. Completion criteria met.

@@ -13,6 +13,7 @@ import { loadSpineConfig } from './spine-config.mjs';
 import { resolveTasksRootPath } from '../src/config/env-overrides.mjs';
 import { missingConfigHint } from '../src/config/missing-config-hint.mjs';
 import { buildPlan } from '../src/planner/index.mjs';
+import { loadExternalGates } from '../src/planner/external-gates-load.mjs';
 import { formatPlanHuman } from '../src/planner/format-plan.mjs';
 import { parseBoardSelectArgs, runBoardSelect } from '../src/cli/board-select.mjs';
 
@@ -97,7 +98,17 @@ export async function runSpinePlan({
 
 	let plan;
 	try {
-		plan = buildPlan({ scope, config, tasksRoot });
+		// SP-987 / #469: plan honors manual holds (SP-985) and tracker gates
+		// (SP-984) — held tasks leave the waves and are listed under `held`.
+		// `projectRoot` is intentionally not forwarded: `buildPlan` derives its
+		// preflight root from `tasksRoot`, and only the gates loader wants the
+		// CLI root (holds file + `gh` cwd).
+		plan = buildPlan({
+			scope,
+			config,
+			tasksRoot,
+			externalGates: loadExternalGates({ projectRoot, config }),
+		});
 	} catch (err) {
 		if (err?.code === 'NO_PENDING_TASKS') {
 			const laneConfig = { maxParallel: config.lanes?.maxParallel ?? 1 };

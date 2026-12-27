@@ -115,11 +115,11 @@ function normalizeIssueState(result) {
  * then direct dependencies); tasks iterate in `Object.keys` order.
  *
  * @param {Object} params
- * @param {Record<string, { blockedUntilClosed?: IssueRef[] } & Record<string, unknown>>} tasksById
- * @param {Record<string, string[]>} [depsByTask] Hard dependency IDs per task.
- * @param {TaskHold[]} [holds] Operator holds (`readTaskHolds` shape).
- * @param {string} [holdsError] Set when the holds file was unreadable (fail closed).
- * @param {((ref: IssueRef) => { state: "open"|"closed"|"unknown", error?: string }) | undefined} resolveIssueState
+ * @param {Record<string, { blockedUntilClosed?: IssueRef[] } & Record<string, unknown>>} params.tasksById
+ * @param {Record<string, string[]>} [params.depsByTask] Hard dependency IDs per task.
+ * @param {TaskHold[]} [params.holds] Operator holds (`readTaskHolds` shape).
+ * @param {string} [params.holdsError] Set when the holds file was unreadable (fail closed).
+ * @param {((ref: IssueRef) => { state: "open"|"closed"|"unknown", error?: string }) | undefined} [params.resolveIssueState]
  * @returns {{ held: Record<string, HeldTask> }}
  */
 export function resolveHeldTasks({ tasksById, depsByTask, holds, holdsError, resolveIssueState }) {

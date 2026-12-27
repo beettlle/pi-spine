@@ -4,6 +4,7 @@
  */
 
 import { FILE_SCOPE_MODES } from "./file-scope-mode.mjs";
+import { PROMPT_PROFILE_NAME_RE } from "../tasks/packet/parse-prompt.mjs";
 
 /** Default attached milestone reporter poll interval. */
 export const DEFAULT_ATTACHED_MILESTONE_POLL_MS = 2_000;
@@ -16,6 +17,26 @@ export const DEFAULT_DASHBOARD_POLL_MS = 2_000;
 
 /** Supported ready-set size policies (SP-916 / #403). */
 export const WAVE_MODES = Object.freeze(["warn", "split", "fail"]);
+
+/**
+ * SP-983 / #470: how the planner honors `prefer` soft edges
+ * (`waves.honorSoftEdges`).
+ *
+ * - `"tiebreak"` (default): SP-994 ordering plus free wave deferral — a
+ *   same-wave `after` moves to the next topological wave only when that
+ *   wave already exists and hosts none of `after`'s dependents, so the
+ *   wave count never grows.
+ * - `"strict"`: a same-wave `after` always moves behind its preferred
+ *   predecessor, shifting transitive dependents as needed; the wave count
+ *   may grow.
+ * - `"off"`: the `prefer` section is ignored entirely — no rank
+ *   tie-breaks, no deferral, no `plan.softEdges` report; the plan equals
+ *   the no-`prefer` plan.
+ */
+export const HONOR_SOFT_EDGES_MODES = Object.freeze(["tiebreak", "strict", "off"]);
+
+/** SP-983 / #470: default `waves.honorSoftEdges` mode. */
+export const DEFAULT_WAVE_HONOR_SOFT_EDGES = "tiebreak";
 
 /** Default maximum ready-set size; omitted wave config retains legacy warn-only behavior. */
 export const DEFAULT_WAVE_MAX_TASKS = 4;
@@ -156,6 +177,16 @@ export function validateWavesConfig(config) {
 			suggestedCommand: 'spine settings set waves.mode "split"',
 		};
 	}
+	// SP-983 / #470: soft-edge handling mode. Absent values are valid and
+	// default to "tiebreak" at read time (src/planner/index.mjs); anything set
+	// must match a HONOR_SOFT_EDGES_MODES entry exactly.
+	if (waves.honorSoftEdges != null && !HONOR_SOFT_EDGES_MODES.includes(waves.honorSoftEdges)) {
+		return {
+			code: "CONFIG_WAVES_INVALID",
+			message: `waves.honorSoftEdges must be one of ${HONOR_SOFT_EDGES_MODES.map((mode) => JSON.stringify(mode)).join(" | ")} when set`,
+			suggestedCommand: 'spine settings set waves.honorSoftEdges "tiebreak"',
+		};
+	}
 	// SP-979 / #471: extra heavy-verify regex sources appended to the planner
 	// defaults. Absent/null means defaults only. Every entry must be a
 	// non-empty string that compiles with the "i" flag, so a malformed source
@@ -216,6 +247,51 @@ export function validateLanesFileScopeModeConfig(config) {
 		message: `lanes.fileScopeMode must be one of ${FILE_SCOPE_MODES.map((m) => JSON.stringify(m)).join(" | ")} when set (got ${JSON.stringify(raw)})`,
 		suggestedCommand: 'spine settings set lanes.fileScopeMode "strict"',
 	};
+}
+
+// --- Lanes per-profile concurrency cap (SP-993 / #453) ---
+
+/**
+ * Validate `lanes.maxConcurrentByProfile` (SP-993 / #453). Absent/null values
+ * are valid and disable the cap (default-off: every existing plan stays
+ * byte-identical). When set it must be a plain object mapping a profile name
+ * — the same `PROMPT_PROFILE_NAME_RE` the `**Profile:**` packet field accepts
+ * — to a positive integer: at most N tasks with that profile per emitted
+ * wave. Malformed names or values fail closed with a repair hint instead of
+ * silently ignoring the map.
+ *
+ * @param {Record<string, any>} config
+ * @returns {null | { code: string; message: string; suggestedCommand: string }}
+ */
+export function validateLanesMaxConcurrentByProfileConfig(config) {
+	const raw = config?.lanes?.maxConcurrentByProfile;
+	if (raw == null) {
+		return null;
+	}
+	if (!isPlainObject(raw)) {
+		return {
+			code: "CONFIG_LANES_INVALID",
+			message: "lanes.maxConcurrentByProfile must be an object mapping profile names to positive integers when set",
+			suggestedCommand: 'spine settings set lanes.maxConcurrentByProfile \'{"budget":2}\'',
+		};
+	}
+	for (const [profile, cap] of Object.entries(raw)) {
+		if (!PROMPT_PROFILE_NAME_RE.test(profile)) {
+			return {
+				code: "CONFIG_LANES_INVALID",
+				message: `lanes.maxConcurrentByProfile key ${JSON.stringify(profile)} is not a valid profile name (allowed characters: A-Z a-z 0-9 . _ -)`,
+				suggestedCommand: 'spine settings set lanes.maxConcurrentByProfile \'{"budget":2}\'',
+			};
+		}
+		if (typeof cap !== "number" || !Number.isInteger(cap) || cap < 1) {
+			return {
+				code: "CONFIG_LANES_INVALID",
+				message: `lanes.maxConcurrentByProfile.${profile} must be a positive integer when set`,
+				suggestedCommand: `spine settings set lanes.maxConcurrentByProfile \'{"${profile}":2}\'`,
+			};
+		}
+	}
+	return null;
 }
 
 /**

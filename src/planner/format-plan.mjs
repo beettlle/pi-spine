@@ -145,7 +145,50 @@ function formatWaveLines(wave, tasks) {
 }
 
 /**
- * @param {{ scope?: { mode?: string }, metadata?: { tasksSelected?: number, tasksExcluded?: number }, laneConfig?: { maxParallel?: number }, waves?: any[], tasks?: Record<string, { title?: string|null, weight?: number, reviewLevel?: number }>, softEdges?: { honored?: any[], unhonored?: Array<{ after: string, before: string, reason: string }> } }} plan
+ * SP-987 / #469: render one held-task blocker for the "Held (external gate)"
+ * section. Issue refs render as `#N` (default provider) or `provider:N`; open
+ * gates say `open`, undecidable ones say `unknown` plus the resolver error so
+ * the reader always knows why the task is held. Manual holds show the
+ * operator reason (or the holds-file read error — fail closed is visible).
+ *
+ * @param {{ kind: 'issue'|'hold'|'dependency', ref?: { provider?: string|null, number?: number }, state?: 'open'|'closed'|'unknown', error?: string, reason?: string, taskId?: string }} blocker
+ * @returns {string}
+ */
+function formatHeldBlocker(blocker) {
+	if (blocker.kind === "dependency") return String(blocker.taskId ?? "unknown-dependency");
+	if (blocker.kind === "hold") {
+		if (typeof blocker.reason === "string") return blocker.reason;
+		if (typeof blocker.error === "string") return `holds file unreadable (${blocker.error})`;
+		return "manual hold";
+	}
+	const number = blocker.ref?.number;
+	const provider = blocker.ref?.provider != null ? String(blocker.ref.provider) : null;
+	const refLabel = `${provider ? `${provider}:` : "#"}${number ?? "?"}`;
+	if (blocker.state === "open") return `${refLabel} open`;
+	const error = typeof blocker.error === "string" ? ` (${blocker.error})` : "";
+	return `${refLabel} unknown${error}`;
+}
+
+/**
+ * SP-987 / #469: "Held (external gate)" lines — one line per held task with
+ * its resolved code and every blocker, e.g.
+ * `  SP-356  external_gate_open  #453 open` or
+ * `  SP-349  manual_hold  device run`.
+ *
+ * @param {Array<{ taskId: string, code: string, blockers?: Array<{ kind: 'issue'|'hold'|'dependency', ref?: { provider?: string|null, number?: number }, state?: 'open'|'closed'|'unknown', error?: string, reason?: string, taskId?: string }> }>} held
+ * @returns {string[]}
+ */
+function formatHeldSection(held) {
+	const lines = ["Held (external gate):"];
+	for (const { taskId, code, blockers } of held) {
+		const detail = (Array.isArray(blockers) ? blockers : []).map(formatHeldBlocker).join("; ");
+		lines.push(`  ${taskId}  ${code}  ${detail}`);
+	}
+	return lines;
+}
+
+/**
+ * @param {{ scope?: { mode?: string }, metadata?: { tasksSelected?: number, tasksExcluded?: number }, laneConfig?: { maxParallel?: number }, waves?: any[], tasks?: Record<string, { title?: string|null, weight?: number, reviewLevel?: number }>, held?: Array<{ taskId: string, code: string, blockers?: any[] }>, softEdges?: { honored?: any[], unhonored?: Array<{ after: string, before: string, reason: string }> } }} plan
  */
 export function formatPlanHuman(plan) {
 	const lines = [];
@@ -164,6 +207,16 @@ export function formatPlanHuman(plan) {
 
 	for (const wave of plan.waves ?? []) {
 		lines.push(...formatWaveLines(wave, plan.tasks));
+		lines.push("");
+	}
+
+	// SP-987 / #469: tasks held by external gates — manual holds (SP-985),
+	// open tracker issues (SP-984), or held dependencies (SP-986). Held tasks
+	// are excluded from the waves above; the section is omitted entirely when
+	// nothing is held (including legacy plans without a `held` key).
+	const heldTasks = Array.isArray(plan.held) ? plan.held : [];
+	if (heldTasks.length > 0) {
+		lines.push(...formatHeldSection(heldTasks));
 		lines.push("");
 	}
 

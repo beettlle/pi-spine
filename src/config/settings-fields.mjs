@@ -90,6 +90,13 @@ export const SETTINGS_FIELDS = Object.freeze([
 		caseSensitive: true,
 	},
 	{
+		path: "waves.honorSoftEdges",
+		label: "Soft-edge (prefer) handling (tiebreak | strict | off)",
+		type: "enum",
+		enum: ["tiebreak", "strict", "off"],
+		caseSensitive: true,
+	},
+	{
 		path: "waves.heavyVerifyPatterns",
 		label: "Extra heavy-verify regex sources (case-insensitive, comma-separated; appended to planner defaults)",
 		type: "stringList",
