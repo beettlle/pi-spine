@@ -1,0 +1,112 @@
+AGENTS.md
+  s_c9ce9a04901372::t_d54b946d8e5115 4
+spine-tasks/SP-1021-inject-git-porcelain-seam/PROMPT.md
+  s_9db286601c2efa::t_899b684cc46f3e 1-99
+spine-tasks/SP-1014-branch-coverage-floors/.SUPERSEDED
+  s_9db286601c2efa::t_73e937be1878de 1-2
+spine-tasks/SP-1017-incremental-journal-reader/STATUS.md
+  s_9db286601c2efa::t_31acb4df366cb5 1-55
+CLAUDE.md
+  s_c9ce9a04901372::t_d54b946d8e5115 4
+spine-tasks/SP-1018-reconcile-incremental-journal/STATUS.md
+  s_9db286601c2efa::t_dc2d926883be34 1-56
+spine-tasks/SP-1022-inject-git-inspection-seam/PROMPT.md
+  s_9db286601c2efa::t_282e1b92424a1b 1-102
+spine-tasks/SP-1020-agentsession-lane-tool-context/PROMPT.md
+  s_9db286601c2efa::t_25316dea606c98 1-112
+spine-tasks/SP-1018-reconcile-incremental-journal/PROMPT.md
+  s_9db286601c2efa::t_3224111b3e6d5a 1-109
+spine-tasks/SP-1022-inject-git-inspection-seam/STATUS.md
+  s_9db286601c2efa::t_239ceab1edefbc 1-54
+spine-tasks/SP-1009-agentsession-lane-tool-context/.SUPERSEDED
+  s_9db286601c2efa::t_176b8d9ba9fe9f 1-2
+spine-tasks/SP-1023-inject-strip-done-seam/PROMPT.md
+  s_9db286601c2efa::t_3584caf1e4a8fd 1-100
+spine-tasks/SP-1010-remove-spine-test-hooks/.SUPERSEDED
+  s_9db286601c2efa::t_de439db0fcbb69 1-2
+spine-tasks/SP-1025-branch-coverage-threshold/PROMPT.md
+  s_9db286601c2efa::t_42aa532d0163b8 1-52,54-108
+  s_9db286601c2efa::t_5ec28fa9403c0b 53
+spine-tasks/SP-1012-p2-operator-docs/PROMPT.md
+  s_9db286601c2efa::t_4751f152950670 56
+  s_9db286601c2efa::t_492b170ddb77b7 25-27
+  s_9db286601c2efa::t_0cfc6331f68fa0 14
+  s_9db286601c2efa::t_bc10cd5b7d3a8f 33
+spine-tasks/dependencies.json
+  s_9db286601c2efa::t_bf4db28ebf0cdd 2522-2524,2531,2534-2557
+spine-tasks/SP-1019-agentsession-env-timeouts/PROMPT.md
+  s_9db286601c2efa::t_55cb62357cff32 1-106
+spine-tasks/SP-1026-recovery-module-floors/STATUS.md
+  s_9db286601c2efa::t_09a88a43b81813 1-55
+spine-tasks/SP-1016-ci-coverage-docs/PROMPT.md
+  s_9db286601c2efa::t_96585078df4cf4 25
+  s_9db286601c2efa::t_850a2f50cbcbcd 33
+  s_9db286601c2efa::t_e2d944c27d35b0 57
+  s_9db286601c2efa::t_4c871989e2f9b6 14
+spine-tasks/CONTEXT.md
+  s_9db286601c2efa::t_ab521cfb7b9019 2819,2828-2830,2832-2839,2843-2845,2849
+  s_9db286601c2efa::t_026a51fffdf618 3,5
+spine-tasks/SP-1006-supervisor-observation-on-change/PROMPT.md
+  s_9db286601c2efa::t_f4eecd8dd7dd65 97
+spine-tasks/SP-1015-real-pi-ci-gate/PROMPT.md
+  s_9db286601c2efa::t_266e7a5877e720 102
+spine-tasks/SP-1024-no-test-hooks-arch-guard/PROMPT.md
+  s_9db286601c2efa::t_e2564bf9bb9a8e 1-98
+spine-tasks/SP-1026-recovery-module-floors/PROMPT.md
+  s_9db286601c2efa::t_94447232f8ac08 49
+  s_9db286601c2efa::t_c33d59d30419f2 1-48,50-103
+spine-tasks/SP-1020-agentsession-lane-tool-context/STATUS.md
+  s_9db286601c2efa::t_22dbbb41419848 1-56
+spine-tasks/SP-1007-incremental-journal-reader/.SUPERSEDED
+  s_9db286601c2efa::t_ad852b1a769c8f 1-2
+spine-tasks/SP-1008-agentsession-multilane-failfast/PROMPT.md
+  s_9db286601c2efa::t_7f78a4fce6febc 95
+spine-tasks/SP-1019-agentsession-env-timeouts/STATUS.md
+  s_9db286601c2efa::t_c5f500f9744753 1-55
+spine-tasks/SP-1023-inject-strip-done-seam/STATUS.md
+  s_9db286601c2efa::t_da6441d6065570 1-54
+spine-tasks/SP-1025-branch-coverage-threshold/STATUS.md
+  s_9db286601c2efa::t_3eacd9243b847a 1-55
+spine-tasks/SP-1012-p2-operator-docs/STATUS.md
+  s_9db286601c2efa::t_50db817440b0ed 16
+spine-tasks/SP-1021-inject-git-porcelain-seam/STATUS.md
+  s_9db286601c2efa::t_6ca860e02a9fa4 1-53
+spine-tasks/SP-1024-no-test-hooks-arch-guard/STATUS.md
+  s_9db286601c2efa::t_9429c9b95b2744 1-52
+spine-tasks/SP-1017-incremental-journal-reader/PROMPT.md
+  s_9db286601c2efa::t_54896e4a001fa7 1-102
+spine-tasks/SP-1016-ci-coverage-docs/STATUS.md
+  s_9db286601c2efa::t_870a166bafc533 16
+spine-tasks/_authoring/release-v2.45.0/manifest.md
+  s_9db286601c2efa::t_44e71271d902f6 114-117
+  s_9db286601c2efa::t_1cc360422d5fa9 123-138
+  s_9db286601c2efa::t_090e2224c30140 171-173
+  s_9db286601c2efa::t_4b72db27b13d29 28,30
+  s_9db286601c2efa::t_84bf84f8fca37f 15
+  s_9db286601c2efa::t_2aa958f896d9bc 95-97
+  s_9db286601c2efa::t_884e19a476d784 55-57,59-70,72,74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d7e9b399662514f6f48cc2e3c538f0690ead1131",
+  "prompts": {},
+  "sessions": {
+    "s_9db286601c2efa": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "12fc9158-d579-4483-b55b-636aa6def828",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_c9ce9a04901372": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-0f43c5b6-c4f0-4a6d-b232-6789dc96319d",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
