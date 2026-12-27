@@ -1,0 +1,14 @@
+spine-tasks/SP-988-planner-controls-operator-docs/.DONE
+  h_2a17159c706ba1 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7cf73a2474f668d3ec16e8e88b6944300ec1ca63",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
