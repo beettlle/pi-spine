@@ -1,7 +1,7 @@
 # SP-988: Operator docs for planner controls and external gates — Status
 
-**Current Step:** Step 1
-**Status:** Step 0 done
+**Current Step:** Step 2
+**Status:** Step 0–1 done
 **Last Updated:** 2026-12-27
 **Review Level:** 0
 **Review Counter:** 0
@@ -18,9 +18,9 @@
 ---
 
 ### Step 1: Runbook subsection
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] "Planner controls (v2.44.0)" covers all four features with config keys, defaults, an example, and a plan excerpt
+- [x] "Planner controls (v2.44.0)" covers all four features with config keys, defaults, an example, and a plan excerpt
 
 ---
 
