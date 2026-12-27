@@ -1,7 +1,7 @@
 # SP-1023: Inject strip-DONE failure seam — Status
 
-**Current Step:** 3
-**Status:** 🔄 Step 3 Documentation & Delivery in progress
+**Current Step:** 3 (complete)
+**Status:** ✅ All steps complete
 **Last Updated:** 2026-12-27
 **Review Level:** 2
 **Review Counter:** 0
@@ -36,10 +36,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -64,3 +64,4 @@
 | 2026-12-27 | Step 0 preflight: impact LOW, hook census, 498-line baseline; committed 36005334 | done |
 | 2026-12-27 | Step 1: injected `stripDoneBeforeLaneCommit` seam (engine-lanes.mjs:105,163,198,447), test injects the strip closure; hook refs in src/ = 0 | done |
 | 2026-12-27 | Step 2: Contract testCommand exit 0 (lint ✓ typecheck ✓ 3/3 tests ✓); engine-lanes.mjs = 498 lines | done |
+| 2026-12-27 | Step 3: discoveries logged, docs checked unaffected, .DONE created | done |
