@@ -1,12 +1,28 @@
 # SP-1001: Honor configured Contract command length at parse call sites — Status
 
-**Current Step:** 3
+**Current Step:** Complete (REVISE remediation landed)
 **Status:** ✅ Complete
 **Last Updated:** 2026-12-27
 **Review Level:** 1
-**Review Counter:** 0
-**Iteration:** 0
+**Review Counter:** 1
+**Iteration:** 1
 **Size:** S
+
+---
+
+### REVISE Remediation (final review `final-20261227T042351.md`)
+**Status:** ✅ Complete
+
+Finding: `src/batch/worker-host.mjs` exceeded `BATCH_MODULE_LOC_LIMIT` (500), failing `tests/cli/phase23-exit-verify.test.mjs` (2 tests) and aborting `npm run coverage:check`.
+
+Fix: condensed the 2-line SP-1001 comment (262–263) to 1 line and the adjacent 3-line SP-877 comment to 2 lines → file is now 499 raw lines (500 by the verifier's `split(/\r?\n/).length` basis, which counts one more than `wc -l`). Comment-only condense; no semantic change.
+
+Verification:
+- `tests/cli/phase23-exit-verify.test.mjs`: 5/5 pass
+- Contract `testCommand` re-run in foreground: lint ✓, typecheck ✓, 16 scoped tests ✓, exit 0
+- Regression sweep (worker-host-contract, matrix-run, lane-commit, spine-preflight, spine-preflight-prelanded, contract-exec): 50/50 pass
+
+Note on `npm run coverage:check` inside this worker session: full suite reports 67 failures, all traced to `Nested batch start blocked: SPINE_IS_WORKER=1 is set` — the SP-482 nested-batch guard fires because tests spawning `bin/spine.mjs batch start` inherit `SPINE_IS_WORKER=1` from the worker session env (30 files: tests/adoption, tests/batch integration, tests/cli). Proven environmental: re-running representative failing files with `SPINE_IS_WORKER` unset passes (15/15). Not caused by SP-1001 changes; the parent engine runs the full suite post-integrate in a clean env.
 
 ---
 
@@ -80,6 +96,8 @@
 
 | # | Type | Step | Verdict | File |
 |---|------|------|---------|------|
+| 0 | Plan | 0 | APPROVE | `.reviews/0-20261227T042321.md` |
+| final | Final | — | REVISE | `.reviews/final-20261227T042351.md` — `src/batch/worker-host.mjs` at 502 LOC violated `BATCH_MODULE_LOC_LIMIT` (500), failing `tests/cli/phase23-exit-verify.test.mjs` (2 tests) |
 
 ---
 
@@ -93,6 +111,8 @@
 | `runContractVerifyGate` is a closure inside `runFinalReviewPhase` — not directly testable | Extracted exported `parseContractForReviewGate(promptMarkdown, config)` seam (identical behavior) | `src/batch/engine-lanes/review-final.mjs` |
 | `runWorker` JSDoc typed `config` as `object`, breaking `config?.contract` under tsc | Widened to `Record<string, any>` (matches sibling engine-lane signatures) | `src/batch/worker-host.mjs` |
 | GitNexus impact (parseContract upstream, main-repo index): MEDIUM risk — 8 direct callers, 23 processes, 10 modules | Additive option-forwarding only; no signature breaks; regression sweep green | GitNexus CLI impact |
+| `listBatchModuleLineCounts` counts `content.split(/\r?\n/).length` — one more than `wc -l` for newline-terminated files | Remediation targeted `wc -l` ≤ 499 (≤ 500 on the verifier's basis) | `src/config/preflight/loc-capstone.mjs` |
+| Full-suite `coverage:check` from inside a worker session fails 67 tests via the SP-482 nested-batch guard (`SPINE_IS_WORKER=1` inherited by `batch start` test subprocesses) | Environmental, not a regression — verified by unsetting the env var; full suite belongs to post-integrate release:check | `tests/adoption`, `tests/batch`, `tests/cli` |
 
 ---
 
