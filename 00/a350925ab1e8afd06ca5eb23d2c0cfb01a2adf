@@ -1,0 +1,18 @@
+spine-tasks/SP-1002-evidence-summary-live-gate/STATUS.md
+  h_2a17159c706ba1 3,23,25-26,31,55-56,63
+src/batch/gate-summary-refresh.mjs
+  h_2a17159c706ba1 1-32
+src/batch/gate.mjs
+  h_2a17159c706ba1 28,134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "00a350925ab1e8afd06ca5eb23d2c0cfb01a2adf",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
