@@ -1,7 +1,7 @@
 # SP-987: Honor external gates and holds in `spine plan` — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `buildPlan` and `formatPlanHuman` (upstream); record risk in STATUS and stop to amend if any is CRITICAL
-- [ ] `rg -l 'buildPlan\(' tests/ src/ bin/` — list callers; record which get gates here (`bin/spine-plan.mjs`) and which in SP-996
+- [x] GitNexus impact on `buildPlan` and `formatPlanHuman` (upstream); record risk in STATUS and stop to amend if any is CRITICAL — both **LOW**, no CRITICAL
+- [x] `rg -l 'buildPlan\(' tests/ src/ bin/` — callers recorded (see Discoveries D1/D2)
 
 ---
 
@@ -53,8 +53,12 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| D1: `buildPlan` upstream impact — LOW risk. Direct callers: `startBatch` (src/batch/engine.mjs), `buildSequencePlan` (src/batch/sequence-plan.mjs), `runPreflightPlanCheck` (src/config/preflight/integrate-plan.mjs), `runSpinePlan` (bin/spine-plan.mjs). Depth 2–3: runSpineSequence, runBatchPreflight, runDetachedStartPreflight, runSequence. | No amend needed | GitNexus impact, Step 0 |
+| D2: PROMPT names gate wiring for `bin/spine-plan.mjs` (here) and SP-996 (startBatch, buildSequencePlan), but a 4th source caller exists: `runPreflightPlanCheck` (integrate-plan.mjs). It gets no `externalGates`, so fail-closed `no_resolver` applies there too — acceptable: it is a plan-read check, not dispatch; ref-declaring tasks were never dispatched by preflight. | Recorded; not wired here (out of SP-987 mission) | Step 0 census |
+| D3: No PROMPT.md in repo `spine-tasks/` declares the literal `**Blocked Until Closed:**` header (rg exit 1), so repo plans/sequence runs are byte-identical before and after this change. | Confirms byte-identical guarantee | Step 0 |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-27 | Step 0: GitNexus impact buildPlan/formatPlanHuman upstream; caller census via rg | LOW/LOW risk; callers D1/D2; no CRITICAL — proceed |
