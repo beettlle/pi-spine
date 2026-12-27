@@ -13,7 +13,7 @@
 ### Step 0: Preflight
 **Status:** ⬜ Not Started
 
-- [ ] Confirm SP-1014, SP-1015, and SP-1012 are `.DONE` on this lane's base
+- [ ] Confirm SP-1026, SP-1015, and SP-1012 are `.DONE` on this lane's base
 - [ ] `rg -n 'coverage:check|real-pi|branch' docs/adoption/operator-runbook.md docs/adoption/real-pi-e2e.md`
 
 ---

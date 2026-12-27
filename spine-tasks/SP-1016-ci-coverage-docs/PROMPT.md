@@ -11,7 +11,7 @@
 
 ## Mission
 
-Partial #323 — Document the shipped CI coverage and real-Pi workflow after SP-1014 and SP-1015.
+Partial #323 — Document the shipped CI coverage and real-Pi workflow after SP-1025, SP-1026, and SP-1015.
 
 Update `docs/adoption/operator-runbook.md` and `docs/adoption/real-pi-e2e.md`:
 
@@ -22,7 +22,7 @@ Update `docs/adoption/operator-runbook.md` and `docs/adoption/real-pi-e2e.md`:
 
 ## Dependencies
 
-- **Task:** SP-1014
+- **Task:** SP-1026
 - **Task:** SP-1015
 - **Task:** SP-1012 (shared `docs/adoption/operator-runbook.md`)
 
@@ -30,7 +30,7 @@ Update `docs/adoption/operator-runbook.md` and `docs/adoption/real-pi-e2e.md`:
 
 - `docs/adoption/operator-runbook.md` — `release:check` / coverage notes
 - `docs/adoption/real-pi-e2e.md`
-- Landed STATUS notes from SP-1014 and SP-1015
+- Landed STATUS notes from SP-1025, SP-1026, and SP-1015
 
 ## Environment
 
@@ -54,7 +54,7 @@ Update `docs/adoption/operator-runbook.md` and `docs/adoption/real-pi-e2e.md`:
 
 ### Step 0: Preflight
 
-- [ ] Confirm SP-1014, SP-1015, and SP-1012 are `.DONE` on this lane's base
+- [ ] Confirm SP-1026, SP-1015, and SP-1012 are `.DONE` on this lane's base
 - [ ] `rg -n 'coverage:check|real-pi|branch' docs/adoption/operator-runbook.md docs/adoption/real-pi-e2e.md`
 
 ### Step 1: Operator docs

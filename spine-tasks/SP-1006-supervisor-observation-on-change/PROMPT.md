@@ -94,7 +94,7 @@ Partial #312 — Append `supervisor.observation` only when diagnosis, phase, or 
 
 ## Do NOT
 
-- Implement the incremental journal reader (SP-1007)
+- Implement the incremental journal reader (SP-1017, SP-1018)
 - Push `journal.mjs` over 500 lines
 - Modify `.spine/`, `AGENTS.md`, `CLAUDE.md`, or `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149))
 

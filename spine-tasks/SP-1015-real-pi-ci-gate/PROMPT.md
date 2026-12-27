@@ -99,7 +99,7 @@ Closes #323 — Make the real-Pi workflow actually run or skip explicitly, show 
 
 ## Do NOT
 
-- Change coverage-policy floors (SP-1014)
+- Change coverage-policy floors (SP-1025, SP-1026)
 - Trigger a live `workflow_dispatch` unless the operator asks
 - Modify `.spine/`, `AGENTS.md`, `CLAUDE.md`, or `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149))
 

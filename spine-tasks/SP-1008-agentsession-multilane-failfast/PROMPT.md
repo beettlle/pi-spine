@@ -92,7 +92,7 @@ When `lanes.workerBackend` is `agentSession` and `lanes.maxParallel > 1`, doctor
 
 ## Do NOT
 
-- Implement per-lane tool context (SP-1009)
+- Implement per-lane tool context (SP-1020)
 - Make `agentSession` the default backend
 - Modify `.spine/`, `AGENTS.md`, `CLAUDE.md`, or `.gitnexus/` ([#149](https://github.com/beettlle/pi-spine/issues/149))
 

@@ -11,7 +11,7 @@
 
 ## Mission
 
-Partial #312 #317 #318 — Document the shipped P2 behavior after SP-1006, SP-1007, SP-1008, SP-1009, and SP-1010.
+Partial #312 #317 #318 — Document the shipped P2 behavior after SP-1006, SP-1017, SP-1018, SP-1008, SP-1019, SP-1020, and SP-1021 through SP-1024.
 
 Update `docs/adoption/operator-runbook.md`:
 
@@ -22,15 +22,15 @@ Update `docs/adoption/operator-runbook.md`:
 
 ## Dependencies
 
-- **Task:** SP-1007
-- **Task:** SP-1009
-- **Task:** SP-1010
+- **Task:** SP-1018
+- **Task:** SP-1020
+- **Task:** SP-1024
 - **Task:** SP-1011 (shared `docs/adoption/operator-runbook.md`)
 
 ## Context to Read First
 
 - `docs/adoption/operator-runbook.md` — supervisor observation table and agentSession notes
-- Landed STATUS notes from SP-1006 through SP-1010
+- Landed STATUS notes from SP-1006, SP-1008, and SP-1017 through SP-1024
 
 ## Environment
 
@@ -53,7 +53,7 @@ Update `docs/adoption/operator-runbook.md`:
 
 ### Step 0: Preflight
 
-- [ ] Confirm SP-1007, SP-1009, SP-1010, and SP-1011 are `.DONE` on this lane's base
+- [ ] Confirm SP-1018, SP-1020, SP-1024, and SP-1011 are `.DONE` on this lane's base
 - [ ] `rg -n 'supervisor.observation|agentSession|SPINE_TEST_' docs/adoption/operator-runbook.md`
 
 ### Step 1: Operator runbook

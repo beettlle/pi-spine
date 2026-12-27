@@ -12,7 +12,7 @@
 
 Theme: remaining v2.43.0 diagnostics bugs, then the oldest open P2 issues that still reproduce at HEAD. Operator instruction (2026-12-27): close stale epic [#324](https://github.com/beettlle/pi-spine/issues/324); besides bug fixes, implement/close P2 issues from oldest to newest. Later the same day: add [#323](https://github.com/beettlle/pi-spine/issues/323), approve release scope, and pause after creating the spine tasks.
 
-Intake: `spine plan pending` reported 0 pending tasks (978 `.DONE`). Every selected issue was a Phase 3 authoring gap. Next Task ID at intake: **SP-1002**. After authoring: **SP-1017**.
+Intake: `spine plan pending` reported 0 pending tasks (978 `.DONE`). Every selected issue was a Phase 3 authoring gap. Next Task ID at intake: **SP-1002**. After authoring: **SP-1017**. After 2026-12-27 M→S split: **SP-1027**.
 
 Phase 4 is **not** started. Operator asked to pause after packet creation.
 
@@ -25,9 +25,9 @@ Phase 4 is **not** started. Operator asked to pause after packet creation.
 | Documentation | 3 tasks (SP-1011 / #465; SP-1012 / #312 #317 #318; SP-1016 / #323) | 2–4 | PASS |
 | Bug fixes | 1 issue, 6 tasks (#465 → SP-1002–SP-1005, SP-1013, SP-1011 docs counted separately) | 3–5 | WARN (only one open `bug` issue; operator override) |
 | Enhancements | 4 oldest closable P2 issues (#312, #317, #318, #323) | 1–2 | WARN (operator override: P2 oldest-to-newest plus #323) |
-| **Total tasks** | 15 | 10–15 | PASS |
+| **Total tasks** | 21 | 10–15 | WARN (M→S split override) |
 
-**Profile audit:** PASS with operator override (approved 2026-12-27). Bug-issue count is 1 because the only open labeled bug is #465. Enhancement-issue count is 4 because the operator asked to close P2s oldest-to-newest and then add #323. Total task count sits at the minor cap.
+**Profile audit:** PASS with operator override (approved 2026-12-27). Bug-issue count is 1 because the only open labeled bug is #465. Enhancement-issue count is 4 because the operator asked to close P2s oldest-to-newest and then add #323. Original authoring sat at the 15-task cap. 2026-12-27 split of SP-1007/SP-1009/SP-1010/SP-1014 into SP-1017–SP-1026 raises the live scope to 21 tasks for the flash worker pin (same override pattern as v2.43.0).
 
 ---
 
@@ -52,16 +52,26 @@ Phase 4 is **not** started. Operator asked to pause after packet creation.
 | SP-1013 | [#465](https://github.com/beettlle/pi-spine/issues/465) | bug | S | L1 | Pre-landed warning ignores declared dependency paths | Partial |
 | SP-1011 | [#465](https://github.com/beettlle/pi-spine/issues/465) | doc | S | L0 | Document the diagnostics fixes | Closes; after SP-1002–1005 and SP-1013 |
 | SP-1006 | [#312](https://github.com/beettlle/pi-spine/issues/312) | enh | S | L1 | Supervisor observations only on change plus heartbeat | Partial; oldest open P2 (2026-09-27) |
-| SP-1007 | [#312](https://github.com/beettlle/pi-spine/issues/312) | enh | M | L2 | Incremental journal reader for reconcile ticks | Closes after SP-1006; `readJournalEvents` impact **HIGH** |
+| SP-1007 | [#312](https://github.com/beettlle/pi-spine/issues/312) | enh | M | L2 | Incremental journal reader for reconcile ticks | **Superseded** by SP-1017, SP-1018 |
+| SP-1017 | [#312](https://github.com/beettlle/pi-spine/issues/312) | enh | S | L2 | Incremental journal reader leaf | Partial; after SP-1006; `readJournalEvents` impact **HIGH** |
+| SP-1018 | [#312](https://github.com/beettlle/pi-spine/issues/312) | enh | S | L2 | Reconcile and supervisor use incremental journal | Closes after SP-1017 |
 | SP-1008 | [#317](https://github.com/beettlle/pi-spine/issues/317) | enh | S | L1 | Fail fast when `agentSession` cannot isolate lanes | Partial |
-| SP-1009 | [#317](https://github.com/beettlle/pi-spine/issues/317) | enh | M | L2 | Per-lane tool context for `agentSession` workers | Closes after SP-1008 |
-| SP-1010 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | M | L2 | Replace `SPINE_TEST_*` production hooks with injection | Closes; `gitPorcelain` MEDIUM |
-| SP-1012 | [#312](https://github.com/beettlle/pi-spine/issues/312) [#317](https://github.com/beettlle/pi-spine/issues/317) [#318](https://github.com/beettlle/pi-spine/issues/318) | doc | S | L0 | Document supervisor, agentSession, and test-hook changes | after SP-1007, SP-1009, SP-1010, SP-1011 |
-| SP-1014 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | M | L1 | Branch coverage threshold and recovery-module floors | Partial |
+| SP-1009 | [#317](https://github.com/beettlle/pi-spine/issues/317) | enh | M | L2 | Per-lane tool context for `agentSession` workers | **Superseded** by SP-1019, SP-1020 |
+| SP-1019 | [#317](https://github.com/beettlle/pi-spine/issues/317) | enh | S | L1 | Pass `agentSession` env and timeouts | Partial; after SP-1008 |
+| SP-1020 | [#317](https://github.com/beettlle/pi-spine/issues/317) | enh | S | L2 | Per-lane tool context for `agentSession` workers | Closes after SP-1019 |
+| SP-1010 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | M | L2 | Replace `SPINE_TEST_*` production hooks with injection | **Superseded** by SP-1021–SP-1024 |
+| SP-1021 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | S | L2 | Inject `gitPorcelain` failure seam | Partial; `gitPorcelain` MEDIUM |
+| SP-1022 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | S | L1 | Inject git inspection failure seam | Partial |
+| SP-1023 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | S | L2 | Inject strip-DONE failure seam | Partial |
+| SP-1024 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | S | L1 | Arch guard against `SPINE_TEST_*` hooks | Closes after SP-1021–SP-1023 |
+| SP-1012 | [#312](https://github.com/beettlle/pi-spine/issues/312) [#317](https://github.com/beettlle/pi-spine/issues/317) [#318](https://github.com/beettlle/pi-spine/issues/318) | doc | S | L0 | Document supervisor, agentSession, and test-hook changes | after SP-1018, SP-1020, SP-1024, SP-1011 |
+| SP-1014 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | M | L1 | Branch coverage threshold and recovery-module floors | **Superseded** by SP-1025, SP-1026 |
+| SP-1025 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | S | L1 | Aggregate branch coverage threshold | Partial |
+| SP-1026 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | S | L1 | Recovery-module coverage floors | Partial; after SP-1025 |
 | SP-1015 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | S | L1 | Real-Pi workflow runs or skips explicitly | Closes |
-| SP-1016 | [#323](https://github.com/beettlle/pi-spine/issues/323) | doc | S | L0 | Document CI branch coverage and real-Pi gate | after SP-1014, SP-1015, SP-1012 |
+| SP-1016 | [#323](https://github.com/beettlle/pi-spine/issues/323) | doc | S | L0 | Document CI branch coverage and real-Pi gate | after SP-1026, SP-1015, SP-1012 |
 
-**Release scope ID:** `SP-1002,SP-1003,SP-1004,SP-1005,SP-1006,SP-1007,SP-1008,SP-1009,SP-1010,SP-1011,SP-1012,SP-1013,SP-1014,SP-1015,SP-1016`
+**Release scope ID:** `SP-1002,SP-1003,SP-1004,SP-1005,SP-1006,SP-1008,SP-1011,SP-1012,SP-1013,SP-1015,SP-1016,SP-1017,SP-1018,SP-1019,SP-1020,SP-1021,SP-1022,SP-1023,SP-1024,SP-1025,SP-1026`
 
 `integrations.issues.syncOnLand` is **true** in this checkout, so `Closes` issues close on integrate when the packet path is readable.
 
@@ -82,9 +92,9 @@ LOC caps at authoring: `journal.mjs` 499, `gate.mjs` 498, `engine-lanes.mjs` 498
 Scope is approved. Operator asked to **pause after creating the spine tasks**. Do **not** start Phase 4 in this session.
 
 ```bash
-node bin/spine.mjs tasks validate SP-1002 SP-1003 SP-1004 SP-1005 SP-1006 SP-1007 SP-1008 SP-1009 SP-1010 SP-1011 SP-1012 SP-1013 SP-1014 SP-1015 SP-1016
-node bin/spine.mjs plan SP-1002,SP-1003,SP-1004,SP-1005,SP-1006,SP-1007,SP-1008,SP-1009,SP-1010,SP-1011,SP-1012,SP-1013,SP-1014,SP-1015,SP-1016
-node bin/spine.mjs run sequence SP-1002,SP-1003,SP-1004,SP-1005,SP-1006,SP-1007,SP-1008,SP-1009,SP-1010,SP-1011,SP-1012,SP-1013,SP-1014,SP-1015,SP-1016 --dry-run
+node bin/spine.mjs tasks validate SP-1002 SP-1003 SP-1004 SP-1005 SP-1006 SP-1008 SP-1011 SP-1012 SP-1013 SP-1015 SP-1016 SP-1017 SP-1018 SP-1019 SP-1020 SP-1021 SP-1022 SP-1023 SP-1024 SP-1025 SP-1026
+node bin/spine.mjs plan SP-1002,SP-1003,SP-1004,SP-1005,SP-1006,SP-1008,SP-1011,SP-1012,SP-1013,SP-1015,SP-1016,SP-1017,SP-1018,SP-1019,SP-1020,SP-1021,SP-1022,SP-1023,SP-1024,SP-1025,SP-1026
+node bin/spine.mjs run sequence SP-1002,SP-1003,SP-1004,SP-1005,SP-1006,SP-1008,SP-1011,SP-1012,SP-1013,SP-1015,SP-1016,SP-1017,SP-1018,SP-1019,SP-1020,SP-1021,SP-1022,SP-1023,SP-1024,SP-1025,SP-1026 --dry-run
 ```
 
 **Regression gate** after each integrate:
@@ -101,29 +111,31 @@ test "${PIPESTATUS[0]}" -eq 0
 | Issue | Bucket | Proposed SP-ID | Author with |
 |-------|--------|----------------|-------------|
 | #465 | bug + doc | SP-1002–SP-1005, SP-1013, SP-1011 | create-spine-tasks (lean); split the five diagnostic items |
-| #312 | enh + doc | SP-1006, SP-1007, SP-1012 | create-spine-tasks (lean) |
-| #317 | enh | SP-1008, SP-1009 | create-spine-tasks (lean); short-term guard then per-lane context |
-| #318 | enh | SP-1010 | create-spine-tasks (lean) |
-| #323 | enh + doc | SP-1014, SP-1015, SP-1016 | create-spine-tasks (lean); artifact cleanup already on `main` |
+| #312 | enh + doc | SP-1006, SP-1017, SP-1018, SP-1012 | create-spine-tasks (lean); SP-1007 superseded |
+| #317 | enh | SP-1008, SP-1019, SP-1020 | create-spine-tasks (lean); short-term guard then env then per-lane context; SP-1009 superseded |
+| #318 | enh | SP-1021–SP-1024 | create-spine-tasks (lean); one seam per packet plus arch guard; SP-1010 superseded |
+| #323 | enh + doc | SP-1025, SP-1026, SP-1015, SP-1016 | create-spine-tasks (lean); artifact cleanup already on `main`; SP-1014 superseded |
 
 ---
 
 ## Wave plan snapshot
 
-`spine plan` on 2026-12-27 after authoring: 15 tasks, 10 waves, `maxParallel` 2, `waves.mode: split`.
+`spine plan` on the 21-task live scope at 2026-12-27 after the M→S split: **12 waves**, `maxParallel` 2. Original 15-task snapshot was 10 waves with `SP-1007 || SP-1009`.
 
-```text
-Wave 0: SP-1010 || SP-1014
-Wave 1: SP-1002 || SP-1004
-Wave 2: SP-1005 || SP-1006
-Wave 3: SP-1008 || SP-1013
-Wave 4: SP-1015
-Wave 5: SP-1007 || SP-1009
-Wave 6: SP-1003
-Wave 7: SP-1011
-Wave 8: SP-1012
-Wave 9: SP-1016
-```
+- Wave 0: `SP-1021` || `SP-1023` (weight 4, L2 2)
+- Wave 1: `SP-1002` || `SP-1006`
+- Wave 2: `SP-1008` || `SP-1004`
+- Wave 3: `SP-1005` || `SP-1013`
+- Wave 4: `SP-1022` || `SP-1025`
+- Wave 5: `SP-1015`
+- Wave 6: `SP-1017` || `SP-1003`
+- Wave 7: `SP-1019` || `SP-1024`
+- Wave 8: `SP-1026`
+- Wave 9: `SP-1011` || `SP-1018`, then `SP-1020`
+- Wave 10: `SP-1012`
+- Wave 11: `SP-1016`
+
+`spine tasks validate` passed 21/21. `spine tasks analyze` reported 0 blocking, 3 warnings (ready-set size vs `waves.maxTasks=4`, plus a pre-existing missing `_explore/engine-lanes-split/findings.md`). `spine preflight` failed `git-clean` because the authoring tree is uncommitted; Phase 4 was not started.
 
 Do not start wave 0 in this session.
 
@@ -156,8 +168,9 @@ Open issue count at intake: 64, then 63 after closing #324.
 
 - Profile bug budget cannot be filled from labeled bugs. Operator override recorded with scope approval.
 - Enhancement count exceeds 1–2 because of the P2-oldest override plus #323.
-- `#312` incremental journal reader: GitNexus `readJournalEvents` upstream **HIGH** (32 direct callers, 116 impacted, lower-bound). Packet SP-1007 is Review Level 2 and keeps the reader in a leaf module.
-- `#317` per-lane context is Review Level 2; keep File Scope on spawn, session worker, and worker tools.
+- `#312` incremental journal reader: GitNexus `readJournalEvents` upstream **HIGH** (32 direct callers, 116 impacted, lower-bound). SP-1017 (leaf reader) and SP-1018 (reconcile/supervisor wiring) are Review Level 2.
+- `#317` per-lane context is Review Level 2 on SP-1020; SP-1019 owns env/timeout pass-through. Keep File Scope on spawn, session worker, worker tools, and `bin/spine-report-progress.mjs`.
+- 2026-12-27: live scope is 21 S tasks after splitting the four M packets. Minor cap 10–15 needs the recorded override.
 - Doctor quota-risk advisory (#251) fires for the `zai` pin; advisory only.
 - `main` was 1 commit ahead of `origin/main` at intake (`b5c2e916`).
 - GitNexus index was refreshed to `b5c2e91` before intake. Packet files added after that do not change source symbols.

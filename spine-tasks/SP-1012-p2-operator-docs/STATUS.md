@@ -13,7 +13,7 @@
 ### Step 0: Preflight
 **Status:** ⬜ Not Started
 
-- [ ] Confirm SP-1007, SP-1009, SP-1010, and SP-1011 are `.DONE` on this lane's base
+- [ ] Confirm SP-1018, SP-1020, SP-1024, and SP-1011 are `.DONE` on this lane's base
 - [ ] `rg -n 'supervisor.observation|agentSession|SPINE_TEST_' docs/adoption/operator-runbook.md`
 
 ---
