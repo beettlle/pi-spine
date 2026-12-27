@@ -230,13 +230,24 @@ test("buildPlan defaults blockedUntilClosed to [] without the header", () => {
 	});
 });
 
-test("buildPlan keeps planning behavior unchanged apart from the new field", () => {
+test("buildPlan holds ref-declaring tasks fail-closed without a resolver (SP-987)", () => {
 	withFixturePlan(
 		{ taskId: "BC-903", header: "**Blocked Until Closed:** #1, gitlab:2\n" },
 		(plan) => {
 			assert.deepEqual(plan.scope.taskIds, ["BC-903"]);
-			assert.equal(plan.waves.length, 1);
-			assert.deepEqual(plan.waves[0].taskIds, ["BC-903"]);
+			// Fail closed: no `externalGates` means every declared ref is
+			// `no_resolver`, so the task is held and leaves the waves.
+			assert.deepEqual(plan.waves, []);
+			assert.deepEqual(plan.held, [
+				{
+					taskId: "BC-903",
+					code: "external_gate_open",
+					blockers: [
+						{ kind: "issue", ref: { provider: null, number: 1 }, state: "unknown", error: "no_resolver" },
+						{ kind: "issue", ref: { provider: "gitlab", number: 2 }, state: "unknown", error: "no_resolver" },
+					],
+				},
+			]);
 			assert.deepEqual(Object.keys(plan.tasks["BC-903"]).sort(), [
 				"blockedUntilClosed",
 				"dependencies",
