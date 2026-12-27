@@ -1,7 +1,7 @@
 # SP-1006: Supervisor observations only on change plus heartbeat — Status
 
-**Current Step:** 3
-**Status:** 🔄 Step 3 in progress
+**Current Step:** Complete
+**Status:** ✅ Complete — awaiting engine review
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -40,10 +40,10 @@ Findings: `runSupervisorMonitorLoop` upstream risk LOW (exact epistemics); direc
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🔄 In progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
