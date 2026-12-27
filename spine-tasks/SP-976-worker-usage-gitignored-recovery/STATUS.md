@@ -1,7 +1,7 @@
 # SP-976: Worker usage sidecar never fails a done task — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
+**Current Step:** Step 1
+**Status:** 🔄 In Progress (Step 1)
 **Last Updated:** 2026-12-24
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,10 +11,10 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on the lane-commit function that returns `GitignoredDirtyWorktree` (upstream); record callers and risk in STATUS
-- [ ] Find out why the SP-881 sanitize re-clean did not remove the sidecar in SP-966 (it was rewritten after sanitize, or sanitize skips it); record the finding in STATUS
+- [x] GitNexus impact on the lane-commit function that returns `GitignoredDirtyWorktree` (upstream); record callers and risk in STATUS
+- [x] Find out why the SP-881 sanitize re-clean did not remove the sidecar in SP-966 (it was rewritten after sanitize, or sanitize skips it); record the finding in STATUS
 
 ---
 
@@ -46,8 +46,11 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| GitNexus impact on `commitLaneWorktree` (upstream, depth 3): risk **LOW**, 11 impacted nodes. Direct callers: `commitLaneAndValidateWorktree` (src/batch/engine-lanes/commit.mjs), `markTaskCompleteFromDisk` + `runResumedTaskOnLane` (src/batch/resume-multi-lanes.mjs), `resumeBatch` (src/batch/resume.mjs). Depth 2: `runNonMatrixTaskOnLane`, `runMatrixTaskOnLane`, `makeResumableRun`, `run`. Depth 3: `runTaskOnLane`, `runMatrixTaskForResume`, `executeResumeWave`. All callers consume the structured result; filtering sidecars out of `gitignoredPaths` only converts a fail branch into an `ok, committed:false` branch — no caller inspects `gitignoredPaths` on success. | Recorded | src/batch/lane-commit.mjs |
+| SP-966 root cause (why SP-881 re-clean missed the sidecar): two compounding factors. (1) `sanitizeGitignoredArtifactsBeforeLaneCommit` cleans only roots from `listGitignoredArtifactRoots`, but `gitignoredArtifactRootForPath` (src/batch/lane-dirty-check.mjs) has **no `worker-usage.json` branch** — it returns `null` for the sidecar, so `listGitignoredArtifactRoots` (requires non-null root) drops it and `git clean -fdX -- <root>` never targets it. The re-clean at src/batch/lane-commit.mjs L358 is therefore a no-op for the sidecar; re-list still contains it → fail-closed `GitignoredDirtyWorktree`. (2) Timing: the runner rewrites the sidecar **after** the worker exits (`bin/spine-worker-runner.mjs` L365–372), immediately before lane commit — so even a successful in-worker clean would be undone. Fix belongs in the lane-commit decision, as PROMPT specifies (SP-992 handles recovery commands). | Recorded | src/batch/lane-dirty-check.mjs, bin/spine-worker-runner.mjs |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-27 | Step 0 preflight: impact analysis + sanitize root-cause investigation | Both findings recorded; Step 0 complete |
