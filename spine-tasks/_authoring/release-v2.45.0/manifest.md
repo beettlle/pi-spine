@@ -8,7 +8,7 @@
 **Profile:** minor
 **Operator approved scope:** yes (2026-12-27)
 **Worker model pin:** zai/glm-5.3-flash (`.spine/spine-config.json` `agents.worker.model`) — do not change mid-release ([#248](https://github.com/beettlle/pi-spine/issues/248))
-**Agent pin override:** none
+**Agent pin override:** yes (2026-12-27, per-task `**Profile:** allegretto` / `kimi-coding/k3.1-pro` on SP-1002, SP-1003, SP-1004, SP-1005, SP-1011, SP-1012, SP-1013, SP-1015, SP-1016, SP-1024, SP-1025, SP-1026; flash pin unchanged; SP-1021 and SP-1023 stayed on flash because wave 0 was already running)
 
 Theme: remaining v2.43.0 diagnostics bugs, then the oldest open P2 issues that still reproduce at HEAD. Operator instruction (2026-12-27): close stale epic [#324](https://github.com/beettlle/pi-spine/issues/324); besides bug fixes, implement/close P2 issues from oldest to newest. Later the same day: add [#323](https://github.com/beettlle/pi-spine/issues/323), approve release scope, and pause after creating the spine tasks.
 
@@ -45,12 +45,12 @@ Phase 4 is **not** started. Operator asked to pause after packet creation.
 
 | SP-ID | Issue | Bucket | Size | Review | Title | Notes |
 |-------|-------|--------|------|--------|-------|-------|
-| SP-1002 | [#465](https://github.com/beettlle/pi-spine/issues/465) | bug | S | L1 | Evidence summary matches live gate and integrate state | Partial |
-| SP-1003 | [#465](https://github.com/beettlle/pi-spine/issues/465) | bug | S | L1 | Gate stays closed when required test evidence is missing | Partial; after SP-1002 |
-| SP-1004 | [#465](https://github.com/beettlle/pi-spine/issues/465) | bug | S | L1 | Quiet `stale_engine_pid` on healthy diagnose | Partial |
-| SP-1005 | [#465](https://github.com/beettlle/pi-spine/issues/465) | bug | S | L1 | Preflight names the failing check | Partial |
-| SP-1013 | [#465](https://github.com/beettlle/pi-spine/issues/465) | bug | S | L1 | Pre-landed warning ignores declared dependency paths | Partial |
-| SP-1011 | [#465](https://github.com/beettlle/pi-spine/issues/465) | doc | S | L0 | Document the diagnostics fixes | Closes; after SP-1002–1005 and SP-1013 |
+| SP-1002 | [#465](https://github.com/beettlle/pi-spine/issues/465) | bug | S | L1 | Evidence summary matches live gate and integrate state | Partial; Kimi `allegretto` |
+| SP-1003 | [#465](https://github.com/beettlle/pi-spine/issues/465) | bug | S | L1 | Gate stays closed when required test evidence is missing | Partial; after SP-1002; Kimi `allegretto` |
+| SP-1004 | [#465](https://github.com/beettlle/pi-spine/issues/465) | bug | S | L1 | Quiet `stale_engine_pid` on healthy diagnose | Partial; Kimi `allegretto` |
+| SP-1005 | [#465](https://github.com/beettlle/pi-spine/issues/465) | bug | S | L1 | Preflight names the failing check | Partial; Kimi `allegretto` |
+| SP-1013 | [#465](https://github.com/beettlle/pi-spine/issues/465) | bug | S | L1 | Pre-landed warning ignores declared dependency paths | Partial; Kimi `allegretto` |
+| SP-1011 | [#465](https://github.com/beettlle/pi-spine/issues/465) | doc | S | L0 | Document the diagnostics fixes | Closes; after SP-1002–1005 and SP-1013; Kimi `allegretto` |
 | SP-1006 | [#312](https://github.com/beettlle/pi-spine/issues/312) | enh | S | L1 | Supervisor observations only on change plus heartbeat | Partial; oldest open P2 (2026-09-27) |
 | SP-1007 | [#312](https://github.com/beettlle/pi-spine/issues/312) | enh | M | L2 | Incremental journal reader for reconcile ticks | **Superseded** by SP-1017, SP-1018 |
 | SP-1017 | [#312](https://github.com/beettlle/pi-spine/issues/312) | enh | S | L2 | Incremental journal reader leaf | Partial; after SP-1006; `readJournalEvents` impact **HIGH** |
@@ -60,16 +60,16 @@ Phase 4 is **not** started. Operator asked to pause after packet creation.
 | SP-1019 | [#317](https://github.com/beettlle/pi-spine/issues/317) | enh | S | L1 | Pass `agentSession` env and timeouts | Partial; after SP-1008 |
 | SP-1020 | [#317](https://github.com/beettlle/pi-spine/issues/317) | enh | S | L2 | Per-lane tool context for `agentSession` workers | Closes after SP-1019 |
 | SP-1010 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | M | L2 | Replace `SPINE_TEST_*` production hooks with injection | **Superseded** by SP-1021–SP-1024 |
-| SP-1021 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | S | L2 | Inject `gitPorcelain` failure seam | Partial; `gitPorcelain` MEDIUM |
+| SP-1021 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | S | L2 | Inject `gitPorcelain` failure seam | Partial; `gitPorcelain` MEDIUM; flash (wave 0 running) |
 | SP-1022 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | S | L1 | Inject git inspection failure seam | Partial |
-| SP-1023 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | S | L2 | Inject strip-DONE failure seam | Partial |
-| SP-1024 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | S | L1 | Arch guard against `SPINE_TEST_*` hooks | Closes after SP-1021–SP-1023 |
-| SP-1012 | [#312](https://github.com/beettlle/pi-spine/issues/312) [#317](https://github.com/beettlle/pi-spine/issues/317) [#318](https://github.com/beettlle/pi-spine/issues/318) | doc | S | L0 | Document supervisor, agentSession, and test-hook changes | after SP-1018, SP-1020, SP-1024, SP-1011 |
+| SP-1023 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | S | L2 | Inject strip-DONE failure seam | Partial; flash (wave 0 running) |
+| SP-1024 | [#318](https://github.com/beettlle/pi-spine/issues/318) | enh | S | L1 | Arch guard against `SPINE_TEST_*` hooks | Closes after SP-1021–SP-1023; Kimi `allegretto` |
+| SP-1012 | [#312](https://github.com/beettlle/pi-spine/issues/312) [#317](https://github.com/beettlle/pi-spine/issues/317) [#318](https://github.com/beettlle/pi-spine/issues/318) | doc | S | L0 | Document supervisor, agentSession, and test-hook changes | after SP-1018, SP-1020, SP-1024, SP-1011; Kimi `allegretto` |
 | SP-1014 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | M | L1 | Branch coverage threshold and recovery-module floors | **Superseded** by SP-1025, SP-1026 |
-| SP-1025 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | S | L1 | Aggregate branch coverage threshold | Partial |
-| SP-1026 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | S | L1 | Recovery-module coverage floors | Partial; after SP-1025 |
-| SP-1015 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | S | L1 | Real-Pi workflow runs or skips explicitly | Closes |
-| SP-1016 | [#323](https://github.com/beettlle/pi-spine/issues/323) | doc | S | L0 | Document CI branch coverage and real-Pi gate | after SP-1026, SP-1015, SP-1012 |
+| SP-1025 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | S | L1 | Aggregate branch coverage threshold | Partial; Kimi `allegretto` |
+| SP-1026 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | S | L1 | Recovery-module coverage floors | Partial; after SP-1025; Kimi `allegretto` |
+| SP-1015 | [#323](https://github.com/beettlle/pi-spine/issues/323) | enh | S | L1 | Real-Pi workflow runs or skips explicitly | Closes; Kimi `allegretto` |
+| SP-1016 | [#323](https://github.com/beettlle/pi-spine/issues/323) | doc | S | L0 | Document CI branch coverage and real-Pi gate | after SP-1026, SP-1015, SP-1012; Kimi `allegretto` |
 
 **Release scope ID:** `SP-1002,SP-1003,SP-1004,SP-1005,SP-1006,SP-1008,SP-1011,SP-1012,SP-1013,SP-1015,SP-1016,SP-1017,SP-1018,SP-1019,SP-1020,SP-1021,SP-1022,SP-1023,SP-1024,SP-1025,SP-1026`
 
@@ -171,6 +171,7 @@ Open issue count at intake: 64, then 63 after closing #324.
 - `#312` incremental journal reader: GitNexus `readJournalEvents` upstream **HIGH** (32 direct callers, 116 impacted, lower-bound). SP-1017 (leaf reader) and SP-1018 (reconcile/supervisor wiring) are Review Level 2.
 - `#317` per-lane context is Review Level 2 on SP-1020; SP-1019 owns env/timeout pass-through. Keep File Scope on spawn, session worker, worker tools, and `bin/spine-report-progress.mjs`.
 - 2026-12-27: live scope is 21 S tasks after splitting the four M packets. Minor cap 10–15 needs the recorded override.
+- 2026-12-27: per-task Kimi routing on 12 S/L0–L1 packets (`**Profile:** allegretto`). Release pin stays `zai/glm-5.3-flash`. SP-1021 and SP-1023 stayed on flash because wave 0 was already running. L2 and engine-seam packets stay on flash.
 - Doctor quota-risk advisory (#251) fires for the `zai` pin; advisory only.
 - `main` was 1 commit ahead of `origin/main` at intake (`b5c2e916`).
 - GitNexus index was refreshed to `b5c2e91` before intake. Packet files added after that do not change source symbols.

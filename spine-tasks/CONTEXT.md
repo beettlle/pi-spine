@@ -2816,7 +2816,7 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 ### Phase 114 — Release v2.45.0: diagnostics bugs (#465) + oldest P2s (#312, #317, #318, #323)
 
-**Authoring:** 2026-12-27 · Manifest [`spine-tasks/_authoring/release-v2.45.0/manifest.md`](_authoring/release-v2.45.0/manifest.md). Operator closed stale epic #324, asked to implement/close P2s oldest-to-newest after bug fixes, then added #323. Scope approved 2026-12-27. Pause after packet creation — Phase 4 not started. **2026-12-27 split:** M packets SP-1007/SP-1009/SP-1010/SP-1014 superseded into S packets SP-1017–SP-1026 for the flash worker pin; 21 tasks vs minor cap 15 (operator override).
+**Authoring:** 2026-12-27 · Manifest [`spine-tasks/_authoring/release-v2.45.0/manifest.md`](_authoring/release-v2.45.0/manifest.md). Operator closed stale epic #324, asked to implement/close P2s oldest-to-newest after bug fixes, then added #323. Scope approved 2026-12-27. Pause after packet creation — Phase 4 not started. **2026-12-27 split:** M packets SP-1007/SP-1009/SP-1010/SP-1014 superseded into S packets SP-1017–SP-1026 for the flash worker pin; 21 tasks vs minor cap 15 (operator override). **2026-12-27 Kimi routing:** SP-1002, SP-1003, SP-1004, SP-1005, SP-1011, SP-1012, SP-1013, SP-1015, SP-1016, SP-1024, SP-1025, and SP-1026 use `**Profile:** allegretto`; SP-1021 and SP-1023 stayed on flash because wave 0 was already running.
 
 | SP-* | Summary | Size | Bucket | Status |
 |------|---------|------|--------|--------|

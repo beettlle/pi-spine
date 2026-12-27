@@ -3,6 +3,7 @@
 **Created:** 2026-12-27
 **Size:** S
 **Type:** llm
+**Profile:** allegretto
 
 ## Review Level: 0 (None)
 
