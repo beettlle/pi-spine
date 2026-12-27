@@ -1,7 +1,7 @@
 # SP-988: Operator docs for planner controls and external gates — Status
 
-**Current Step:** Step 2
-**Status:** Step 0–1 done
+**Current Step:** Step 3
+**Status:** Step 0–2 done
 **Last Updated:** 2026-12-27
 **Review Level:** 0
 **Review Counter:** 0
@@ -25,10 +25,10 @@
 ---
 
 ### Step 2: Pointers
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `docs/adoption/agent-orchestrated-waves.md` links the new subsection
-- [ ] `docs/QUICK-REFERENCE.md` lists the new keys and `spine tasks hold|release|holds`
+- [x] `docs/adoption/agent-orchestrated-waves.md` links the new subsection
+- [x] `docs/QUICK-REFERENCE.md` lists the new keys and `spine tasks hold|release|holds`
 
 ---
 
