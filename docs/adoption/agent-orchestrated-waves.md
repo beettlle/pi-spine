@@ -66,6 +66,8 @@ spine plan pending
 
 The planner keeps dependencies ordered and emits consecutive post-chunk wave indices. After each land loop, re-run `spine plan pending` and start the next index. `spine run sequence pending --dry-run` applies the same non-release automation split caps while generating commands, even if the repo config still uses `warn`.
 
+The planner also honors Review-Level policy caps, heavy-verify packing weight, `prefer` soft edges, and external-gate holds (`**Blocked Until Closed:**` refs and `spine tasks hold`). All are operator-tunable — see [Planner controls (v2.44.0)](./operator-runbook.md#planner-controls-v2440) in the operator runbook.
+
 Manual task-ID picking is a **last resort** for constraints the planner cannot express. Board/label selection filters scope; it is not a substitute for chunking.
 
 ---

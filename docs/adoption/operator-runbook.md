@@ -1267,6 +1267,100 @@ Retry or skip failed tasks on the blocked wave, or land succeeded lanes before d
 
 Recover the blocked wave with `spine batch retry <taskId>` / `spine batch resume --force` per §6, then `spine run sequence pending --resume` or start the next planner wave manually.
 
+#### Planner controls (v2.44.0)
+
+Four planner control surfaces shipped in v2.44.0 (#453, #471, #470, #469). All keys live in `.spine/spine-config.json`; everything except `lanes.maxConcurrentByProfile` is editable with `spine settings set` (run `spine settings show` to list them). All default off unless noted.
+
+**Policy caps (#453 — SP-980, SP-993).** Opt-in per-wave composition rules. When a ready-set violates a cap, the planner splits it into policy-conformant runs **in every `waves.mode`** — `warn` and `fail` split too, because the caps are explicit policy rather than oversize handling. The wave summary line in `spine plan` names the cap that closed each chunk (`split: policy:*`).
+
+| Key | Validation | Split reason | Effect |
+|-----|------------|--------------|--------|
+| `waves.maxReviewLevel2` | positive integer, default off | `policy:reviewLevel2` | At most N tasks with Review Level ≥ 2 per emitted wave |
+| `waves.reviewLevel2MaxPartners` | non-negative integer, default off | `policy:reviewLevel2Partners` | A wave holding any Review Level ≥ 2 task holds at most N other tasks |
+| `lanes.maxConcurrentByProfile` | object mapping profile names (`A-Z a-z 0-9 . _ -`) to positive integers, default off | `policy:profile:<name>` | At most N tasks of one `**Profile:**` name per wave |
+
+`lanes.maxConcurrentByProfile` is a config-file map: `spine settings set` rejects the path, so edit `.spine/spine-config.json` directly. Malformed values for any cap fail config load with a field-specific repair hint.
+
+**Heavy verify weight (#471 — SP-979).** Full-suite verification commands earn +1 packing weight — on top of size (S=1 M=2 L=3 XL=4) and Review Level ≥ 2 (+1) — so heavy tasks spread across waves instead of packing together. The default matcher recognizes, case-insensitively: `coverage:check`, `release:check`, `npm`/`pnpm`/`yarn test`, `playwright`, `e2e`, `xcodebuild … test` (except `-only-testing:`), `swift test`, `gradle test`, `connectedCheck`, `go test … ./...`, `cargo test`, `pytest`, `flutter test`, `dotnet test`, and `mvn test`. Targeted runs stay light by construction. Add project-specific patterns with `waves.heavyVerifyPatterns`: an array of regex **sources** joined as case-insensitive alternatives with the defaults, so each entry keeps its own anchors (`spine settings set waves.heavyVerifyPatterns "\\bmy-heavy-target\\b"` accepts a comma-separated list).
+
+**Soft edges (#470 — SP-981–SP-983, SP-994).** A top-level `prefer` section in `dependencies.json` records ordering preferences that never break planning: `prefer.TASK` lists the tasks `TASK` prefers to land **after**. Impossible preferences are dropped with a reason (`not_selected`, `self`, `hard_edge_conflict`, `cycle`). `waves.honorSoftEdges` picks the honoring mode:
+
+| Mode | Behavior |
+|------|----------|
+| `tiebreak` (default) | Preference ranks as tie-breaks plus free-wave deferral; the wave count never grows |
+| `strict` | A same-wave `after` always lands behind its preferred predecessor; the wave count may grow |
+| `off` | `prefer` is ignored entirely — the plan equals the no-`prefer` plan |
+
+`spine plan` reports preferences the executed layout could not honor under **Unhonored soft edges** (one line per edge with the reason — `cycle`, `earlier_wave`, `lane_order`, `would_add_wave`, …); the section is omitted when everything was honored.
+
+**External gates and holds (#469 — SP-984–SP-987, SP-995, SP-996).** Tasks are held out of dispatch by tracker state or operator decision:
+
+- `**Blocked Until Closed:** #453, gitlab:7` in a task PROMPT holds the task while the tracker issue is open. `#N` resolves against `integrations.issues.provider` (default `github`); `<provider>:N` names the tracker explicitly. Malformed refs fail `spine tasks validate`.
+- `spine tasks hold SP-356 --reason "device run"` records an operator hold in `.spine/task-holds.json` (operator-local, gitignored); `spine tasks release SP-356` removes it (releasing a task that is not held also exits 0); `spine tasks holds [--json]` lists holds. Exit codes: `0` applied/listed, `1` invalid ID, empty `--reason`, unknown task folder, or unreadable/malformed holds store, `2` config or usage error.
+- Held state propagates: a task whose transitive hard dependency is held is held too.
+
+Gates are evaluated at `batch start` time only — an active batch blocks a new start entirely, and resume never rebuilds the plan, so running tasks are never re-evaluated. `spine plan` lists held tasks under **Held (external gate)** with the resolved code and every blocker; `batch start` prints the same list and skips those tasks (mixed plan) or fails closed with `all_tasks_held` when every selected task is held.
+
+| Code | Meaning | Blocker examples |
+|------|---------|------------------|
+| `manual_hold` | Operator hold — or an unreadable holds file, with the error shown | `device run`, `holds file unreadable (…: EACCES)` |
+| `external_gate_open` | A `Blocked Until Closed` ref is `open` — or `unknown` | `#453 open`, `gitlab:7 unknown (provider_unsupported:gitlab)` |
+| `held_by_dependency` | A transitive hard dependency is held | `SP-910` |
+
+Everything fails closed: `gh` spawn errors, timeouts, non-zero exits, or bad JSON report `unknown` plus the error text and keep the task held; a ref releases its task only on an explicit `closed`. Only GitHub lookups are built (`gh issue view <N> --json state`, memoized once per issue per plan); GitLab and other providers stay held with `provider_unsupported:<name>` until [#468](https://github.com/beettlle/pi-spine/issues/468).
+
+**Example.** Soft edges in `dependencies.json` (`SP-503` prefers to land after `SP-501`):
+
+```json
+{
+  "version": 1,
+  "tasks": {
+    "SP-501": [],
+    "SP-502": [],
+    "SP-503": ["SP-501"]
+  },
+  "prefer": {
+    "SP-503": ["SP-501"]
+  }
+}
+```
+
+Planner config for the same repo:
+
+```json
+{
+  "waves": {
+    "mode": "split",
+    "maxTasks": 4,
+    "maxReviewLevel2": 1,
+    "reviewLevel2MaxPartners": 1,
+    "honorSoftEdges": "tiebreak",
+    "heavyVerifyPatterns": ["\\bmy-heavy-target\\b"]
+  },
+  "lanes": {
+    "maxConcurrentByProfile": { "budget": 2 }
+  }
+}
+```
+
+`spine plan` shows the policy split in the wave summary line and both report sections (omitted when empty):
+
+```text
+Wave 2 · 4 tasks · 3 lanes in parallel
+  weight 7 · L2 1 · profiles budget=2,default=2 · split: policy:reviewLevel2
+  Lane 1: SP-502 (w3) — Wire budget alerts
+  Lane 2 (serial):
+    · SP-504 (w2) — Provision dashboard
+    · SP-505 (w1) — Document alerts
+
+Unhonored soft edges:
+  SP-503 prefers to land after SP-501 (earlier_wave)
+Held (external gate):
+  SP-506  external_gate_open  #453 open
+  SP-507  manual_hold  device run
+  SP-508  held_by_dependency  SP-506
+```
+
 ### 4.1 Integrate merge conflicts (FR-SHIP-12)
 
 When `spine integrate` merges `orch/spine-<batchId>` into `main` and git reports a conflict, pi-spine **aborts the merge** and restores your previous checkout. `main` is left unchanged. The CLI prints a `MergeConflict` headline and journals `integrate.failed` with `conflict: true`.

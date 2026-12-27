@@ -154,6 +154,16 @@ spine settings set lanes.maxParallel 2
 spine settings set dashboard.port 8110 --dry-run
 ```
 
+Planner control keys (v2.44.0 — details: [operator runbook §Planner controls](./adoption/operator-runbook.md#planner-controls-v2440)):
+
+| Key | Values | Effect |
+|-----|--------|--------|
+| `waves.maxReviewLevel2` | positive int, default off | Max Review Level ≥ 2 tasks per wave; splits with `policy:reviewLevel2` in every `waves.mode` |
+| `waves.reviewLevel2MaxPartners` | non-negative int, default off | Max other tasks beside any Review Level ≥ 2 task; splits with `policy:reviewLevel2Partners` |
+| `lanes.maxConcurrentByProfile` | `{ "profile": N }`, default off | Per-`**Profile:**` concurrency cap; splits with `policy:profile:<name>`. Edit `.spine/spine-config.json` directly — not a `settings set` path |
+| `waves.honorSoftEdges` | `tiebreak` (default) / `strict` / `off` | How `prefer` soft edges from `dependencies.json` are honored |
+| `waves.heavyVerifyPatterns` | comma-separated regex sources | Extra heavy-verify patterns (+1 packing weight) appended to the built-in defaults |
+
 ### Cursor Rules
 
 ```bash
@@ -462,6 +472,16 @@ spine tasks analyze pending --json
 ```
 
 Exit codes: `0` when no blocking findings (warnings alone exit 0); `1` when blocking issues exist.
+
+### Task Holds
+
+| Command | Effect |
+|---------|--------|
+| `spine tasks hold <ID> --reason "<text>"` | Hold a task out of dispatch (operator-local `.spine/task-holds.json`, gitignored) |
+| `spine tasks release <ID>` | Remove a hold (releasing a task that is not held also exits 0) |
+| `spine tasks holds [--json]` | List holds |
+
+Exit codes: `0` applied/listed; `1` invalid ID, empty `--reason`, unknown task folder, or unreadable/malformed holds store; `2` config or usage error. `spine plan` / `batch start` list held tasks under **Held (external gate)** with codes `manual_hold` / `external_gate_open` / `held_by_dependency`; an all-held selection fails closed with `all_tasks_held`. PROMPT packets can declare tracker gates with `**Blocked Until Closed:** #N` (or `provider:N`). See [operator runbook §Planner controls](./adoption/operator-runbook.md#planner-controls-v2440).
 
 ### Task Types
 

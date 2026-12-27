@@ -37,6 +37,20 @@ import {
 } from "./review-stub.mjs";
 
 /**
+ * Parse a task PROMPT.md contract for the final-review verify gate (SP-1001).
+ *
+ * Honors the configured `contract.testCommandMaxLength` so contract review
+ * parses long commands with the same limit as `spine tasks validate`.
+ *
+ * @param {string} promptMarkdown
+ * @param {Record<string, any> | null | undefined} config Spine config (may be absent).
+ * @returns {ReturnType<typeof parseContract>}
+ */
+export function parseContractForReviewGate(promptMarkdown, config) {
+	return parseContract(promptMarkdown, { contract: config?.contract });
+}
+
+/**
  * @param {object} params
  * @param {string} params.taskFolder
  * @param {string} params.worktreePath
@@ -279,7 +293,8 @@ export async function runFinalReviewPhase({
 		contractVerifyResult = null;
 		contractVerifiedPending = true;
 		const promptMarkdown = fs.readFileSync(path.join(taskFolderInWorktree, "PROMPT.md"), "utf-8");
-		const parsedContract = parseContract(promptMarkdown);
+		// SP-1001 (partial #472): honors the configured contract.testCommandMaxLength.
+		const parsedContract = parseContractForReviewGate(promptMarkdown, config);
 		if (shouldRunContractVerifyForWorker(promptMarkdown, parsedContract, config)) {
 			const events = readJournalEvents(projectRoot, batchId);
 			const sinceCommit = resolveTaskStartCommit({

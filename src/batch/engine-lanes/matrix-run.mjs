@@ -48,12 +48,13 @@ import { gitExec } from "../git-exec.mjs";
  * Read the `## Contract` table from a parent task folder (un-substituted).
  *
  * @param {string} parentTaskFolderAbs
+ * @param {{ contract?: { testCommandMaxLength?: number } | null }} [options] SP-1001: caller spine config contract
  * @returns {ReturnType<typeof parseContract> | null}
  */
-export function readParentContract(parentTaskFolderAbs) {
+export function readParentContract(parentTaskFolderAbs, options = {}) {
 	const promptPath = path.join(parentTaskFolderAbs, "PROMPT.md");
 	if (!fs.existsSync(promptPath)) return null;
-	return parseContract(fs.readFileSync(promptPath, "utf-8"));
+	return parseContract(fs.readFileSync(promptPath, "utf-8"), options);
 }
 
 /**
@@ -308,7 +309,7 @@ export async function runMatrixSubLane({
 	let result;
 
 	if (matrixType === "execute") {
-		const contract = readParentContract(parentTaskFolderAbs);
+		const contract = readParentContract(parentTaskFolderAbs, { contract: config?.contract });
 		const rawCommand = contract?.runCommand || contract?.testCommand;
 		if (!rawCommand) {
 			result = {
@@ -668,7 +669,7 @@ export async function runMatrixTaskOnLane({
 	// Per-matrix throttle (#229): an optional Contract `matrixMaxParallel`
 	// narrows this matrix's share of the global pool. The pool itself stays
 	// sized `maxParallel` — global `lanes.maxParallel` semantics never change.
-	const parentContract = readParentContract(parentTaskFolderAbs);
+	const parentContract = readParentContract(parentTaskFolderAbs, { contract: config?.contract });
 	const matrixMaxParallel = parentContract?.matrixMaxParallel ?? null;
 	const rowConcurrency = resolveMatrixRowConcurrency({ matrixMaxParallel, maxParallel });
 

@@ -1,0 +1,7 @@
+SP-988 complete.
+
+- docs/adoption/operator-runbook.md: new "Planner controls (v2.44.0)" subsection (after "Planner wave sequences") covering policy caps (waves.maxReviewLevel2, waves.reviewLevel2MaxPartners, lanes.maxConcurrentByProfile — policy:* split reasons, split in every waves.mode), heavy verify weight (default non-JS full-suite patterns + waves.heavyVerifyPatterns), soft edges (prefer in dependencies.json, waves.honorSoftEdges tiebreak/strict/off, "Unhonored soft edges" section), and external gates/holds (**Blocked Until Closed:**, spine tasks hold/release/holds, "Held (external gate)" codes external_gate_open/manual_hold/held_by_dependency, all_tasks_held, fail-closed gh/provider behavior, GitLab held until #468) — with config + dependencies.json examples and a sample spine plan excerpt.
+- docs/adoption/agent-orchestrated-waves.md: pointer to the new subsection (anchor planner-controls-v2440).
+- docs/QUICK-REFERENCE.md: 5 planner-key rows (Configuration) + Task Holds command table with exit codes.
+- Tests: tests/batch/adoption-doc-merge.test.mjs exit 0; tests/arch/docs-dependencies-json-examples.test.mjs exit 0. registry.json hit is a fixture, not a test module.
+- README.md checked: no planner keys listed, not affected.
