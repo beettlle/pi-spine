@@ -1,0 +1,18 @@
+spine-tasks/SP-983-soft-edges-wave-deferral/STATUS.md
+  h_2a17159c706ba1 3,29,31,36,38,43,45,68-71
+tests/config/settings-fields.test.mjs
+  h_2a17159c706ba1 44
+tests/planner/soft-edges-deferral.test.mjs
+  h_2a17159c706ba1 1-536
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "61a7a0b3bdf2e050173959fb237f1cb14243ef05",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
