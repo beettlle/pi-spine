@@ -435,7 +435,11 @@ export function inspectHumanBaseSync(ctx) {
 	const orchContentRef = resolvedOrch ?? baseTip;
 	const overlapPaths = keepPathsWithDifferentContent(projectRoot, humanHead, orchContentRef, touchedByBoth, git);
 
-	if (overlapPaths.length > 0) {
+	// #462: when the land is already in the operator's checkout (orch content ref is an
+	// ancestor of human HEAD), overlapping later commits are normal post-land fixes, not
+	// divergence — fall through to the landed-state logic. Probe failure keeps divergence
+	// (fail closed). Pre-land overlap (orch not yet in HEAD) still reports divergence.
+	if (overlapPaths.length > 0 && !gitIsAncestor(projectRoot, orchContentRef, humanHead, git)) {
 		return {
 			diagnosis: "human_base_diverged",
 			headline: onBaseBranch

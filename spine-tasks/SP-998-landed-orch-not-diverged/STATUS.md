@@ -1,6 +1,6 @@
 # SP-998: Post-land fix commits are not human_base_diverged — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -19,9 +19,9 @@
 ---
 
 ### Step 1: Landed-orch short-circuit
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Orch ref ancestor of human `HEAD` → no `human_base_diverged`; landed-state logic decides; pre-land overlap unchanged
+- [x] Orch ref ancestor of human `HEAD` → no `human_base_diverged`; landed-state logic decides; pre-land overlap unchanged
 
 ---
 
@@ -49,6 +49,7 @@
 | GitNexus impact `inspectHumanBaseSync` upstream: risk LOW (epistemic exact), 31 impacted symbols; depth-1 callers exactly `reconcileBatch` (src/batch/reconcile-batch.mjs) and `syncHumanCheckoutWithBase` (src/cli/sync-base.mjs); 12 processes / 5 modules affected indirectly | Recorded — matches PROMPT expectation | Step 0 |
 | L118 overlap test (`"inspectHumanBaseSync reports human_base_diverged when human commits overlap orch paths"`): orch branch commits `shared.txt` from `snapshotHead`, then `main` gets an independent human commit — branches diverged, `orchMergedToBase: false`, `journalEvents: []`, `baseTip === snapshot` → orch ref is NOT an ancestor of `HEAD`. Test shape compatible with the landed-orch short-circuit; no change needed | Recorded — test must stay green unchanged | Step 0 |
 | `.gitnexus/run.cjs` not present in lane worktree; MCP impact run against registered repo `/Users/cdelgado/Documents/github/pi-spine` (same file/symbol) | Note | Step 0 |
+| Short-circuit implemented as one condition change in `inspectHumanBaseSync`: overlap guard now requires `!gitIsAncestor(projectRoot, orchContentRef, humanHead, git)` where `orchContentRef = resolvedOrch ?? baseTip`. Fail-closed: ancestry probe failure → divergence still reported. No helper module needed; file is 493 lines (≤ 500) | Done | Step 1 |
 
 ## Execution Log
 
