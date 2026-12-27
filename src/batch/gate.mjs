@@ -37,7 +37,6 @@ export {
 } from "./gate-posture-approve.mjs";
 
 /** @typedef {import("./gate-posture-defaults.mjs").GateCategory} GateCategory */
-
 /**
  * Default category stamped on integrate gates (SP-630 / FR-REL250-08 / #123).
  * Explore decision: execute mapped to locked posture until config opts in (SP-632).

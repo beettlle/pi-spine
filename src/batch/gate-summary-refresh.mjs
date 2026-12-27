@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Refresh live status rows in an existing gate evidence summary.
  * Keeps the remaining post-mortem and salvage wording byte-for-byte unchanged.
@@ -16,6 +15,7 @@ import { describeGateStatus, describeIntegrateStatus } from "./postmortem.mjs";
  * @param {string} ctx.projectRoot
  * @param {string} ctx.batchId
  * @param {import("./reconcile.mjs").ReconciliationResult} ctx.reconciliation
+ * @returns {void}
  */
 export function refreshEvidenceSummaryLiveStatus(ctx) {
 	const { projectRoot, batchId, reconciliation } = ctx;
