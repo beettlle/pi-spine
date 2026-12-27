@@ -1,0 +1,14 @@
+spine-tasks/SP-989-authoring-docs-gates-soft-edges/STATUS.md
+  h_2a17159c706ba1 3-4,14,16,55-60,66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7504d3e16c1d9cda6e428ceb91fb1167bb4f33cd",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
