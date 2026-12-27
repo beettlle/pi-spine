@@ -1,0 +1,19 @@
+spine-tasks/SP-1002-evidence-summary-live-gate/STATUS.md
+  s_81f9edf94cd963::t_c50c5ec50c1cdd 3-4,41,43-44,57-58,68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "89d50dfd506d8ad265ffdca3d7f4aab7f0ba2fa2",
+  "prompts": {},
+  "sessions": {
+    "s_81f9edf94cd963": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-4b30c830-6b86-4ef7-89ce-7a44f0b120e2",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
