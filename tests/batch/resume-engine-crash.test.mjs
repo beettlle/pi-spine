@@ -14,6 +14,7 @@ import {
 	saveSpineBatchState,
 } from "../../src/batch/state.mjs";
 import { laneTaskBranch, laneWorktreePath, provisionLaneWorktree } from "../../src/batch/worktree.mjs";
+import { resetGitPorcelainForTesting, setGitPorcelainForTesting } from "../../src/batch/lane-commit-testing.mjs";
 import { minimalValidPromptMarkdown } from "../helpers/smoke-task-prompt.mjs";
 import { destroyGitRepo, initGitRepo } from "../helpers/git-fixture.mjs";
 
@@ -132,9 +133,16 @@ test("reconcileGhostRunningTasks marks running tasks failed without worker", () 
 test("resumeMultiTaskBatch fail-closed when post-commit gitPorcelain throws", async () => {
 	const projectRoot = await initGitRepo("spine-resume-engine-crash-");
 	const prevStub = process.env.SPINE_WORKER_STUB;
-	const prevPorcelainThrow = process.env.SPINE_TEST_GIT_PORCELAIN_THROW;
 	process.env.SPINE_WORKER_STUB = "1";
-	process.env.SPINE_TEST_GIT_PORCELAIN_THROW = "after_commit";
+
+	// Injected porcelain seam (SP-1021): first read is clean so the lane commit
+	// proceeds, every later read throws — same semantics the env hook provided.
+	let porcelainCalls = 0;
+	setGitPorcelainForTesting(() => {
+		porcelainCalls += 1;
+		if (porcelainCalls === 1) return "";
+		throw new Error("git status failure: not a git repository");
+	});
 
 	try {
 		writeSmokeTask(projectRoot, TASK_ID);
@@ -177,8 +185,7 @@ test("resumeMultiTaskBatch fail-closed when post-commit gitPorcelain throws", as
 	} finally {
 		if (prevStub === undefined) delete process.env.SPINE_WORKER_STUB;
 		else process.env.SPINE_WORKER_STUB = prevStub;
-		if (prevPorcelainThrow === undefined) delete process.env.SPINE_TEST_GIT_PORCELAIN_THROW;
-		else process.env.SPINE_TEST_GIT_PORCELAIN_THROW = prevPorcelainThrow;
+		resetGitPorcelainForTesting();
 		await destroyGitRepo(projectRoot);
 	}
 });
