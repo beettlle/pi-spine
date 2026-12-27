@@ -1,0 +1,37 @@
+spine-tasks/_authoring/release-v2.44.0/manifest.md
+  s_6b42285cf83d15::t_8657d602efc003 40
+  s_6084d4f2e3eff7::t_5d0f0e1d6de98f 177
+  s_6b42285cf83d15::t_7f30c42a46feab 4-5
+  s_6084d4f2e3eff7::t_8f5d3b07fd5f29 212
+  s_6084d4f2e3eff7::t_600b43e81f1840 17
+  s_6b42285cf83d15::t_b0ee6bcdaa19ed 199-202,207-211,213-218
+spine-tasks/CONTEXT.md
+  s_6084d4f2e3eff7::t_970c1c89733078 2853
+  s_6b42285cf83d15::t_c2be32a16e0f08 3
+  s_6b42285cf83d15::t_24e37555292c23 2823-2849
+  s_6084d4f2e3eff7::t_ec1966fbb6630d 2854
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b5c2e91695c717994608ae8b1816dad766734b8a",
+  "prompts": {},
+  "sessions": {
+    "s_6084d4f2e3eff7": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-e5cb809d-0a78-4388-ba41-8d909416bb98",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_6b42285cf83d15": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-04685d3d-c130-4427-96b3-f5c48866ce7a",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
