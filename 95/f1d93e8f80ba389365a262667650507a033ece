@@ -1,0 +1,24 @@
+extensions/spine/slash-commands.ts
+  h_2a17159c706ba1 288
+skills/spine-autonomous-operator/SKILL.md
+  h_2a17159c706ba1 166
+skills/spine-autonomous-operator/references/agent-shell-batch-policy.md
+  h_2a17159c706ba1 41
+skills/spine-orchestrate-waves/SKILL.md
+  h_2a17159c706ba1 58,103
+skills/spine-orchestrate-waves/references/outer-loop.md
+  h_2a17159c706ba1 64,172
+skills/spine-release-operator/SKILL.md
+  h_2a17159c706ba1 336,356
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "95f1d93e8f80ba389365a262667650507a033ece",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
