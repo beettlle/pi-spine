@@ -1,0 +1,32 @@
+docs/QUICK-REFERENCE.md
+  h_2a17159c706ba1 255-266
+docs/adoption/agent-orchestrated-waves.md
+  h_2a17159c706ba1 85,181
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 969
+extensions/spine/slash-commands.ts
+  h_2a17159c706ba1 288
+skills/spine-autonomous-operator/SKILL.md
+  h_2a17159c706ba1 166
+skills/spine-autonomous-operator/references/agent-shell-batch-policy.md
+  h_2a17159c706ba1 41
+skills/spine-orchestrate-waves/SKILL.md
+  h_2a17159c706ba1 58,103
+skills/spine-orchestrate-waves/references/outer-loop.md
+  h_2a17159c706ba1 64,172
+skills/spine-release-operator/SKILL.md
+  h_2a17159c706ba1 336,356
+spine-tasks/SP-991-wait-group-aliases-docs/STATUS.md
+  h_2a17159c706ba1 3-5,14,16-17,20,22,27,29,34,36,41,43-44,52-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0f34786b36d1179dfabcf55c7b00f8a02d5c3858",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
