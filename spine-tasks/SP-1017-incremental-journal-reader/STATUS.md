@@ -1,6 +1,6 @@
 # SP-1017: Incremental journal reader leaf — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 2
@@ -19,10 +19,10 @@
 ---
 
 ### Step 1: Incremental reader
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Incremental reader parses only new bytes; full re-read on shrink or inode change
-- [ ] Incremental results match a full `readJournalEvents` for the same file
+- [x] Incremental reader parses only new bytes; full re-read on shrink or inode change
+- [x] Incremental results match a full `readJournalEvents` for the same file
 
 ---
 
@@ -53,12 +53,15 @@
 | Arch guard `tests/arch/ts-nocheck-guard.test.mjs`: new `src/` modules must NOT carry `@ts-nocheck` (allowlist frozen); `tsconfig.batch.json` checkJs covers only 4 declared hot paths, so the leaf needs no tsconfig registration | Leaf written fully JSDoc-typed, no `@ts-nocheck` | Step 1 |
 | `parseJournalLines` byte-offset accounting overshoots by 1 when content ends with `\n` (trailing `""` split piece adds +1), so incremental reader tracks consumed bytes itself via Buffers instead of reusing its internal counter; `skippedLines` metadata is still emitted with file-absolute `lineNumber`/`byteOffset` for diagnosis parity | Handled in leaf design | Step 1 |
 | Dependency SP-1006 already landed on this lane (commit 2f87dbc2); `appendJsonlLineSync` torn-tail isolation (`appendNewlineIfTornTail`) shapes the torn-tail parity scenarios | Noted for tests | Step 0 |
+| Leaf implemented: `readJournalEventsIncremental(projectRoot, batchId)` + `readJournalFileIncremental(filePath)` core; per-file state = byteOffset + lineCount + torn-tail Buffer + events; full re-read on missing / shrunk-below-consumed / dev-or-ino change; chunk parse via `parseJournalLines` for identical per-line semantics; `getIncrementalJournalState` exposes `bytesParsed` so tests can prove parse cost tracks new bytes only | Done | `src/batch/journal-incremental.mjs` |
+| Manual sanity run (`/tmp/spine-sanity-1017.mjs`): parity OK after 1/3 appends, torn tail (36 bytes buffered, then completed), truncation to 2 lines, rotation (inode 985249773→985249774, new file larger so only inode detects), corrupt lines (skippedLines metadata file-absolute parity true), missing-file reset, recreate | All parity checks pass | Step 1 |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-27 | Step 0 preflight: GitNexus impact + line-cap check | HIGH risk recorded; 499 lines confirmed; leaf approach locked |
+| 2026-12-27 | Step 1: leaf module written + manual parity sanity run across appends/torn-tail/truncation/rotation/corruption | All scenarios PARITY-OK |
 
 ---
 
