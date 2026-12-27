@@ -1,7 +1,7 @@
 # SP-989: Authoring docs for `Blocked Until Closed` and soft edges — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 0
 **Review Counter:** 0
@@ -11,9 +11,9 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Read the shipped code paths above; note in STATUS any behavior that differs from this Mission (document the code)
+- [x] Read the shipped code paths above; note in STATUS any behavior that differs from this Mission (document the code)
 
 ---
 
@@ -52,8 +52,15 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| `**Blocked Until Closed:**` grammar: comma-separated refs, each bare `#N` (resolved against `integrations.issues.provider`) or `<provider>:N` / `<provider>:#N`; provider lowercase kebab-case, N positive integer; duplicates collapse; malformed refs fail validate with `expected #N or provider:N` | Matches Mission | `src/tasks/packet/parse-prompt.mjs:189-247,379-385` |
+| `spine tasks hold <ID> --reason "…"` / `release` / `holds [--json]` persist operator holds at `.spine/task-holds.json` (gitignored), fail-closed on unreadable store; for stages with no tracker signal (device runs, hardware QA) | Matches Mission | `bin/spine-tasks.mjs:156-226`, `src/tasks/holds.mjs` |
+| Soft edges: optional top-level `prefer` in `dependencies.json` v1, same shape as `tasks`; `prefer.TASK` lists tasks TASK prefers to land AFTER; never blocks; dropped with reasons `not_selected` / `self` / `hard_edge_conflict` / `cycle`; preflight shape-checks only (unknown folders, self edges are warnings) | Matches Mission | `src/planner/soft-edges.mjs`, `src/config/preflight/discovery.mjs:215-303` |
+| Docs guard `docs-dependencies-json-examples.test.mjs` validates `prefer` examples too (SP-981): keys and array values must match `TASK_ID_RE` (PREFIX-###), `version: 1` and a `tasks` object required in every candidate block | Doc examples must ship `tasks` + `prefer` together in one block | `tests/arch/docs-dependencies-json-examples.test.mjs:125-176` |
+| `contract-template.md` does not discuss dependency edges — Check If Affected not triggered, no edit | No action | `skills/create-spine-tasks/references/contract-template.md` |
+| Only `tests/cli/spine-rules-install.test.mjs` references the three doc targets in `tests/` | Step 3 scope: 1 file | `rg -l 'create-spine-tasks/SKILL.md|prompt-template.md|spine-task-authoring.mdc' tests/` |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-27 | Step 0 preflight | Read parse-prompt.mjs, soft-edges.mjs, discovery.mjs, holds.mjs, spine-tasks.mjs; behavior matches Mission; findings in Discoveries |
