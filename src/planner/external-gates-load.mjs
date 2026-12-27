@@ -38,6 +38,7 @@ export function loadExternalGates({ projectRoot, config }) {
 
 	/** @type {string | undefined} */
 	let holdsError;
+	/** @type {Array<{ taskId: string, reason: string, heldAt?: string }>} */
 	let holds = [];
 	if (holdsResult.ok) {
 		holds = Array.isArray(holdsResult.holds) ? holdsResult.holds : [];

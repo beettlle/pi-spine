@@ -4,6 +4,7 @@
 import crypto from "node:crypto";
 import { discoverTasks } from "../tasks/packet/discover.mjs";
 import { buildPlan } from "../planner/index.mjs";
+import { loadExternalGates } from "../planner/external-gates-load.mjs";
 import { runBatchPreflight, resolveTasksRoot } from "../config/spine-preflight-lib.mjs";
 import { loadSpineConfig } from "../config/spine-config-load.mjs";
 import { resolveFileScopeMode } from "../config/file-scope-mode.mjs";
@@ -35,6 +36,8 @@ import { resolveWorktreeSetupHook } from "../config/worktree-setup-hook.mjs";
 import {
 	assessWaveMergeEligibility,
 	canStartMultiTaskBatch,
+	checkHeldTasksForStart,
+	formatHeldTasksOutput,
 	maxLaneNumberForPlan,
 	resolveBatchStartScope,
 	shouldAutoIntegrateAfterWave,
@@ -119,7 +122,19 @@ export async function startBatch({
 	const effectiveScope = /** @type {string} */ (scopeResolution.scope);
 	const policyScope = scopeResolution.policyScope ?? effectiveScope;
 
-	const plan = buildPlan({ scope: effectiveScope, config, tasksRoot: /** @type {string} */ (tasksRoot) });
+	// SP-996 / #469: evaluate external gates (operator holds, tracker issue
+	// states) at start time; `buildPlan` removes held tasks and their
+	// dependents from the waves and reports them in `plan.held`.
+	const plan = buildPlan({
+		scope: effectiveScope,
+		config,
+		tasksRoot: /** @type {string} */ (tasksRoot),
+		externalGates: loadExternalGates({ projectRoot, config }),
+	});
+	const gateHolds = checkHeldTasksForStart(plan);
+	if (!gateHolds.ok) {
+		return { ok: false, exitCode: 1, error: gateHolds.error, output: gateHolds.output };
+	}
 	let effectivePlan = plan;
 	let plannerWaveCount = plan.waves?.length ?? 0;
 	if (waveFilter != null) {
@@ -168,8 +183,15 @@ export async function startBatch({
 			waveFilter,
 			output:
 				`Dry run: would start batch for ${taskIds.length} task(s) across ${effectivePlan.waves.length} wave(s)${waveHint}, ` +
-				`up to ${maxLaneNumber} lane(s), maxParallel=${config.lanes?.maxParallel ?? 1}.\n`,
+				`up to ${maxLaneNumber} lane(s), maxParallel=${config.lanes?.maxParallel ?? 1}.\n` +
+				(gateHolds.heldEntries.length > 0 ? `\n${formatHeldTasksOutput(gateHolds.heldEntries)}` : ""),
 		};
+	}
+
+	// SP-996 / #469: print the held list once at start time — dispatch below
+	// covers only the non-held tasks left in the waves.
+	if (gateHolds.heldEntries.length > 0) {
+		process.stdout.write(formatHeldTasksOutput(gateHolds.heldEntries));
 	}
 
 	const batchId = generateBatchId(new Date(), projectRoot);
