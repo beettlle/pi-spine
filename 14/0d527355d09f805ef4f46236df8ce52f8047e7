@@ -1,0 +1,16 @@
+spine-tasks/SP-1002-evidence-summary-live-gate/.reviews/0-20261227T205520.md
+  h_2a17159c706ba1 1-8
+spine-tasks/SP-1002-evidence-summary-live-gate/.reviews/final-20261227T225636.md
+  h_2a17159c706ba1 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "140d527355d09f805ef4f46236df8ce52f8047e7",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
