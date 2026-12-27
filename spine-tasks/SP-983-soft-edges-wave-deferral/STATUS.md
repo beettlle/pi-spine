@@ -1,6 +1,6 @@
 # SP-983: Soft-edge wave deferral and `waves.honorSoftEdges` — Status
 
-**Current Step:** Step 4
+**Current Step:** Step 5
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -47,17 +47,26 @@
 ---
 
 ### Step 4: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Run Contract `testCommand` — exit 0
+- [x] Run Contract `testCommand` — exit 0
+
+> **Verification (2026-12-27, foreground):** `npm run lint` ✅ · `npm run typecheck` (tsconfig + tsconfig.batch) ✅ ·
+> Contract scoped tests ✅ — `CONTRACT_EXIT=0`. Extra: full `tests/planner/` suite 259/259 pass, settings/config
+> suites 95/95 pass.
+
+> **detect_changes:** `partial: true` (`risk_level: unknown`) — GitNexus index 20 commits stale; `buildPlan`
+> touched (matches Step-0 exact impact, risk LOW), `soft-edges.mjs` unmapped by the stale index. Zero affected
+> processes was treated as "unseen, not unaffected": re-verified via the full planner suite and the caller-level
+> plan-shape tests (default plans without `prefer` are byte-identical; assert in `soft-edges-plan.test.mjs`).
 
 ---
 
 ### Step 5: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -69,6 +78,8 @@
 | `waves.honorSoftEdges: "off"` skips normalize/rank/deferral/report entirely and omits the `softEdges` plan key, so the plan deep-equals the no-`prefer` plan (asserted by test) | In scope | `src/planner/index.mjs` |
 | Added `waves.honorSoftEdges` to `src/config/settings-fields.mjs` (enum) and to the expected-paths list in `tests/config/settings-fields.test.mjs` — advisory-scope edits so the schema's `suggestedCommand` (`spine settings set waves.honorSoftEdges …`) resolves to a registered setting; settings suites pass (95/95) | Advisory scope, noted for reviewer | `src/config/settings-fields.mjs`, `tests/config/settings-fields.test.mjs` |
 | Wave size warnings (`waves.mode: "warn"`) now observe the deferred layout (`deferral.waves`) instead of raw `topoWaves` output — identical unless a deferral moved a task | In scope | `src/planner/index.mjs` |
+| Strict-mode deferral is implemented as Kahn layering over hard deps + same-wave soft constraints (minimal-wave assignment; greedy cycle rejection mirroring `normalizeSoftEdges`); transitive dependents shift automatically and unconstrained tasks keep their `topoWaves` layer. Combined hard+soft constraint cycles are impossible for valid topo input (hard edges strictly increase wave index, constraints are horizontal), so the defensive unassigned-node throw is unreachable in `buildPlan` | In scope | `deferSoftEdgeTasks` / `deferStrict` |
+| Same-wave lane violations cannot surface post-SP-994 when the soft-rank lane re-order applies (rank 1 sorts after rank 0 within a lane); the `would_add_wave` path exercises the case where `after` has higher critical-path priority and packs into an earlier lane (blocked-fixture test) | Test design note | `tests/planner/soft-edges-deferral.test.mjs` |
 
 ## Execution Log
 
