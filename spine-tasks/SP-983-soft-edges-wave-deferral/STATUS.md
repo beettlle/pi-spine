@@ -1,6 +1,6 @@
 # SP-983: Soft-edge wave deferral and `waves.honorSoftEdges` — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 4
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -26,23 +26,23 @@
 ---
 
 ### Step 1: Config
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `waves.honorSoftEdges` validates (`tiebreak` | `strict` | `off`); default `tiebreak`; `off` ignores `prefer` entirely
+- [x] `waves.honorSoftEdges` validates (`tiebreak` | `strict` | `off`); default `tiebreak`; `off` ignores `prefer` entirely
 
 ---
 
 ### Step 2: Deferral
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `tiebreak` defers only when free; `strict` always defers and may add waves; the hard-order invariant holds in both
+- [x] `tiebreak` defers only when free; `strict` always defers and may add waves; the hard-order invariant holds in both
 
 ---
 
 ### Step 3: Tests
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `tests/planner/soft-edges-deferral.test.mjs`: free deferral; blocked deferral → `would_add_wave`; strict adds a wave and shifts a dependent; `off` equals the no-`prefer` plan; invariant check over each fixture
+- [x] `tests/planner/soft-edges-deferral.test.mjs`: free deferral; blocked deferral → `would_add_wave`; strict adds a wave and shifts a dependent; `off` equals the no-`prefer` plan; invariant check over each fixture
 
 ---
 
@@ -65,6 +65,10 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| `reportSoftEdges` gained an optional `blocked` param: a refused `tiebreak` edge that is still violated reports `would_add_wave` instead of `lane_order`; a blocked edge observed honored (soft-rank lane tie-break) stays honored — required to keep the SP-994 plan tests (in the Contract) green and to preserve the report's observational semantics | In scope (`src/planner/soft-edges.mjs`) | `reportSoftEdges` |
+| `waves.honorSoftEdges: "off"` skips normalize/rank/deferral/report entirely and omits the `softEdges` plan key, so the plan deep-equals the no-`prefer` plan (asserted by test) | In scope | `src/planner/index.mjs` |
+| Added `waves.honorSoftEdges` to `src/config/settings-fields.mjs` (enum) and to the expected-paths list in `tests/config/settings-fields.test.mjs` — advisory-scope edits so the schema's `suggestedCommand` (`spine settings set waves.honorSoftEdges …`) resolves to a registered setting; settings suites pass (95/95) | Advisory scope, noted for reviewer | `src/config/settings-fields.mjs`, `tests/config/settings-fields.test.mjs` |
+| Wave size warnings (`waves.mode: "warn"`) now observe the deferred layout (`deferral.waves`) instead of raw `topoWaves` output — identical unless a deferral moved a task | In scope | `src/planner/index.mjs` |
 
 ## Execution Log
 
