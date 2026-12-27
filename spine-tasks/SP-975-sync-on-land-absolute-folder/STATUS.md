@@ -1,7 +1,7 @@
 # SP-975: Sync on land resolves absolute taskFolder — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,10 +11,17 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `collectIssueLinksFromTasks` (upstream); record callers in STATUS
-- [ ] Confirm from `src/batch/` code (or a real `.spine/runtime/*/archive/batch-state.json`) that `taskFolder` is absolute; record the evidence in STATUS
+- [x] GitNexus impact on `collectIssueLinksFromTasks` (upstream); record callers in STATUS
+- [x] Confirm from `src/batch/` code (or a real `.spine/runtime/*/archive/batch-state.json`) that `taskFolder` is absolute; record the evidence in STATUS
+
+**Impact (upstream, risk LOW):** depth 1 `syncIssuesOnLand` (same file) → depth 2 `syncIssuesAfterIntegrate` (same file) → depth 3 `integrateOrchToBase` (`src/batch/integrate.mjs`). Modules affected: Issues (direct), Batch (indirect).
+
+**taskFolder is absolute — evidence:**
+- `src/tasks/packet/discover.mjs` L81: `folderPath = path.join(tasksRoot, entry.name)`; `tasksRoot` comes from `resolveTasksRootPath` (`src/config/env-overrides.mjs` L108–117) which returns `path.normalize(tasksRoot)` for absolute config values or `path.join(projectRoot, tasksRoot)` — absolute either way.
+- `src/batch/engine-lanes/queue.mjs` `buildTasksAndLanesFromPlan`: batch state tasks are stamped `taskFolder: entry?.folderPath ?? null` (folderPath from discovery, absolute).
+- Real archive: `~pi-spine/.spine/runtime/20260725T213740/archive/batch-state.json` → `taskFolder: "/Users/cdelgado/Documents/github/pi-spine/spine-tasks/SP-687-quota-probe-cli-wiring"` (absolute).
 
 ---
 
