@@ -1,8 +1,8 @@
 # Release manifest — v2.44.0
 
 **Created:** 2026-12-24
-**Updated:** 2026-12-26
-**Current version:** 2.43.0
+**Updated:** 2026-12-27
+**Current version:** 2.44.0 (shipped; was 2.43.0 at intake)
 **Target version:** v2.44.0
 **Bump type:** minor
 **Profile:** minor
@@ -14,7 +14,7 @@ Theme: planner controls for a Swift/iOS consumer project (policy caps, soft orde
 
 Operator-required issues: [#453](https://github.com/beettlle/pi-spine/issues/453), [#469](https://github.com/beettlle/pi-spine/issues/469), [#470](https://github.com/beettlle/pi-spine/issues/470), [#471](https://github.com/beettlle/pi-spine/issues/471) (2026-12-24); [#458](https://github.com/beettlle/pi-spine/issues/458), [#459](https://github.com/beettlle/pi-spine/issues/459) added 2026-12-24; [#462](https://github.com/beettlle/pi-spine/issues/462) and the `pi-coding-agent` bump added 2026-12-24; [#472](https://github.com/beettlle/pi-spine/issues/472) added 2026-12-26. Operator retargeted SP-997 to `pi-coding-agent` **1.12.0** on 2026-12-26.
 
-**Process deviation:** wave 0 (batch `20261224T202450-ece1`: SP-984, SP-979, SP-977) started 2026-12-24 before this manifest existed and before scope approval (Phase 4 HARD STOP, F1 / [#249](https://github.com/beettlle/pi-spine/issues/249)). The batch was paused at operator request. On 2026-12-26, `spine status --diagnose` reports `pending_lane_land` (3/3 tasks succeeded in lanes; orch branch already merged; engine PID 65112 stale). Lane work is still not `.DONE` on `main`. Scope was approved 2026-12-26; land/recovery follows Phase 3 packet commit.
+**Process deviation:** wave 0 (batch `20261224T202450-ece1`: SP-984, SP-979, SP-977) started 2026-12-24 before this manifest existed and before scope approval (Phase 4 HARD STOP, F1 / [#249](https://github.com/beettlle/pi-spine/issues/249)). The batch was paused at operator request. On 2026-12-26, `spine status --diagnose` reported `pending_lane_land` (3/3 tasks succeeded in lanes; orch branch already merged; engine PID 65112 stale). Scope was approved 2026-12-26. Wave 0 later landed; SP-984, SP-979, and SP-977 are `.DONE` on `main`.
 
 ---
 
@@ -37,7 +37,7 @@ Operator-required issues: [#453](https://github.com/beettlle/pi-spine/issues/453
 |-------|--------|
 | `npm outdated` | `@earendil-works/pi-coding-agent` 1.10.0 → 1.12.0 (peer, 2 minors), `@types/node` 22.20.4 → 26.6.12 (major), `eslint` 10.15.0 → 10.17.0, `globals` 17.14.0 → 17.15.1, `typebox` 1.3.34 → 1.4.12, `typescript` 6.0.3 → 7.1.2 (major) |
 | `npm audit` highs/criticals | 0 (1 low, 2 moderate; transitive `minimatch` / `semver` under `@earendil-works/pi-coding-agent`) |
-| Action | **include SP-997** (peer threshold fired: `pi-coding-agent` is ≥1 minor behind on a minor release). Operator retargeted the packet from 1.11.0 to npm latest **1.12.0** on 2026-12-26. Published 1.12.0 deps include `semver` 7.8.6 (GHSA-rfgr-cjwv-66j6) and `minimatch` 11.0.13; confirm with `npm audit` after the bump lands. Current 1.10.0 audit is 1 low / 2 moderate, 0 high/critical. Toolchain majors (TypeScript 7, `@types/node` 26) and same-major drift (`eslint`, `globals`, `typebox`) deferred: out of theme. No existing open dep-bump issue. |
+| Action | **include SP-997** (peer threshold fired: `pi-coding-agent` is ≥1 minor behind on a minor release). Operator retargeted the packet from 1.11.0 to npm latest **1.12.0** on 2026-12-26. After SP-997 landed, `npm ls` resolves `@earendil-works/pi-coding-agent@1.12.0` and `npm audit` reports **0 vulnerabilities**. Toolchain majors (TypeScript 7, `@types/node` 26) and same-major drift (`eslint`, `globals`, `typebox`) deferred: out of theme. No existing open dep-bump issue. |
 
 ---
 
@@ -174,7 +174,7 @@ Re-plan after each land. SP-999 stays off hot planner files so it can run in par
 
 ## Risks and blockers
 
-- **Paused batch `20261224T202450-ece1`:** diagnosis `pending_lane_land`; engine PID stale; orch already merged. Diagnose currently recommends `spine batch salvage --batch 20261224T202450-ece1 --lane 1 --integrate`. Salvage remains last resort; recover via re-review when `.DONE` is already in the lane and reviews did not finish.
+- **Paused batch `20261224T202450-ece1` (resolved):** diagnosis was `pending_lane_land`; engine PID stale; orch already merged. Wave 0 later landed without using salvage as the first path. SP-984, SP-979, and SP-977 are `.DONE` on `main`.
 - **Hot planner files:** `src/planner/index.mjs`, `waves.mjs`, `format-plan.mjs`, and `spine-config-schema.mjs` are touched by SP-979/980/993/994/983/987. The planner serializes overlapping tasks; each wave's post-integrate `release:check` guards the merged tree. Every planner task requires "no new config → byte-identical plan" tests.
 - **Engine dispatch (SP-996, L2)** and **land-loop finalize (SP-977, L2)** touch `src/batch/` under the 500-line LOC cap.
 - **Planner changes repack later waves mid-release** (new weights, caps only when configured). This repo's config sets none of the new caps, so only SP-979's weight change can shift layout; re-plan after every land.
@@ -196,18 +196,23 @@ Re-plan after each land. SP-999 stays off hot planner files so it can run in par
 - 2026-12-26: release restarted. GitNexus re-indexed to `a6e9a35`. Operator required #472. Intake refreshed. Scope remains unapproved.
 - 2026-12-26: operator retargeted SP-997 from 1.11.0 to 1.12.0. Packet folder is `spine-tasks/SP-997-bump-pi-coding-agent-1-12-0`.
 - 2026-12-26: operator approved release scope. Phase 3 authored SP-999, SP-1001, and SP-1000 for #472; SP-991 `fileScopeMustNotChange` no longer bans `spine-tasks/**`.
+- 2026-12-27: wave `20261226T205908-09c3` landed after orch-first recovery from `human_base_diverged` (JSDoc overlap on `src/planner/soft-edges.mjs`).
+- 2026-12-27: gate evidence for `20261227T005105-824f` failed unstubbed `npm test` (`tests/planner/soft-edges-plan.test.mjs` ENOENT). Fixture keep-alive hotfix `c0bb8ca1`; gate reopened; 3990/3990 pass.
+- 2026-12-27: same ENOENT pattern on `tests/planner/external-gates-plan.test.mjs` during `20261227T020846-37a9`; hotfix `bd628b9a`; 4052/4052 pass.
+- 2026-12-27: remaining waves landed. Phase 5 `release:check` exit 0 (4084/4084, 92.26%). Operator approved publish. `npm version minor` (`7ac6ce30`), tag `v2.44.0`, `release.yml` 52148837160 success. Staged package `882a2ca7-0c7e-41cb-bc8e-8df9c0b00f49` approved. `scripts/post-publish-smoke.sh 2.44.0` passed; global upgraded to 2.44.0.
 
 ## Publish checklist (Phase 5–6)
 
 - [x] Operator approved scope (`approve release scope`, 2026-12-26)
-- [ ] All release-scoped tasks `.DONE` on `main` (0/27)
-- [ ] Post-integrate `release:check` green after **each wave** (log paths recorded)
-- [ ] `spine preflight` green
-- [ ] `npm run release:check` green on final `HEAD` (typecheck, lint, tests, coverage — CI parity)
-- [ ] CI green on final `HEAD`
-- [ ] `git status` clean
-- [ ] Every `Closes` issue above is CLOSED
-- [ ] Operator approved publish bump type: minor
-- [ ] `npm version minor` + `git push && git push --tags`
-- [ ] `release.yml` succeeded; staged package approved with 2FA; `npm view pi-spine version` = 2.44.0
-- [ ] Post-publish smoke per `docs/release/npm-publish.md`; global upgraded
+- [x] All release-scoped tasks `.DONE` on `main` (27/27)
+- [x] Post-integrate `release:check` green after **each wave** (logs under `/tmp/pi-spine-post-integrate-wave-*.log`)
+- [x] `spine preflight` green
+- [x] `npm run release:check` green on final pre-bump `HEAD` (`8e2222df`; 4084/4084, line coverage 92.26%; `/tmp/pi-spine-release-check.log`)
+- [x] CI green on final pre-bump `HEAD` — https://github.com/beettlle/pi-spine/actions/runs/52062721638
+- [x] `git status` clean at bump (`7ac6ce30`); closeout notes in this manifest and `spine-tasks/CONTEXT.md` remain uncommitted
+- [x] Every `Closes` issue above is CLOSED (#453, #458, #459, #460, #461, #462, #463, #466, #469, #470, #471, #472)
+- [x] Operator approved publish bump type: minor (2026-12-27)
+- [x] `npm version minor` (`7ac6ce30`) + `git push && git push --tags` (`v2.44.0`)
+- [x] `release.yml` succeeded — https://github.com/beettlle/pi-spine/actions/runs/52148837160
+- [x] Staged package `882a2ca7-0c7e-41cb-bc8e-8df9c0b00f49` approved with 2FA (2026-12-27); `npm view pi-spine version` = 2.44.0
+- [x] Post-publish smoke `scripts/post-publish-smoke.sh 2.44.0` passed; global upgraded to 2.44.0 (`/tmp/pi-spine-post-publish-smoke-2.44.0.log`)

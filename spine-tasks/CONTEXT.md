@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-26 (v2.44.0 packets SP-975–SP-1001; Next → SP-1002)
+**Last Updated:** 2026-12-27 (v2.44.0 shipped; Next → SP-1002)
 **Status:** Active
 **Next Task ID:** SP-1002
 
@@ -2820,35 +2820,37 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 | SP-* | Summary | Size | Bucket | Status |
 |------|---------|------|--------|--------|
-| SP-975 | Sync on land resolves absolute taskFolder (#460) | S | Bug | Pending |
-| SP-976 | Worker usage sidecar never fails a done task (#461) | S | Bug | Pending |
-| SP-977 | `batch complete` works right after integrate (#463) | M | Bug | Pending |
-| SP-978 | Deterministic early-honor reviewer test (#466) | S | Bug | Pending |
-| SP-979 | Non-JS full-suite commands in packing weight (#471) | S | Enh | Pending |
-| SP-980 | Planner Review Level 2 caps (#453) | S | Enh | Pending |
-| SP-981 | `prefer` soft edges in dependencies.json (#470) | S | Enh | Pending |
-| SP-982 | Soft-edge normalization and report module (#470) | S | Enh | Pending |
-| SP-983 | Soft-edge wave deferral + `waves.honorSoftEdges` (#470) | S | Enh | Pending |
-| SP-984 | `**Blocked Until Closed:**` packet header (#469) | S | Enh | Pending |
-| SP-985 | Manual task holds CLI (#469) | S | Enh | Pending |
-| SP-986 | External-gate held-task resolver (#469) | S | Enh | Pending |
-| SP-987 | Honor external gates and holds in `spine plan` (#469) | S | Enh | Pending |
-| SP-988 | Operator docs: planner controls and external gates | S | Docs | Pending |
-| SP-989 | Authoring docs: `Blocked Until Closed` and soft edges | S | Docs | Pending |
-| SP-990 | `spine wait --until` group aliases (#458) | S | Enh | Pending |
-| SP-991 | `spine wait --until` group aliases in docs and skills (#459) | S | Docs | Pending |
-| SP-992 | Gitignored-dirt recovery command that works (#461) | S | Bug | Pending |
-| SP-993 | Planner per-profile concurrency cap (#453) | S | Enh | Pending |
-| SP-994 | Soft edges as planner tie-breakers (#470) | S | Enh | Pending |
-| SP-995 | Tracker issue-state lookup (#469) | S | Enh | Pending |
-| SP-996 | Honor external gates and holds in `batch start` (#469) | S | Enh | Pending |
-| SP-997 | Bump `pi-coding-agent` to 1.12.0 | S | Enh | Pending |
-| SP-998 | Post-land fix commits are not `human_base_diverged` (#462) | S | Bug | Pending |
-| SP-999 | Configurable Contract command character limit (#472) | S | Enh | Pending |
-| SP-1000 | Document `contract.testCommandMaxLength` (#472) | S | Docs | Pending |
-| SP-1001 | Honor configured Contract command length at parse call sites (#472) | S | Enh | Pending |
+| SP-975 | Sync on land resolves absolute taskFolder (#460) | S | Bug | **Done** |
+| SP-976 | Worker usage sidecar never fails a done task (#461) | S | Bug | **Done** |
+| SP-977 | `batch complete` works right after integrate (#463) | M | Bug | **Done** |
+| SP-978 | Deterministic early-honor reviewer test (#466) | S | Bug | **Done** |
+| SP-979 | Non-JS full-suite commands in packing weight (#471) | S | Enh | **Done** |
+| SP-980 | Planner Review Level 2 caps (#453) | S | Enh | **Done** |
+| SP-981 | `prefer` soft edges in dependencies.json (#470) | S | Enh | **Done** |
+| SP-982 | Soft-edge normalization and report module (#470) | S | Enh | **Done** |
+| SP-983 | Soft-edge wave deferral + `waves.honorSoftEdges` (#470) | S | Enh | **Done** |
+| SP-984 | `**Blocked Until Closed:**` packet header (#469) | S | Enh | **Done** |
+| SP-985 | Manual task holds CLI (#469) | S | Enh | **Done** |
+| SP-986 | External-gate held-task resolver (#469) | S | Enh | **Done** |
+| SP-987 | Honor external gates and holds in `spine plan` (#469) | S | Enh | **Done** |
+| SP-988 | Operator docs: planner controls and external gates | S | Docs | **Done** |
+| SP-989 | Authoring docs: `Blocked Until Closed` and soft edges | S | Docs | **Done** |
+| SP-990 | `spine wait --until` group aliases (#458) | S | Enh | **Done** |
+| SP-991 | `spine wait --until` group aliases in docs and skills (#459) | S | Docs | **Done** |
+| SP-992 | Gitignored-dirt recovery command that works (#461) | S | Bug | **Done** |
+| SP-993 | Planner per-profile concurrency cap (#453) | S | Enh | **Done** |
+| SP-994 | Soft edges as planner tie-breakers (#470) | S | Enh | **Done** |
+| SP-995 | Tracker issue-state lookup (#469) | S | Enh | **Done** |
+| SP-996 | Honor external gates and holds in `batch start` (#469) | S | Enh | **Done** |
+| SP-997 | Bump `pi-coding-agent` to 1.12.0 | S | Enh | **Done** |
+| SP-998 | Post-land fix commits are not `human_base_diverged` (#462) | S | Bug | **Done** |
+| SP-999 | Configurable Contract command character limit (#472) | S | Enh | **Done** |
+| SP-1000 | Document `contract.testCommandMaxLength` (#472) | S | Docs | **Done** |
+| SP-1001 | Honor configured Contract command length at parse call sites (#472) | S | Enh | **Done** |
 
 **Release scope ID:** `SP-975,SP-976,SP-977,SP-978,SP-979,SP-980,SP-981,SP-982,SP-983,SP-984,SP-985,SP-986,SP-987,SP-988,SP-989,SP-990,SP-991,SP-992,SP-993,SP-994,SP-995,SP-996,SP-997,SP-998,SP-999,SP-1000,SP-1001`
+
+**v2.44.0 release:** Shipped as npm `pi-spine@2.44.0` (tag `v2.44.0`) on 2026-12-27. All 27 tasks done across 12 batches; #453, #458, #459, #460–#463, #466, #469–#472 closed. Post-integrate fixture hotfixes `c0bb8ca1` / `bd628b9a` kept `formatPlanHuman` tests alive through unstubbed `npm test`. Tag `v2.44.0` @ `7ac6ce30`; [release workflow](https://github.com/beettlle/pi-spine/actions/runs/52148837160); CI @ `7ac6ce30` ([52148835097](https://github.com/beettlle/pi-spine/actions/runs/52148835097)); GitHub [v2.44.0](https://github.com/beettlle/pi-spine/releases/tag/v2.44.0). Post-publish smoke OK; global `spine` is 2.44.0.
 
 ### Phase 112 — Release v2.43.0: onboarding overhaul + #436 core planner packing
 
