@@ -10,6 +10,8 @@
 
 import {
 	CONTRACT_ENFORCE_FILE_SCOPE_POLICIES,
+	CONTRACT_TEST_COMMAND_MAX_LENGTH_MAX,
+	CONTRACT_TEST_COMMAND_MAX_LENGTH_MIN,
 	CONTRACT_TEST_TIMEOUT_MAX_MS,
 	CONTRACT_TEST_TIMEOUT_MIN_MS,
 } from "./contract.mjs";
@@ -133,6 +135,13 @@ export const SETTINGS_FIELDS = Object.freeze([
 		type: "number",
 		min: CONTRACT_TEST_TIMEOUT_MIN_MS,
 		max: CONTRACT_TEST_TIMEOUT_MAX_MS,
+	},
+	{
+		path: "contract.testCommandMaxLength",
+		label: "Contract command character cap for testCommand/runCommand/reviewCommand (default 500)",
+		type: "number",
+		min: CONTRACT_TEST_COMMAND_MAX_LENGTH_MIN,
+		max: CONTRACT_TEST_COMMAND_MAX_LENGTH_MAX,
 	},
 	{
 		path: "contract.reviewTimeoutMs",

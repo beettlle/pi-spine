@@ -22,6 +22,17 @@ export const CONTRACT_REVIEW_TIMEOUT_DEFAULT_MS = 20 * 60 * 1000;
 export const CONTRACT_REVIEW_POLICIES = Object.freeze(["blocking", "advisory"]);
 
 /**
+ * Bounds for `contract.testCommandMaxLength` (SP-999 / partial #472): the
+ * per-command character cap applied at parse time to Contract `testCommand`,
+ * `runCommand`, and `reviewCommand`. Default 500 (the historical hard limit);
+ * operators may raise the cap for long `&&` chains but cannot set it unbounded
+ * — packet size and review noise stay bounded.
+ */
+export const CONTRACT_TEST_COMMAND_MAX_LENGTH_MIN = 100;
+export const CONTRACT_TEST_COMMAND_MAX_LENGTH_MAX = 4000;
+export const CONTRACT_TEST_COMMAND_MAX_LENGTH_DEFAULT = 500;
+
+/**
  * Policies for `contract.enforceFileScope` (SP-953 / #360, partial).
  * Optional File Scope allow-list enforcement for paths **added** on the lane:
  * `warn` records added out-of-scope paths without failing the contract,
@@ -95,6 +106,22 @@ export function validateContractConfig(config) {
 				code: "CONFIG_CONTRACT_REVIEW_TIMEOUT_INVALID",
 				message: `contract.reviewTimeoutMs must be an integer between ${CONTRACT_REVIEW_TIMEOUT_MIN_MS} and ${CONTRACT_REVIEW_TIMEOUT_MAX_MS} when set`,
 				suggestedCommand: "spine settings set contract.reviewTimeoutMs 1200000",
+			};
+		}
+	}
+
+	if (contract.testCommandMaxLength != null) {
+		const maxLength = contract.testCommandMaxLength;
+		const isValidMaxLength =
+			typeof maxLength === "number" &&
+			Number.isInteger(maxLength) &&
+			maxLength >= CONTRACT_TEST_COMMAND_MAX_LENGTH_MIN &&
+			maxLength <= CONTRACT_TEST_COMMAND_MAX_LENGTH_MAX;
+		if (!isValidMaxLength) {
+			return {
+				code: "CONFIG_CONTRACT_TEST_COMMAND_MAX_LENGTH_INVALID",
+				message: `contract.testCommandMaxLength must be an integer between ${CONTRACT_TEST_COMMAND_MAX_LENGTH_MIN} and ${CONTRACT_TEST_COMMAND_MAX_LENGTH_MAX} when set`,
+				suggestedCommand: "spine settings set contract.testCommandMaxLength 800",
 			};
 		}
 	}

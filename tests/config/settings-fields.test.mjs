@@ -30,6 +30,7 @@ const EXPECTED_PATHS = [
 	"contract.enforceFileScope",
 	"contract.reviewPolicy",
 	"contract.reviewTimeoutMs",
+	"contract.testCommandMaxLength",
 	"contract.testTimeoutMs",
 	"dashboard.port",
 	"gates.requireBeforeIntegrate",
