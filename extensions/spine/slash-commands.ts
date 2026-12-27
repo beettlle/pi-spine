@@ -285,7 +285,7 @@ export function formatOrchestratePrompt(
 		"",
 		"1. spine preflight",
 		`2. spine batch start ${scope} --wave W    # detached — monitor with spine wait`,
-		"3. spine wait --until completed,needs_integrate,failed,aborted,needs_retry --timeout 4h",
+		"3. spine wait --until @any --timeout 4h",
 		"4. spine status --diagnose",
 		"5. spine gate status  # review .spine/runtime/<batchId>/evidence/",
 		"6. spine gate approve  # agent judgment — NOT auto-run by /spine-orchestrate",

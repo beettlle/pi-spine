@@ -82,7 +82,7 @@ WAVE=0    # agent picks the next post-chunk wave index from plan output
 
 spine batch start pending --wave $WAVE          # detached — omit --attached
 spine status --diagnose
-spine wait --until completed,needs_integrate,failed,aborted,needs_retry --timeout 4h
+spine wait --until @any --timeout 4h   # @any = every actionable diagnosis (see QUICK-REFERENCE group table)
 
 spine status --diagnose
 # Read headline + suggestedCommand
@@ -178,7 +178,7 @@ for ((WAVE=0; WAVE<WAVES; WAVE++)); do
 
   spine batch start pending --wave "$WAVE"
   spine status --diagnose
-  spine wait --until completed,needs_integrate,failed,aborted,needs_retry --timeout 4h
+  spine wait --until @any --timeout 4h
 
   DIAG=$(spine status --json | jq -r '.diagnosis')
 

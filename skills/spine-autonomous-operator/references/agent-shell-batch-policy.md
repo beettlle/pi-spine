@@ -38,7 +38,7 @@ Cursor Agent shells may background long-running commands after **~120 seconds** 
 spine preflight
 spine batch start pending --wave N
 spine status --diagnose
-spine wait --until completed,needs_integrate,failed,aborted,needs_retry --timeout 4h
+spine wait --until @any --timeout 4h
 spine status --diagnose
 # → land loop or recovery per diagnosis
 ```

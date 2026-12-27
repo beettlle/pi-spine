@@ -252,6 +252,18 @@ spine wait --until completed,failed --timeout 30m
 spine journal follow [--lane lane-1]
 ```
 
+### `--until` Group Aliases
+
+`@`-prefixed groups expand to fixed sets of diagnoses and mix with plain names (`--until @gate,@done`, `--until @any,state_drift`) (#458):
+
+| Group | Members |
+|--------|---------|
+| `@done` | `completed`, `completed_manual`, `failed`, `aborted`, `limbo_stale` |
+| `@recovery` | `needs_retry`, `worker_orphaned`, `worker_done_missing`, `engine_orphaned`, `needs_replan`, `human_base_diverged`, `state_drift`, `failed` |
+| `@gate` | `needs_merge`, `needs_integrate`, `integrate_isolated_ok`, `pending_lane_land`, `gate_open`, `needs_approval`, `post_merge_limbo` |
+| `@paused` | `paused`, `aborted` |
+| `@any` | every valid `--until` name except the steady states `running` and `engine_still_running` |
+
 ### Pause and Resume
 
 ```bash
