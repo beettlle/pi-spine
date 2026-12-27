@@ -1,0 +1,18 @@
+src/config/contract.mjs
+  h_2a17159c706ba1 24-34,113-128
+src/config/settings-fields.mjs
+  h_2a17159c706ba1 13-14,139-145
+tests/config/settings-fields.test.mjs
+  h_2a17159c706ba1 33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d26035881151e3d2f861417de736483013763838",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
