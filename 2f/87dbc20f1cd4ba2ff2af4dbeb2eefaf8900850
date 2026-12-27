@@ -1,0 +1,20 @@
+spine-tasks/SP-1006-supervisor-observation-on-change/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-1006-supervisor-observation-on-change/.reviews/0-20261227T205528.md
+  h_2a17159c706ba1 1-18
+spine-tasks/SP-1006-supervisor-observation-on-change/.reviews/final-20261227T205630.md
+  h_2a17159c706ba1 1-32
+spine-tasks/SP-1006-supervisor-observation-on-change/.reviews/final-20261227T211111.md
+  h_2a17159c706ba1 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2f87dbc20f1cd4ba2ff2af4dbeb2eefaf8900850",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
