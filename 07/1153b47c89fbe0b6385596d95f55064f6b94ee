@@ -1,0 +1,21 @@
+src/batch/lane-commit-testing.mjs
+  s_9db286601c2efa::t_70ac5efae6ef78 1-24
+tests/batch/resume-engine-crash.test.mjs
+  s_9db286601c2efa::t_6eabd13a462d0f 17,137-145,188
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "071153b47c89fbe0b6385596d95f55064f6b94ee",
+  "prompts": {},
+  "sessions": {
+    "s_9db286601c2efa": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "12fc9158-d579-4483-b55b-636aa6def828",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
