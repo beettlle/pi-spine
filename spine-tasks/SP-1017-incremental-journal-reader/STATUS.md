@@ -1,7 +1,7 @@
 # SP-1017: Incremental journal reader leaf — Status
 
-**Current Step:** Not Started
-**Status:** ⬜ Not Started
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 2
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `readJournalEvents` (upstream); record **HIGH** risk, 32 direct callers, 116 impacted, and lower-bound epistemic in STATUS
-- [ ] `wc -l src/batch/journal.mjs` — 499; leaf module required
+- [x] GitNexus impact on `readJournalEvents` (upstream); record **HIGH** risk, 32 direct callers, 116 impacted, and lower-bound epistemic in STATUS
+- [x] `wc -l src/batch/journal.mjs` — 499; leaf module required
 
 ---
 
 ### Step 1: Incremental reader
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Incremental reader parses only new bytes; full re-read on shrink or inode change
 - [ ] Incremental results match a full `readJournalEvents` for the same file
@@ -48,8 +48,30 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| GitNexus impact (upstream, d=3) for `readJournalEvents`: authoritative candidate `Function:src/batch/journal.mjs:readJournalEvents` — **risk HIGH**, 33 direct callers, 117 impacted (packet said 32/116 — index drifted +1 since packet write; epistemic lower-bound confirmed). 7 other name matches are test-local helpers with risk UNKNOWN (no resolvable callers), not the hub. | Recorded; HIGH risk honored — no changes to `journal.mjs` itself, leaf module only | GitNexus impact, Step 0 |
+| `wc -l src/batch/journal.mjs` = **499** (≤ 500 cap, zero headroom) → incremental reader must be a leaf that imports from `journal.mjs`, never the reverse | Confirmed; new leaf `src/batch/journal-incremental.mjs` imports `journalPath` + `parseJournalLines` from `journal.mjs` so per-line parse semantics (checksum verify, torn-line skip, legacy normalize) are bit-identical to a full read | Step 0 |
+| Arch guard `tests/arch/ts-nocheck-guard.test.mjs`: new `src/` modules must NOT carry `@ts-nocheck` (allowlist frozen); `tsconfig.batch.json` checkJs covers only 4 declared hot paths, so the leaf needs no tsconfig registration | Leaf written fully JSDoc-typed, no `@ts-nocheck` | Step 1 |
+| `parseJournalLines` byte-offset accounting overshoots by 1 when content ends with `\n` (trailing `""` split piece adds +1), so incremental reader tracks consumed bytes itself via Buffers instead of reusing its internal counter; `skippedLines` metadata is still emitted with file-absolute `lineNumber`/`byteOffset` for diagnosis parity | Handled in leaf design | Step 1 |
+| Dependency SP-1006 already landed on this lane (commit 2f87dbc2); `appendJsonlLineSync` torn-tail isolation (`appendNewlineIfTornTail`) shapes the torn-tail parity scenarios | Noted for tests | Step 0 |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-27 | Step 0 preflight: GitNexus impact + line-cap check | HIGH risk recorded; 499 lines confirmed; leaf approach locked |
+
+---
+
+[GitNexus: STATUS]
+GitNexus Augment (1.6.13-rc.260)
+[GitNexus] 5 related symbols found:
+
+ANTHROPIC_OVERLOADED_STATUS (src/batch/provider-quota.mjs)
+
+STATUS_JSON_PATTERN (src/batch/provider-quota.mjs)
+
+STEP_STATUS_RE (src/tasks/packet/parse-status.mjs)
+
+STATUS_TEMPLATE (tests/batch/contract-review.test.mjs)
+
+DELIVERY_STATUS_PROMPT (tests/batch/contract-prelanded.test.mjs)
