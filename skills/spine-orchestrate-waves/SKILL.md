@@ -55,7 +55,7 @@ START
         │
         ├─ spine batch start <scope> --wave W    # detached — omit --attached
         ├─ spine status --diagnose
-        ├─ spine wait --until completed,needs_integrate,failed,aborted,needs_retry --timeout 4h
+        ├─ spine wait --until @any --timeout 4h
         ├─ spine status --diagnose
         │
         └─ diagnosis?
@@ -100,7 +100,7 @@ WAVE=0    # or next index from plan
 
 spine batch start pending --wave $WAVE          # detached — omit --attached
 spine status --diagnose
-spine wait --until completed,needs_integrate,failed,aborted,needs_retry --timeout 4h
+spine wait --until @any --timeout 4h
 
 spine status --diagnose
 # Read headline + suggestedCommand

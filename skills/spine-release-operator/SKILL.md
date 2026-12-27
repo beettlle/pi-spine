@@ -333,7 +333,7 @@ MonitorCreate:
 ```bash
 spine batch start <release-scope> --wave N
 spine status --diagnose
-spine wait --until completed,failed,needs_integrate,needs_retry,aborted --timeout 4h --interval 60
+spine wait --until @any --timeout 4h --interval 60
 ```
 
 **Context discipline:** one blocking `spine wait` (or one Monitor wake) per wave — not repeated `spine status` polls. On wake, read `.spine/runtime/<batchId>/evidence/summary.md` (~2 KB). Never read `evidence/test-output.txt` (~240 KB) in full; extract the result lines:
@@ -353,7 +353,7 @@ spine batch start <release-scope> --wave N --attached
 ```bash
 spine status --diagnose
 # or block:
-spine wait --until completed,failed,needs_integrate,needs_retry,aborted --timeout 2h --interval 60
+spine wait --until @any --timeout 2h --interval 60
 ```
 
 Optional pi watchdog: `LoopCreate` **only** when no MonitorCreate covers the batch — every 15m, `readOnly: true`, `maxFires: 8` — see pi-async-orchestration. Each fire is a full agent turn; a 2-minute loop over a 4-hour wave costs up to 120 turns of nothing.

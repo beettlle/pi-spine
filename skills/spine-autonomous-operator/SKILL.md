@@ -163,7 +163,7 @@ spine batch start pending --wave N --attached
 ```bash
 spine status --diagnose
 # or block:
-spine wait --until completed,failed,needs_integrate,needs_retry,aborted --timeout 2h
+spine wait --until @any --timeout 2h
 ```
 
 Optional: `spine watch --once`, `spine dashboard`
