@@ -1,7 +1,7 @@
 # SP-976: Worker usage sidecar never fails a done task — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress (Step 3)
+**Current Step:** Complete
+**Status:** ✅ Complete — awaiting engine review
 **Last Updated:** 2026-12-24
 **Review Level:** 1
 **Review Counter:** 0
@@ -35,10 +35,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -56,3 +56,4 @@
 | 2026-12-27 | Step 0 preflight: impact analysis + sanitize root-cause investigation | Both findings recorded; Step 0 complete |
 | 2026-12-27 | Step 1: filtered `isWorkerUsageSidecarPath` from `gitignoredPaths` (initial set + post-sanitize re-list) in `commitLaneWorktree`; sidecar-only dirt now returns `ok:true, committed:false`; sidecar retained in `skippedGitignoredPaths` for observability | GitNexus detect_changes: 1 changed symbol, 0 affected processes, low risk |
 | 2026-12-27 | Step 2: added `tests/batch/lane-commit-worker-usage-sidecar.test.mjs` (sidecar-only → ok; sidecar + `scratch-notes.log` → fail-closed listing only the real path). Fixture note: task folder must be pre-committed (worker state) so porcelain stays empty and the sidecar appears only in `git ls-files -o -i` — mirrors SP-966 | Contract testCommand exit 0 (lint, both typechecks, 20 dot tests); lane-commit.mjs 438 ≤ 500 lines |
+| 2026-12-27 | Step 3: delivery — documentation requirements None; all completion criteria met | `.DONE` created |
