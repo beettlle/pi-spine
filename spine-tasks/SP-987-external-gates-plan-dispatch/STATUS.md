@@ -1,7 +1,7 @@
 # SP-987: Honor external gates and holds in `spine plan` — Status
 
-**Current Step:** Step 4
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ All Steps Complete
 **Last Updated:** 2026-12-24
 **Review Level:** 1
 **Review Counter:** 0
@@ -42,10 +42,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -72,3 +72,4 @@
 | 2026-12-27 | Step 1: externalGates param in buildPlan; held removed from waves; external-gates-load.mjs; bin wiring | 28 planner tests pass (external-gates, integration, soft-edges-plan, pending-scope) |
 | 2026-12-27 | Step 2: formatPlanHuman "Held (external gate)" section, omitted when nothing held | format-plan + plan-output-weights tests pass (9/9) |
 | 2026-12-27 | Step 3: external-gates-plan.test.mjs (10 tests); SP-984 test updated to fail-closed; typecheck JSDoc fix | Contract testCommand exit 0; planner/tasks/issues suites 304/304; 6 batch failures pre-exist at base (D8) |
+| 2026-12-27 | Step 4: completion criteria verified; .DONE | All steps complete |
