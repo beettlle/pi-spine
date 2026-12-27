@@ -49,6 +49,7 @@ import {
 import { readBatchEnginePid } from "./state.mjs";
 import {
 	buildReconcileDiagnosisContext,
+	buildGitignoredRepairContext,
 	deriveDiagnosis,
 	enrichLaunchFailureFromWorkerOutput,
 	enrichWorkerDoneMissingContext,
@@ -411,6 +412,12 @@ export function reconcileBatch(ctx, _lightRetry = false) {
 			mergeFailureSummary,
 			taskBranch,
 			gitignoredPaths,
+			...buildGitignoredRepairContext(journalEvents, batch.raw?.lastError ?? null, {
+				projectRoot,
+				batchId: batch.batchId,
+				raw: batch.raw,
+				failedTaskId,
+			}),
 			hasRunningTasks,
 			hasPendingTasks,
 			macroPhase,

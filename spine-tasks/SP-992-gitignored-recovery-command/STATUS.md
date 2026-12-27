@@ -1,6 +1,6 @@
 # SP-992: Gitignored-dirt recovery command that works — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -19,11 +19,11 @@
 ---
 
 ### Step 1: Recovery command by case
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Worktree-only paths → `git -C <laneWorktree> clean -fdX -- …`, with no `git checkout <lane branch>`
-- [ ] Index-tracked paths → `git -C <laneWorktree> rm -r --cached -- …`
-- [ ] Failed task → follow-up is `spine batch retry <taskId> && spine batch resume`
+- [x] Worktree-only paths → `git -C <laneWorktree> clean -fdX -- …`, with no `git checkout <lane branch>`
+- [x] Index-tracked paths → `git -C <laneWorktree> rm -r --cached -- …`
+- [x] Failed task → follow-up is `spine batch retry <taskId> && spine batch resume`
 
 ---
 
@@ -51,9 +51,12 @@
 | GitNexus impact: `buildGitignoredMergeRepairCommand` upstream risk LOW — 1 direct caller `buildSuggestedCommand`, then `buildDiagnosisOutput` (diagnosis.mjs) reached from `reconcileBatch`, `completeBatch`, `dismissBatch`, `buildSupervisorNudgePayload`; 7 processes affected. `buildSuggestedCommand` upstream risk LOW — same single caller `buildDiagnosisOutput`. No HIGH/CRITICAL blast radius. | recorded | Step 0 impact runs |
 | rg hits: `tests/batch/merge-gitignored-paths.test.mjs` asserts the old broken text (`git checkout … && git rm -r --cached … && spine batch resume --force`) — already in Contract testCommand; will be updated in Step 1/2. `tests/config/preflight-tracked-gitignored.test.mjs` asserts `trackedGitignoredRemediation()` output from `src/config/preflight/tracked-gitignored.mjs` — a different function whose `git rm -r --cached` advice is correct for its operator-checkout context; no amendment needed, already in Contract testCommand. | recorded | Step 0 rg run |
 | `ctx.laneWorktree` is consumed by `buildDirtyWorktreeSuggestedCommand` but never populated by reconcile; for gitignored task failures the classification wording ("not in git index") lives only in the `task.failed` journal payload (`output`), and `state.lastError` is not set for task-level lane-commit failures. Threading therefore requires passing `gitignoredClassification` + `laneWorktree` through reconcile ctx: `reconcile-diagnosis-enrich.mjs`, `reconcile-diagnosis.mjs` (re-export), `reconcile-batch.mjs`, `reconcile-diagnosis-context.mjs` — advisory-scope additions beyond the File Scope map, required by the Mission (per-case recovery text); deny-listed `src/batch/lane-commit.mjs` and `src/batch/engine.mjs` untouched. | advisory expansion, noted for reviewers | Step 1 design |
+| `buildGitignoredMergeRepairCommand` now takes `repairCtx` ({laneWorktree, failedTaskId, taskStatus, classification, lastError}); `taskBranch` retained for call compat but no longer drives `git checkout`. Unknown classification falls back to the legacy stet heuristic (#288), then to `index_tracked` (safe default for merge-time gitignored failures). Unknown lane worktree falls back to the `<lane-worktree>` placeholder per PROMPT. | implemented | src/batch/diagnosis-merge-failure.mjs |
+| New `inferGitignoredRepairClassification(journalEvents, lastError)` derives worktree_only/index_tracked/mixed from engine-recorded remediation wording ("not in git index", "git clean -fdX", "git rm --cached", "remove from the index", "index-tracked paths") in task.failed / batch.merge_failed payloads, falling back to batch lastError; threaded through reconcile via new `buildGitignoredRepairContext` + `gitignoredClassification`/`laneWorktree` ctx fields. | implemented | reconcile-diagnosis-enrich.mjs, reconcile-diagnosis.mjs, reconcile-batch.mjs, reconcile-diagnosis-context.mjs, diagnosis-suggested-command.mjs |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-27 | Step 0 preflight: GitNexus impact (both LOW) + rg test-hit triage | complete |
+| 2026-12-27 | Step 1: per-case repair command + classification threading; syntax checks pass; 7-case smoke run matches spec | complete |

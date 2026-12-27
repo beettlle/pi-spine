@@ -34,6 +34,8 @@ import { isReviewInfraExitReason } from "./diagnosis-review-infra.mjs";
  * @param {boolean} [ctx.mergeFailed]
  * @param {string|null} [ctx.taskBranch]
  * @param {string[]|null} [ctx.gitignoredPaths]
+ * @param {string|null} [ctx.driftTaskStatus] failed-task status — "failed" flips the gitignored repair follow-up to retry (SP-992)
+ * @param {string|null} [ctx.gitignoredClassification] "index_tracked" | "worktree_only" | "mixed" (SP-992)
  * @param {string[]|null} [ctx.dirtyPaths]
  * @param {string|null} [ctx.laneWorktree]
  * @param {object[]} [ctx.pendingLaneLandTasks]
@@ -42,7 +44,15 @@ export function buildSuggestedCommand(diagnosis, ctx = {}) {
 	const preferPrimaryOverGitignored = shouldPreferPrimaryOverGitignoredHeadline(diagnosis, ctx);
 	// Prefer gate-approve / orphan primary over recovered merge/gitignored repair (#195 / #205).
 	if (ctx.mergeGitignoredFailure && !preferPrimaryOverGitignored) {
-		return buildGitignoredMergeRepairCommand(ctx.taskBranch, ctx.gitignoredPaths);
+		// SP-992 / #461: per-case repair scoped to the lane worktree; failed tasks
+		// retry instead of `resume --force` (nothing is pending after a failure).
+		return buildGitignoredMergeRepairCommand(ctx.taskBranch, ctx.gitignoredPaths, {
+			laneWorktree: ctx.laneWorktree,
+			failedTaskId: ctx.failedTaskId,
+			taskStatus: ctx.driftTaskStatus,
+			classification: ctx.gitignoredClassification,
+			lastError: ctx.lastError,
+		});
 	}
 	if (
 		ctx.mergeFailed &&
