@@ -1,0 +1,16 @@
+spine-tasks/SP-1008-agentsession-multilane-failfast/.reviews/0-20261227T232526.md
+  h_2a17159c706ba1 1-11
+spine-tasks/SP-1008-agentsession-multilane-failfast/.reviews/final-20261227T232554.md
+  h_2a17159c706ba1 1-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7590dfb01b226159028c566071ff510f23f35d01",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
