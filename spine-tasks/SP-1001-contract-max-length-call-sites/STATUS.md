@@ -1,7 +1,7 @@
 # SP-1001: Honor configured Contract command length at parse call sites — Status
 
-**Current Step:** 2
-**Status:** 🔄 In Progress
+**Current Step:** 3
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -55,18 +55,24 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `tests/batch/contract-command-max-length-call-sites.test.mjs`: with a raised limit, a command longer than 500 is accepted by at least contract review parse and preflight validate; default still rejects 501
-- [ ] Run Contract `testCommand` — exit 0
+- [x] `tests/batch/contract-command-max-length-call-sites.test.mjs`: with a raised limit, a command longer than 500 is accepted by at least contract review parse and preflight validate; default still rejects 501
+- [x] Run Contract `testCommand` — exit 0
+
+**Verification evidence:**
+- `npm run lint` ✓ (eslint --max-warnings 0)
+- `npm run typecheck` ✓ (tsc tsconfig.json + tsconfig.batch.json)
+- Scoped tests: 16 passing (5 new call-sites tests + 11 SP-999 tests), EXIT=0
+- Regression sweep: worker-host-contract, matrix-run, spine-preflight (config + root), spine-preflight-prelanded, contract-exec — 61 checks, EXIT=0
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -81,6 +87,12 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Two call sites beyond the Mission list: `src/tasks/packet/validate-prompt.mjs:189` already forwards `options.contract` (SP-999 path, no change needed); `src/tasks/packet/parse-prompt.mjs:389` is a config-less structure validator whose only callers are tests — production packet load routes through `tasks/packet/index.mjs` → `validate-prompt.mjs` | No change; keeps default 500 per Mission | `src/tasks/packet/parse-prompt.mjs`, `src/tasks/packet/validate-prompt.mjs` |
+| `readParentContract` had no config access; both callers (`runMatrixSubLane`, `runMatrixTaskOnLane`) have `config` | Added optional `options` param forwarded to `parseContract`; callers pass `{ contract: config?.contract }` | `src/batch/engine-lanes/matrix-run.mjs` |
+| `commitLaneWorktree` already loaded spine config ad hoc for keepPaths | Hoisted into `spineConfig` const; reused for the stub-gate parse | `src/batch/lane-commit.mjs` |
+| `runContractVerifyGate` is a closure inside `runFinalReviewPhase` — not directly testable | Extracted exported `parseContractForReviewGate(promptMarkdown, config)` seam (identical behavior) | `src/batch/engine-lanes/review-final.mjs` |
+| `runWorker` JSDoc typed `config` as `object`, breaking `config?.contract` under tsc | Widened to `Record<string, any>` (matches sibling engine-lane signatures) | `src/batch/worker-host.mjs` |
+| GitNexus impact (parseContract upstream, main-repo index): MEDIUM risk — 8 direct callers, 23 processes, 10 modules | Additive option-forwarding only; no signature breaks; regression sweep green | GitNexus CLI impact |
 
 ---
 
@@ -91,6 +103,8 @@
 | 2026-12-26 | Task staged | PROMPT.md and STATUS.md created |
 | 2026-12-27 | Step 0 preflight | SP-999 confirmed landed; 10 call sites inventoried; impact MEDIUM |
 | 2026-12-27 | Step 1 config-aware limit | 6 files edited; review-gate seam extracted; default preserved |
+| 2026-12-27 | Step 2 verification | Contract testCommand EXIT=0 (lint + typecheck + 16 tests); 61-check regression sweep green |
+| 2026-12-27 | Step 3 delivery | Discoveries logged; .DONE created |
 
 ---
 

@@ -190,7 +190,7 @@ function buildWorkerFailureResult({
  * @param {string} [params.taskId]
  * @param {string} [params.laneBranch]
  * @param {string} [params.laneCorrelationId]
- * @param {object} [params.config]
+ * @param {Record<string, any>} [params.config]
  * @param {(timestamp: number) => void} [params.onHeartbeat]
  * @param {(pid: number) => void} [params.onWorkerPid]
  * @param {string[]} [params.fileScopePaths]
