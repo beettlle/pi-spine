@@ -92,7 +92,11 @@ export function collectIssueLinksFromTasks({ tasksRoot, tasks, readTextFile = de
 	const readErrors = [];
 	for (const task of tasks) {
 		const folder = task.taskFolder ?? task.taskId;
-		const promptPath = path.join(tasksRoot, folder, "PROMPT.md");
+		// `taskFolder` is an absolute path in engine-written batch state (see
+		// discoverTasks → buildTasksAndLanesFromPlan), but older states and tests
+		// may carry a folder name relative to tasksRoot. `resolve` handles both;
+		// a missing taskFolder falls back to the taskId folder.
+		const promptPath = path.resolve(tasksRoot, folder, "PROMPT.md");
 		/** @type {string | null} */
 		let markdown = null;
 		try {
