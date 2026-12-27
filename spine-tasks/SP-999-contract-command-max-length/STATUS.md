@@ -1,7 +1,7 @@
 # SP-999: Configurable Contract command character limit — Status
 
-**Current Step:** 4
-**Status:** 🟡 In Progress (Steps 0–3 complete)
+**Current Step:** Done
+**Status:** ✅ Complete (awaiting engine review)
 **Last Updated:** 2026-12-26
 **Review Level:** 1
 **Review Counter:** 0
@@ -44,10 +44,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -81,6 +81,7 @@
 | 2026-12-27 | Step 1 config key | Bounds MIN 100 / MAX 4000 / DEFAULT 500 exported; `validateContractConfig` fail-closed block; settings field registered; EXPECTED_PATHS updated |
 | 2026-12-27 | Step 2 parse/validate | `parseContract(markdown, options)` + `applyContractField(..., maxCommandLength)`; `validatePrompt` forwards `options.contract`; metachar scanner untouched |
 | 2026-12-27 | Step 3 verification | New test file green (11 tests); Contract `testCommand` (lint + typecheck + 3 test files) exit 0 |
+| 2026-12-27 | Step 4 delivery | Documentation Requirements: None (SP-1000 documents the key); completion criteria all satisfied |
 
 ---
 
