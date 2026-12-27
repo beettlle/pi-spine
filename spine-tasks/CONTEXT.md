@@ -1,8 +1,8 @@
 # General — Context
 
-**Last Updated:** 2026-12-27 (v2.44.0 shipped; Next → SP-1002)
+**Last Updated:** 2026-12-27 (v2.45.0 packets staged; Next → SP-1017)
 **Status:** Active
-**Next Task ID:** SP-1002
+**Next Task ID:** SP-1017
 
 ---
 
@@ -2813,6 +2813,30 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 
 
+
+### Phase 114 — Release v2.45.0: diagnostics bugs (#465) + oldest P2s (#312, #317, #318, #323)
+
+**Authoring:** 2026-12-27 · Manifest [`spine-tasks/_authoring/release-v2.45.0/manifest.md`](_authoring/release-v2.45.0/manifest.md). Operator closed stale epic #324, asked to implement/close P2s oldest-to-newest after bug fixes, then added #323. Scope approved 2026-12-27. Pause after packet creation — Phase 4 not started.
+
+| SP-* | Summary | Size | Bucket | Status |
+|------|---------|------|--------|--------|
+| SP-1002 | Evidence summary matches live gate and integrate state (#465) | S | Bug | Staged |
+| SP-1003 | Gate stays closed when required test evidence is missing (#465) | S | Bug | Staged |
+| SP-1004 | Quiet `stale_engine_pid` on healthy diagnose (#465) | S | Bug | Staged |
+| SP-1005 | Preflight names the failing check (#465) | S | Bug | Staged |
+| SP-1006 | Supervisor observations only on change plus heartbeat (#312) | S | Enh | Staged |
+| SP-1007 | Incremental journal reader for reconcile ticks (#312) | M | Enh | Staged |
+| SP-1008 | Fail fast when `agentSession` cannot isolate lanes (#317) | S | Enh | Staged |
+| SP-1009 | Per-lane tool context for `agentSession` workers (#317) | M | Enh | Staged |
+| SP-1010 | Replace `SPINE_TEST_*` production hooks with injection (#318) | M | Enh | Staged |
+| SP-1011 | Document the diagnostics fixes (#465) | S | Docs | Staged |
+| SP-1012 | Document supervisor, agentSession, and test-hook changes | S | Docs | Staged |
+| SP-1013 | Pre-landed warning ignores declared dependency paths (#465) | S | Bug | Staged |
+| SP-1014 | Branch coverage threshold and recovery-module floors (#323) | M | Enh | Staged |
+| SP-1015 | Real-Pi workflow runs or skips explicitly (#323) | S | Enh | Staged |
+| SP-1016 | Document CI branch coverage and real-Pi gate (#323) | S | Docs | Staged |
+
+**Release scope ID:** `SP-1002,SP-1003,SP-1004,SP-1005,SP-1006,SP-1007,SP-1008,SP-1009,SP-1010,SP-1011,SP-1012,SP-1013,SP-1014,SP-1015,SP-1016`
 
 ### Phase 113 — Release v2.44.0: planner controls (#453, #469, #470, #471) + v2.43.0 lesson bugs
 
