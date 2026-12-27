@@ -191,7 +191,7 @@ Run **after Step A.5 — Clarify** and **before Step B — Slice**. Authoring-on
 | **Step numbering** | Number steps sequentially starting at 0 with **no duplicates** (`### Step N:`). `spine tasks validate` rejects duplicate step numbers (see issue #148 / SP-435). |
 | **Two-deliverable test** | If your Steps can be grouped into two clusters with no data dependency between them, split into separate tasks even if the step count is ≤4. The #1 sizing mistake is bundling two independent deliverables in one M task. |
 | **Parallel waves** | Prefer **≤4** M-sized tasks per ready-set. Configure `waves.maxTasks` and `waves.mode: "split"` so the planner owns capacity mini-waves; 8-task mega-waves stall pi workers (see Phase 15 / SP-086–088). |
-| **False deps** | Edge only for **real data deps** (B needs A's output on disk). Preference-order, "nice to finish first", or capacity-only edges are **not** deps — they force size-1 waves and empty parallel lanes. Independent deliverables → same ready-set + disjoint File Scope; planner `split` handles capacity. |
+| **False deps** | Edge only for **real data deps** (B needs A's output on disk). Preference-order, "nice to finish first", or capacity-only edges are **not** deps — they force size-1 waves and empty parallel lanes. Ordering preference goes in the `dependencies.json` `prefer` soft-edge section (never blocks; see [Dependencies Format](#dependencies-format)), never in `tasks`. Independent deliverables → same ready-set + disjoint File Scope; planner `split` handles capacity. |
 | **Scope** | One deliverable per task; disjoint **File Scope** when tasks can run in parallel. |
 | **IDs** | Use `Next Task ID` from CONTEXT.md; increment after each new task. Greenfield spine projects typically use `SP-###`; Taskplane migrants may keep `TP-###`. |
 | **Waves** | Order via `## Dependencies` and `{tasksRoot}/dependencies.json`. |
@@ -479,6 +479,37 @@ Also add to `{tasksRoot}/dependencies.json` (v1 schema):
 ```
 
 Keys are **bare task IDs** like `SP-011` — not folder slugs. `checkDependenciesJson` enforces `version: 1`, a `tasks` object keyed by IDs matching `TASK_ID_RE` (`SP-###`), each listing the IDs that task depends on. Use `[]` for no dependencies and give every task folder a key. Note: `spine deps --json` prints an edges report — it is not the file format.
+
+### Soft edges — `prefer` (#470)
+
+Hard edges say "cannot start before"; soft edges say "prefers to land after" without blocking. Declare ordering preference in an optional top-level `prefer` object in `dependencies.json` (same shape as `tasks`) — never in `tasks`:
+
+```json
+{
+  "version": 1,
+  "tasks": {
+    "SP-042": [],
+    "SP-043": []
+  },
+  "prefer": {
+    "SP-043": ["SP-042"]
+  }
+}
+```
+
+`prefer["SP-043"] = ["SP-042"]` reads "SP-043 prefers to land **after** SP-042". Semantics:
+
+- **Soft edges never block.** The planner uses surviving edges for tie-breaks, lane order, and wave deferral (`spine plan` reports them under `plan.softEdges`); conflicting or cyclic preferences are **dropped with a reason** — `not_selected`, `self`, `hard_edge_conflict`, `cycle` — never a planning failure.
+- **Preference-order belongs in `prefer`, not `tasks`.** A hard edge for "nice to finish first" is the False-deps anti-pattern (Step B): it forces size-1 waves and empty parallel lanes. `prefer` expresses the same intent while preserving parallelism.
+- Preflight validates **shape only**: unknown task folders and self edges are advisory warnings, not errors.
+
+**Blocked Until Closed (external gates, #469):** when the true blocker is an **external tracker issue — not a spine task** — do not invent a hard edge to a task that does not exist. Add the optional header field instead:
+
+```markdown
+**Blocked Until Closed:** #469, jira:456
+```
+
+Refs are comma-separated: bare `#N` resolves against the configured `integrations.issues.provider`; `provider:N` names the tracker explicitly (provider is lowercase kebab-case). Malformed refs fail `spine tasks validate` (`expected #N or provider:N`). For stages with **no tracker signal at all** (device runs, hardware QA), use operator holds instead: `spine tasks hold <ID> --reason "…"` / `spine tasks release <ID>` (persisted in gitignored `.spine/task-holds.json`).
 
 ---
 

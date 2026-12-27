@@ -1,6 +1,6 @@
 # SP-989: Authoring docs for `Blocked Until Closed` and soft edges — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 0
@@ -18,10 +18,10 @@
 ---
 
 ### Step 1: Skill and template
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] SKILL.md documents `prefer` and `**Blocked Until Closed:**` in the sections named above
-- [ ] prompt-template.md shows the optional header line
+- [x] SKILL.md documents `prefer` and `**Blocked Until Closed:**` in the sections named above
+- [x] prompt-template.md shows the optional header line
 
 ---
 
@@ -64,3 +64,4 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-27 | Step 0 preflight | Read parse-prompt.mjs, soft-edges.mjs, discovery.mjs, holds.mjs, spine-tasks.mjs; behavior matches Mission; findings in Discoveries |
+| 2026-12-27 | Step 1 skill + template | SKILL.md: `### Soft edges — prefer` in Dependencies Format, False-deps row points to `prefer`, Blocked Until Closed note; prompt-template.md: header line + one-line note. Guard test exit 0 |
