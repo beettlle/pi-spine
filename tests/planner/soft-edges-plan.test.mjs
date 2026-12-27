@@ -75,6 +75,33 @@ function planFixture(prefer, tasksById = makeFixtureTasks()) {
 }
 
 /**
+ * Build a fixture plan and run `callback(plan)` while the tasks root still
+ * exists. `formatPlanHuman` re-scans `plan.metadata.tasksRoot` for batch-size
+ * guidance, so deleting the fixture first makes unstubbed `npm test` fail
+ * with ENOENT.
+ *
+ * @template T
+ * @param {Record<string, string[]> | null} prefer
+ * @param {Record<string, string>} tasksById
+ * @param {(plan: ReturnType<typeof buildPlan>) => T} callback
+ * @returns {T}
+ */
+function withPlanFixture(prefer, tasksById, callback) {
+	const tasksRoot = makeTasksRoot(prefer, tasksById);
+	try {
+		const plan = buildPlan({
+			scope: Object.keys(tasksById).join(','),
+			config: { lanes: { maxParallel: 2, queueExcess: true } },
+			tasksRoot,
+			projectRoot: path.dirname(tasksRoot),
+		});
+		return callback(plan);
+	} finally {
+		fs.rmSync(tasksRoot, { recursive: true, force: true });
+	}
+}
+
+/**
  * Strip the two intentionally run-specific fields (`generatedAt` timestamp
  * and the temp `metadata.tasksRoot` path) so two plans can be compared.
  *
@@ -185,28 +212,31 @@ test('no prefer section keeps the plan byte-identical and omits softEdges', () =
 });
 
 test('formatPlanHuman prints the unhonored section with reasons', () => {
-	const plan = planFixture(
+	withPlanFixture(
 		{
 			'SP-501': ['SP-502'],
 			'SP-502': ['SP-503'],
 			'SP-503': ['SP-501'],
-			},
+		},
 		{ 'SP-501': 'src/x1.mjs', 'SP-502': 'src/x2.mjs', 'SP-503': 'src/x3.mjs' },
-	);
-	const output = formatPlanHuman(plan);
+		(plan) => {
+			const output = formatPlanHuman(plan);
 
-	assert.match(output, /Unhonored soft edges:/);
-	assert.match(output, /SP-503 prefers to land after SP-501 \(cycle\)/);
+			assert.match(output, /Unhonored soft edges:/);
+			assert.match(output, /SP-503 prefers to land after SP-501 \(cycle\)/);
+		},
+	);
 });
 
 test('formatPlanHuman omits the section when no soft edge is unhonored', () => {
-	const plan = planFixture({ 'SP-345': ['SP-338'] });
-	const output = formatPlanHuman(plan);
+	withPlanFixture({ 'SP-345': ['SP-338'] }, makeFixtureTasks(), (plan) => {
+		const output = formatPlanHuman(plan);
 
-	assert.doesNotMatch(output, /Unhonored soft edges/);
-	// Legacy plans without the key behave the same way.
-	const legacyOutput = formatPlanHuman({ ...plan, softEdges: undefined });
-	assert.doesNotMatch(legacyOutput, /Unhonored soft edges/);
+		assert.doesNotMatch(output, /Unhonored soft edges/);
+		// Legacy plans without the key behave the same way.
+		const legacyOutput = formatPlanHuman({ ...plan, softEdges: undefined });
+		assert.doesNotMatch(legacyOutput, /Unhonored soft edges/);
+	});
 });
 
 test('compareTaskPriority: soft rank breaks ties ahead of the task-ID tiebreak', () => {
