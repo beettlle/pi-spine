@@ -1,7 +1,7 @@
 # SP-997: bump pi-coding-agent to 1.12.0 — Status
 
-**Current Step:** Step 2
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete — .DONE created
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -28,18 +28,18 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Run Contract `testCommand` — exit 0
-- [ ] `node bin/spine.mjs doctor` still reports a supported pi version (advisory PATH mismatch OK)
+- [x] Run Contract `testCommand` — exit 0
+- [x] `node bin/spine.mjs doctor` still reports a supported pi version (advisory PATH mismatch OK)
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md (before/after versions + audit)
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md (before/after versions + audit)
+- [x] Create `.DONE`
 
 ---
 
@@ -61,3 +61,10 @@
 | 2026-12-27 | Step 0 changelog skim | 1.11.0 (2026-12-21) and 1.12.0 (2026-12-25) contain no breaking changes to imported APIs. Only Breaking Changes entry in shipped changelog belongs to 1.10.0 (codemode `reachesTools`, already in effect). |
 | 2026-12-27 | Step 1 bump | `npm install` + `npm update @earendil-works/pi-coding-agent` → lockfile 1.10.0 → 1.12.0. `package.json` untouched (dev `^1.5.2`, peer `*`). minimatch hoisted to 11.0.13, semver 7.8.6. |
 | 2026-12-27 | Step 1 audit delta | `npm audit`: **0 vulnerabilities** (was 1 low + 2 moderate). Both advisories cleared by 1.12.0's dep updates. `npm audit fix --force` not used. |
+| 2026-12-27 | Step 2 verification | Contract testCommand exit 0: eslint clean (0 warnings), tsc clean (both tsconfigs), `node bin/spine.mjs --version` → pi 1.12.0, node --test 34/34 pass (slash-commands-handlers, spine-orchestrate-slash, slash-commands). |
+| 2026-12-27 | Step 2 doctor | `node bin/spine.mjs doctor` exit 0: **pi installed (1.12.0)**, supported. Advisory PATH mismatch (PATH pi vs search-resolved cli.js) — explicitly OK per PROMPT. batch --attached orphan warning is worker-session env noise (exit 0). |
+| 2026-12-27 | Step 3 delivery | Discoveries logged; `.DONE` created. Docs: Must Update = None; CONTEXT release note written at publish. |
+
+## Blockers
+
+*None*
