@@ -1,0 +1,14 @@
+spine-tasks/SP-990-wait-until-group-aliases/STATUS.md
+  h_2a17159c706ba1 3-4,46,48-49,70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e80b9304212e0cfeb34a935d48f2c61d3084c570",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
