@@ -1,8 +1,8 @@
 # SP-983: Soft-edge wave deferral and `waves.honorSoftEdges` — Status
 
-**Current Step:** Step 0
-**Status:** ⬜ Not Started
-**Last Updated:** 2026-12-24
+**Current Step:** Step 1
+**Status:** 🔄 In Progress
+**Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,9 +11,17 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `buildPlan` (upstream); record risk in STATUS
+- [x] GitNexus impact on `buildPlan` (upstream); record risk in STATUS
+
+> **Impact (2026-12-27):** `buildPlan` upstream blast radius — risk **LOW** (epistemic: exact), 7 impacted
+> (depth 1: `startBatch` in `src/batch/engine.mjs`, `buildSequencePlan` in `src/batch/sequence-plan.mjs`,
+> `runPreflightPlanCheck` in `src/config/preflight/integrate-plan.mjs`; affected processes: StartBatchDetached,
+> RunSpineSequence, RunSequence, RunPreflightPlanCheck; modules Preflight/Batch/Cli). All callers consume the
+> plan output shape, which is unchanged — deferral happens between `topoWaves` and `partitionReadySets` inside
+> `buildPlan`. Deny-listed files (`src/batch/engine.mjs`, `src/planner/graph.mjs`) are not touched.
+> Note: GitNexus index flagged `staleness: behind` (20 commits) — informational only; the caller set matches source.
 
 ---
 
