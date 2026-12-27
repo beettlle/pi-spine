@@ -1,6 +1,6 @@
 # SP-991: Use `spine wait --until` group aliases in docs and skills — Status
 
-**Current Step:** Step 1
+**Current Step:** Step 4
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 0
@@ -17,33 +17,28 @@
 - [x] List every `wait --until` occurrence in File Scope; record in STATUS which become groups and which stay literal — see Discovery D1
 
 ### Step 1: Docs
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
----
-
-### Step 1: Docs
-**Status:** ⬜ Not Started
-
-- [ ] QUICK-REFERENCE group table; runbook and agent-orchestrated-waves lists replaced per the Mission rule
+- [x] QUICK-REFERENCE group table; runbook and agent-orchestrated-waves lists replaced per the Mission rule
 
 ---
 
 ### Step 2: Skills and slash command
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Skill `--until` lists replaced per the Mission rule; slash-command example uses groups
+- [x] Skill `--until` lists replaced per the Mission rule; slash-command example uses groups
 
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Run Contract `testCommand` — exit 0
+- [x] Run Contract `testCommand` — exit 0 (`npm run lint` ✅ · `npm run typecheck` ✅ · `rg -q '@any' docs/QUICK-REFERENCE.md` ✅ · `node --test --test-reporter=dot tests/cli/release-workflow.test.mjs` ✅)
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Discoveries logged in STATUS.md
 - [ ] Create `.DONE`
