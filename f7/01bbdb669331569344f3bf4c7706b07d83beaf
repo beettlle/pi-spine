@@ -1,0 +1,22 @@
+spine-tasks/SP-993-planner-profile-cap/STATUS.md
+  h_2a17159c706ba1 3-4,22,24-25
+src/config/spine-config-load.mjs
+  h_2a17159c706ba1 18,319-326
+src/config/spine-config-schema.mjs
+  h_2a17159c706ba1 7,252-296
+src/planner/index.mjs
+  h_2a17159c706ba1 44,254-256
+src/planner/waves.mjs
+  h_2a17159c706ba1 7,94-96,98,108,137-154,197-223,226,229-231,549-554,557,576-600,604-607
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f701bbdb669331569344f3bf4c7706b07d83beaf",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
