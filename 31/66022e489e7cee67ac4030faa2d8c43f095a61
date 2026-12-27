@@ -1,0 +1,19 @@
+src/planner/external-gates.mjs
+  s_e775b4ce1eb3b5::t_b7bb0c1fa93c3f 118-122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3166022e489e7cee67ac4030faa2d8c43f095a61",
+  "prompts": {},
+  "sessions": {
+    "s_e775b4ce1eb3b5": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a270e5-c741-700a-b098-2855972554b2",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
