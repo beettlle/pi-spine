@@ -19,10 +19,113 @@ export const VALID_UNTIL_DIAGNOSES = new Set([
 ]);
 
 /**
- * Comma-separated list for CLI error messages.
+ * Steady-state diagnoses excluded from the `@any` catch-all group (#458): a wait
+ * that asks for "everything actionable" must never wake immediately on the
+ * idle/running states a healthy batch sits in between polls.
+ *
+ * @type {ReadonlySet<string>}
+ */
+export const WAIT_UNTIL_STEADY_STATES = new Set(["running", "engine_still_running"]);
+
+/**
+ * `--until` group aliases (#458, issue #458). Tokens starting with `@` expand to
+ * fixed sets of `VALID_UNTIL_DIAGNOSES` entries before matching, and may be mixed
+ * with plain names (`--until @gate,@done`, `--until @any,state_drift`). Members are
+ * audited against the taxonomy on main at authoring time — stale names are dropped
+ * from the literals rather than filtered at runtime, so a typo fails loudly in
+ * review instead of silently shrinking a group.
+ *
+ * @type {Readonly<Record<string, ReadonlySet<string>>>}
+ */
+export const WAIT_UNTIL_GROUPS = Object.freeze({
+	"@done": Object.freeze(
+		new Set(["completed", "completed_manual", "failed", "aborted", "limbo_stale"]),
+	),
+	"@recovery": Object.freeze(
+		new Set([
+			"needs_retry",
+			"worker_orphaned",
+			"worker_done_missing",
+			"engine_orphaned",
+			"needs_replan",
+			"human_base_diverged",
+			"state_drift",
+			"failed",
+		]),
+	),
+	"@gate": Object.freeze(
+		new Set([
+			"needs_merge",
+			"needs_integrate",
+			"integrate_isolated_ok",
+			"pending_lane_land",
+			"gate_open",
+			"needs_approval",
+			"post_merge_limbo",
+		]),
+	),
+	"@paused": Object.freeze(new Set(["paused", "aborted"])),
+	// Computed by subtraction from VALID_UNTIL_DIAGNOSES so newly added diagnoses
+	// are included automatically; steady states stay excluded.
+	"@any": Object.freeze(
+		new Set([...VALID_UNTIL_DIAGNOSES].filter((name) => !WAIT_UNTIL_STEADY_STATES.has(name))),
+	),
+});
+
+/**
+ * Comma-separated list for CLI error messages, with the group aliases appended
+ * (#458) so an unknown-name error also advertises the shorthand.
  */
 export function formatValidWaitUntilDiagnoses() {
-	return [...DIAGNOSIS_TAXONOMY, ...WAIT_UNTIL_PSEUDO_DIAGNOSES].join(", ");
+	return `${[...DIAGNOSIS_TAXONOMY, ...WAIT_UNTIL_PSEUDO_DIAGNOSES].join(", ")}; groups: ${Object.keys(WAIT_UNTIL_GROUPS).join(", ")}`;
+}
+
+/**
+ * Parse a raw `--until` value into display tokens (what the operator typed) and the
+ * expanded diagnosis set (#458). `@`-prefixed tokens expand through `WAIT_UNTIL_GROUPS`;
+ * plain tokens keep the existing taxonomy/pseudo validation. Overlapping groups dedupe
+ * because expansion lands in one `Set` of concrete names.
+ *
+ * @param {string} raw
+ * @returns {{ tokens: string[], diagnoses: Set<string> }}
+ */
+export function parseUntilSelection(raw) {
+	const trimmed = String(raw).trim();
+	if (trimmed.length === 0) {
+		throw new Error("--until requires a comma-separated diagnosis list");
+	}
+
+	/** @type {string[]} */
+	const tokens = [];
+	/** @type {Set<string>} */
+	const diagnoses = new Set();
+	for (const part of trimmed.split(",")) {
+		const token = part.trim();
+		if (token.length === 0) {
+			throw new Error("--until contains an empty diagnosis entry");
+		}
+		tokens.push(token);
+		if (token.startsWith("@")) {
+			const group = WAIT_UNTIL_GROUPS[token];
+			if (group == null) {
+				throw new Error(
+					`Unknown group in --until: ${token} (valid groups: ${Object.keys(WAIT_UNTIL_GROUPS).join(", ")})`,
+				);
+			}
+			for (const diagnosis of group) {
+				diagnoses.add(diagnosis);
+			}
+		} else {
+			if (!VALID_UNTIL_DIAGNOSES.has(token)) {
+				throw new Error(
+					`Unknown diagnosis in --until: ${token} (valid: ${formatValidWaitUntilDiagnoses()})`,
+				);
+			}
+			diagnoses.add(token);
+		}
+	}
+
+	return { tokens, diagnoses };
 }
 
 /**
@@ -30,27 +133,7 @@ export function formatValidWaitUntilDiagnoses() {
  * @returns {Set<string>}
  */
 export function parseUntilDiagnoses(raw) {
-	const trimmed = String(raw).trim();
-	if (trimmed.length === 0) {
-		throw new Error("--until requires a comma-separated diagnosis list");
-	}
-
-	/** @type {Set<string>} */
-	const diagnoses = new Set();
-	for (const part of trimmed.split(",")) {
-		const diagnosis = part.trim();
-		if (diagnosis.length === 0) {
-			throw new Error("--until contains an empty diagnosis entry");
-		}
-		if (!VALID_UNTIL_DIAGNOSES.has(diagnosis)) {
-			throw new Error(
-				`Unknown diagnosis in --until: ${diagnosis} (valid: ${formatValidWaitUntilDiagnoses()})`,
-			);
-		}
-		diagnoses.add(diagnosis);
-	}
-
-	return diagnoses;
+	return parseUntilSelection(raw).diagnoses;
 }
 
 /**

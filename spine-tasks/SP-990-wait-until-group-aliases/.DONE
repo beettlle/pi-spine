@@ -1,0 +1,2 @@
+SP-990 complete: wait --until group aliases shipped.
+Contract testCommand exit 0 (lint, typecheck, 4 scoped suites).

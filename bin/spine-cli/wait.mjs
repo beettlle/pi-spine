@@ -12,13 +12,14 @@ export async function handleWait(args) {
 	} catch (err) {
 		const message = err instanceof Error ? err.message : String(err);
 		die(
-			`${message}\nRun spine wait --until DIAG[,DIAG...] [--timeout DURATION] [--interval SEC] [--json] for usage.`,
+			`${message}\nRun spine wait --until DIAG|@GROUP[,DIAG|@GROUP...] [--timeout DURATION] [--interval SEC] [--json] for usage. Groups: @done, @recovery, @gate, @paused, @any.`,
 		);
 	}
 
 	const result = await runSpineWait({
 		projectRoot: process.cwd(),
 		untilDiagnoses: parsed.until,
+		untilLabel: parsed.untilTokens != null ? parsed.untilTokens.join(",") : null,
 		intervalSec: parsed.intervalSec,
 		timeoutMs: parsed.timeoutMs,
 		json: parsed.json,
