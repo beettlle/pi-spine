@@ -1,7 +1,7 @@
 # SP-992: Gitignored-dirt recovery command that works — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ All Steps Complete
 **Last Updated:** 2026-12-24
 **Review Level:** 1
 **Review Counter:** 0
@@ -37,10 +37,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -55,6 +55,14 @@
 | New `inferGitignoredRepairClassification(journalEvents, lastError)` derives worktree_only/index_tracked/mixed from engine-recorded remediation wording ("not in git index", "git clean -fdX", "git rm --cached", "remove from the index", "index-tracked paths") in task.failed / batch.merge_failed payloads, falling back to batch lastError; threaded through reconcile via new `buildGitignoredRepairContext` + `gitignoredClassification`/`laneWorktree` ctx fields. | implemented | reconcile-diagnosis-enrich.mjs, reconcile-diagnosis.mjs, reconcile-batch.mjs, reconcile-diagnosis-context.mjs, diagnosis-suggested-command.mjs |
 | First implementation threaded `laneWorktree` into the shared reconcile ctx, which also changed the DirtyWorktree hint (`buildDirtyWorktreeSuggestedCommand` reads ctx.laneWorktree) and broke 2 placeholder assertions in `tests/batch/diagnosis-failure-class.test.mjs` (out of mission). Reworked to a dedicated `gitignoredLaneWorktree` ctx field; `buildSuggestedCommand` fills repairCtx.laneWorktree from `gitignoredLaneWorktree ?? laneWorktree`, so DirtyWorktree behavior and its tests stay unchanged. | resolved | reconcile-diagnosis-enrich.mjs, diagnosis-suggested-command.mjs |
 | Verification: Contract testCommand exit 0 (lint + typecheck + 23 scoped tests); adjacent suites green — diagnosis cluster (62 tests) and reconcile/watch/dashboard sweep (104 tests); touched files ≤ 500 LOC (max reconcile-batch.mjs 489). Also fixed a TS cast for `batch.raw?.lastError` (TS2345) matching the file's existing `/** @type {any} */` pattern. | verified | Step 2 runs |
+| Final verification: Contract testCommand re-run exit 0 on committed state; `detect_changes({scope: "all"})` clean (GitNexus index 93 commits behind HEAD per impact staleness note — impact epistemic was "exact" for both targets). | verified | Step 3 |
+| Runbook check: no docs quote the old broken `git checkout <lane branch> && git rm -r --cached … && resume --force` recovery verbatim. `docs/adoption/operator-runbook.md` line ~1348 (needs_merge gitignored row) says `git rm -r --cached -- <gitignored-paths>` "on the lane task branch" — still correct for the tracked case but omits the `git -C <laneWorktree>` scoping; recorded as optional follow-up. The GitignoredDirtyWorktree post-mortem section (~line 1952) already documents the correct lane-worktree `git clean -fdX` → retry → resume sequence. | follow-up noted | Step 3 |
+
+## Completion Criteria
+
+- [x] Diagnosis for untracked ignored files suggests a command that works from the operator checkout
+- [x] Regression tests cover untracked and tracked gitignored paths
+- [x] Scoped tests green
 
 ## Execution Log
 
@@ -63,3 +71,4 @@
 | 2026-12-27 | Step 0 preflight: GitNexus impact (both LOW) + rg test-hit triage | complete |
 | 2026-12-27 | Step 1: per-case repair command + classification threading; syntax checks pass; 7-case smoke run matches spec | complete |
 | 2026-12-27 | Step 2: regression tests added/updated; Contract exit 0; adjacent suites 62+104 green; laneWorktree→gitignoredLaneWorktree rework | complete |
+| 2026-12-27 | Step 3: final Contract re-run exit 0 on committed state; detect_changes clean; .DONE created | complete |
