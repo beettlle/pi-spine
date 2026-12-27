@@ -169,8 +169,9 @@ function collectAgentProfileFindings(prompt, agents) {
  * Validate PROMPT.md structure and ## Contract per contract.mode (handoff §3.1, §4.4).
  *
  * @param {string} markdown PROMPT.md contents
- * @param {{ mode?: string, legacyTaskIdPrefixes?: string[], contract?: { mode?: string, legacyTaskIdPrefixes?: string[] }, agents?: Record<string, any> }} [options]
+ * @param {{ mode?: string, legacyTaskIdPrefixes?: string[], contract?: { mode?: string, legacyTaskIdPrefixes?: string[], testCommandMaxLength?: number }, agents?: Record<string, any> }} [options]
  *   `agents` (effective `config.agents`) enables profile-name and reviewer-family checks (SP-833).
+ *   `contract.testCommandMaxLength` (SP-999) raises or lowers the Contract command character cap.
  * @returns {{ ok: boolean, errors: string[], warnings: string[], prompt: ReturnType<typeof parsePrompt>, contract: ReturnType<typeof parseContract> }}
  */
 export function validatePrompt(markdown, options = {}) {
@@ -185,7 +186,7 @@ export function validatePrompt(markdown, options = {}) {
 		options.contract?.legacyTaskIdPrefixes ??
 		[...CONTRACT_DEFAULTS.legacyTaskIdPrefixes];
 
-	const contract = parseContract(markdown);
+	const contract = parseContract(markdown, { contract: options.contract });
 	const contractValidation = validateContract(contract, {
 		mode,
 		taskId: structure.prompt.taskId,

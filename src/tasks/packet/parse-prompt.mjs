@@ -3,6 +3,12 @@ import { parseSizeLineFromMarkdown } from "./size-line.mjs";
 
 import { parseMatrixTable } from "../../planner/matrix.mjs";
 
+import {
+	CONTRACT_TEST_COMMAND_MAX_LENGTH_DEFAULT,
+	CONTRACT_TEST_COMMAND_MAX_LENGTH_MAX,
+	CONTRACT_TEST_COMMAND_MAX_LENGTH_MIN,
+} from "../../config/contract.mjs";
+
 /** PRD §13.4 — em dash (U+2014) required between ID and title. */
 export const TASK_HEADING_RE = /^# Task: ([A-Z][A-Z0-9]*-\d+) — (.+)$/m;
 
@@ -38,7 +44,28 @@ const CONTRACT_KNOWN_FIELDS = new Set(CONTRACT_FIELD_NAMES);
 const CONTRACT_TABLE_HEADER_RE = /^\|\s*Field\s*\|\s*Value\s*\|$/i;
 const CONTRACT_TABLE_SEPARATOR_RE = /^\|[\s\-:|]+\|$/;
 const CONTRACT_TABLE_ROW_RE = /^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|$/;
-const TEST_COMMAND_MAX_LENGTH = 500;
+
+/**
+ * Resolve the configured Contract command character cap (SP-999 / #472).
+ * `contract.testCommandMaxLength` is validated fail-closed at config load
+ * (`validateContractConfig`), so a value that is not an in-range integer is
+ * treated as unset here and keeps the historical 500-character default.
+ *
+ * @param {{ testCommandMaxLength?: unknown } | null | undefined} contract
+ * @returns {number}
+ */
+function resolveContractCommandMaxLength(contract) {
+	const value = contract?.testCommandMaxLength;
+	if (
+		typeof value === "number" &&
+		Number.isInteger(value) &&
+		value >= CONTRACT_TEST_COMMAND_MAX_LENGTH_MIN &&
+		value <= CONTRACT_TEST_COMMAND_MAX_LENGTH_MAX
+	) {
+		return value;
+	}
+	return CONTRACT_TEST_COMMAND_MAX_LENGTH_DEFAULT;
+}
 
 /**
  * Quote-aware scan for shell metacharacters forbidden in contract commands (#268).
@@ -399,6 +426,10 @@ function collectDuplicateStepNumberErrors(steps) {
  * Parse the `## Contract` Markdown table from PROMPT.md (handoff §4.3).
  *
  * @param {string} markdown PROMPT.md contents
+ * @param {{ contract?: { testCommandMaxLength?: number } | null }} [options]
+ *   `contract` (effective `config.contract`) raises or lowers the per-command
+ *   character cap for `testCommand` / `runCommand` / `reviewCommand` (SP-999);
+ *   omitted keeps the 500-character default.
  * @returns {{
  *   testCommand: string | null,
  *   runCommand: string | null,
@@ -418,10 +449,11 @@ function collectDuplicateStepNumberErrors(steps) {
  *   placeholderIssues: string[],
  * }}
  */
-export function parseContract(markdown) {
+export function parseContract(markdown, options = {}) {
 	const sections = extractH2Sections(markdown);
 	const contractSection = sections.Contract ?? "";
 	const fileScopePaths = parseBulletPaths(sections["File Scope"] ?? "");
+	const maxCommandLength = resolveContractCommandMaxLength(options.contract);
 
 	/** @type {ReturnType<typeof parseContract>} */
 	const parsed = {
@@ -469,7 +501,7 @@ export function parseContract(markdown) {
 		}
 
 		parsed.rawFieldValues[field] = value;
-		applyContractField(parsed, field, value);
+		applyContractField(parsed, field, value, maxCommandLength);
 	}
 
 	resolveContractFileScopeReferences(parsed, fileScopePaths);
@@ -537,8 +569,9 @@ const CONTRACT_METACHAR_FIX_HINT =
  * @param {ReturnType<typeof parseContract>} parsed
  * @param {string} field
  * @param {string} rawValue
+ * @param {number} maxCommandLength Configured command character cap (SP-999)
  */
-function applyContractField(parsed, field, rawValue) {
+function applyContractField(parsed, field, rawValue, maxCommandLength) {
 	const value = rawValue.trim();
 	if (!value) {
 		return;
@@ -553,8 +586,8 @@ function applyContractField(parsed, field, rawValue) {
 				parsed.errors.push(`Contract ${field} must not contain newlines`);
 				return;
 			}
-			if (command.length > TEST_COMMAND_MAX_LENGTH) {
-				parsed.errors.push(`Contract ${field} exceeds ${TEST_COMMAND_MAX_LENGTH} characters`);
+			if (command.length > maxCommandLength) {
+				parsed.errors.push(`Contract ${field} exceeds ${maxCommandLength} characters`);
 				return;
 			}
 			const commandMetacharIssue = findContractCommandMetacharIssue(command);
