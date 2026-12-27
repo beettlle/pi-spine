@@ -1,0 +1,14 @@
+spine-tasks/SP-1021-inject-git-porcelain-seam/.DONE
+  h_2a17159c706ba1 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "442c9eb80f439cbb40f1686bb51f2c6e0f78e5a6",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
