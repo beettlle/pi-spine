@@ -1,0 +1,27 @@
+docs/adoption/operator-runbook.md
+  s_81f9edf94cd963::t_9077383db8c0df 1107
+src/batch/journal-checksum.mjs
+  s_81f9edf94cd963::t_e13786e0ffc936 78-80,83,85,97
+src/batch/journal.mjs
+  s_81f9edf94cd963::t_7a1b9a10870da1 54,189
+src/batch/supervisor-observation-policy.mjs
+  s_81f9edf94cd963::t_0f8be437b38ff5 1-60
+src/batch/supervisor-spawn.mjs
+  s_81f9edf94cd963::t_c238f7bd8fa4bd 13-17,207,215,220-222,235-255
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e72e10c285ac0dd1c49a50f1680c172498558f5c",
+  "prompts": {},
+  "sessions": {
+    "s_81f9edf94cd963": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-4b30c830-6b86-4ef7-89ce-7a44f0b120e2",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
