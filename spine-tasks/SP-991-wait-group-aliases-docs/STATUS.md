@@ -1,7 +1,7 @@
 # SP-991: Use `spine wait --until` group aliases in docs and skills — Status
 
-**Current Step:** Step 4
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ All steps complete
 **Last Updated:** 2026-12-27
 **Review Level:** 0
 **Review Counter:** 0
@@ -38,10 +38,10 @@
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md (D1–D6)
+- [x] Create `.DONE`
 
 ---
 
