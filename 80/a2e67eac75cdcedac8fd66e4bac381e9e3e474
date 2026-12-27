@@ -1,0 +1,20 @@
+src/config/settings-fields.mjs
+  h_2a17159c706ba1 92-98
+src/config/spine-config-schema.mjs
+  h_2a17159c706ba1 20-39,179-188
+src/planner/index.mjs
+  h_2a17159c706ba1 20-29,192-205,208,210,217-230,240,288-290,333-336,342-343
+src/planner/soft-edges.mjs
+  h_2a17159c706ba1 13-14,26,30-31,284-560,635-642,647,654,658-660,684-687
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "80a2e67eac75cdcedac8fd66e4bac381e9e3e474",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
