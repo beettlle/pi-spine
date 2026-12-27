@@ -1,0 +1,16 @@
+spine-tasks/SP-983-soft-edges-wave-deferral/.reviews/0-20261227T011958.md
+  h_2a17159c706ba1 1-16
+spine-tasks/SP-983-soft-edges-wave-deferral/.reviews/final-20261227T012038.md
+  h_2a17159c706ba1 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "311b4eb4f19bff8bf242806ddfac2a6854625e97",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
