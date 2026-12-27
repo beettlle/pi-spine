@@ -1,0 +1,21 @@
+tests/batch/journal.test.mjs
+  s_81f9edf94cd963::t_09e0d606489b82 6,44-72
+tests/batch/supervisor-spawn.test.mjs
+  s_81f9edf94cd963::t_ad69414938e81a 26-31,37,61-291
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "144fc07e0ec3be42a64be5646571741a7ebd3ae4",
+  "prompts": {},
+  "sessions": {
+    "s_81f9edf94cd963": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-4b30c830-6b86-4ef7-89ce-7a44f0b120e2",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
