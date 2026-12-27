@@ -1,11 +1,11 @@
 # SP-1006: Supervisor observations only on change plus heartbeat — Status
 
 **Current Step:** Complete
-**Status:** ✅ Complete — awaiting engine review
+**Status:** ✅ Complete — REVISE feedback addressed (final review 2026-12-27)
 **Last Updated:** 2026-12-27
 **Review Level:** 1
-**Review Counter:** 0
-**Iteration:** 0
+**Review Counter:** 1
+**Iteration:** 1
 **Size:** S
 
 ---
@@ -57,6 +57,7 @@ Findings: `runSupervisorMonitorLoop` upstream risk LOW (exact epistemics); direc
 | `docs/adoption/operator-runbook.md` line 1107 said observations happen "Each poll" — false after this change | One-row truthful fix under advisory file scope; fuller operator docs remain owned by SP-1012. | `docs/adoption/operator-runbook.md` |
 | `supervisor.started` payload gains `heartbeatTicks` | Additive field; no src consumer parses supervisor.started payload (grep-verified), mirrors existing `pollIntervalMs` field. | `src/batch/supervisor-spawn.mjs` |
 | journal.mjs stays at 499 lines | Both changes are in-place one-line edits (META_KEYS + append call), zero line growth. | `src/batch/journal.mjs` |
+| Final review returned REVISE: new `// @ts-nocheck` in `supervisor-observation-policy.mjs` violated `tests/arch/ts-nocheck-guard.test.mjs` | Fixed per feedback: directive removed, JSDoc params typed (`Record<string, any>`, typed state param); arch guard green, typecheck clean. `.DONE` recreated only after contract testCommand exit 0. | `src/batch/supervisor-observation-policy.mjs` |
 
 ## Execution Log
 
@@ -65,3 +66,4 @@ Findings: `runSupervisorMonitorLoop` upstream risk LOW (exact epistemics); direc
 | 2026-12-27 | Step 0 preflight | Impact LOW on runSupervisorMonitorLoop (callers: self-exec entry, detached-run, lifecycle, doctor/supervisor); HIGH noted on appendJournalEvent with additive mitigation; journal.mjs at 499 lines |
 | 2026-12-27 | Step 1 implementation | New `supervisor-observation-policy.mjs` (heartbeat resolution, signature, emit decision); loop emits observation only on change/heartbeat with `fsync: false`; started/stopped/nudge untouched |
 | 2026-12-27 | Step 2 verification | Contract testCommand exit 0 (lint, typecheck, 32 scoped tests); journal.mjs 499 lines |
+| 2026-12-27 | REVISE fix | Removed `@ts-nocheck` from supervisor-observation-policy.mjs, typed JSDoc per final review; arch guard + contract testCommand re-run exit 0 |

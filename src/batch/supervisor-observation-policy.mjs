@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * SP-1006 (partial #312) — supervisor observation emission policy.
  * The monitor loop journals `supervisor.observation` only when the observed
@@ -12,7 +11,7 @@
 export const DEFAULT_SUPERVISOR_HEARTBEAT_TICKS = 20;
 
 /**
- * @param {object} [config]
+ * @param {Record<string, any>} [config]
  * @returns {number}
  */
 export function resolveSupervisorHeartbeatTicks(config = {}) {
@@ -29,7 +28,7 @@ export function resolveSupervisorHeartbeatTicks(config = {}) {
  * from the signature (e.g. suggestedCommand, macroPhaseLabel) can drift
  * between ticks without generating a new event.
  *
- * @param {object} payload supervisor observation payload
+ * @param {Record<string, any>} payload supervisor observation payload
  * @returns {string}
  */
 export function buildSupervisorObservationSignature(payload) {
