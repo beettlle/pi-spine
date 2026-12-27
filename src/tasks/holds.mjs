@@ -208,7 +208,7 @@ export function holdTask(projectRoot, taskId, reason) {
 	const existing = readTaskHolds(projectRoot);
 	if (!existing.ok) return { ok: false, error: existing.error };
 
-	const record = holdsRecordFrom(existing.holds);
+	const record = holdsRecordFrom(existing.holds ?? []);
 	const alreadyHeld = Boolean(record[id]);
 	const heldAt = alreadyHeld ? record[id].heldAt : new Date().toISOString();
 	record[id] = { reason: text, heldAt };
@@ -238,7 +238,7 @@ export function releaseTask(projectRoot, taskId) {
 	const existing = readTaskHolds(projectRoot);
 	if (!existing.ok) return { ok: false, error: existing.error };
 
-	const record = holdsRecordFrom(existing.holds);
+	const record = holdsRecordFrom(existing.holds ?? []);
 	if (!record[id]) return { ok: true, taskId: id, released: false };
 
 	delete record[id];
