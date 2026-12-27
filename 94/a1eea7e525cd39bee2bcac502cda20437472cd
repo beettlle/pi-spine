@@ -1,0 +1,16 @@
+spine-tasks/SP-987-external-gates-plan-dispatch/STATUS.md
+  h_2a17159c706ba1 3,30,32,68
+src/planner/format-plan.mjs
+  h_2a17159c706ba1 148-191,213-222
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "94a1eea7e525cd39bee2bcac502cda20437472cd",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
