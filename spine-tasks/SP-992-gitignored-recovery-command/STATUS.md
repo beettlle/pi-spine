@@ -1,6 +1,6 @@
 # SP-992: Gitignored-dirt recovery command that works — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -28,11 +28,11 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Regression tests in `tests/batch/merge-gitignored-paths.test.mjs` for untracked-ignored, tracked-ignored, unknown lane worktree, and failed-task follow-up
-- [ ] Run Contract `testCommand` — exit 0
-- [ ] Touched `src/batch/*.mjs` files stay ≤ 500 lines (`wc -l`)
+- [x] Regression tests in `tests/batch/merge-gitignored-paths.test.mjs` for untracked-ignored, tracked-ignored, unknown lane worktree, and failed-task follow-up
+- [x] Run Contract `testCommand` — exit 0
+- [x] Touched `src/batch/*.mjs` files stay ≤ 500 lines (`wc -l`)
 
 ---
 
@@ -53,6 +53,8 @@
 | `ctx.laneWorktree` is consumed by `buildDirtyWorktreeSuggestedCommand` but never populated by reconcile; for gitignored task failures the classification wording ("not in git index") lives only in the `task.failed` journal payload (`output`), and `state.lastError` is not set for task-level lane-commit failures. Threading therefore requires passing `gitignoredClassification` + `laneWorktree` through reconcile ctx: `reconcile-diagnosis-enrich.mjs`, `reconcile-diagnosis.mjs` (re-export), `reconcile-batch.mjs`, `reconcile-diagnosis-context.mjs` — advisory-scope additions beyond the File Scope map, required by the Mission (per-case recovery text); deny-listed `src/batch/lane-commit.mjs` and `src/batch/engine.mjs` untouched. | advisory expansion, noted for reviewers | Step 1 design |
 | `buildGitignoredMergeRepairCommand` now takes `repairCtx` ({laneWorktree, failedTaskId, taskStatus, classification, lastError}); `taskBranch` retained for call compat but no longer drives `git checkout`. Unknown classification falls back to the legacy stet heuristic (#288), then to `index_tracked` (safe default for merge-time gitignored failures). Unknown lane worktree falls back to the `<lane-worktree>` placeholder per PROMPT. | implemented | src/batch/diagnosis-merge-failure.mjs |
 | New `inferGitignoredRepairClassification(journalEvents, lastError)` derives worktree_only/index_tracked/mixed from engine-recorded remediation wording ("not in git index", "git clean -fdX", "git rm --cached", "remove from the index", "index-tracked paths") in task.failed / batch.merge_failed payloads, falling back to batch lastError; threaded through reconcile via new `buildGitignoredRepairContext` + `gitignoredClassification`/`laneWorktree` ctx fields. | implemented | reconcile-diagnosis-enrich.mjs, reconcile-diagnosis.mjs, reconcile-batch.mjs, reconcile-diagnosis-context.mjs, diagnosis-suggested-command.mjs |
+| First implementation threaded `laneWorktree` into the shared reconcile ctx, which also changed the DirtyWorktree hint (`buildDirtyWorktreeSuggestedCommand` reads ctx.laneWorktree) and broke 2 placeholder assertions in `tests/batch/diagnosis-failure-class.test.mjs` (out of mission). Reworked to a dedicated `gitignoredLaneWorktree` ctx field; `buildSuggestedCommand` fills repairCtx.laneWorktree from `gitignoredLaneWorktree ?? laneWorktree`, so DirtyWorktree behavior and its tests stay unchanged. | resolved | reconcile-diagnosis-enrich.mjs, diagnosis-suggested-command.mjs |
+| Verification: Contract testCommand exit 0 (lint + typecheck + 23 scoped tests); adjacent suites green — diagnosis cluster (62 tests) and reconcile/watch/dashboard sweep (104 tests); touched files ≤ 500 LOC (max reconcile-batch.mjs 489). Also fixed a TS cast for `batch.raw?.lastError` (TS2345) matching the file's existing `/** @type {any} */` pattern. | verified | Step 2 runs |
 
 ## Execution Log
 
@@ -60,3 +62,4 @@
 |-----------|--------|---------|
 | 2026-12-27 | Step 0 preflight: GitNexus impact (both LOW) + rg test-hit triage | complete |
 | 2026-12-27 | Step 1: per-case repair command + classification threading; syntax checks pass; 7-case smoke run matches spec | complete |
+| 2026-12-27 | Step 2: regression tests added/updated; Contract exit 0; adjacent suites 62+104 green; laneWorktree→gitignoredLaneWorktree rework | complete |

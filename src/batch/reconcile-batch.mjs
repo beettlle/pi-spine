@@ -412,7 +412,7 @@ export function reconcileBatch(ctx, _lightRetry = false) {
 			mergeFailureSummary,
 			taskBranch,
 			gitignoredPaths,
-			...buildGitignoredRepairContext(journalEvents, batch.raw?.lastError ?? null, {
+			...buildGitignoredRepairContext(journalEvents, /** @type {any} */ (batch.raw?.lastError) ?? null, {
 				projectRoot,
 				batchId: batch.batchId,
 				raw: batch.raw,

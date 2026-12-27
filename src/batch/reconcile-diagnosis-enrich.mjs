@@ -186,7 +186,7 @@ export function laneTaskBranchForDiagnosis(raw, batchId, taskId) {
  * @param {string|null} [params.batchId]
  * @param {Record<string, unknown>|null|undefined} [params.raw]
  * @param {string|null} [params.failedTaskId]
- * @returns {{ gitignoredClassification: string|null, laneWorktree: string|null }}
+ * @returns {{ gitignoredClassification: string|null, gitignoredLaneWorktree: string|null }}
  */
 export function buildGitignoredRepairContext(journalEvents, lastError, params = {}) {
 	const { projectRoot, batchId, raw, failedTaskId } = params;
@@ -198,7 +198,10 @@ export function buildGitignoredRepairContext(journalEvents, lastError, params = 
 		: undefined;
 	return {
 		gitignoredClassification: inferGitignoredRepairClassification(journalEvents, lastError),
-		laneWorktree:
+		// Dedicated field (SP-992): populating the shared `laneWorktree` ctx key
+		// would also change the DirtyWorktree repair hint; the gitignored repair
+		// reads `gitignoredLaneWorktree ?? laneWorktree` instead.
+		gitignoredLaneWorktree:
 			task && projectRoot && batchId
 				? resolveTaskLaneWorktreePath(projectRoot, batchId, /** @type {any} */ (raw?.lanes), task)
 				: null,
