@@ -1,6 +1,6 @@
 # SP-975: Sync on land resolves absolute taskFolder — Status
 
-**Current Step:** Step 3
+**Current Step:** Done
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 1
@@ -45,17 +45,21 @@ Regression check: reverting to `path.join` makes exactly the two new `#460` test
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Run Contract `testCommand` — exit 0
+- [x] Run Contract `testCommand` — exit 0
+
+Foreground run: `npm run lint` clean, `npm run typecheck` clean, `SPINE_WORKER_STUB=1 node --test --test-reporter=dot` over the three scoped issue test files — 53 tests, all pass, EXIT=0.
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
+
+Runbook check: `docs/adoption/operator-runbook.md` documents `syncOnLand` setup/validation but not the `prompt_unreadable` failure — per PROMPT, no doc update required.
 
 ---
 
@@ -63,8 +67,17 @@ Regression check: reverting to `path.join` makes exactly the two new `#460` test
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Engine batch state stores `taskFolder` as an absolute path (`discoverTasks.folderPath` ← absolute `resolveTasksRootPath`); confirmed in archived `batch-state.json` | Resolved by the fix | `STATUS.md` Step 0 evidence |
+| `path.resolve(tasksRoot, folder, "PROMPT.md")` handles absolute, relative, and missing (taskId fallback) shapes | Fix applied | `src/integrations/issues/sync-on-land.mjs` L99 |
+| Old `path.join` doubled absolute `taskFolder` → `prompt_unreadable` skip + `issues.sync_failed`; reverting the fix reproduces exactly the two new `#460` test failures | Regression-verified | `tests/integrations/issues/sync-on-land.test.mjs` |
+| Upstream impact of `collectIssueLinksFromTasks` is LOW: `syncIssuesOnLand` → `syncIssuesAfterIntegrate` → `integrateOrchToBase` (`src/batch/integrate.mjs`, untouched) | Noted | GitNexus impact, Step 0 |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-27 | Step 0 preflight (impact + absolute taskFolder evidence) | Committed 8b3b945c |
+| 2026-12-27 | Step 1 path-resolution fix | Committed 1b7b281b |
+| 2026-12-27 | Step 2 tests + regression check | Committed 5a1bb23f |
+| 2026-12-27 | Step 3 Contract testCommand | exit 0, 53 tests pass |
+| 2026-12-27 | Step 4 delivery | `.DONE` created |
