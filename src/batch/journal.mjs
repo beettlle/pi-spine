@@ -51,7 +51,7 @@ export const STRUCTURAL_JOURNAL_EVENT_TYPES = Object.freeze(
 	]),
 );
 
-const META_KEYS = new Set(["correlationId", "laneId", "laneNumber", "taskId", "payload"]);
+const META_KEYS = new Set(["correlationId", "laneId", "laneNumber", "taskId", "payload", "fsync"]);
 
 /**
  * @param {string} projectRoot
@@ -186,7 +186,7 @@ export function appendJournalEvent(projectRoot, batchId, type, options = {}) {
 
 	// In-process serialization: appendJsonlLineSync is fully synchronous, so
 	// concurrent event-loop callers cannot interleave partial jsonl lines.
-	appendJsonlLineSync(filePath, line);
+	appendJsonlLineSync(filePath, line, { fsync: options.fsync !== false });
 	return entry;
 }
 
