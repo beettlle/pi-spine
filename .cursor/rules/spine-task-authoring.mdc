@@ -100,6 +100,7 @@ Document level and score in PROMPT under `## Review Level`.
 - **Testing & Verification step** — Mandatory penultimate step before Completion Criteria (SP-075). Use `testing.testWithCoverage` from config when present; else `testing.test`.
 - **Max 4 implementation steps** (excluding Testing and Completion Criteria).
 - **File Scope** — Disjoint across tasks intended to run in the same wave; overlapping paths force serial lanes.
+- **Blocked Until Closed** — optional header field `**Blocked Until Closed:** #123, jira:456` (comma-separated refs: bare `#N` resolves against `integrations.issues.provider`; `provider:N` names the tracker). Use when the blocker is an external issue, not a spine task — never a fake hard edge; `spine tasks hold <ID> --reason "…"` owns stages with no tracker signal.
 - **Environment** — Include project test command; stub CI: `SPINE_WORKER_STUB=1` when documenting CI-only runs.
 - **Git Commit Convention** — `feat(SP-###): …` at step boundaries.
 
@@ -128,6 +129,23 @@ Document level and score in PROMPT under `## Review Level`.
 ```
 
 Each key is a bare task ID and that task depends on every ID in its array. Give every task folder a key; use `[]` for no dependencies. Keys are bare IDs like `SP-042` — folder slugs fail preflight (`checkDependenciesJson` enforces `version: 1`, a `tasks` object keyed by IDs matching `SP-###`). Note: `spine deps --json` prints an edges report — it is not the file format. PROMPT and JSON must stay in sync.
+
+**Soft edges (`prefer`, #470):** preference-order ("land after") belongs in an optional top-level `prefer` object — never in `tasks`:
+
+```json
+{
+  "version": 1,
+  "tasks": {
+    "SP-042": [],
+    "SP-043": []
+  },
+  "prefer": {
+    "SP-043": ["SP-042"]
+  }
+}
+```
+
+`prefer["SP-043"] = ["SP-042"]` reads "SP-043 prefers to land after SP-042". Soft edges never block: the planner uses surviving edges for tie-breaks, lane order, and wave deferral, and drops `not_selected` / `self` / `hard_edge_conflict` / `cycle` edges with a reason instead of failing. Hard edges stay reserved for real data deps.
 
 ## Definition of ready (before handoff)
 

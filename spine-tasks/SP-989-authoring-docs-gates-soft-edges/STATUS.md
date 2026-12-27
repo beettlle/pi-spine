@@ -1,6 +1,6 @@
 # SP-989: Authoring docs for `Blocked Until Closed` and soft edges — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-24
 **Review Level:** 0
@@ -26,9 +26,9 @@
 ---
 
 ### Step 2: Rule files
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Both `spine-task-authoring.mdc` copies gain the same additions; `cmp templates/cursor-rules/spine-task-authoring.mdc .cursor/rules/spine-task-authoring.mdc` exits 0
+- [x] Both `spine-task-authoring.mdc` copies gain the same additions; `cmp templates/cursor-rules/spine-task-authoring.mdc .cursor/rules/spine-task-authoring.mdc` exits 0
 
 ---
 
@@ -65,3 +65,4 @@
 |-----------|--------|---------|
 | 2026-12-27 | Step 0 preflight | Read parse-prompt.mjs, soft-edges.mjs, discovery.mjs, holds.mjs, spine-tasks.mjs; behavior matches Mission; findings in Discoveries |
 | 2026-12-27 | Step 1 skill + template | SKILL.md: `### Soft edges — prefer` in Dependencies Format, False-deps row points to `prefer`, Blocked Until Closed note; prompt-template.md: header line + one-line note. Guard test exit 0 |
+| 2026-12-27 | Step 2 rule files | Blocked Until Closed bullet + `prefer` soft-edge example added to templates copy; mirrored via cp to `.cursor/rules/`; cmp exit 0 |
