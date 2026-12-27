@@ -1,6 +1,6 @@
 # SP-1002: Evidence summary matches live gate and integrate state — Status
 
-**Current Step:** Step 2: Testing & Verification
+**Current Step:** Step 3: Documentation & Delivery
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -28,17 +28,17 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] New test: open integrate gate → summary Gate line is pending (or equivalent live status), not `not opened`
-- [ ] New test: orch already merged → summary integrate line is not `integrate pending`
-- [ ] Run Contract `testCommand` — exit 0
-- [ ] `src/batch/gate.mjs` stays ≤ 500 lines (`wc -l`)
+- [x] New test: open integrate gate → summary Gate line is pending (or equivalent live status), not `not opened`
+- [x] New test: orch already merged → summary integrate line is not `integrate pending`
+- [x] Run Contract `testCommand` — exit 0
+- [x] `src/batch/gate.mjs` stays ≤ 500 lines (`wc -l`)
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Discoveries logged in STATUS.md
 - [ ] Create `.DONE`
@@ -61,3 +61,5 @@
 |-----------|--------|---------|
 | 2026-12-27 | Step 0 preflight | LOW upstream risk for both symbols; confirmed evidence-before-gate ordering and 498-line baseline. |
 | 2026-12-27 | Step 1 live-status refresh | Added post-save Gate/Integrate row refresh; syntax checks passed and `gate.mjs` is exactly 500 lines. |
+| 2026-12-27 | Step 2 focused regression tests | Two new tests passed: pending Gate row matches live status; already-merged orch is not integrate pending. |
+| 2026-12-27 | Contract verification | `npm run lint`, both typecheck projects, and all three scoped test files exited 0; final `wc -l` is 500. |
