@@ -1,0 +1,23 @@
+bin/spine-plan.mjs
+  s_1709f7875075db::t_ee901524fb5db2 16,101-111
+src/planner/external-gates-load.mjs
+  s_1709f7875075db::t_0ed003b2ec48c5 1-51
+src/planner/index.mjs
+  s_1709f7875075db::t_7f2f95cb6c32c1 18-19,35,37,122-170,262-266
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a0c9b230f0a68f0da0ae5e832d2a97fcac60c977",
+  "prompts": {},
+  "sessions": {
+    "s_1709f7875075db": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-b6054859-1c5a-4197-bf61-b38eaddec592",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
