@@ -1,0 +1,14 @@
+spine-tasks/SP-1001-contract-max-length-call-sites/.reviews/final-20261227T043952.md
+  h_2a17159c706ba1 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0ab483ab76f9c67e9b255ece2fb2a18dcbd07546",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
