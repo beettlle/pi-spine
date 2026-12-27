@@ -430,6 +430,10 @@ function constraintReaches(adjacency, start, target) {
 function deferStrict({ waveOf, depsByTask, edges }) {
 	/** @type {Map<string, Set<string>>} */
 	const adjacency = new Map();
+	/**
+	 * @param {string} pred
+	 * @param {string} succ
+	 */
 	const addConstraint = (pred, succ) => {
 		if (!adjacency.has(pred)) adjacency.set(pred, new Set());
 		/** @type {Set<string>} */ (adjacency.get(pred)).add(succ);

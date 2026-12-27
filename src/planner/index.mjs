@@ -41,7 +41,7 @@ import { WAVE_DEFAULTS } from '../config/defaults.mjs';
 import path from 'node:path';
 
 /**
- * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean }, waves?: { maxTasks?: number, maxWeight?: number | null, mode?: 'warn' | 'split' | 'fail', heavyVerifyPatterns?: string[], maxReviewLevel2?: number | null, reviewLevel2MaxPartners?: number | null } }, tasksRoot: string, projectRoot?: string, externalGates?: { holds?: Array<{ taskId: string, reason: string, heldAt?: string }>, holdsError?: string, resolveIssueState?: (ref: { provider: string | null, number: number }) => { state: 'open' | 'closed' | 'unknown', error?: string } } }} args
+ * @param {{ scope?: any, config: { lanes?: { maxParallel?: number, queueExcess?: boolean }, waves?: { maxTasks?: number, maxWeight?: number | null, mode?: 'warn' | 'split' | 'fail', heavyVerifyPatterns?: string[], maxReviewLevel2?: number | null, reviewLevel2MaxPartners?: number | null, honorSoftEdges?: import('./soft-edges.mjs').HonorSoftEdgesMode } }, tasksRoot: string, projectRoot?: string, externalGates?: { holds?: Array<{ taskId: string, reason: string, heldAt?: string }>, holdsError?: string, resolveIssueState?: (ref: { provider: string | null, number: number }) => { state: 'open' | 'closed' | 'unknown', error?: string } } }} args
  */
 export function buildPlan({ scope, config, tasksRoot, projectRoot, externalGates }) {
 	if (!tasksRoot) throw new Error('buildPlan requires tasksRoot');
