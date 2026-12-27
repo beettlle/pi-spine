@@ -1,6 +1,6 @@
 # SP-978: Deterministic early-honor reviewer test — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -39,9 +39,11 @@ Implementation (`tests/batch/reviewer-artifact-early-honor.test.mjs`):
 ---
 
 ### Step 2: Load proof
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] 20 consecutive runs pass under coverage: `for i in $(seq 1 20); do node --experimental-test-coverage --test --test-reporter=dot tests/batch/reviewer-artifact-early-honor.test.mjs || exit 1; done` — record the pass count in STATUS
+- [x] 20 consecutive runs pass under coverage: `for i in $(seq 1 20); do node --experimental-test-coverage --test --test-reporter=dot tests/batch/reviewer-artifact-early-honor.test.mjs || exit 1; done` — record the pass count in STATUS
+
+**Pass count: 20/20** (2026-12-27, this worktree).
 
 ---
 
