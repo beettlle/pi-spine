@@ -1,0 +1,21 @@
+tests/planner/external-gates-plan.test.mjs
+  s_c288b027559146::t_aef669446e4e5a 108-135
+  s_c288b027559146::t_9abf0bd89e903a 239,255-270,275,279-282,287,295-312,314
+  s_c288b027559146::t_d78066d6a410d5 107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bd628b9a817069f36033981e3558014fec7d3869",
+  "prompts": {},
+  "sessions": {
+    "s_c288b027559146": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-cb4a4bf5-0995-4e62-b24e-d6b3d6c6952e",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
