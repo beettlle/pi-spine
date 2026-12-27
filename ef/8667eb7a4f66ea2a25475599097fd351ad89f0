@@ -1,0 +1,48 @@
+spine-tasks/SP-1024-no-test-hooks-arch-guard/PROMPT.md
+  s_9db286601c2efa::t_fe546e5b51c785 6
+spine-tasks/SP-1011-diagnostics-docs/PROMPT.md
+  s_9db286601c2efa::t_c9219f755a39ef 6
+spine-tasks/SP-1025-branch-coverage-threshold/PROMPT.md
+  s_9db286601c2efa::t_dffadd515710ec 6
+spine-tasks/SP-1012-p2-operator-docs/PROMPT.md
+  s_9db286601c2efa::t_31a585f6e766f8 6
+spine-tasks/_authoring/release-v2.45.0/manifest.md
+  s_9db286601c2efa::t_141c67eb69f8ec 48-53
+  s_9db286601c2efa::t_316268eb28a306 63,65-67,69-72
+  s_9db286601c2efa::t_d0d263679ec24a 11
+  s_9db286601c2efa::t_ae80e0e20b9b64 174
+spine-tasks/SP-1002-evidence-summary-live-gate/PROMPT.md
+  s_9db286601c2efa::t_9c350b6b904afe 6
+spine-tasks/SP-1004-quiet-stale-engine-pid/PROMPT.md
+  s_9db286601c2efa::t_53f4c7dacb8a2d 6
+spine-tasks/CONTEXT.md
+  s_9db286601c2efa::t_290c9081cc32c6 2819
+spine-tasks/SP-1015-real-pi-ci-gate/PROMPT.md
+  s_9db286601c2efa::t_7a930c369c1fb8 6
+spine-tasks/SP-1016-ci-coverage-docs/PROMPT.md
+  s_9db286601c2efa::t_bfb67fb79628b2 6
+spine-tasks/SP-1026-recovery-module-floors/PROMPT.md
+  s_9db286601c2efa::t_6a62c7559483ef 6
+spine-tasks/SP-1003-gate-requires-test-evidence/PROMPT.md
+  s_9db286601c2efa::t_ccf670d5a2223a 6
+spine-tasks/SP-1013-prelanded-ignore-dependency-paths/PROMPT.md
+  s_9db286601c2efa::t_ba077814529f42 6
+spine-tasks/SP-1005-preflight-failure-reason/PROMPT.md
+  s_9db286601c2efa::t_9bc0e31dca0168 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ef8667eb7a4f66ea2a25475599097fd351ad89f0",
+  "prompts": {},
+  "sessions": {
+    "s_9db286601c2efa": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "12fc9158-d579-4483-b55b-636aa6def828",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
