@@ -1,7 +1,7 @@
 # SP-988: Operator docs for planner controls and external gates — Status
 
-**Current Step:** Step 3
-**Status:** Step 0–2 done
+**Current Step:** Done
+**Status:** ✅ All steps complete
 **Last Updated:** 2026-12-27
 **Review Level:** 0
 **Review Counter:** 0
@@ -33,18 +33,18 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `rg -l 'operator-runbook.md|QUICK-REFERENCE.md|agent-orchestrated-waves.md' tests/` — run each hit with `node --test --test-reporter=dot <files>`; exit 0 (none → note "no tests reference these docs")
-- [ ] If any new block is a `dependencies.json` example: `node --test --test-reporter=dot tests/arch/docs-dependencies-json-examples.test.mjs` exits 0
+- [x] `rg -l 'operator-runbook.md|QUICK-REFERENCE.md|agent-orchestrated-waves.md' tests/` — run each hit with `node --test --test-reporter=dot <files>`; exit 0 (none → note "no tests reference these docs")
+- [x] If any new block is a `dependencies.json` example: `node --test --test-reporter=dot tests/arch/docs-dependencies-json-examples.test.mjs` exits 0
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -63,8 +63,15 @@
 | Fail-closed everywhere: unreadable/malformed `.spine/task-holds.json` holds every task (`manual_hold` blocker names the error); `gh` spawn error/timeout/non-zero/bad JSON → `unknown` + error text; non-GitHub providers → `provider_unsupported:<name>` and stay held (#468 not built); a task only releases on explicit `closed` (`src/planner/external-gates.mjs`, `src/integrations/issues/issue-state.mjs`) | Documented as-is | runbook subsection |
 | Held-code precedence: `manual_hold` > `external_gate_open` > `held_by_dependency`; `all_tasks_held` fails batch start when every selected task is held; mixed plans print "Held (external gate) — skipped by batch start:" and dispatch the rest (`src/planner/external-gates.mjs`, `src/batch/engine-scope.mjs`) | Documented as-is | runbook subsection |
 | Gates are evaluated at `batch start` time only; an active batch blocks a new start and resume never rebuilds the plan, so running tasks are never re-evaluated (`src/batch/engine-scope.mjs` JSDoc) | Documented as-is | runbook subsection |
+| Step 3 scan hits: `tests/batch/adoption-doc-merge.test.mjs` (runnable test — `node --test --test-reporter=dot` exit 0, 3 pass) and `tests/fixtures/scenarios/registry.json` (scenario data fixture, not a test module — `node --test` cannot run a JSON file; referenced by other tests) | Documented as-is | this table |
+| `docs/adoption/README.md` check ("Check If Affected"): root `README.md` does not list planner config keys (grep for `waves.` / planner keys finds no key list) — no edit needed | Documented as-is | this table |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-27 | Step 0 preflight — read schema, format-plan, spine-tasks usage, planner waves/soft-edges/external-gates/issue-state | 10 discoveries logged; code matches Mission with nuances noted |
+| 2026-12-27 | Step 1 — added "Planner controls (v2.44.0)" `####` subsection to `docs/adoption/operator-runbook.md` after "Planner wave sequences" | All four features: policy caps table + split reasons, heavy-verify defaults + `waves.heavyVerifyPatterns`, soft edges (`prefer` + `waves.honorSoftEdges` modes + Unhonored section), external gates (`**Blocked Until Closed:**`, `spine tasks hold/release/holds`, Held section codes, `all_tasks_held`, fail-closed + GitLab #468); config example + plan excerpt |
+| 2026-12-27 | Step 2 — pointer in `docs/adoption/agent-orchestrated-waves.md` (chunking section, anchor `#planner-controls-v2440`); QUICK-REFERENCE: 5 planner-key rows in Configuration, Task Holds table (3 command rows) + codes/exit codes | Done |
+| 2026-12-27 | Step 3 — `tests/batch/adoption-doc-merge.test.mjs` exit 0 (3 pass); `tests/arch/docs-dependencies-json-examples.test.mjs` exit 0 (9 pass); `tests/fixtures/scenarios/registry.json` is a fixture, not a test module | Green |
+| 2026-12-27 | Step 4 — README checked (no planner keys, not affected); Contract `testCommand` `true` trivially satisfied; full suite deferred to post-integrate release:check per batch instructions | Done |
