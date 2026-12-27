@@ -499,7 +499,7 @@ Hard edges say "cannot start before"; soft edges say "prefers to land after" wit
 
 `prefer["SP-043"] = ["SP-042"]` reads "SP-043 prefers to land **after** SP-042". Semantics:
 
-- **Soft edges never block.** The planner uses surviving edges for tie-breaks, lane order, and wave deferral (`spine plan` reports them under `plan.softEdges`); conflicting or cyclic preferences are **dropped with a reason** — `not_selected`, `self`, `hard_edge_conflict`, `cycle` — never a planning failure.
+- **Soft edges never block.** The planner uses surviving edges for tie-breaks, lane order, and wave deferral (`spine plan` reports them under `plan.softEdges` when `waves.honorSoftEdges` is not `"off"`); conflicting or cyclic preferences are **dropped with a reason** — `not_selected`, `self`, `hard_edge_conflict`, `cycle` — never a planning failure.
 - **Preference-order belongs in `prefer`, not `tasks`.** A hard edge for "nice to finish first" is the False-deps anti-pattern (Step B): it forces size-1 waves and empty parallel lanes. `prefer` expresses the same intent while preserving parallelism.
 - Preflight validates **shape only**: unknown task folders and self edges are advisory warnings, not errors.
 

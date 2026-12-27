@@ -1,7 +1,7 @@
 # SP-989: Authoring docs for `Blocked Until Closed` and soft edges — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ Done
 **Last Updated:** 2026-12-24
 **Review Level:** 0
 **Review Counter:** 0
@@ -33,18 +33,26 @@
 ---
 
 ### Step 3: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `rg -l 'create-spine-tasks/SKILL.md|prompt-template.md|spine-task-authoring.mdc' tests/` — run each hit with `node --test --test-reporter=dot <files>`; exit 0
-- [ ] `node --test --test-reporter=dot tests/arch/docs-dependencies-json-examples.test.mjs` exits 0 (new `prefer` examples must pass the guard)
+- [x] `rg -l 'create-spine-tasks/SKILL.md|prompt-template.md|spine-task-authoring.mdc' tests/` — run each hit with `node --test --test-reporter=dot <files>`; exit 0
+- [x] `node --test --test-reporter=dot tests/arch/docs-dependencies-json-examples.test.mjs` exits 0 (new `prefer` examples must pass the guard)
 
 ---
 
 ### Step 4: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
+
+---
+
+## Completion Criteria
+
+- [x] Authors can find both features in the skill, template, and rule
+- [x] Rule copies identical (`cmp` exit 0)
+- [x] Doc-referencing tests green
 
 ---
 
@@ -66,3 +74,5 @@
 | 2026-12-27 | Step 0 preflight | Read parse-prompt.mjs, soft-edges.mjs, discovery.mjs, holds.mjs, spine-tasks.mjs; behavior matches Mission; findings in Discoveries |
 | 2026-12-27 | Step 1 skill + template | SKILL.md: `### Soft edges — prefer` in Dependencies Format, False-deps row points to `prefer`, Blocked Until Closed note; prompt-template.md: header line + one-line note. Guard test exit 0 |
 | 2026-12-27 | Step 2 rule files | Blocked Until Closed bullet + `prefer` soft-edge example added to templates copy; mirrored via cp to `.cursor/rules/`; cmp exit 0 |
+| 2026-12-27 | Accuracy pass | `plan.softEdges` key presence depends on `waves.honorSoftEdges` (SP-994); both docs amended; re-mirrored rule copy; cmp + guard + rules-install all exit 0 |
+| 2026-12-27 | Step 3 verification | `tests/cli/spine-rules-install.test.mjs` (only rg hit) and `tests/arch/docs-dependencies-json-examples.test.mjs` both exit 0; Contract `testCommand` (`true`) exit 0 |

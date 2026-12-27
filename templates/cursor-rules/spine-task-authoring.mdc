@@ -145,7 +145,7 @@ Each key is a bare task ID and that task depends on every ID in its array. Give 
 }
 ```
 
-`prefer["SP-043"] = ["SP-042"]` reads "SP-043 prefers to land after SP-042". Soft edges never block: the planner uses surviving edges for tie-breaks, lane order, and wave deferral, and drops `not_selected` / `self` / `hard_edge_conflict` / `cycle` edges with a reason instead of failing. Hard edges stay reserved for real data deps.
+`prefer["SP-043"] = ["SP-042"]` reads "SP-043 prefers to land after SP-042". Soft edges never block: the planner uses surviving edges for tie-breaks, lane order, and wave deferral (`plan.softEdges` when `waves.honorSoftEdges` is not `"off"`), and drops `not_selected` / `self` / `hard_edge_conflict` / `cycle` edges with a reason instead of failing. Hard edges stay reserved for real data deps.
 
 ## Definition of ready (before handoff)
 
