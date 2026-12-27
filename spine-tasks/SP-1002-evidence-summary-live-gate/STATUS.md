@@ -1,6 +1,6 @@
 # SP-1002: Evidence summary matches live gate and integrate state — Status
 
-**Current Step:** Step 1: Rewrite summary after the gate record exists
+**Current Step:** Step 2: Testing & Verification
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -20,15 +20,15 @@
 ---
 
 ### Step 1: Rewrite summary after the gate record exists
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] After `saveGateRecord`, `evidence/summary.md` Gate line matches the live gate, not `not opened`
-- [ ] When orch is already merged to base, summary does not claim integrate is pending
+- [x] After `saveGateRecord`, `evidence/summary.md` Gate line matches the live gate, not `not opened`
+- [x] When orch is already merged to base, summary does not claim integrate is pending
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] New test: open integrate gate → summary Gate line is pending (or equivalent live status), not `not opened`
 - [ ] New test: orch already merged → summary integrate line is not `integrate pending`
@@ -52,10 +52,12 @@
 | GitNexus upstream impact (main index, 12 commits behind): `openIntegrateGate` LOW risk, 11 impacted; direct callers `openIntegrateGateAfterBatchComplete` and `openGateFromSalvageEvidence`, with `reopenIntegrateGateForCompletedBatch`, `finalizeBatchForIntegrate`, `resumeBatch`, and `integrateSalvageableLane` at depth 2. | Keep refresh inside the shared open path; verify salvage wording remains unchanged. | `src/batch/gate.mjs` |
 | GitNexus upstream impact: `describeGateStatus` LOW risk, 7 impacted; direct caller `generateBatchPostMortem`, then core evidence/post-mortem writers. | Reuse live gate formatting rather than changing status semantics. | `src/batch/postmortem.mjs` |
 | `collectCoreEvidenceBundle` writes `summary.md` before the first `saveGateRecord`; `describeIntegrateStatus` already prioritizes `orchMergedToBase` over branch-ahead pending text. | Refresh the same post-mortem after the gate record exists, using the original reconciliation. | `src/batch/gate.mjs`, `src/batch/gate-evidence-collect.mjs`, `src/batch/postmortem.mjs` |
-| `src/batch/gate.mjs` starts at 498 lines. | Put refresh logic in the scoped leaf module; cap the open-path change at two added lines. | `src/batch/gate.mjs`, `src/batch/gate-summary-refresh.mjs` |
+| `src/batch/gate.mjs` starts at 498 lines. | Put refresh logic in the scoped leaf module; cap the open-path change at two added lines. Final size: 500 lines. | `src/batch/gate.mjs`, `src/batch/gate-summary-refresh.mjs` |
+| A full post-mortem regeneration could alter unrelated wording if journal timing changes. | Refresh only the Gate and Integrate rows, using the same live formatters and the original reconciliation; all other summary bytes remain unchanged. | `src/batch/gate-summary-refresh.mjs` |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-27 | Step 0 preflight | LOW upstream risk for both symbols; confirmed evidence-before-gate ordering and 498-line baseline. |
+| 2026-12-27 | Step 1 live-status refresh | Added post-save Gate/Integrate row refresh; syntax checks passed and `gate.mjs` is exactly 500 lines. |
