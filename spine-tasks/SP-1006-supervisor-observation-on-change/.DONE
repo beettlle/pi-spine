@@ -1,0 +1,1 @@
+SP-1006 complete — REVISE feedback addressed. Removed @ts-nocheck from src/batch/supervisor-observation-policy.mjs (typed JSDoc params per final review); tests/arch/ts-nocheck-guard.test.mjs green; Contract testCommand exit 0 (lint, typecheck, 33 scoped tests); journal.mjs at 499 lines. Commit 128a0fa2.
