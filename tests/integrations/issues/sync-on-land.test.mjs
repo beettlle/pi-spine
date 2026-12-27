@@ -143,6 +143,31 @@ test("collectIssueLinksFromTasks falls back to taskId folder and records read er
 	assert.match(readErrors[0], /SP-200/);
 });
 
+test("collectIssueLinksFromTasks resolves absolute taskFolder (engine shape), relative taskFolder, and missing taskFolder (#460)", () => {
+	const { tasksRoot } = baseParams();
+	makeTaskPacket(tasksRoot, "SP-110-abs", "Closes #7");
+	makeTaskPacket(tasksRoot, "SP-111-rel", "Partial #8");
+	makeTaskPacket(tasksRoot, "SP-112", "Closes #9");
+
+	const { links, readErrors } = collectIssueLinksFromTasks({
+		tasksRoot,
+		tasks: [
+			// Engine-written batch state stores taskFolder as an absolute path
+			// (discoverTasks → buildTasksAndLanesFromPlan); the old
+			// path.join(tasksRoot, folder) doubled it and read-failed.
+			{ taskId: "SP-110", taskFolder: path.join(tasksRoot, "SP-110-abs") },
+			{ taskId: "SP-111", taskFolder: "SP-111-rel" },
+			{ taskId: "SP-112", taskFolder: null },
+		],
+	});
+	assert.deepEqual(links, [
+		{ taskId: "SP-110", issue: 7, action: "close" },
+		{ taskId: "SP-111", issue: 8, action: "comment" },
+		{ taskId: "SP-112", issue: 9, action: "close" },
+	]);
+	assert.deepEqual(readErrors, []);
+});
+
 // --- escape hatches ---
 
 test("--no-issue-sync skips before config evaluation", () => {
@@ -374,6 +399,45 @@ test("syncIssuesAfterIntegrate resolves tasksRoot from config and delegates", ()
 	assert.equal(result.synced.length, 1);
 	assert.equal(result.synced[0].issue, 71);
 	assert.ok(gh.calls.some((c) => c[1] === "close" && c[2] === "71"));
+});
+
+test("end-to-end: absolute taskFolder + Closes Mission comments and closes #N through stubbed gh, no issues.sync_failed (#460)", () => {
+	const { projectRoot, tasksRoot } = baseParams();
+	makeTaskPacket(tasksRoot, "SP-970-abs", "Closes #81");
+	const gh = stubGh();
+	const journal = [];
+	const result = syncIssuesAfterIntegrate({
+		projectRoot,
+		batchId: BATCH_ID,
+		batch: {
+			tasks: [
+				{
+					taskId: "SP-970",
+					status: "completed",
+					// Engine shape: absolute taskFolder path.
+					taskFolder: path.join(tasksRoot, "SP-970-abs"),
+				},
+			],
+		},
+		config: {
+			paths: { tasksRoot: "spine-tasks" },
+			integrations: { issues: { syncOnLand: true } },
+		},
+		mergeCommit: "c0ffee1",
+		ghPresent: () => true,
+		runGh: gh.run,
+		journalAppend: (root, batchId, type, payload) => journal.push({ type, payload }),
+	});
+	assert.equal(result.ok, true);
+	assert.equal(result.skipped, false);
+	assert.deepEqual(
+		result.synced.map((s) => ({ issue: s.issue, action: s.action, closed: s.closed })),
+		[{ issue: 81, action: "close", closed: true }],
+	);
+	assert.equal(gh.calls.filter((c) => c[0] === "issue" && c[1] === "comment" && c[2] === "81").length, 1);
+	assert.equal(gh.calls.filter((c) => c[0] === "issue" && c[1] === "close" && c[2] === "81").length, 1);
+	assert.deepEqual(journal.filter((j) => j.type === "issues.sync_failed"), []);
+	assert.equal(journal.filter((j) => j.type === "issues.synced").length, 1);
 });
 
 test("syncIssuesAfterIntegrate null config disables without throwing", () => {
