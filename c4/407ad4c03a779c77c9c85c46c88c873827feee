@@ -1,0 +1,18 @@
+spine-tasks/SP-1008-agentsession-multilane-failfast/STATUS.md
+  h_2a17159c706ba1 3,22,24-26
+src/config/worker-backend.mjs
+  h_2a17159c706ba1 49-110,114-116,119,121,135-136,138,154,159-161
+src/doctor/run-doctor-checks.mjs
+  h_2a17159c706ba1 51-52,284-322,543-545
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c4407ad4c03a779c77c9c85c46c88c873827feee",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
