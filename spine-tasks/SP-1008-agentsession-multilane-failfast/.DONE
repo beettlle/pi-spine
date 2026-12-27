@@ -1,0 +1,1 @@
+SP-1008 complete: fail-closed guard for agentSession multi-lane + matrix extraEnv; peer detection fixed; contract testCommand exit 0.
