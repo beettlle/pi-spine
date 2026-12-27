@@ -1,0 +1,18 @@
+spine-tasks/SP-987-external-gates-plan-dispatch/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-987-external-gates-plan-dispatch/.reviews/0-20261227T010042.md
+  h_2a17159c706ba1 1-19
+spine-tasks/SP-987-external-gates-plan-dispatch/.reviews/final-20261227T010111.md
+  h_2a17159c706ba1 1-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "12c96222c60c1b5c1ac8cdd66b23088a9a073016",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
