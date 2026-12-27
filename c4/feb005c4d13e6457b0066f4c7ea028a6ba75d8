@@ -1,0 +1,23 @@
+bin/spine-cli/wait.mjs
+  s_1709f7875075db::t_ff528554d99f76 15,22
+src/cli/spine-wait.mjs
+  s_1709f7875075db::t_d018c7d4de64fa 22-77,80,84-88,90,92,98-99,103-104,107-124,128-136
+src/cli/wait.mjs
+  s_1709f7875075db::t_6fc4877ec22ccf 15,67,70,79-83,142-158,182,188,193,303,316,327-330,442,460,474
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c4feb005c4d13e6457b0066f4c7ea028a6ba75d8",
+  "prompts": {},
+  "sessions": {
+    "s_1709f7875075db": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-b6054859-1c5a-4197-bf61-b38eaddec592",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
