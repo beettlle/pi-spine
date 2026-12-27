@@ -68,27 +68,46 @@ export function inferMergeGitignoredFailure(ctx = {}) {
 }
 
 /**
- * @param {string|null|undefined} taskBranch
+ * SP-992 / #461: build the gitignored-dirt repair from the classification the
+ * engine already records — worktree-only artifacts are cleaned inside the lane
+ * worktree, index-tracked paths are unstaged from the index on the lane branch.
+ * Every git command is scoped with `git -C <laneWorktree>`: the lane branch is
+ * checked out inside the lane worktree, so `git checkout <task-branch>` from
+ * the operator checkout cannot work and must never be suggested.
+ *
+ * @param {string|null|undefined} taskBranch retained for call compatibility;
+ *   no longer drives a `git checkout` hint (SP-992)
  * @param {string[]|null|undefined} gitignoredPaths
+ * @param {object} [repairCtx]
+ * @param {string|null} [repairCtx.laneWorktree] lane worktree path; falls back
+ *   to a `<lane-worktree>` placeholder when unknown
+ * @param {string|null} [repairCtx.failedTaskId]
+ * @param {string|null} [repairCtx.taskStatus] "failed" → `spine batch retry`
+ *   follow-up instead of `spine batch resume --force` (a failed task is not
+ *   pending, so `resume --force` prints "No pending tasks to resume.")
+ * @param {string|null} [repairCtx.classification] "index_tracked" |
+ *   "worktree_only" | "mixed"
+ * @param {string|null} [repairCtx.lastError] wording-based classification fallback
+ * @returns {string}
  */
-export function buildGitignoredMergeRepairCommand(taskBranch, gitignoredPaths) {
-	const branchHint = taskBranch ? `git checkout ${taskBranch}` : "git checkout <task-branch>";
-	const stetRuntimeCleanRoots = new Set([".review", ".spine/runtime"]);
-	if (Array.isArray(gitignoredPaths) && gitignoredPaths.length > 0) {
-		const artifactRoots = listGitignoredArtifactRoots(gitignoredPaths);
-		const stetRuntimeOnly =
-			artifactRoots.length > 0 &&
-			artifactRoots.every((root) => stetRuntimeCleanRoots.has(root)) &&
-			gitignoredPaths.every((p) => isGitignoredArtifactPath(p));
-		if (stetRuntimeOnly) {
-			const cleanHint = `git clean -fdX -- ${artifactRoots.join(" ")}`;
-			return `${branchHint} && ${cleanHint} && spine batch resume --force`;
-		}
-		const pathHint = `git rm -r --cached -- ${gitignoredPaths.slice(0, 5).join(" ")}`;
-		return `${branchHint} && ${pathHint} && spine batch resume --force`;
+export function buildGitignoredMergeRepairCommand(taskBranch, gitignoredPaths, repairCtx = {}) {
+	const worktreeHint =
+		typeof repairCtx.laneWorktree === "string" && repairCtx.laneWorktree.trim().length > 0
+			? repairCtx.laneWorktree
+			: "<lane-worktree>";
+	const paths =
+		Array.isArray(gitignoredPaths) && gitignoredPaths.length > 0
+			? gitignoredPaths.slice(0, GITIGNORED_REPAIR_PATH_LIMIT)
+			: null;
+	const repairKind = resolveGitignoredRepairKind(gitignoredPaths, repairCtx);
+	const repairSteps = [];
+	if (repairKind === "index_tracked" || repairKind === "mixed") {
+		repairSteps.push(`git -C ${worktreeHint} rm -r --cached -- ${pathHintOr(paths)}`);
 	}
-	const pathHint = "git rm -r --cached -- <gitignored-paths>";
-	return `${branchHint} && ${pathHint} && spine batch resume --force`;
+	if (repairKind === "worktree_only" || repairKind === "mixed") {
+		repairSteps.push(`git -C ${worktreeHint} clean -fdX -- ${pathHintOr(paths)}`);
+	}
+	return `${repairSteps.join(" && ")} && ${buildGitignoredFollowUpCommand(repairCtx)}`;
 }
 
 /**
@@ -143,6 +162,121 @@ export function summarizeMergeFailures(mergeResults, lastError = null) {
 		failedLane: Number.isFinite(failedLane) ? failedLane : null,
 		lastError: resolvedLastError ? String(resolvedLastError) : null,
 	};
+}
+
+/**
+ * Repair classifications for gitignored dirt (SP-992 / #461).
+ *
+ * - "worktree_only": files exist only in the lane worktree (never in the git
+ *   index) — remove with `git clean -fdX` inside the lane worktree.
+ * - "index_tracked": files are tracked in the lane branch index despite being
+ *   ignored — unstage with `git rm -r --cached` inside the lane worktree.
+ * - "mixed": both variants are present — both commands are needed.
+ */
+const GITIGNORED_REPAIR_CLASSIFICATIONS = new Set(["index_tracked", "worktree_only", "mixed"]);
+
+const GITIGNORED_REPAIR_PATH_LIMIT = 5;
+
+/** Legacy stet heuristic (#288): runtime artifacts are never index-tracked. */
+const STET_RUNTIME_CLEAN_ROOTS = new Set([".review", ".spine/runtime"]);
+
+/** Wording markers in `formatGitignoredRemediationMessage` / journal payloads. */
+const GITIGNORED_CLEAN_HINT_MARKERS = ["git clean -fdx", "not in git index", "worktree-only artifacts"];
+const GITIGNORED_CACHE_HINT_MARKERS = ["git rm --cached", "remove from the index", "index-tracked paths"];
+
+/**
+ * @param {unknown} text
+ * @param {string[]} markers
+ * @returns {boolean}
+ */
+function gitignoredTextHasAnyMarker(text, markers) {
+	const haystack = String(text ?? "").toLowerCase();
+	return markers.some((marker) => haystack.includes(marker));
+}
+
+/**
+ * @param {unknown} text
+ * @returns {string|null}
+ */
+function classifyGitignoredRepairText(text) {
+	if (!text) return null;
+	const prefersClean = gitignoredTextHasAnyMarker(text, GITIGNORED_CLEAN_HINT_MARKERS);
+	const prefersCached = gitignoredTextHasAnyMarker(text, GITIGNORED_CACHE_HINT_MARKERS);
+	if (prefersClean && prefersCached) return "mixed";
+	if (prefersClean) return "worktree_only";
+	if (prefersCached) return "index_tracked";
+	return null;
+}
+
+/**
+ * Infer the gitignored repair classification from evidence the engine already
+ * records (SP-992 / #461): the remediation wording in `task.failed` /
+ * `batch.merge_failed` journal payloads (e.g. "not in git index" for
+ * worktree-only artifacts), falling back to the batch lastError. Returns
+ * "index_tracked", "worktree_only", "mixed", or null when the evidence does
+ * not distinguish the two cases.
+ *
+ * @param {object[]|null|undefined} journalEvents
+ * @param {string|null|undefined} lastError
+ * @returns {string|null}
+ */
+export function inferGitignoredRepairClassification(journalEvents, lastError = null) {
+	if (Array.isArray(journalEvents)) {
+		for (let index = journalEvents.length - 1; index >= 0; index -= 1) {
+			const event = journalEvents[index];
+			if (event?.type !== "task.failed" && event?.type !== "batch.merge_failed") continue;
+			const payload = event.payload && typeof event.payload === "object" ? event.payload : {};
+			const classification = classifyGitignoredRepairText(payload.output ?? payload.error);
+			if (classification) return classification;
+		}
+	}
+	return classifyGitignoredRepairText(lastError);
+}
+
+/**
+ * @param {string[]|null} paths
+ * @returns {string}
+ */
+function pathHintOr(paths) {
+	return paths && paths.length > 0 ? paths.join(" ") : "<gitignored-paths>";
+}
+
+/**
+ * @param {string[]|null|undefined} gitignoredPaths
+ * @param {object} repairCtx
+ * @returns {string}
+ */
+function resolveGitignoredRepairKind(gitignoredPaths, repairCtx) {
+	const explicit = String(repairCtx.classification ?? "").toLowerCase();
+	if (GITIGNORED_REPAIR_CLASSIFICATIONS.has(explicit)) return explicit;
+	const inferred = inferGitignoredRepairClassification(null, repairCtx.lastError);
+	if (inferred) return inferred;
+	if (Array.isArray(gitignoredPaths) && gitignoredPaths.length > 0) {
+		const artifactRoots = listGitignoredArtifactRoots(gitignoredPaths);
+		const stetRuntimeOnly =
+			artifactRoots.length > 0 &&
+			artifactRoots.every((root) => STET_RUNTIME_CLEAN_ROOTS.has(root)) &&
+			gitignoredPaths.every((p) => isGitignoredArtifactPath(p));
+		if (stetRuntimeOnly) return "worktree_only";
+	}
+	// Unknown classification: index-tracked is the safe default for merge-time
+	// gitignored failures (the lane committed the paths despite .gitignore).
+	return "index_tracked";
+}
+
+/**
+ * @param {object} repairCtx
+ * @returns {string}
+ */
+function buildGitignoredFollowUpCommand(repairCtx) {
+	const taskStatus = String(repairCtx.taskStatus ?? "").toLowerCase();
+	if (taskStatus === "failed") {
+		return repairCtx.failedTaskId
+			? `spine batch retry ${repairCtx.failedTaskId} && spine batch resume`
+			: "spine batch retry && spine batch resume";
+	}
+	// Merge-level dirt: the wave merge is still pending, so a forced resume re-runs it.
+	return "spine batch resume --force";
 }
 
 /**

@@ -1,0 +1,1 @@
+SP-992 complete — gitignored-dirt recovery command per case, scoped to the lane worktree; retry follow-up for failed tasks. Contract testCommand exit 0 (run 2026-12-27, foreground). See STATUS.md.

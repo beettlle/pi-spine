@@ -3,10 +3,11 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { buildSuggestedCommand, inferMergeGitignoredFailure } from "../../src/batch/diagnosis.mjs";
 import {
-	buildSuggestedCommand,
-	inferMergeGitignoredFailure,
-} from "../../src/batch/diagnosis.mjs";
+	buildGitignoredMergeRepairCommand,
+	inferGitignoredRepairClassification,
+} from "../../src/batch/diagnosis-merge-failure.mjs";
 import { mergeLaneToOrch } from "../../src/batch/engine-lanes/merge.mjs";
 import {
 	commitLaneWorktree,
@@ -305,15 +306,59 @@ test("inferMergeGitignoredFailure detects gitignored merge and lane commit failu
 	);
 });
 
-test("buildSuggestedCommand returns git rm --cached repair for gitignored merge failures", () => {
+test("buildSuggestedCommand unstages tracked-ignored paths inside the lane worktree (SP-992)", () => {
 	const suggested = buildSuggestedCommand("needs_merge", {
 		mergeGitignoredFailure: true,
 		taskBranch: "task/spine-lane-3-20260619T234638",
+		laneWorktree: "/repo/.worktrees/spine-20260619T234638/lane-3",
 		gitignoredPaths: ["extension/coverage/lcov-report/index.html"],
+		gitignoredClassification: "index_tracked",
 	});
-	assert.match(suggested, /git checkout task\/spine-lane-3-20260619T234638/);
-	assert.match(suggested, /git rm -r --cached/);
-	assert.match(suggested, /spine batch resume --force/);
+	// SP-992 / #461: the lane branch is checked out in the lane worktree — the
+	// repair must run there (`git -C`), never `git checkout` from the operator
+	// checkout, which fails because the branch is checked out elsewhere.
+	assert.match(
+		suggested,
+		/^git -C \/repo\/\.worktrees\/spine-20260619T234638\/lane-3 rm -r --cached -- extension\/coverage\/lcov-report\/index\.html/,
+	);
+	assert.doesNotMatch(suggested, /git checkout/);
+	assert.doesNotMatch(suggested, /git clean/);
+	assert.match(suggested, /spine batch resume --force$/);
+});
+
+test("buildSuggestedCommand cleans untracked-ignored paths in the lane worktree and retries the failed task (SP-992 / #461)", () => {
+	const suggested = buildSuggestedCommand("needs_retry", {
+		mergeGitignoredFailure: true,
+		taskBranch: "task/spine-lane-2-20261220T213228",
+		failedTaskId: "SP-966",
+		driftTaskStatus: "failed",
+		laneWorktree: "/repo/.worktrees/spine-20261220T213228-9b86/lane-2",
+		gitignoredPaths: ["extension/coverage/lcov-report/index.html"],
+		lastError:
+			"Lane worktree has gitignored dirty files only (extension/coverage/lcov-report/index.html) — worktree-only artifacts (not in git index); clean with git clean -fdX before resume",
+	});
+	// Classification comes from the engine-recorded "not in git index" wording:
+	// `git rm --cached` cannot work for files that were never in the index.
+	assert.match(
+		suggested,
+		/^git -C \/repo\/\.worktrees\/spine-20261220T213228-9b86\/lane-2 clean -fdX -- extension\/coverage\/lcov-report\/index\.html/,
+	);
+	assert.doesNotMatch(suggested, /git checkout/);
+	assert.doesNotMatch(suggested, /rm -r --cached/);
+	// A failed task is not pending: `resume --force` prints "No pending tasks to resume."
+	assert.match(suggested, /spine batch retry SP-966 && spine batch resume$/);
+	assert.doesNotMatch(suggested, /resume --force/);
+});
+
+test("buildSuggestedCommand falls back to the <lane-worktree> placeholder and never suggests git checkout (SP-992)", () => {
+	const suggested = buildSuggestedCommand("needs_merge", {
+		mergeGitignoredFailure: true,
+		taskBranch: "task/spine-lane-1-20260709T183137",
+		gitignoredPaths: ["logs/a.db"],
+	});
+	assert.match(suggested, /git -C <lane-worktree> rm -r --cached -- logs\/a\.db/);
+	assert.doesNotMatch(suggested, /git checkout/);
+	assert.match(suggested, /spine batch resume --force$/);
 });
 
 test("buildSuggestedCommand returns git clean repair for stet .review worktree-only failures", () => {
@@ -322,10 +367,98 @@ test("buildSuggestedCommand returns git clean repair for stet .review worktree-o
 		taskBranch: "task/spine-lane-1-20260709T183137",
 		gitignoredPaths: [".review/lock", ".review/session.json", ".review/spine-stet-baseline.ref"],
 	});
-	assert.match(suggested, /git checkout task\/spine-lane-1-20260709T183137/);
-	assert.match(suggested, /git clean -fdX -- \.review/);
+	assert.match(suggested, /git -C <lane-worktree> clean -fdX -- \.review/);
+	assert.doesNotMatch(suggested, /git checkout/);
 	assert.doesNotMatch(suggested, /git rm -r --cached/);
 	assert.match(suggested, /spine batch resume --force/);
+});
+
+test("failed gitignored task with retry classification uses retry follow-up, not resume --force (SP-992)", () => {
+	const suggested = buildSuggestedCommand("needs_retry", {
+		mergeGitignoredFailure: true,
+		failedTaskId: "SP-992",
+		driftTaskStatus: "failed",
+		// Reconcile threads the failed task's worktree under this dedicated key:
+		gitignoredLaneWorktree: "/repo/.worktrees/spine-x/lane-1",
+		gitignoredPaths: ["coverage/lcov.info"],
+		gitignoredClassification: "worktree_only",
+	});
+	assert.match(
+		suggested,
+		/git -C \/repo\/\.worktrees\/spine-x\/lane-1 clean -fdX -- coverage\/lcov\.info && spine batch retry SP-992 && spine batch resume$/,
+	);
+	assert.doesNotMatch(suggested, /resume --force/);
+});
+
+test("buildGitignoredMergeRepairCommand handles mixed classification with both repair commands", () => {
+	const suggested = buildGitignoredMergeRepairCommand(
+		"task/spine-lane-1-batch",
+		["logs/state.db", "coverage/lcov.info"],
+		{ laneWorktree: "/wt/lane-1", classification: "mixed" },
+	);
+	assert.match(
+		suggested,
+		/git -C \/wt\/lane-1 rm -r --cached -- logs\/state\.db coverage\/lcov\.info && git -C \/wt\/lane-1 clean -fdX -- logs\/state\.db coverage\/lcov\.info/,
+	);
+	assert.doesNotMatch(suggested, /git checkout/);
+});
+
+test("inferGitignoredRepairClassification reads engine-recorded remediation wording (SP-992)", () => {
+	assert.equal(
+		inferGitignoredRepairClassification(
+			[
+				{
+					type: "task.failed",
+					payload: {
+						output:
+							"worktree-only artifacts (not in git index); clean with git clean -fdX before resume",
+					},
+				},
+			],
+			null,
+		),
+		"worktree_only",
+	);
+	assert.equal(
+		inferGitignoredRepairClassification(
+			[
+				{
+					type: "task.failed",
+					payload: {
+						output: "remove from the index with git rm --cached on the task branch before resume",
+					},
+				},
+			],
+			null,
+		),
+		"index_tracked",
+	);
+	assert.equal(
+		inferGitignoredRepairClassification(
+			[
+				{
+					type: "task.failed",
+					payload: {
+						output:
+							"remove index-tracked paths with git rm --cached on the task branch, then git clean -fdX to remove worktree-only artifacts before resume",
+					},
+				},
+			],
+			null,
+		),
+		"mixed",
+	);
+	assert.equal(
+		inferGitignoredRepairClassification([{ type: "task.failed", payload: { output: "boom" } }], null),
+		null,
+	);
+	assert.equal(
+		inferGitignoredRepairClassification(
+			null,
+			"The following paths are ignored by one of your .gitignore files: coverage",
+		),
+		null,
+	);
 });
 
 test("reconcileBatch surfaces gitignored merge repair command from journal", async () => {
@@ -383,8 +516,10 @@ test("reconcileBatch surfaces gitignored merge repair command from journal", asy
 
 		const reconciliation = reconcileBatch({ projectRoot });
 		assert.match(reconciliation.headline, /gitignored paths/i);
-		assert.match(reconciliation.suggestedCommand, /git rm -r --cached/);
+		// SP-992: repair is scoped to the lane worktree, never `git checkout`.
+		assert.match(reconciliation.suggestedCommand, /git -C <lane-worktree> rm -r --cached/);
 		assert.match(reconciliation.suggestedCommand, /spine batch resume --force/);
+		assert.doesNotMatch(reconciliation.suggestedCommand, /git checkout/);
 	} finally {
 		await destroyGitRepo(projectRoot);
 	}

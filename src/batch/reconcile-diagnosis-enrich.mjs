@@ -6,6 +6,8 @@
 import fs from "node:fs";
 import { inferLaunchFailureFromWorkerOutputTail } from "./diagnosis.mjs";
 import { workerOutputLogPath, workerOutputLogRef } from "./worker-output.mjs";
+import { inferGitignoredRepairClassification } from "./diagnosis-merge-failure.mjs";
+import { resolveTaskLaneWorktreePath } from "./diagnosis-task-done.mjs";
 
 const WORKER_OUTPUT_TAIL_LINES = 20;
 
@@ -170,4 +172,38 @@ export function laneTaskBranchForDiagnosis(raw, batchId, taskId) {
 	);
 	if (!task || task.laneNumber == null) return null;
 	return `task/spine-lane-${task.laneNumber}-${batchId}`;
+}
+
+/**
+ * SP-992 / #461: lane-worktree path and gitignored repair classification for
+ * the failed task, threaded into the diagnosis ctx so the suggested repair
+ * command runs `git -C <laneWorktree>` with the right per-case command.
+ *
+ * @param {JournalEventLike[]} journalEvents
+ * @param {string|null|undefined} lastError
+ * @param {object} params
+ * @param {string|null} [params.projectRoot]
+ * @param {string|null} [params.batchId]
+ * @param {Record<string, unknown>|null|undefined} [params.raw]
+ * @param {string|null} [params.failedTaskId]
+ * @returns {{ gitignoredClassification: string|null, gitignoredLaneWorktree: string|null }}
+ */
+export function buildGitignoredRepairContext(journalEvents, lastError, params = {}) {
+	const { projectRoot, batchId, raw, failedTaskId } = params;
+	const tasks = Array.isArray(raw?.tasks) ? raw.tasks : [];
+	const task = failedTaskId
+		? /** @type {DiagnosisTaskRow|undefined} */ (
+				tasks.find((entry) => entry && typeof entry === "object" && entry.taskId === failedTaskId)
+		  )
+		: undefined;
+	return {
+		gitignoredClassification: inferGitignoredRepairClassification(journalEvents, lastError),
+		// Dedicated field (SP-992): populating the shared `laneWorktree` ctx key
+		// would also change the DirtyWorktree repair hint; the gitignored repair
+		// reads `gitignoredLaneWorktree ?? laneWorktree` instead.
+		gitignoredLaneWorktree:
+			task && projectRoot && batchId
+				? resolveTaskLaneWorktreePath(projectRoot, batchId, /** @type {any} */ (raw?.lanes), task)
+				: null,
+	};
 }

@@ -22,6 +22,7 @@ export {
 	enrichLaunchFailureFromWorkerOutput,
 	enrichWorkerDoneMissingContext,
 	extractGitignoredPathsFromJournal,
+	buildGitignoredRepairContext,
 	hasGhostRunningCluster,
 	laneTaskBranchForDiagnosis,
 } from "./reconcile-diagnosis-enrich.mjs";
