@@ -1,1 +1,19 @@
-SP-1001 complete: all steps done, contract testCommand exit 0.
+SP-1001 complete — REVISE remediation landed.
+
+Final review finding resolved: src/batch/worker-host.mjs condensed to 499 raw
+lines (500 on the loc-capstone split basis, <= BATCH_MODULE_LOC_LIMIT).
+Comment-only change; no semantic diff.
+
+Verification (all foreground, in-session):
+- npm run lint: pass (0 warnings)
+- npm run typecheck: pass
+- Contract testCommand (lint && typecheck && scoped contract tests): exit 0, 16 tests
+- tests/cli/phase23-exit-verify.test.mjs: 5/5 pass (was the blocking failure)
+- Regression sweep (worker-host-contract, matrix-run, lane-commit,
+  spine-preflight, spine-preflight-prelanded, contract-exec): 50/50 pass
+- Full-suite coverage:check failures inside this worker session are
+  environmental (SP-482 nested-batch guard on inherited SPINE_IS_WORKER=1);
+  proven by re-running failing files with the env var unset (15/15 pass).
+  Parent engine runs the full suite post-integrate in a clean env.
+
+STATUS.md updated: Reviews table, REVISE Remediation section, Discoveries.
