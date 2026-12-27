@@ -1,0 +1,16 @@
+spine-tasks/SP-976-worker-usage-gitignored-recovery/STATUS.md
+  h_2a17159c706ba1 3-4,29,31-33,58
+tests/batch/lane-commit-worker-usage-sidecar.test.mjs
+  h_2a17159c706ba1 1-126
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a25b4c854a8f5299d5b58b2afe859afced4fe353",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
