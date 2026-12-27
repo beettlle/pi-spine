@@ -17,6 +17,26 @@ export const DEFAULT_DASHBOARD_POLL_MS = 2_000;
 /** Supported ready-set size policies (SP-916 / #403). */
 export const WAVE_MODES = Object.freeze(["warn", "split", "fail"]);
 
+/**
+ * SP-983 / #470: how the planner honors `prefer` soft edges
+ * (`waves.honorSoftEdges`).
+ *
+ * - `"tiebreak"` (default): SP-994 ordering plus free wave deferral — a
+ *   same-wave `after` moves to the next topological wave only when that
+ *   wave already exists and hosts none of `after`'s dependents, so the
+ *   wave count never grows.
+ * - `"strict"`: a same-wave `after` always moves behind its preferred
+ *   predecessor, shifting transitive dependents as needed; the wave count
+ *   may grow.
+ * - `"off"`: the `prefer` section is ignored entirely — no rank
+ *   tie-breaks, no deferral, no `plan.softEdges` report; the plan equals
+ *   the no-`prefer` plan.
+ */
+export const HONOR_SOFT_EDGES_MODES = Object.freeze(["tiebreak", "strict", "off"]);
+
+/** SP-983 / #470: default `waves.honorSoftEdges` mode. */
+export const DEFAULT_WAVE_HONOR_SOFT_EDGES = "tiebreak";
+
 /** Default maximum ready-set size; omitted wave config retains legacy warn-only behavior. */
 export const DEFAULT_WAVE_MAX_TASKS = 4;
 /** Default weight budget is disabled so existing configs retain count-only splitting. */
@@ -154,6 +174,16 @@ export function validateWavesConfig(config) {
 			code: "CONFIG_WAVES_INVALID",
 			message: `waves.mode must be one of ${WAVE_MODES.map((mode) => JSON.stringify(mode)).join(" | ")} when set`,
 			suggestedCommand: 'spine settings set waves.mode "split"',
+		};
+	}
+	// SP-983 / #470: soft-edge handling mode. Absent values are valid and
+	// default to "tiebreak" at read time (src/planner/index.mjs); anything set
+	// must match a HONOR_SOFT_EDGES_MODES entry exactly.
+	if (waves.honorSoftEdges != null && !HONOR_SOFT_EDGES_MODES.includes(waves.honorSoftEdges)) {
+		return {
+			code: "CONFIG_WAVES_INVALID",
+			message: `waves.honorSoftEdges must be one of ${HONOR_SOFT_EDGES_MODES.map((mode) => JSON.stringify(mode)).join(" | ")} when set`,
+			suggestedCommand: 'spine settings set waves.honorSoftEdges "tiebreak"',
 		};
 	}
 	// SP-979 / #471: extra heavy-verify regex sources appended to the planner

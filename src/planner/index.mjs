@@ -17,7 +17,16 @@ import { buildGraph, computeTaskPriority, topoWaves } from './graph.mjs';
 import { findCyclePath } from './cycles.mjs';
 import { resolveHeldTasks } from './external-gates.mjs';
 import { compareTaskIds } from '../tasks/packet/discover.mjs';
-import { normalizeSoftEdges, reportSoftEdges, softEdgeRank } from './soft-edges.mjs';
+import {
+	DEFAULT_WAVE_HONOR_SOFT_EDGES,
+	HONOR_SOFT_EDGES_MODES,
+} from '../config/spine-config-schema.mjs';
+import {
+	deferSoftEdgeTasks,
+	normalizeSoftEdges,
+	reportSoftEdges,
+	softEdgeRank,
+} from './soft-edges.mjs';
 import { parseScope } from './scope.mjs';
 import {
 	buildHeavyVerifyMatcher,
@@ -180,17 +189,44 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot, externalGates
 	// as unhonored instead of blocking the plan.
 	const prefer = depsJson.prefer ?? {};
 	const hasSoftEdges = Object.keys(prefer).length > 0;
-	const normalizedSoftEdges = hasSoftEdges
+	// SP-983 / #470: `waves.honorSoftEdges` controls how much they matter.
+	// `"tiebreak"` (default) keeps SP-994 ordering and adds free wave deferral;
+	// `"strict"` always defers same-wave pairs (may add waves); `"off"` ignores
+	// the `prefer` section entirely — no rank tie-breaks, no deferral, no
+	// report — leaving the plan identical to a no-`prefer` plan.
+	const honorSoftEdgesMode =
+		config.waves?.honorSoftEdges ?? DEFAULT_WAVE_HONOR_SOFT_EDGES;
+	if (!HONOR_SOFT_EDGES_MODES.includes(honorSoftEdgesMode)) {
+		throw new Error(
+			`waves.honorSoftEdges must be one of ${HONOR_SOFT_EDGES_MODES.map((mode) => JSON.stringify(mode)).join(' | ')} when set: ${JSON.stringify(honorSoftEdgesMode)}`,
+		);
+	}
+	const softEdgesEnabled = hasSoftEdges && honorSoftEdgesMode !== 'off';
+	const normalizedSoftEdges = softEdgesEnabled
 		? normalizeSoftEdges({ prefer, selectedTaskIds, depsByTask })
 		: { edges: [], dropped: [] };
-	const softRankByTask = hasSoftEdges ? softEdgeRank(normalizedSoftEdges.edges) : null;
+	const softRankByTask = softEdgesEnabled ? softEdgeRank(normalizedSoftEdges.edges) : null;
 
-	const { waves, remainingWithDeps } = topoWaves(graph);
+	const { waves: baseWaves, remainingWithDeps } = topoWaves(graph);
 	if (remainingWithDeps.length > 0) {
 		throw new Error(
 			'Unexpected remaining nodes after topo sort (cycle likely): ' + remainingWithDeps.join(', '),
 		);
 	}
+
+	// SP-983 / #470: defer same-wave soft edges before ready-set packing, so
+	// packing, lane order, and the soft-edge report all observe the deferred
+	// layout. `deferSoftEdgeTasks` is pure and preserves hard dependency order
+	// (every hard dependency stays in a strictly earlier wave than its
+	// dependent) in both modes; `deferred`/`blocked` only feed the report.
+	const deferral = softEdgesEnabled
+		? deferSoftEdgeTasks({
+				waves: baseWaves,
+				depsByTask: plannedDepsByTask,
+				edges: normalizedSoftEdges.edges,
+				mode: honorSoftEdgesMode,
+			})
+		: { waves: baseWaves, deferred: [], blocked: [] };
 
 	const maxParallel = config.lanes?.maxParallel ?? 1;
 	const queueExcess = config.lanes?.queueExcess ?? true;
@@ -201,7 +237,7 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot, externalGates
 	// and `batch start --wave` both route through buildPlan, so the caps are
 	// enforced identically in both entry points.
 	const { waves: readySetWaves, waveMetadata } = partitionReadySets({
-		waves,
+		waves: deferral.waves,
 		tasksById,
 		maxTasks,
 		maxWeight,
@@ -249,7 +285,9 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot, externalGates
 	});
 
 	const overlapWarnings = formatFileScopeOverlapWarnings(fileScopeOverlaps);
-	const waveSizeWarnings = waveMode === 'warn' ? collectWaveSizeWarnings(waves) : [];
+	// SP-983 / #470: size warnings observe the deferred layout (identical to
+	// the topo output unless a deferral moved a task).
+	const waveSizeWarnings = waveMode === 'warn' ? collectWaveSizeWarnings(deferral.waves) : [];
 
 	return {
 		generatedAt: new Date().toISOString(),
@@ -292,14 +330,17 @@ export function buildPlan({ scope, config, tasksRoot, projectRoot, externalGates
 		...(fileScopeOverlaps.length > 0 ? { fileScopeOverlaps } : {}),
 		},
 		// SP-994 / #470: soft-edge report over the final wave layout. Key is
-		// present iff the `prefer` section is non-empty — an empty `prefer` (or
-		// its absence) keeps the plan shape byte-identical to pre-SP-994.
-		...(hasSoftEdges
+		// present iff the `prefer` section is non-empty AND `waves.honorSoftEdges`
+		// is not `"off"` (SP-983) — an empty/absent `prefer` or an `off` mode
+		// keeps the plan shape identical to pre-SP-994.
+		...(softEdgesEnabled
 			? {
 					softEdges: reportSoftEdges({
 						edges: normalizedSoftEdges.edges,
 						dropped: normalizedSoftEdges.dropped,
 						waves: emittedWaves,
+						// SP-983 / #470: refused tiebreak deferrals report `would_add_wave`.
+						blocked: deferral.blocked,
 					}),
 				}
 			: {}),
