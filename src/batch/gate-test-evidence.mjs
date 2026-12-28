@@ -1,4 +1,3 @@
-// @ts-nocheck
 /** Fail-closed required test-evidence check for integrate gate opening (SP-1003). */
 
 import fs from "node:fs";
@@ -15,7 +14,7 @@ const TEST_EVIDENCE_REF = "evidence/test-output.txt";
  * @param {object} ctx
  * @param {string} ctx.projectRoot
  * @param {string} ctx.batchId
- * @param {object} ctx.gate
+ * @param {{ status?: string, decidedAt?: string, decidedBy?: string, rejectionReason?: string, evidenceRefs?: string[], gateId?: string }} ctx.gate
  * @param {ReturnType<typeof import("../config/spine-config-load.mjs").loadSpineConfig>["config"]} [ctx.config]
  * @param {string|null} [ctx.extendedError]
  * @returns {string|null}

@@ -40,7 +40,6 @@ export {
 /** @typedef {import("./gate-posture-defaults.mjs").GateCategory} GateCategory */
 /** Default execute category; posture config must contain the stamped category. */
 export const DEFAULT_INTEGRATE_GATE_CATEGORY = /** @type {GateCategory} */ ("execute");
-
 const CATEGORY_SET = new Set(/** @type {string[]} */ ([...GATE_CATEGORIES]));
 
 /**
