@@ -6,8 +6,9 @@
  * per-file state — consumed byte offset, consumed line count, buffered
  * torn-tail bytes, parsed events — and parses only the bytes appended since
  * the previous read. A full re-read happens only when the file is missing,
- * shrinks below the consumed offset (truncation), or its inode changes
- * (rotation).
+ * shrinks below the consumed offset (truncation), its inode changes
+ * (rotation), or the leading bytes no longer match the cached prefix
+ * (same-inode replacement after unlink+recreate on Linux).
  *
  * Chunk parsing reuses `parseJournalLines` from journal.mjs, so per-line
  * semantics (checksum verification, torn-line skipping, legacy
@@ -21,6 +22,8 @@ import fs from "node:fs";
 import { journalPath, parseJournalLines } from "./journal.mjs";
 
 const NEWLINE_BYTE = 0x0a;
+/** Bytes of the file head cached to detect replacement when inode is reused. */
+const PREFIX_BYTES = 256;
 
 /**
  * Per-file incremental reader state.
@@ -39,6 +42,7 @@ const NEWLINE_BYTE = 0x0a;
  * @property {number} lineCount Number of newline-terminated lines consumed.
  * @property {number} dev Device id at last read (rotation detection).
  * @property {number} ino Inode number at last read (rotation detection).
+ * @property {Buffer} prefix Leading file bytes at last full identity snapshot.
  * @property {object[]} events Parsed normalized events, in journal order.
  * @property {Array<{ lineNumber: number, byteOffset: number, reason: string }>} skippedLines File-absolute skipped-line metadata.
  * @property {number} bytesParsed Cumulative bytes passed through parseJournalLines.
@@ -68,6 +72,32 @@ function countNewlines(content) {
 }
 
 /**
+ * Read up to PREFIX_BYTES from the start of the file. Used to detect
+ * replacement when unlink+recreate reuses the same inode.
+ *
+ * @param {string} filePath
+ * @param {number} size
+ * @returns {Buffer}
+ */
+function readFilePrefix(filePath, size) {
+	const want = Math.min(PREFIX_BYTES, size);
+	if (want <= 0) return Buffer.alloc(0);
+	const buf = Buffer.alloc(want);
+	let total = 0;
+	const fd = fs.openSync(filePath, "r");
+	try {
+		while (total < want) {
+			const read = fs.readSync(fd, buf, total, want - total, total);
+			if (read <= 0) break;
+			total += read;
+		}
+	} finally {
+		fs.closeSync(fd);
+	}
+	return buf.subarray(0, total);
+}
+
+/**
  * Build fresh state from a full file read. Used for the first read of a
  * file, after truncation, and after rotation. A torn tail (unterminated
  * trailing line) is consumed and skipped here, exactly as a full
@@ -93,6 +123,10 @@ function fullReadState(filePath, stat) {
 		lineCount: countNewlines(content),
 		dev: stat.dev,
 		ino: stat.ino,
+		prefix: Buffer.from(content, "utf-8").subarray(
+			0,
+			Math.min(PREFIX_BYTES, Buffer.byteLength(content, "utf-8")),
+		),
 		events,
 		skippedLines,
 		bytesParsed: Buffer.byteLength(content, "utf-8"),
@@ -123,6 +157,7 @@ function setStateAndReturn(filePath, state) {
  * - file missing → state reset, `[]` (matches `readJournalEvents`)
  * - file shrank below the consumed offset (truncation) → full re-read
  * - file inode changed at the same path (rotation) → full re-read
+ * - leading bytes differ from the cached prefix (same-inode replace) → full re-read
  * - trailing line without a newline (torn tail) → buffered unparsed until
  *   the line completes; events stay identical to a full read either way
  *
@@ -138,11 +173,21 @@ export function readJournalFileIncremental(filePath) {
 	}
 
 	const prior = _readers.get(filePath);
-	const rotated = prior != null && (prior.dev !== stat.dev || prior.ino !== stat.ino);
+	const inodeRotated = prior != null && (prior.dev !== stat.dev || prior.ino !== stat.ino);
 	const consumed = prior != null ? prior.byteOffset + prior.partial.length : 0;
 	const shrunk = prior != null && stat.size < consumed;
+	// Prefix compare catches Linux unlink+recreate that reuses the inode while
+	// growing the file, which neither the inode nor shrink rules would see.
+	let prefixRotated = false;
+	if (prior != null && !inodeRotated && !shrunk && prior.prefix.length > 0) {
+		const currentPrefix = readFilePrefix(filePath, stat.size);
+		const compareLen = Math.min(prior.prefix.length, currentPrefix.length);
+		prefixRotated =
+			compareLen === 0 ||
+			!prior.prefix.subarray(0, compareLen).equals(currentPrefix.subarray(0, compareLen));
+	}
 
-	if (prior == null || rotated || shrunk) {
+	if (prior == null || inodeRotated || shrunk || prefixRotated) {
 		const state = fullReadState(filePath, stat);
 		if (state == null) {
 			_readers.delete(filePath);

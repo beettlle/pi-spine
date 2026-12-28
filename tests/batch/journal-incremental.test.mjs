@@ -124,15 +124,36 @@ test("full re-read on inode change (rotation) restores parity", async () => {
 		appendJournalEvent(root, BATCH_ID, "batch.started", { baseBranch: "main" });
 		appendJournalEvent(root, BATCH_ID, "task.started", { taskId: "SP-001" });
 		assertParity(root);
-		const inoBefore = fs.statSync(filePath).ino;
 
-		// Rotate: replace the file with a new inode carrying a larger journal,
-		// so only inode detection (not the shrink rule) can trigger the re-read.
+		// Rotate: replace the file with a larger journal. Linux overlay/ext4
+		// can reuse the inode after unlink+recreate, so detection cannot
+		// require inode inequality; prefix mismatch must also force a re-read.
 		fs.unlinkSync(filePath);
 		for (let i = 0; i < 4; i += 1) {
 			appendJournalEvent(root, BATCH_ID, "task.started", { taskId: `R-${i}` });
 		}
-		assert.notEqual(fs.statSync(filePath).ino, inoBefore, "expected a new inode at the same path");
+
+		const events = assertParity(root);
+		assert.equal(events.length, 4);
+		assert.equal(events[0].taskId, "R-0");
+		assert.equal(getIncrementalJournalState(filePath).eventCount, 4);
+	});
+});
+
+test("full re-read on same-inode rewrite restores parity", async () => {
+	await withRoot(async (root) => {
+		const filePath = journalPath(root, BATCH_ID);
+		appendJournalEvent(root, BATCH_ID, "batch.started", { baseBranch: "main" });
+		appendJournalEvent(root, BATCH_ID, "task.started", { taskId: "SP-001" });
+		assertParity(root);
+		const inoBefore = fs.statSync(filePath).ino;
+
+		const replacementId = "20260703T120099";
+		for (let i = 0; i < 4; i += 1) {
+			appendJournalEvent(root, replacementId, "task.started", { taskId: `R-${i}` });
+		}
+		fs.writeFileSync(filePath, fs.readFileSync(journalPath(root, replacementId)));
+		assert.equal(fs.statSync(filePath).ino, inoBefore);
 
 		const events = assertParity(root);
 		assert.equal(events.length, 4);
