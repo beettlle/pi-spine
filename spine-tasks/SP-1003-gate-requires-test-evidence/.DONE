@@ -1,0 +1,1 @@
+SP-1003 complete: required missing test evidence rejects the integrate gate, journals and surfaces the reason, and leaves successful collection pending. Contract testCommand exited 0; src/batch/gate.mjs is 500 lines.
