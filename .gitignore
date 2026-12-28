@@ -56,6 +56,7 @@ graphify-out/
 
 # Coverage suite full TAP (written by scripts/run-coverage.mjs; uploaded on CI)
 coverage/
+!tests/coverage/
 coverage-run.tap.log
 coverage-err.log
 

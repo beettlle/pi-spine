@@ -30,6 +30,48 @@ export function parseAggregateLineCoverage(output) {
 
 /**
  * @param {string} output Combined stdout/stderr from a coverage test run.
+ * @returns {number | null} Aggregate branch coverage percent, or null if not found.
+ */
+export function parseAggregateBranchCoverage(output) {
+	const tableMatch = output.match(
+		/^\s*[^\s]*\s*all files\s+\|\s+[\d.]+\s+\|\s+([\d.]+)\s+\|/m,
+	);
+	if (tableMatch) {
+		const value = Number.parseFloat(tableMatch[1]);
+		if (Number.isFinite(value)) {
+			return value;
+		}
+	}
+
+	const summaryMatch = output.match(/Branch coverage \(in-scope\):\s*([\d.]+)%/);
+	if (summaryMatch) {
+		const value = Number.parseFloat(summaryMatch[1]);
+		if (Number.isFinite(value)) {
+			return value;
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Evaluate aggregate branch coverage without running the coverage suite.
+ *
+ * @param {string} output Combined stdout/stderr from a coverage test run.
+ * @param {number} required Minimum aggregate branch coverage percent.
+ * @returns {{ actual: number | null, required: number, ok: boolean }}
+ */
+export function checkAggregateBranchCoverage(output, required) {
+	const actual = parseAggregateBranchCoverage(output);
+	return {
+		actual,
+		required,
+		ok: actual !== null && actual >= required,
+	};
+}
+
+/**
+ * @param {string} output Combined stdout/stderr from a coverage test run.
  * @returns {Map<string, number>} Repo-relative path → line coverage percent.
  */
 export function parsePerFileLineCoverage(output) {

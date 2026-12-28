@@ -12,7 +12,10 @@ import {
 	shouldRunContractVerify,
 	verifyContract,
 } from "../../src/batch/contract-verify.mjs";
-import { parseAggregateLineCoverage } from "../../scripts/coverage-parse.mjs";
+import {
+	parseAggregateBranchCoverage,
+	parseAggregateLineCoverage,
+} from "../../scripts/coverage-parse.mjs";
 import { parseContract } from "../../src/tasks/packet/parse-prompt.mjs";
 import { validateContract } from "../../src/tasks/packet/validate-contract.mjs";
 
@@ -201,9 +204,10 @@ test("matchesContractPattern supports glob paths", () => {
 	assert.equal(matchesContractPattern("README.md", "src/**"), false);
 });
 
-test("parseAggregateLineCoverage parses coverage table rows", () => {
-	const pct = parseAggregateLineCoverage("all files          |    83.44 |        |\n");
-	assert.equal(pct, 83.44);
+test("aggregate coverage parsers read line and branch table columns", () => {
+	const output = "all files          |    83.44 |    79.50 |    92.00 |\n";
+	assert.equal(parseAggregateLineCoverage(output), 83.44);
+	assert.equal(parseAggregateBranchCoverage(output), 79.5);
 });
 
 const SP193_SHAPED_PROMPT = `# Task: SP-193 — Post-.DONE worker grace watchdog
