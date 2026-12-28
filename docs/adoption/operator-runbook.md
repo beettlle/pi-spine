@@ -626,7 +626,7 @@ spine batch start <task-id>
 | Backend | Config | When to use |
 |---------|--------|-------------|
 | **subprocess** (default) | `lanes.workerBackend: subprocess` or omit key | All routine batches; real-pi and attached-first workflows |
-| **agentSession** (opt-in) | `spine settings set lanes.workerBackend agentSession` | Single-lane trials of in-process `createAgentSession`; requires `@earendil-works/pi-coding-agent` peer |
+| **agentSession** (opt-in) | `spine settings set lanes.workerBackend agentSession` | Multi-lane or single-lane in-process `createAgentSession` runs (per-lane tool context landed in SP-1020); matrix packets still require subprocess; requires `@earendil-works/pi-coding-agent` peer |
 
 **Rules:**
 

@@ -1,7 +1,7 @@
 # SP-1020: Per-lane tool context for agentSession workers — Status
 
-**Current Step:** Not Started
-**Status:** ⬜ Not Started
+**Current Step:** 2
+**Status:** 🔄 In Progress (Step 2: Testing & Verification)
 **Last Updated:** 2026-12-27
 **Review Level:** 2
 **Review Counter:** 0
@@ -11,20 +11,20 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `startAgentSessionWorker` (upstream); record callers and risk
-- [ ] Confirm whether `createAgentSession` supports per-session tool registration; record the choice in STATUS
-- [ ] `wc -l src/batch/worker-spawn.mjs` — leaf context module if growth would exceed 500
+- [x] GitNexus impact on `startAgentSessionWorker` (upstream); record callers and risk
+- [x] Confirm whether `createAgentSession` supports per-session tool registration; record the choice in STATUS
+- [x] `wc -l src/batch/worker-spawn.mjs` — leaf context module if growth would exceed 500
 
 ---
 
 ### Step 1: Lane context and isolation
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Tools resolve lane identity from per-session context
-- [ ] Engine no longer writes lane identity to `process.env`
-- [ ] After isolation tests pass, multi-lane `agentSession` is no longer rejected by the SP-1008 guard
+- [x] Tools resolve lane identity from per-session context
+- [x] Engine no longer writes lane identity to `process.env`
+- [x] After isolation tests pass, multi-lane `agentSession` is no longer rejected by the SP-1008 guard
 
 ---
 
@@ -49,6 +49,12 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| GitNexus impact `startAgentSessionWorker` upstream: risk LOW, 7 impacted nodes. Direct caller `spawnWorkerHandle` (worker-spawn.mjs); depth 2 `runWorker` (worker-host.mjs); depth 3 lane runners: `runNonMatrixTaskOnLane`, `runMatrixSubLane`, `runResumedTaskOnLane`, `runReviewPollLoop`, `resumeBatch`. 6 processes affected. | Recorded | GitNexus impact, Step 0 |
+| `createAgentSession` DOES support per-session tool registration: `customTools?: ToolDefinition[]` (pi-coding-agent 1.12.0, dist/core/sdk.d.ts:56, agent-session.d.ts:127). customTools merge AFTER extension-registered tools into a name-keyed registry, so same-name customTools override extension copies. Choice: per-session `customTools` (lane-bound executes) as primary mechanism + `AsyncLocalStorage` lane context for the stub path, shared runners, and as correctness backstop for extension-loaded tools. The `.ts` import is gated on `process.features.typescript` because engines is `>=22.19` and strip-types is default only from Node 23.6; on older runtimes ALS alone still guarantees attribution (extension-loaded tools run inside the wrapped `prompt()` chain). | Implemented | `src/batch/agent-session-worker.mjs`, `src/batch/agent-session-lane-context.mjs` |
+| `wc -l src/batch/worker-spawn.mjs` = 481 (would exceed 500 with lane-context code) → leaf module `src/batch/agent-session-lane-context.mjs` created; typed for TS consumers via `.d.mts` (precedent: `bin/spine-review-step.d.mts`). | Done | `src/batch/agent-session-lane-context.mjs`, `.d.mts` |
+| Engine still applies `extraEnv` (`SPINE_MATRIX_*`, quota identity) to shared `process.env` with restore-on-settle — that is SP-1019 parity its tests assert. Only `SPINE_TASK_FOLDER` (the write feeding tool handlers) is removed. Because matrix extraEnv remains shared-process-env, the SP-1008 matrix-extraEnv guard stays; only the multi-lane (`maxParallel > 1`) guard is lifted. | Kept matrix guard, lifted multi-lane guard | `src/config/worker-backend.mjs` |
+| `PI_SPINE_ROOT` engine write kept: batch-level (identical across lanes), not lane identity. | Kept | `src/batch/agent-session-worker.mjs` |
+| `docs/adoption/operator-runbook.md` line ~629 describes agentSession as "Single-lane trials" — stale after the guard lift; minimal wording update applied (PROMPT "Check If Affected"). Line ~2246 ("agentSession worker backend which ignores child env") is stale from SP-1019 but owned by the quota-fallback docs (SP-1012) — not touched. | Updated line 629 only; noted 2246 for SP-1012 | `docs/adoption/operator-runbook.md` |
 
 ## Execution Log
 

@@ -1,5 +1,10 @@
-import { defineTool, type AgentToolResult, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { defineTool, type AgentToolResult, type ExtensionAPI, type ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+import {
+	getLaneContext,
+	runWithLaneContext,
+	type LaneContext,
+} from "../../src/batch/agent-session-lane-context.mjs";
 import { runSpineReviewStep } from "../../bin/spine-review-step.mjs";
 import { runSpineReportProgress } from "../../bin/spine-report-progress.mjs";
 import { requestWorkerGate } from "../../src/worker-tools/request-gate.mjs";
@@ -39,7 +44,10 @@ type SpineReviewStepToolResult = AgentToolResult<SpineReviewStepDetails> & { isE
 export async function executeSpineReviewStep(
 	params: SpineReviewStepParams,
 ): Promise<SpineReviewStepToolResult> {
-	const taskFolder = process.env.SPINE_TASK_FOLDER;
+	// SP-1020 (#317): prefer the per-lane AsyncLocalStorage context; env stays
+	// as the subprocess fallback. Concurrent in-process lanes share one env.
+	const lane = getLaneContext();
+	const taskFolder = lane?.taskFolder ?? process.env.SPINE_TASK_FOLDER;
 	if (!taskFolder) {
 		return {
 			content: [
@@ -64,7 +72,7 @@ export async function executeSpineReviewStep(
 
 	const { exitCode, output, result } = await runSpineReviewStep({
 		taskFolder,
-		worktreePath: process.env.SPINE_WORKTREE ?? process.cwd(),
+		worktreePath: lane?.worktreePath ?? process.env.SPINE_WORKTREE ?? process.cwd(),
 		args: buildReviewStepCliArgs(params),
 	});
 
@@ -214,8 +222,11 @@ type SpineRequestGateToolResult = AgentToolResult<SpineRequestGateDetails> & { i
 
 /** Run request gate logic shared by the Pi tool handler. */
 export function executeSpineRequestGate(params: SpineRequestGateParams): SpineRequestGateToolResult {
-	const projectRoot = process.env.SPINE_PROJECT_ROOT ?? "";
-	const batchId = process.env.SPINE_BATCH_ID ?? "";
+	// SP-1020 (#317): lane context first (batch-level fields, lane-scoped store);
+	// env is the subprocess fallback.
+	const lane = getLaneContext();
+	const projectRoot = lane?.projectRoot ?? process.env.SPINE_PROJECT_ROOT ?? "";
+	const batchId = lane?.batchId ?? process.env.SPINE_BATCH_ID ?? "";
 
 	const result = requestWorkerGate({
 		projectRoot,
@@ -278,4 +289,40 @@ export function registerSpineWorkerTools(pi: ExtensionAPI): void {
 	pi.registerTool(spineReviewStepTool);
 	pi.registerTool(spineReportProgressTool);
 	pi.registerTool(spineRequestGateTool);
+}
+
+type AnySpineTool = ToolDefinition<any, any, any>;
+
+/** Re-bind a tool's execute to run inside a fixed lane context. */
+function bindToolToLaneContext(tool: AnySpineTool, context: LaneContext): AnySpineTool {
+	return {
+		...tool,
+		execute: (toolCallId, params, signal, onUpdate, ctx) =>
+			runWithLaneContext(context, () =>
+				tool.execute(toolCallId, params, signal, onUpdate, ctx),
+			),
+	};
+}
+
+/**
+ * Per-session spine worker tools bound to a lane context (SP-1020, #317).
+ *
+ * pi merges `customTools` after extension-registered tools into a name-keyed
+ * registry, so the returned definitions override any extension copies for the
+ * session they are passed to. Each execute re-enters the lane context
+ * explicitly, so identity holds even if a host defers tool execution outside
+ * the prompt's async chain. Without a context (subprocess path) the shared
+ * definitions are returned unchanged.
+ */
+export function bindSpineWorkerToolsToLaneContext(laneContext?: LaneContext): ToolDefinition[] {
+	const context = laneContext ?? getLaneContext();
+	const tools: AnySpineTool[] = [
+		spineReviewStepTool,
+		spineReportProgressTool,
+		spineRequestGateTool,
+	];
+	if (!context) {
+		return tools;
+	}
+	return tools.map((tool) => bindToolToLaneContext(tool, context));
 }

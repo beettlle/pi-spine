@@ -152,15 +152,14 @@ test("parent SPINE_WORKER_PI_TIMEOUT_MS overrides piTimeoutMs like buildWorkerCh
 	}
 });
 
-test("SP-1008 guard still rejects multi-lane agentSession after the env pass-through", () => {
+test("SP-1020 lift: multi-lane agentSession is no longer rejected after the env pass-through", () => {
 	const multiLaneConfig = {
 		lanes: { workerBackend: "agentSession", maxParallel: 2 },
 	};
 	const issues = agentSessionIsolationIssues(multiLaneConfig);
-	assert.ok(issues.length > 0);
-	assert.ok(issues[0].includes("maxParallel=2"));
+	assert.deepEqual(issues, []);
 
 	const check = buildWorkerBackendDoctorCheck(multiLaneConfig);
-	assert.equal(check.ok, false);
-	assert.ok(check.detail.includes("maxParallel=2"));
+	assert.equal(check.ok, true);
+	assert.equal(check.warning, true);
 });
