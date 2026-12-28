@@ -45,7 +45,7 @@ jobs:
         run: npm run lint
 
       - name: Tests with coverage (77% line minimum)
-        run: npm run coverage:check --if-present
+        run: npm run coverage:check
 
       # Full TAP is omitted from the job log on Actions (truncation hides failures).
       # run-coverage.mjs writes coverage-run.tap.log; upload on any outcome for triage.
