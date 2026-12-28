@@ -1,6 +1,6 @@
 # SP-1012: Document supervisor, agentSession, and test-hook changes — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 0
@@ -19,14 +19,14 @@
 ---
 
 ### Step 1: Operator runbook
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Runbook matches shipped supervisor, journal, agentSession, and test-hook behavior
+- [x] Runbook matches shipped supervisor, journal, agentSession, and test-hook behavior
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] `rg -l 'operator-runbook.md' tests/` and run only the hits; if none, record "no tests reference this doc"
 - [ ] Run Contract `testCommand` — exit 0
