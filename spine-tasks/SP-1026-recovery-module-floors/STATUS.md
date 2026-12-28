@@ -1,8 +1,8 @@
 # SP-1026: Recovery-module coverage floors — Status
 
-**Current Step:** Not Started
-**Status:** ⬜ Not Started
-**Last Updated:** 2026-12-27
+**Current Step:** 1
+**Status:** 🔄 In Progress
+**Last Updated:** 2026-12-28
 **Review Level:** 1
 **Review Counter:** 0
 **Iteration:** 0
@@ -11,16 +11,16 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `findFileCoverageFailures` (upstream); record callers and risk
-- [ ] Measure the six recovery-module rows; record numbers in STATUS
-- [ ] Confirm `git ls-files coverage` is empty
+- [x] GitNexus impact on `findFileCoverageFailures` (upstream); record callers and risk
+- [x] Measure the six recovery-module rows; record numbers in STATUS
+- [x] Confirm `git ls-files coverage` is empty
 
 ---
 
 ### Step 1: Enforce recovery-module floors
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Per-file floors exist for the recovery modules
 - [ ] Existing 77% line gate and SP-1025 branch threshold still apply
@@ -48,8 +48,13 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| GitNexus upstream impact for `findFileCoverageFailures`: **LOW** risk; direct runtime caller `scripts/run-coverage.mjs`, no affected execution processes. The root index was 56 commits behind and this lane was not registered. | Preserve parser and enforcement call contracts; verify changes with focused synthetic-output tests. | `scripts/coverage-parse.mjs`, `scripts/run-coverage.mjs` |
+| Fresh report-only full-suite baseline measured aggregate lines **91.99%**, branches **79.76%**, and per-file lines: `integrate.mjs` **77.22%**, `integrate-worktree.mjs` **85.95%**, `resume.mjs` **78.71%**, `resume-multi-lanes.mjs` **55.72%**, `sync-base.mjs` **52.54%**. The baseline exited 1 with 4,155 tests, 4,088 passes, and 67 pre-existing failures. | Set floors just below the measured rows: 77, 85, 78, 55, and 52 respectively. Use the Contract's focused tests for delivery verification. | `coverage-run.tap.log` (ignored) |
+| Requested `src/batch/lane-dirty-check-commit.mjs` is absent at HEAD and has no coverage row. SP-844 deleted it in commit `9ae07606`; its live successor `src/batch/lane-dirty-check.mjs` measured **95.90%**. | Apply the prioritized 95% floor to the live successor instead of adding an always-missing floor for a deleted file. | `src/batch/lane-dirty-check.mjs` |
+| `git ls-files coverage` returned no paths before and after the baseline run. | Keep generated coverage artifacts untracked. | `.gitignore` |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-28T04:20:00Z | Preflight impact and report-only coverage baseline | LOW parser impact risk; five live requested rows measured; deleted lane-dirty module mapped to its 95.90% successor; no tracked coverage artifacts. |
