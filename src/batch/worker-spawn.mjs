@@ -444,14 +444,19 @@ export function spawnWorkerHandle({
 			: undefined;
 
 	if (!useStub && resolveWorkerBackend(config) === "agentSession") {
+		// SP-1019 (#317): the in-process runner gets the same env/timeout fields as
+		// the subprocess path — extraEnv, timeoutMs, and piTimeoutMs no longer drop.
 		return startAgentSessionWorker(
-			/** @type {{ worktreePath: string; taskFolder: string; config?: object; taskFileScope?: string[]; journal?: import("../config/worker-context.mjs").WorkerRulesJournalContext; projectRoot?: string }} */ ({
+			/** @type {{ worktreePath: string; taskFolder: string; config?: object; taskFileScope?: string[]; journal?: import("../config/worker-context.mjs").WorkerRulesJournalContext; projectRoot?: string; timeoutMs?: number; piTimeoutMs?: number; extraEnv?: Record<string, string> }} */ ({
 				worktreePath,
 				taskFolder,
 				config,
 				taskFileScope: fileScopePaths,
 				journal,
 				projectRoot,
+				timeoutMs,
+				piTimeoutMs,
+				extraEnv,
 			}),
 			workerBackendDeps ?? {},
 		);
