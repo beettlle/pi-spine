@@ -1,0 +1,22 @@
+spine-tasks/SP-1013-prelanded-ignore-dependency-paths/STATUS.md
+  h_2a17159c706ba1 3,28,30-31,36,38-39,58,65
+src/config/preflight/integrate-plan.mjs
+  h_2a17159c706ba1 299
+src/config/preflight/prelanded-dependency-paths.mjs
+  h_2a17159c706ba1 1-194
+src/tasks/packet/validate-prompt.mjs
+  h_2a17159c706ba1 10,345,365-366,379,383-401
+tests/tasks/stale-file-scope-dependency.test.mjs
+  h_2a17159c706ba1 1-218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "919062e1fd3a96f12f52ec99f08db610c479c31e",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
