@@ -1,6 +1,6 @@
 # SP-1003: Gate stays closed when required test evidence is missing — Status
 
-**Current Step:** Step 2
+**Current Step:** Step 3
 **Status:** ⬜ Not Started
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -28,12 +28,12 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Test: collectTestEvidence true + missing test-output → gate not pending
-- [ ] Test: successful collection still opens the gate with `evidence/test-output.txt` listed
-- [ ] Run Contract `testCommand` — exit 0
-- [ ] `src/batch/gate.mjs` stays ≤ 500 lines (`wc -l`)
+- [x] Test: collectTestEvidence true + missing test-output → gate not pending
+- [x] Test: successful collection still opens the gate with `evidence/test-output.txt` listed
+- [x] Run Contract `testCommand` — exit 0
+- [x] `src/batch/gate.mjs` stays ≤ 500 lines (`wc -l`: 500)
 
 ---
 
