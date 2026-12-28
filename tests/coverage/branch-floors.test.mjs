@@ -5,6 +5,7 @@ import {
 	BRANCH_COVERAGE_THRESHOLD,
 	COVERAGE_THRESHOLD,
 	FILE_COVERAGE_THRESHOLDS,
+	FILE_COVERAGE_VERIFY_TESTS,
 } from "../../scripts/coverage-policy.mjs";
 
 const RECOVERY_FILE_FLOORS = Object.freeze({
@@ -36,6 +37,12 @@ test("coverage policy preserves aggregate gates and the slash-commands floor", (
 	assert.equal(COVERAGE_THRESHOLD, 77);
 	assert.equal(BRANCH_COVERAGE_THRESHOLD, 75);
 	assert.equal(FILE_COVERAGE_THRESHOLDS["extensions/spine/slash-commands.ts"], 70);
+});
+
+test("resume.mjs has owning suites for V8 isolation re-verify", () => {
+	const verifyGlobs = FILE_COVERAGE_VERIFY_TESTS["src/batch/resume.mjs"];
+	assert.ok(Array.isArray(verifyGlobs) && verifyGlobs.length > 0);
+	assert.ok(verifyGlobs.includes("tests/batch/resume*.test.mjs"));
 });
 
 test("findFileCoverageFailures accepts recovery rows at their floors", () => {

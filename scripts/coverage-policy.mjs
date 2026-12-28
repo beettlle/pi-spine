@@ -35,6 +35,19 @@ export const FILE_COVERAGE_VERIFY_TESTS = Object.freeze({
 		"tests/slash-commands.test.mjs",
 		"tests/spine-settings-slash.test.mjs",
 	]),
+	// Full-suite V8 can drop resume.mjs from 78.71% to 69.68% by missing the
+	// worker-failure salvage path (lines 226-228, 254-295) even when tests pass.
+	"src/batch/resume.mjs": Object.freeze([
+		"tests/batch/resume*.test.mjs",
+		"tests/batch/force-resume*.test.mjs",
+		"tests/batch/attached-engine-lock.test.mjs",
+		"tests/batch/engine-orphan-resume.test.mjs",
+		"tests/batch/lane-merge-out-of-scope.test.mjs",
+		"tests/batch/matrix-execution.test.mjs",
+		"tests/batch/post-merge-limbo-regression.test.mjs",
+		"tests/batch/quota-fallback-integration.test.mjs",
+		"tests/batch/retry.test.mjs",
+	]),
 });
 
 /** Globs passed to Node --test-coverage-include (in-scope production code). */
