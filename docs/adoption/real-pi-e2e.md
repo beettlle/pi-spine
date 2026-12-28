@@ -42,6 +42,15 @@ SPINE_WORKER_STUB=0 ./scripts/real-pi-adoption-e2e.sh --batch --keep-tmp
 
 Use `--keep-tmp` to preserve the temp repo for evidence inspection. Default dry run deletes the temp dir on exit.
 
+## CI gate: run or explicit skip
+
+The **Real-pi adoption E2E** workflow runs weekly and on manual `workflow_dispatch`. After `npm ci`, it adds `node_modules/.bin` to `PATH`, then checks whether `pi` is available:
+
+- **`pi` found:** run `./scripts/real-pi-adoption-e2e.sh --batch`, which executes a real AD-002 batch with live workers and reviewers.
+- **`pi` missing:** emit a GitHub Actions notice and write an explicit **Skipped** entry to the job summary, then exit 0. The workflow never disguises this case as a completed real-Pi run.
+
+The job does not use `continue-on-error`. Once the batch starts, script, worker, review, or batch failures remain visible and fail the workflow. The manual script still fails fast with `FAIL pi missing`; the explicit skip belongs to the CI wrapper before it invokes the script.
+
 ## Expected duration
 
 | Phase | Typical time (AD-002, Review Level 1) |
