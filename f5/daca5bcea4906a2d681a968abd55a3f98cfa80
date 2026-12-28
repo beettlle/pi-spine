@@ -1,0 +1,14 @@
+spine-tasks/SP-1013-prelanded-ignore-dependency-paths/STATUS.md
+  h_2a17159c706ba1 3-4,46,48-49,69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f5daca5bcea4906a2d681a968abd55a3f98cfa80",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
