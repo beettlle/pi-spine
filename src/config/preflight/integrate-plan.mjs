@@ -296,6 +296,7 @@ export function listPrelandedFileScopeStaleTasks(ctx) {
 			ctx.projectRoot,
 			parsedContract,
 			promptRelPath,
+			{ promptMarkdown },
 		);
 		if (warnings.length > 0) {
 			const taskFolderRel = path

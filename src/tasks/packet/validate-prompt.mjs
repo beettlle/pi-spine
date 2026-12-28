@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 
 import { matchesContractPattern } from "../../batch/contract-verify.mjs";
 import { CONTRACT_DEFAULTS } from "../../config/defaults.mjs";
+import { listDependencyOnlyChangedPaths } from "../../config/preflight/prelanded-dependency-paths.mjs";
 import {
 	parseContract,
 	validatePrompt as validatePromptStructure,
@@ -341,7 +342,7 @@ function listPathsChangedSinceCommit(projectRoot, sinceCommit, baseRef, pattern)
  * @param {string} projectRoot
  * @param {ReturnType<typeof parseContract>} parsedContract
  * @param {string} promptRelPath Path to PROMPT.md relative to projectRoot
- * @param {{ baseRef?: string }} [options]
+ * @param {{ baseRef?: string, promptMarkdown?: string }} [options]
  * @returns {string[]}
  */
 export function collectStaleFileScopeMustChangeWarnings(
@@ -361,8 +362,8 @@ export function collectStaleFileScopeMustChangeWarnings(
 	}
 
 	const baseRef = resolveComparisonBaseRef(projectRoot, options.baseRef ?? "main");
-	/** @type {string[]} */
-	const stalePatterns = [];
+	/** @type {Array<{ pattern: string, matching: string[] }>} */
+	const matchesByPattern = [];
 
 	for (const pattern of patterns) {
 		const changedPaths = listPathsChangedSinceCommit(
@@ -375,10 +376,29 @@ export function collectStaleFileScopeMustChangeWarnings(
 			matchesContractPattern(filePath, pattern),
 		);
 		if (matching.length > 0) {
-			stalePatterns.push(pattern);
+			matchesByPattern.push({ pattern, matching });
 		}
 	}
 
+	if (matchesByPattern.length === 0) {
+		return [];
+	}
+
+	const dependencyOnlyPaths = listDependencyOnlyChangedPaths({
+		projectRoot,
+		promptRelPath,
+		promptMarkdown: options.promptMarkdown,
+		changedPaths: [
+			...new Set(matchesByPattern.flatMap((entry) => entry.matching)),
+		],
+		sinceCommit: introCommit,
+		baseRef,
+	});
+	const stalePatterns = matchesByPattern
+		.filter((entry) =>
+			entry.matching.some((filePath) => !dependencyOnlyPaths.has(filePath)),
+		)
+		.map((entry) => entry.pattern);
 	if (stalePatterns.length === 0) {
 		return [];
 	}
