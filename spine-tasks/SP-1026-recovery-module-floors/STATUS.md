@@ -1,6 +1,6 @@
 # SP-1026: Recovery-module coverage floors — Status
 
-**Current Step:** 2
+**Current Step:** 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-28
 **Review Level:** 1
@@ -28,16 +28,16 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Unit tests report floor failures without running the full suite
-- [ ] Run Contract `testCommand` — exit 0
-- [ ] `git ls-files coverage` returns nothing
+- [x] Unit tests report floor failures without running the full suite
+- [x] Run Contract `testCommand` — exit 0
+- [x] `git ls-files coverage` returns nothing
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Discoveries logged in STATUS.md
 - [ ] Create `.DONE`
@@ -58,3 +58,5 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-28T04:20:00Z | Preflight impact and report-only coverage baseline | LOW parser impact risk; five live requested rows measured; deleted lane-dirty module mapped to its 95.90% successor; no tracked coverage artifacts. |
+| 2026-12-28T04:31:00Z | Recovery floors and synthetic-output unit tests | Added six live-module floors; retained aggregate 77% line and 75% branch gates plus the slash-commands floor. |
+| 2026-12-28T04:35:00Z | Final Contract `testCommand` | `npm run lint`, `npm run typecheck`, and both scoped coverage test files exited 0; `git ls-files coverage` remained empty. |
