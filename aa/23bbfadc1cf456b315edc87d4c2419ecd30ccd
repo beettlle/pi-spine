@@ -1,0 +1,14 @@
+spine-tasks/SP-1016-ci-coverage-docs/STATUS.md
+  h_2a17159c706ba1 3,30,32-33,38,40,51,59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "aa23bbfadc1cf456b315edc87d4c2419ecd30ccd",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
