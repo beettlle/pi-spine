@@ -1,0 +1,16 @@
+src/batch/agent-session-worker.mjs
+  h_2a17159c706ba1 178-180,184,201-239,339
+src/batch/worker-spawn.mjs
+  h_2a17159c706ba1 447-448,450,457-459
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "11f69da4cafffff74007f9819bf51df3c62eecc0",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
