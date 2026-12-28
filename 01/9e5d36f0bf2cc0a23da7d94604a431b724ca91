@@ -1,0 +1,14 @@
+spine-tasks/SP-1003-gate-requires-test-evidence/STATUS.md
+  h_2a17159c706ba1 3-4,41,43-44,55-56,63-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "019e5d36f0bf2cc0a23da7d94604a431b724ca91",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
