@@ -1,6 +1,6 @@
 # SP-1013: Pre-landed warning ignores declared dependency paths — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -25,18 +25,18 @@
 ---
 
 ### Step 1: Ignore dependency-authored path changes
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Declared dependency landed and created the scoped path → no pre-landed warning
-- [ ] Unrelated or self-authored change on the same path still warns
+- [x] Declared dependency landed and created the scoped path → no pre-landed warning
+- [x] Unrelated or self-authored change on the same path still warns
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
-- [ ] Fixture: parent task lands a new file; child File Scope includes that file → no stale warning
-- [ ] Fixture: child path changed with no dependency land → warning remains
+- [x] Fixture: parent task lands a new file; child File Scope includes that file → no stale warning
+- [x] Fixture: child path changed with no dependency land → warning remains
 - [ ] Run Contract `testCommand` — exit 0
 - [ ] Touched batch/preflight modules stay ≤ 500 lines
 
@@ -55,9 +55,11 @@
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
 | SP-955's implementation commits use `refactor(SP-955)` subjects but do not all touch its task packet, so packet-only attribution would miss the original false warning | Attribute a path commit to a landed dependency by exact task ID in its subject or a change under that dependency's task folder | `src/config/preflight/prelanded-dependency-paths.mjs` |
+| Dependency suppression must be conservative when git, PROMPT, discovery, or dependencies.json cannot be read | Return no dependency-only paths on lookup failure, preserving the existing warning; strict dependency-file diagnostics remain with `checkDependenciesJson` | `src/config/preflight/prelanded-dependency-paths.mjs` |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-28 | Step 0 preflight | GitNexus LOW risk recorded; integrate-plan.mjs 492/500 lines |
+| 2026-12-28 | Step 1 implementation | Dependency-only path filtering added; scoped preflight + dependency suites 10/10 pass |
