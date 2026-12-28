@@ -1,6 +1,6 @@
 {
   "name": "pi-spine",
-  "version": "2.44.0",
+  "version": "2.45.0",
   "description": "Orchestration spine for long-running pi development",
   "keywords": [
     "pi-package",
