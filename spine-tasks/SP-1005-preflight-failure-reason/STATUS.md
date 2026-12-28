@@ -1,6 +1,6 @@
 # SP-1005: Preflight names the failing check — Status
 
-**Current Step:** 2
+**Current Step:** 3
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-28
 **Review Level:** 1
@@ -27,16 +27,16 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
 - [x] Test: active batch → output includes the failed check, not only `Preflight failed.`
 - [x] Test: a passing preflight still prints the success line
-- [ ] Run Contract `testCommand` — exit 0
+- [x] Run Contract `testCommand` — exit 0
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Discoveries logged in STATUS.md
 - [ ] Create `.DONE`
@@ -55,3 +55,5 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-28T01:00:44Z | Step 0 reproduction and impact analysis | Failed checks printed; active-batch headline hardening identified; LOW risk. |
+| 2026-12-28T01:00:44Z | Step 1 implementation | Failure summary lists failed check ids; batch failures include id and diagnosis. Scoped tests passed. |
+| 2026-12-28T01:00:44Z | Step 2 Contract verification | `npm run lint && npm run typecheck && node --test --test-reporter=dot tests/spine-preflight.test.mjs` exited 0. Post-fix CLI named batch `20260601T120000`, diagnosis `running`, and all failed check ids. `tests/batch/sequence-preflight.test.mjs` passed with the worker-only env guard unset for its stub fixture. |
