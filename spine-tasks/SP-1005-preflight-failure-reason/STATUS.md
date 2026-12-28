@@ -1,6 +1,6 @@
 # SP-1005: Preflight names the failing check — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-28
 **Review Level:** 1
@@ -19,18 +19,18 @@
 ---
 
 ### Step 1: Name every failing check
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Non-zero preflight always lists each failed check id and message
-- [ ] Active-batch failure names the batch and diagnosis
+- [x] Non-zero preflight always lists each failed check id and message
+- [x] Active-batch failure names the batch and diagnosis
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
-- [ ] Test: active batch → output includes the failed check, not only `Preflight failed.`
-- [ ] Test: a passing preflight still prints the success line
+- [x] Test: active batch → output includes the failed check, not only `Preflight failed.`
+- [x] Test: a passing preflight still prints the success line
 - [ ] Run Contract `testCommand` — exit 0
 
 ---

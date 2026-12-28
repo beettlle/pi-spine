@@ -406,7 +406,9 @@ export function runBatchPreflight(options) {
 
 export function formatPreflightHuman(result) {
 	const lines = ["\nBatch preflight\n"];
+	const failedCheckIds = [];
 	for (const check of result.checks) {
+		if (!check.ok) failedCheckIds.push(check.id);
 		const icon = !check.ok ? "❌" : check.warning ? "⚠️" : "✅";
 		lines.push(`  ${icon} ${check.id}: ${check.message}`);
 		if (!check.ok && check.suggestedCommand) {
@@ -419,7 +421,7 @@ export function formatPreflightHuman(result) {
 	lines.push(
 		result.ok
 			? "✅ Preflight passed — ready to plan or start a batch.\n"
-			: "❌ Preflight failed.\n",
+			: `❌ Preflight failed${failedCheckIds.length > 0 ? `: ${failedCheckIds.join(", ")}` : ""}.\n`,
 	);
 	return lines.join("\n");
 }
