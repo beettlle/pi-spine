@@ -551,6 +551,8 @@ spine batch start TP-012 --attached
 SPINE_WORKER_STUB=1 spine batch start <task-id>
 ```
 
+**Production test-hook policy (#318):** production code under `src/` and `bin/` does not honor `SPINE_TEST_*` environment hooks. Tests exercise failure paths through injected, test-only seams instead; `tests/arch/no-test-hooks.test.mjs` prevents those hooks from returning to production. The supported `SPINE_WORKER_STUB` and `SPINE_REVIEW_STUB` switches are separate from this policy.
+
 #### Board selection: tracker label/milestone → pending task IDs (SP-889 / #386)
 
 Map open issue-tracker issues (GitHub provider by default) to pending spine task IDs through each task's Mission `Closes #N` / `Partial #N` links (the shared SP-887 parser — the same links [issue sync on land](#44-issue-sync-on-land-opt-in-383) close on integrate):
@@ -629,10 +631,11 @@ spine batch start <task-id>
 | Backend | Config | When to use |
 |---------|--------|-------------|
 | **subprocess** (default) | `lanes.workerBackend: subprocess` or omit key | All routine batches; real-pi and attached-first workflows |
-| **agentSession** (opt-in) | `spine settings set lanes.workerBackend agentSession` | Multi-lane or single-lane in-process `createAgentSession` runs (per-lane tool context landed in SP-1020); matrix packets still require subprocess; requires `@earendil-works/pi-coding-agent` peer |
+| **agentSession** (opt-in) | `spine settings set lanes.workerBackend agentSession` | Single- or multi-lane in-process `createAgentSession` runs with per-session lane-bound tools; matrix packets still require subprocess; requires `@earendil-works/pi-coding-agent` peer |
 
 **Rules:**
 
+- `agentSession` worker tools (`spine_report_progress`, `spine_review_step`, and gate requests) resolve lane/task identity from per-lane session context, not shared `process.env`. Multi-lane batches are allowed only with that isolation in place; matrix packets remain fail-closed because matrix `extraEnv` still uses shared process state.
 - `SPINE_WORKER_STUB=1` **always** forces the subprocess stub — never agentSession (CI / tests).
 - Reviewers remain subprocess (`review.mjs`) regardless of worker backend until a future reviewer backend ships (spike blocker B1).
 - Before first agentSession batch: `npm install @earendil-works/pi-coding-agent`, `spine doctor`, then `./scripts/stub-free-dogfood.sh --agent-session`.
@@ -1107,9 +1110,11 @@ pi-spine ships an **opt-in supervisor monitor** behind `agents.supervisor.enable
 | Event | When |
 |-------|------|
 | `supervisor.started` | Monitor spawned (batchId, model, pid) |
-| `supervisor.observation` | On diagnosis/phase/task-count change, plus a heartbeat every `agents.supervisor.heartbeatTicks` polls (default 20) — unchanged idle polls append nothing |
+| `supervisor.observation` | On diagnosis/phase/task-count change, plus a heartbeat every `agents.supervisor.heartbeatTicks` polls (default 20) — unchanged idle polls append nothing; it is not written on every poll |
 | `supervisor.nudge` | Actionable diagnosis transition (e.g. `needs_retry`, `engine_orphaned`) |
 | `supervisor.stopped` | Batch terminal, dismiss/complete, or explicit kill |
+
+**Incremental journal ticks (SP-1017/SP-1018):** each supervisor tick uses the incremental journal reader and passes the preloaded events to `reconcileBatch`, so one read serves the reconcile and unchanged journal bytes are not reparsed. The reader performs a full re-read after truncation or inode rotation; reconcile diagnosis remains identical to a full read. Other reconcile callers keep the full-read default unless they supply preloaded events and a reader.
 
 **Enable in `.spine/spine-config.json`:**
 
@@ -2250,7 +2255,7 @@ Unset or blank means disabled — behavior and journal output are unchanged.
 - **One hop at a time, sticky.** Once applied, the fallback is recorded at **`state.resilience.quotaFallback`** (survives `spine batch resume`) and never switches back or hops again until it expires or is cleared (see below) — parallel lanes hitting the same pool produce exactly one **`batch.quota_fallback_applied`** event.
 - **One automatic retry per task**, in the same lane worktree (partial work kept), journaled as **`task.quota_fallback_retry`**. A second quota failure on that task is only journaled, never retried again.
 - Later worker spawns receive **`SPINE_AGENT_PROFILE_OVERRIDE`** so the fallback takes effect at spawn time — the engine **never edits `.spine/spine-config.json`**.
-- Refused fallbacks (no fallback configured, fallback profile missing, same pool, probe-reported-exhausted fallback pool, or the `agentSession` worker backend which ignores child env) journal **`batch.quota_fallback_exhausted`** with every pool exhausted so far and each pool's raw reset text, and the task keeps its original failure.
+- Refused fallbacks (no fallback configured, fallback profile missing, same pool, probe-reported-exhausted fallback pool, or the `agentSession` worker backend, where quota fallback remains unsupported) journal **`batch.quota_fallback_exhausted`** with every pool exhausted so far and each pool's raw reset text, and the task keeps its original failure.
 
 **Expiry and clear (#350, SP-843):** the hop does not strand the batch on the fallback pool forever. It ends in one of two ways, and both journal **`batch.quota_fallback_cleared`** with `reason`, `fromProfile`, `toProfile`, `exhaustedPool`, and `resetAt`:
 
