@@ -1,0 +1,20 @@
+scripts/coverage-parse.mjs
+  h_2a17159c706ba1 31-72
+scripts/coverage-policy.mjs
+  h_2a17159c706ba1 2,9-11
+scripts/run-coverage.mjs
+  h_2a17159c706ba1 3,16,24,231-246,277-283
+spine-tasks/SP-1025-branch-coverage-threshold/STATUS.md
+  h_2a17159c706ba1 3,14,23,25-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "83d1d9ffb903bd1c8c32a13de827efab5bcc162d",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
