@@ -1,6 +1,6 @@
 # SP-1015: Real-Pi workflow runs or skips explicitly — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-28
 **Review Level:** 1
@@ -19,7 +19,7 @@
 ---
 
 ### Step 1: Workflow and CI gate
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
 - [x] Real-Pi job puts local `pi` on PATH or installs it, then runs a real batch
 - [x] Missing `pi` is an explicit skip with a job summary
@@ -29,11 +29,11 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
-- [ ] Arch test reads both workflows and asserts the PATH/skip/`continue-on-error`/`--if-present` outcomes
-- [ ] Run Contract `testCommand` — exit 0
-- [ ] `git ls-files coverage` returns nothing
+- [x] Arch test reads both workflows and asserts the PATH/skip/`continue-on-error`/`--if-present` outcomes
+- [x] Run Contract `testCommand` — exit 0
+- [x] `git ls-files coverage` returns nothing
 
 ---
 
@@ -49,8 +49,8 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
-| Real-Pi had `continue-on-error: true`, did not add `node_modules/.bin` to PATH, and invoked the failing dry-run script when `pi` was absent. | Correct the run/skip branches and expose failures in Step 1. | `.github/workflows/real-pi.yml` |
-| CI coverage used `npm run coverage:check --if-present`. | Remove `--if-present` in Step 1. | `.github/workflows/ci.yml` |
+| Real-Pi had `continue-on-error: true`, did not add `node_modules/.bin` to PATH, and invoked the failing dry-run script when `pi` was absent. | Resolved: local binaries are on PATH, missing `pi` exits 0 with notice and summary, and batch failures are visible. | `.github/workflows/real-pi.yml` |
+| CI coverage used `npm run coverage:check --if-present`. | Resolved: CI invokes `npm run coverage:check` directly. | `.github/workflows/ci.yml` |
 | With a controlled PATH excluding `pi`, the E2E script exited 1 with `FAIL pi missing`. | Keep the script fail-fast; skip before invoking it in CI. | `scripts/real-pi-adoption-e2e.sh` |
 
 ## Execution Log
@@ -59,3 +59,4 @@
 |-----------|--------|---------|
 | 2026-12-28 | Step 0 preflight | Read both workflows; reproduced the missing-`pi` failure with exit 1. |
 | 2026-12-28 | Step 1 workflow updates | Added local binaries to PATH, made missing `pi` an explicit summarized skip, removed `continue-on-error`, and made coverage mandatory. |
+| 2026-12-28 | Step 2 verification | Added four architecture tests; Contract lint, typecheck, and scoped tests exited 0; no tracked coverage files. |
