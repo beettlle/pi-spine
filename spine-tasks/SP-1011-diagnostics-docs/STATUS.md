@@ -1,7 +1,7 @@
 # SP-1011: Document the diagnostics fixes — Status
 
-**Current Step:** Not Started
-**Status:** ⬜ Not Started
+**Current Step:** 1
+**Status:** ⏳ In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 0
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Confirm SP-1002, SP-1003, SP-1004, SP-1005, and SP-1013 are `.DONE` on this lane's base
-- [ ] `rg -n 'stale_engine_pid|Pre-landed|collectTestEvidence|summary.md|preflight' docs/adoption/operator-runbook.md`
+- [x] Confirm SP-1002, SP-1003, SP-1004, SP-1005, and SP-1013 are `.DONE` on this lane's base
+- [x] `rg -n 'stale_engine_pid|Pre-landed|collectTestEvidence|summary.md|preflight' docs/adoption/operator-runbook.md`
 
 ---
 
 ### Step 1: Operator runbook
-**Status:** ⬜ Not Started
+**Status:** ⏳ In Progress
 
 - [ ] Runbook describes the five shipped diagnostics behaviors
 
