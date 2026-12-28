@@ -132,7 +132,6 @@ function childWarnings(projectRoot, childPrompt) {
 		projectRoot,
 		parseContract(childPrompt),
 		CHILD_PROMPT_REL_PATH,
-		{ promptMarkdown: childPrompt },
 	);
 }
 

@@ -1,6 +1,6 @@
 # SP-1013: Pre-landed warning ignores declared dependency paths — Status
 
-**Current Step:** 2
+**Current Step:** 3
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -33,17 +33,17 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
 - [x] Fixture: parent task lands a new file; child File Scope includes that file → no stale warning
 - [x] Fixture: child path changed with no dependency land → warning remains
-- [ ] Run Contract `testCommand` — exit 0
-- [ ] Touched batch/preflight modules stay ≤ 500 lines
+- [x] Run Contract `testCommand` — exit 0
+- [x] Touched batch/preflight modules stay ≤ 500 lines
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Discoveries logged in STATUS.md
 - [ ] Create `.DONE`
@@ -56,6 +56,8 @@
 |-----------|-------------|----------|
 | SP-955's implementation commits use `refactor(SP-955)` subjects but do not all touch its task packet, so packet-only attribution would miss the original false warning | Attribute a path commit to a landed dependency by exact task ID in its subject or a change under that dependency's task folder | `src/config/preflight/prelanded-dependency-paths.mjs` |
 | Dependency suppression must be conservative when git, PROMPT, discovery, or dependencies.json cannot be read | Return no dependency-only paths on lookup failure, preserving the existing warning; strict dependency-file diagnostics remain with `checkDependenciesJson` | `src/config/preflight/prelanded-dependency-paths.mjs` |
+| Post-change GitNexus `detect_changes` raised HIGH risk across six `listPrelandedFileScopeStaleTasks` execution flows (initial upstream impact was LOW) | Not waived: direct preflight + plan coverage, dependency fixtures, existing direct collector tests, lint, and both typecheck projects all pass; post-integrate `release:check` remains the full-suite gate | `src/config/preflight/integrate-plan.mjs`, `src/tasks/packet/validate-prompt.mjs` |
+| `docs/adoption/operator-runbook.md` documents the general pre-landed warning but not dependency attribution details | No edit under SP-1013; PROMPT assigns operator documentation to SP-1011 | `docs/adoption/operator-runbook.md` |
 
 ## Execution Log
 
@@ -63,3 +65,4 @@
 |-----------|--------|---------|
 | 2026-12-28 | Step 0 preflight | GitNexus LOW risk recorded; integrate-plan.mjs 492/500 lines |
 | 2026-12-28 | Step 1 implementation | Dependency-only path filtering added; scoped preflight + dependency suites 10/10 pass |
+| 2026-12-28 | Step 2 verification | Contract lint + typecheck + 10 scoped tests exit 0; existing direct collector suite 3/3 pass; preflight modules 493 and 194 lines |
