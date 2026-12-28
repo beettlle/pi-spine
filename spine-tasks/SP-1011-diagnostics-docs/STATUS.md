@@ -1,6 +1,6 @@
 # SP-1011: Document the diagnostics fixes — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** ⏳ In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 0
@@ -19,14 +19,14 @@
 ---
 
 ### Step 1: Operator runbook
-**Status:** ⏳ In Progress
+**Status:** ✅ Complete
 
-- [ ] Runbook describes the five shipped diagnostics behaviors
+- [x] Runbook describes the five shipped diagnostics behaviors
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ⏳ In Progress
 
 - [ ] `rg -l 'operator-runbook.md' tests/` and run only the hits; if none, record "no tests reference this doc"
 - [ ] Run Contract `testCommand` — exit 0

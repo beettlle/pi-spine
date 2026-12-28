@@ -62,7 +62,7 @@ Default detached `start`/`resume` return when the engine **starts**, not when wo
 
 **PID-reuse-safe engine liveness (SP-715 / #259):** engine ownership checks pair `resilience.enginePid` with `resilience.engineStartedAt` — on macOS/Linux the recorded start time is compared against the live process start time (`ps lstart` / `/proc/<pid>/starttime`), so a recycled PID owned by an unrelated process is treated as a dead engine and no longer blocks writes or skips orphan recovery. **Windows limitation:** liveness remains PID-only (`kill(pid, 0)`), so a recycled PID can still masquerade as the engine there.
 
-**Stale engine pid is not a live attached engine (SP-861 / [#376](https://github.com/beettlle/pi-spine/issues/376)):** a stale `resilience.enginePid` left behind by a paused-then-retried batch is not ownership. Detached `spine batch resume` / `resume --force` must not be refused with a false "Attached batch engine already running" — SP-861 clears the `stale_engine_pid` finding instead of blocking. If `spine status --diagnose` reports `stale_engine_pid`, follow its `suggestedCommand`; do not kill engine PIDs blindly and do not reach for `resume --attached --force` to orphan an engine that is already dead. `resume --attached` stays reserved for a persistent human TTY and is never required to clear this class.
+**Stale engine pid is not a live attached engine (SP-861 / [#376](https://github.com/beettlle/pi-spine/issues/376)):** a stale `resilience.enginePid` left behind by a paused-then-retried batch is not ownership. Detached `spine batch resume` / `resume --force` must not be refused with a false "Attached batch engine already running" — SP-861 clears the `stale_engine_pid` finding instead of blocking. **Recovered historical refusals stay quiet (SP-1004 / #465):** a healthy running or completed batch whose later writes succeeded does not print the old `stale_engine_pid` summary. A still-current ownership conflict, such as a live non-owner writer, remains loud. If `spine status --diagnose` reports `stale_engine_pid`, follow its `suggestedCommand`; do not kill engine PIDs blindly and do not reach for `resume --attached --force` to orphan an engine that is already dead. `resume --attached` stays reserved for a persistent human TTY and is never required to clear this class.
 
 After `engine_orphaned`, `worker_orphaned`, `worker_done_missing`, or `state_drift`, detached `resume` defaults to `--wait-terminal` (blocks until terminal phase). Pass `--no-wait-terminal` for the old quick-return behavior.
 
@@ -237,6 +237,8 @@ spine preflight --json        # automation / CI
 
 When validate, `spine plan`, or preflight fails with `Invalid PROMPT for …` or `PROMPT validation failed for N task(s):`, fix the listed `PROMPT.md` files before retrying. Fix `suggestedCommand` from failed preflight before `batch start`. Do **not** hand-edit `.spine/batch-state.json`.
 
+**Failed checks are named (SP-1005 / #465):** a non-zero `spine preflight` lists every failed check ID and message, not only `Preflight failed.` An active-batch failure is self-contained: it names the batch ID and its diagnosis (for example, `no-active-batch: Batch <batchId> is running`). Resolve each named check before retrying preflight.
+
 **Tracked+gitignored landmine ([#289](https://github.com/beettlle/pi-spine/issues/289)):** After the git-clean gate, preflight runs the advisory `tracked-gitignored` check. It fires when a tracked file also matches `.gitignore` — usually because it was committed before being ignored. Those files keep mutating **outside version control** in lane worktrees, then fail `DirtyWorktree` after an otherwise-PASS task. The check never fails preflight (operators may track such paths on purpose); it emits a ⚠️ warning that previews up to 3 paths (`+N more` when truncated) and suggests `git rm -r --cached -- <paths>` — untrack while keeping the working copies so `.gitignore` keeps them out of future commits. `spine doctor` surfaces the same advisory without incrementing `issueCount`.
 
 **Dependencies-file recovery (SP-959/SP-967, #442):** Since SP-959 the deps check matches the planner: a **missing** `{tasksRoot}/dependencies.json` is a ⚠️ warning — `dependencies.json missing — planner treats as no dependencies` — with `→ spine deps init` (the command creates the empty v1 file; refuses when one exists). A **present-but-broken** file — legacy edges format, bare task map without `version`/`tasks`, wrong version, non-object tasks, invalid or unknown task IDs — fails the check with `→ spine deps repair`; run `spine deps repair --write` to apply (plain `spine deps repair` previews; `--json` is machine-readable). `spine init` scaffolds an empty v1 file, so the warning mainly affects pre-SP-958 installs and deleted files.
@@ -290,6 +292,7 @@ Command length is capped too: `contract.testCommandMaxLength` bounds each Contra
 **Pre-landed implementation warning (issue #56):** When implementation for a pending task was already merged to `main` before the batch runs, `fileScopeMustChange` paths may not diff in a new lane — final contract verification can fail repeatedly. Before batch start:
 
 - `spine preflight` and `spine plan` emit a **⚠️ Pre-landed contract risk** warning when pending tasks have `fileScopeMustChange` paths that changed on `main` since the task PROMPT was first added.
+- **Declared dependencies are not false pre-lands (SP-1013 / #465):** when a landed dependency created a scoped path for its dependent task, that dependency-authored change is ignored and does not trigger the warning. Unrelated changes and changes authored by the pending task itself still warn.
 - `spine tasks validate pending --warnings-only` lists the same advisory per task.
 
 **Recovery:** Amend `PROMPT.md` **## Contract** before batch start — e.g. point `fileScopeMustChange` at delivery artifacts (`STATUS.md`, `.DONE`) when source code is already on `main`, and document the pre-land in **## Amendments** (see SP-358/SP-359). Do not start the batch until the contract matches how the task will actually land.
@@ -1601,6 +1604,10 @@ The integrate gate opens **after** the batch engine finishes the wave and writes
    ```
 
 4. Never approve while `diagnosis: running`. Dashboard integrate panel stays pending until the engine opens the gate.
+
+**Evidence summary reflects live state (SP-1002 / #465):** after the gate record is saved, `evidence/summary.md` refreshes its **Gate** and **Integrate** lines from live gate and reconciliation status. A newly opened gate therefore reads as pending (or its equivalent live state), not `not opened`; when orch is already merged to base, the Integrate line no longer claims `integrate pending`. Review these refreshed lines together with `spine gate status` and `spine status --diagnose`.
+
+**Required test evidence fails closed (SP-1003 / #465):** when test-evidence collection is enabled and a `testing.test` command resolves, `evidence/test-output.txt` is required. If collection cannot write that file, the integrate gate is **system-rejected**, not left pending; gate status/reopen output names the reason and the journal records `gate.test_evidence_missing`. An empty `testing.test` does not require the artifact. A test command that runs and fails normally still has its captured output as evidence for operator review.
 
 Reject path:
 
