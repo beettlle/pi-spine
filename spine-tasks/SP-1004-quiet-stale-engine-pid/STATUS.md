@@ -1,7 +1,7 @@
 # SP-1004: Quiet stale_engine_pid on healthy diagnose — Status
 
-**Current Step:** Not Started
-**Status:** ⬜ Not Started
+**Current Step:** Step 1: Suppress stale refusals on healthy diagnose
+**Status:** 🚧 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] GitNexus impact on `latestStaleEnginePidRefusal` (upstream); record callers and risk in STATUS
-- [ ] Read `tests/batch/batch-state-stale-writer.test.mjs` and record which cases must stay refusals
+- [x] GitNexus impact on `latestStaleEnginePidRefusal` (upstream); record callers and risk in STATUS
+- [x] Read `tests/batch/batch-state-stale-writer.test.mjs` and record which cases must stay refusals
 
 ---
 
 ### Step 1: Suppress stale refusals on healthy diagnose
-**Status:** ⬜ Not Started
+**Status:** 🚧 In Progress
 
 - [ ] Healthy running or completed batch with a recovered PID does not print the stale_engine_pid summary
 - [ ] A still-current ownership conflict still prints the refusal
@@ -47,8 +47,11 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| GitNexus upstream impact (main index) is LOW: direct caller `applyStaleEnginePidDiagnoseSignals`, then `reconcileBatch`; current lane is not separately indexed and has no `.gitnexus/run.cjs`. | Keep the public signature stable and confine diagnose filtering to the diagnose helper. | `src/batch/reconcile-stale-engine-pid.mjs` |
+| Existing refusal coverage that must remain loud: non-owner live engine writes to a running batch; live-owner running-batch retry. Archived-resurrection and paused-operator-write cases cover separate guard behavior. | Do not modify `state-guards.mjs`; rerun the full stale-writer test file. | `tests/batch/batch-state-stale-writer.test.mjs` |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-27 | Step 0 preflight | LOW-risk upstream impact recorded; refusal cases identified. |
