@@ -1,6 +1,6 @@
 # SP-1004: Quiet stale_engine_pid on healthy diagnose — Status
 
-**Current Step:** Step 1: Suppress stale refusals on healthy diagnose
+**Current Step:** Step 2: Testing & Verification
 **Status:** 🚧 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -19,18 +19,18 @@
 ---
 
 ### Step 1: Suppress stale refusals on healthy diagnose
-**Status:** 🚧 In Progress
+**Status:** ✅ Complete
 
-- [ ] Healthy running or completed batch with a recovered PID does not print the stale_engine_pid summary
-- [ ] A still-current ownership conflict still prints the refusal
+- [x] Healthy running or completed batch with a recovered PID does not print the stale_engine_pid summary
+- [x] A still-current ownership conflict still prints the refusal
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🚧 In Progress
 
-- [ ] Test: historical refusal + later successful writes → diagnose has no stale_engine_pid summary
-- [ ] Test: live stale writer still reports the refusal
+- [x] Test: historical refusal + later successful writes → diagnose has no stale_engine_pid summary
+- [x] Test: live stale writer still reports the refusal
 - [ ] Run Contract `testCommand` — exit 0
 
 ---
@@ -55,3 +55,4 @@
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
 | 2026-12-27 | Step 0 preflight | LOW-risk upstream impact recorded; refusal cases identified. |
+| 2026-12-27 | Step 1 implementation | Recovery requires a newer persisted `updatedAt`, or diagnosis by the authoritative engine process in a running/completed batch. Foreign live-owner refusal regression and new diagnose tests passed (12 tests). |
