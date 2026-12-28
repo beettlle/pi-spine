@@ -15,6 +15,13 @@ export const BRANCH_COVERAGE_THRESHOLD = 75;
  */
 export const FILE_COVERAGE_THRESHOLDS = Object.freeze({
 	"extensions/spine/slash-commands.ts": 70,
+	"src/batch/integrate.mjs": 77,
+	"src/batch/integrate-worktree.mjs": 85,
+	"src/batch/resume.mjs": 78,
+	"src/batch/resume-multi-lanes.mjs": 55,
+	"src/cli/sync-base.mjs": 52,
+	// SP-844 consolidated lane-dirty-check-commit.mjs into this live module.
+	"src/batch/lane-dirty-check.mjs": 95,
 });
 
 /**
