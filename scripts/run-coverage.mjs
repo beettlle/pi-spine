@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Run the test suite with V8 line coverage on in-scope source and enforce COVERAGE_THRESHOLD.
+ * Run the test suite with V8 coverage on in-scope source and enforce aggregate thresholds.
  * Usage: node scripts/run-coverage.mjs [--report-only]
  *
  * On GitHub Actions, full TAP is written to coverage-run.tap.log instead of the
@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
 	COVERAGE_THRESHOLD,
+	BRANCH_COVERAGE_THRESHOLD,
 	COVERAGE_INCLUDES,
 	FILE_COVERAGE_THRESHOLDS,
 	FILE_COVERAGE_VERIFY_TESTS,
@@ -20,6 +21,7 @@ import {
 } from "./coverage-policy.mjs";
 import {
 	parseAggregateLineCoverage,
+	checkAggregateBranchCoverage,
 	findFileCoverageFailures,
 	parsePerFileLineCoverage,
 } from "./coverage-parse.mjs";
@@ -226,6 +228,22 @@ console.error(
 	`Line coverage (in-scope): ${linePct.toFixed(2)}% (threshold: ${COVERAGE_THRESHOLD}%)`,
 );
 
+const branchCoverage = checkAggregateBranchCoverage(
+	full.combined,
+	BRANCH_COVERAGE_THRESHOLD,
+);
+const branchPct = branchCoverage.actual;
+if (branchPct === null) {
+	console.error(
+		"Could not parse aggregate branch coverage from test output (expected an 'all files' row).",
+	);
+	process.exit(2);
+}
+
+console.error(
+	`Branch coverage (in-scope): ${branchPct.toFixed(2)}% (threshold: ${BRANCH_COVERAGE_THRESHOLD}%)`,
+);
+
 let fileFailures = findFileCoverageFailures(full.combined, FILE_COVERAGE_THRESHOLDS);
 if (!reportOnly && fileFailures.length > 0) {
 	fileFailures = fileFailures
@@ -252,6 +270,13 @@ if (fileFailures.length > 0) {
 if (linePct < COVERAGE_THRESHOLD) {
 	console.error(
 		`Coverage check failed: ${linePct.toFixed(2)}% < ${COVERAGE_THRESHOLD}% minimum.`,
+	);
+	process.exit(1);
+}
+
+if (!branchCoverage.ok) {
+	console.error(
+		`Branch coverage check failed: ${branchPct.toFixed(2)}% < ${BRANCH_COVERAGE_THRESHOLD}% minimum.`,
 	);
 	process.exit(1);
 }

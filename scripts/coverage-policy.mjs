@@ -1,10 +1,13 @@
 /**
- * Single source of truth for pi-spine line coverage policy (SP-061).
+ * Single source of truth for pi-spine aggregate coverage policy (SP-061, SP-1025).
  * Used by scripts/run-coverage.mjs and tests/coverage/*.test.mjs.
  */
 
 /** Minimum line coverage (percent) for src/, bin/, and extensions/. */
 export const COVERAGE_THRESHOLD = 77;
+
+/** Minimum aggregate branch coverage (percent) for in-scope production code. */
+export const BRANCH_COVERAGE_THRESHOLD = 75;
 
 /**
  * Per-file line coverage floors (FR-SHIP-06).

@@ -1,6 +1,6 @@
 # SP-1025: Aggregate branch coverage threshold — Status
 
-**Current Step:** 0
+**Current Step:** 1
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -11,7 +11,7 @@
 ---
 
 ### Step 0: Preflight
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
 - [x] GitNexus impact on `parseAggregateLineCoverage` (upstream); record callers and risk
 - [x] Measure current aggregate branch coverage; record the number in STATUS
@@ -20,10 +20,10 @@
 ---
 
 ### Step 1: Enforce branch threshold
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
-- [ ] `coverage:check` fails when aggregate branch coverage is below the threshold
-- [ ] Existing 77% line gate still applies
+- [x] `coverage:check` fails when aggregate branch coverage is below the threshold
+- [x] Existing 77% line gate still applies
 
 ---
 
