@@ -1,0 +1,18 @@
+spine-tasks/SP-1026-recovery-module-floors/.DONE
+  h_2a17159c706ba1 1
+spine-tasks/SP-1026-recovery-module-floors/.reviews/0-20261228T034955.md
+  h_2a17159c706ba1 1-21
+spine-tasks/SP-1026-recovery-module-floors/.reviews/final-20261228T035047.md
+  h_2a17159c706ba1 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dd475ce9131813c685fe321895a6dc943c31dcdc",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
