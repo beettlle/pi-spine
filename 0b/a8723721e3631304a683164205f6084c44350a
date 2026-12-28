@@ -1,0 +1,22 @@
+spine-tasks/SP-1022-inject-git-inspection-seam/STATUS.md
+  h_2a17159c706ba1 3-5,14,16-20,25,27-28,33,35-36,41,43,52-56,62-64
+src/batch/reconcile-classify-testing.mjs
+  h_2a17159c706ba1 1-26
+src/batch/reconcile-classify.mjs
+  h_2a17159c706ba1 240-247,275-277
+tests/batch/reconcile-git-error.test.mjs
+  h_2a17159c706ba1 7-10,68,79
+tests/batch/reconcile-light.test.mjs
+  h_2a17159c706ba1 10-13,70,76,83,97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0ba8723721e3631304a683164205f6084c44350a",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
