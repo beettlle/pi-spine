@@ -1,0 +1,18 @@
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 2732-2744
+docs/adoption/real-pi-e2e.md
+  h_2a17159c706ba1 45-53
+spine-tasks/SP-1016-ci-coverage-docs/STATUS.md
+  h_2a17159c706ba1 3,22,24-25,30,50,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "84fcda8b273685e7015fe752dc4cd1b9d2ebc60b",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
