@@ -1,6 +1,6 @@
 # SP-1026: Recovery-module coverage floors — Status
 
-**Current Step:** 1
+**Current Step:** 2
 **Status:** 🔄 In Progress
 **Last Updated:** 2026-12-28
 **Review Level:** 1
@@ -20,15 +20,15 @@
 ---
 
 ### Step 1: Enforce recovery-module floors
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Per-file floors exist for the recovery modules
-- [ ] Existing 77% line gate and SP-1025 branch threshold still apply
+- [x] Per-file floors exist for the recovery modules
+- [x] Existing 77% line gate and SP-1025 branch threshold still apply
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Unit tests report floor failures without running the full suite
 - [ ] Run Contract `testCommand` — exit 0
