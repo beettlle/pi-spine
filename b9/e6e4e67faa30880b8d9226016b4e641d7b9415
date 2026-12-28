@@ -1,0 +1,32 @@
+tests/batch/resume.test.mjs
+  s_876816df2fbbf7::t_df31c74dc6bc56 278-354
+  s_876816df2fbbf7::t_21fa773187262e 37-89
+  s_876816df2fbbf7::t_d050463483d104 14
+  s_6a2c9dd54fd319::t_dc3b196a074653 203-277
+scripts/coverage-policy.mjs
+  s_876816df2fbbf7::t_8e58a951c48858 39-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b9e6e4e67faa30880b8d9226016b4e641d7b9415",
+  "prompts": {},
+  "sessions": {
+    "s_6a2c9dd54fd319": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-390c3a56-33ec-41e0-8f20-1192726ade8a",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    },
+    "s_876816df2fbbf7": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-ce35ed73-7405-43ef-8cc3-65f2257b5b0c",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
