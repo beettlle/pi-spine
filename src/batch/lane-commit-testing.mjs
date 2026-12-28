@@ -2,7 +2,7 @@
  * Test-only seam for `src/batch/lane-commit.mjs` (SP-1021 / #318).
  *
  * Production code must never import this module — tests inject a fake
- * `gitPorcelain` here instead of relying on `SPINE_TEST_*` env hooks.
+ * `gitPorcelain` here instead of relying on environment hooks.
  */
 
 import { defaultGitPorcelain, setGitPorcelainImpl } from "./lane-commit.mjs";
