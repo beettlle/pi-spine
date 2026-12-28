@@ -1,0 +1,14 @@
+spine-tasks/SP-1005-preflight-failure-reason/STATUS.md
+  h_2a17159c706ba1 3-4,39,41-42,52,61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "77ceb2337440f7e01c0e6bad434105b801ab6026",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
