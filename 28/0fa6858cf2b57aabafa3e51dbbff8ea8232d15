@@ -1,0 +1,22 @@
+scripts/coverage-policy.mjs
+  s_7b3568761b4dcc::t_422717af1fb1ec 38-50
+tests/coverage/branch-floors.test.mjs
+  s_7b3568761b4dcc::t_aef25db065d309 42-47
+  s_7b3568761b4dcc::t_26c271a3a784f2 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "280fa6858cf2b57aabafa3e51dbbff8ea8232d15",
+  "prompts": {},
+  "sessions": {
+    "s_7b3568761b4dcc": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-38393627-6140-48a6-84bc-9bdc0135cc02",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
