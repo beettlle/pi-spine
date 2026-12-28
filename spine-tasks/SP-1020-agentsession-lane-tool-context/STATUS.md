@@ -1,8 +1,8 @@
 # SP-1020: Per-lane tool context for agentSession workers — Status
 
-**Current Step:** 2
-**Status:** 🔄 In Progress (Step 2: Testing & Verification)
-**Last Updated:** 2026-12-27
+**Current Step:** 3
+**Status:** 🔄 In Progress (Step 3: Documentation & Delivery)
+**Last Updated:** 2026-12-28
 **Review Level:** 2
 **Review Counter:** 0
 **Iteration:** 0
@@ -29,11 +29,11 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Two-lane stub test: each `spine_report_progress` call journals to the correct lane
-- [ ] `spine_review_step` works in `agentSession` stub mode
-- [ ] Run Contract `testCommand` — exit 0
+- [x] Two-lane stub test: each `spine_report_progress` call journals to the correct lane
+- [x] `spine_review_step` works in `agentSession` stub mode
+- [x] Run Contract `testCommand` — exit 0
 
 ---
 
@@ -60,3 +60,8 @@
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-28 | Step 0 preflight: impact + `customTools` confirmation + wc -l | Done (see Discoveries) |
+| 2026-12-28 | Step 1: lane context module + engine wiring + runner/tool env-free resolution + guard lift | Committed `feat(SP-1020): complete Step 1` |
+| 2026-12-28 | Step 2: new `tests/batch/agent-session-lane-context.test.mjs` (6 tests); updated guard + SP-1019 + abort tests | Contract `testCommand` exit 0 (lint + typecheck + 15 tests) |
+| 2026-12-28 | Extra affected suites: agent-session-env-timeouts, worker-backend, review-step-tool, worker-tools-registration, doctor/*, extensions/* | All green |
+| 2026-12-28 | tests/batch/* full-dir run inside worker env | Engine-integration files fail on `nested_batch_spawn_blocked` (`SPINE_IS_WORKER=1`, SP-482 guard) — environmental; verified passing with `env -u SPINE_IS_WORKER`; full suite runs at post-integrate release:check |
