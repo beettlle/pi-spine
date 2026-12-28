@@ -6,6 +6,8 @@
 import fs from "node:fs";
 import { readBatchEnginePid } from "./state.mjs";
 
+const HEALTHY_DIAGNOSE_PHASES = new Set(["running", "completed"]);
+
 /**
  * @param {unknown} value
  * @returns {number|null}
@@ -16,9 +18,25 @@ export function diagnosePid(value) {
 }
 
 /**
+ * @param {unknown} value
+ * @returns {number|null}
+ */
+function diagnoseTimestamp(value) {
+	if (typeof value === "number") return Number.isFinite(value) ? value : null;
+	if (typeof value !== "string" || !value) return null;
+	const timestamp = Date.parse(value);
+	return Number.isFinite(timestamp) ? timestamp : null;
+}
+
+/**
  * Convert the latest stale-owner write rejection into an operator-facing
  * signal. `onDiskPid` deliberately means top-level `enginePid`; the nested
  * resilience value stays separate so split PID bookkeeping is visible (#401).
+ *
+ * A newer persisted `updatedAt` proves that a state write succeeded after the
+ * refusal. A running/completed batch diagnosed by its authoritative engine is
+ * also healthy: `process.pid` must match, so a live foreign owner that is
+ * actively refusing this writer still fails closed.
  *
  * @param {Array<Record<string, any>>} journalEvents
  * @param {Record<string, any>} raw
@@ -35,6 +53,16 @@ export function latestStaleEnginePidRefusal(journalEvents, raw) {
 		const onDiskPid = diagnosePid(raw.enginePid);
 		const resiliencePid = diagnosePid(raw.resilience?.enginePid);
 		const authoritativePid = diagnosePid(payload.ownerPid) ?? readBatchEnginePid(raw);
+		const refusalTimestamp = diagnoseTimestamp(event.timestamp);
+		const lastSuccessfulWrite = diagnoseTimestamp(raw.updatedAt);
+		const recoveredByLaterWrite =
+			refusalTimestamp != null &&
+			lastSuccessfulWrite != null &&
+			lastSuccessfulWrite > refusalTimestamp;
+		const recoveredOwnerIsDiagnosing =
+			authoritativePid === process.pid && HEALTHY_DIAGNOSE_PHASES.has(String(raw.phase ?? ""));
+		if (recoveredByLaterWrite || recoveredOwnerIsDiagnosing) return null;
+
 		const pidLabel = (/** @type {number|null} */ pid) => (pid == null ? "absent" : String(pid));
 		return {
 			reason: "stale_engine_pid",
