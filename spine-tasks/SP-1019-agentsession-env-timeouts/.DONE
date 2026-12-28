@@ -1,0 +1,6 @@
+SP-1019 complete — agentSession env and timeouts pass-through landed.
+
+- `spawnWorkerHandle` (src/batch/worker-spawn.mjs) passes `extraEnv`, `timeoutMs`, `piTimeoutMs` into `startAgentSessionWorker`.
+- `startAgentSessionWorker` (src/batch/agent-session-worker.mjs) applies them with `buildWorkerChildEnv` parity (parent `SPINE_WORKER_PI_TIMEOUT_MS` wins; extras applied last) and restores prior env values on settle.
+- SP-1008 multi-lane guard intact (src/config/worker-backend.mjs untouched).
+- Contract testCommand exit 0; worker-spawn.mjs 481 lines (≤500).
