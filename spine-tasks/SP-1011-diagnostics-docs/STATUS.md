@@ -1,7 +1,7 @@
 # SP-1011: Document the diagnostics fixes — Status
 
-**Current Step:** 3
-**Status:** ⏳ In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-28
 **Review Level:** 0
 **Review Counter:** 0
@@ -34,10 +34,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⏳ In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Create `.DONE`
 
 ---
 
@@ -56,3 +56,4 @@
 | 2026-12-28 | Step 0 preflight | All five dependencies have `.DONE`; runbook search completed. |
 | 2026-12-28 | Step 1 operator runbook | Documented live evidence-summary status, fail-closed test evidence, quiet recovered stale-PID diagnoses, named preflight failures, and dependency-aware pre-landed warnings. |
 | 2026-12-28 | Step 2 scoped verification | `git diff --check` exited 0. An initial broad `node --test` invocation also treated the JSON fixture as a test and hit `ERR_IMPORT_ATTRIBUTE_MISSING`; rerunning only the `.test.mjs` hit passed 3/3. Contract `true` exited 0. |
+| 2026-12-28 | Step 3 documentation and delivery | Final five-behavior search, whitespace check, and Contract `true` passed; working tree clean before delivery. |
