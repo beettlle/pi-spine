@@ -1,0 +1,19 @@
+spine-tasks/SP-1024-no-test-hooks-arch-guard/.reviews/0-20261228T030831.md
+  s_c9968b708f7212::t_44dd6709ea510c 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "626a06b79ff4857cfd9a870d8aac80aadfa2cea0",
+  "prompts": {},
+  "sessions": {
+    "s_c9968b708f7212": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-fd7c71a5-a913-4d84-83f2-dd2ca1c75bd6",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
