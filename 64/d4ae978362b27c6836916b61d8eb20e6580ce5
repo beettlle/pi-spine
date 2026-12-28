@@ -1,0 +1,14 @@
+spine-tasks/SP-1004-quiet-stale-engine-pid/STATUS.md
+  h_2a17159c706ba1 3,30,34,39,52,60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "64d4ae978362b27c6836916b61d8eb20e6580ce5",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
