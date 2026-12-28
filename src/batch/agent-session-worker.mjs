@@ -175,10 +175,13 @@ function resolveThinkingLevel(config) {
  * @param {object} [params.config]
  * @param {string[]} [params.taskFileScope]
  * @param {import("../config/worker-context.mjs").WorkerRulesJournalContext} [params.journal]
+ * @param {number} [params.timeoutMs] Overall worker wall clock; enforced by the host poll loop, same as the subprocess path where `spawnWorkerChild` ignores it (SP-1019).
+ * @param {number} [params.piTimeoutMs] Per-pi-call budget; applied in-process as `SPINE_WORKER_PI_TIMEOUT_MS` with parent-env override winning, mirroring `buildWorkerChildEnv` (SP-1019).
+ * @param {Record<string, string>} [params.extraEnv] Extra worker env (matrix/quota identity); applied to `process.env` for the worker lifetime and restored on settle (SP-1019).
  * @param {object} [deps]
  */
 export function startAgentSessionWorker(
-	{ worktreePath, taskFolder, config = {}, taskFileScope = [], journal, projectRoot },
+	{ worktreePath, taskFolder, config = {}, taskFileScope = [], journal, projectRoot, timeoutMs: _timeoutMs, piTimeoutMs, extraEnv },
 	deps = {},
 ) {
 	const donePath = path.join(taskFolder, ".DONE");
@@ -194,6 +197,45 @@ export function startAgentSessionWorker(
 
 	const piSpineRoot = resolvePiSpineRoot(config, projectRoot ?? process.cwd());
 	process.env.PI_SPINE_ROOT = piSpineRoot;
+
+	// SP-1019 (#317): the runner shares the host process, so the env fields the
+	// subprocess path bakes into the child env are applied to `process.env` here
+	// with `buildWorkerChildEnv` semantics — parent `SPINE_WORKER_PI_TIMEOUT_MS`
+	// wins over piTimeoutMs, explicit extras are assigned last so they win — and
+	// restored to their prior values when the worker settles so nothing leaks
+	// into later tasks in the same engine process.
+	/** @type {string[]} */
+	const touchedEnvKeys = [];
+	/** @type {Record<string, string | undefined>} */
+	const priorEnvValues = {};
+	const setWorkerEnv = (/** @type {string} */ key, /** @type {unknown} */ value) => {
+		if (!(key in priorEnvValues)) {
+			touchedEnvKeys.push(key);
+			priorEnvValues[key] = process.env[key];
+		}
+		process.env[key] = /** @type {string} */ (/** @type {unknown} */ (value));
+	};
+	if (piTimeoutMs != null && Number.isFinite(piTimeoutMs) && piTimeoutMs > 0) {
+		setWorkerEnv(
+			"SPINE_WORKER_PI_TIMEOUT_MS",
+			String(process.env.SPINE_WORKER_PI_TIMEOUT_MS ?? piTimeoutMs),
+		);
+	}
+	if (extraEnv && typeof extraEnv === "object") {
+		for (const key of Object.keys(extraEnv)) {
+			setWorkerEnv(key, extraEnv[key]);
+		}
+	}
+	const restoreWorkerEnv = () => {
+		for (const key of touchedEnvKeys) {
+			const prior = priorEnvValues[key];
+			if (prior === undefined) {
+				delete process.env[key];
+			} else {
+				process.env[key] = prior;
+			}
+		}
+	};
 
 	const liveLogWriter = createWorkerLiveLogWriter({
 		projectRoot: journal?.projectRoot ?? projectRoot,
@@ -294,6 +336,7 @@ export function startAgentSessionWorker(
 				err instanceof Error ? err.message : String(err),
 			);
 		} finally {
+			restoreWorkerEnv();
 			if (liveLogFlushTimer) {
 				clearInterval(liveLogFlushTimer);
 				liveLogFlushTimer = null;
