@@ -1,0 +1,16 @@
+spine-tasks/SP-1015-real-pi-ci-gate/.reviews/0-20261228T032344.md
+  h_2a17159c706ba1 1-16
+spine-tasks/SP-1015-real-pi-ci-gate/.reviews/final-20261228T032427.md
+  h_2a17159c706ba1 1-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2057909381b9da98d843518a412a7133368fc14c",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
