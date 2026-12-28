@@ -1,7 +1,7 @@
 # SP-1016: Document CI branch coverage and real-Pi gate — Status
 
-**Current Step:** 3
-**Status:** 🔵 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-28
 **Review Level:** 0
 **Review Counter:** 0
@@ -35,10 +35,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🔵 In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Create `.DONE`
 
 ---
 
@@ -57,3 +57,4 @@
 | 2026-12-28 | Step 0 preflight | Confirmed `.DONE` markers for SP-1026, SP-1015, and SP-1012; searched both scoped docs for existing coverage and real-Pi guidance. |
 | 2026-12-28 | Step 1 operator docs | Documented 75% branch and six recovery-module line floors, mandatory direct CI coverage invocation, untracked `coverage/`, real-Pi PATH setup, explicit summarized skip, and visible batch failures. |
 | 2026-12-28 | Step 2 verification | `node --test --test-reporter=dot tests/batch/adoption-doc-merge.test.mjs` exited 0 (3 tests); Contract `true` exited 0; `git diff --check` passed; `git ls-files coverage` returned no paths. |
+| 2026-12-28 | Step 3 documentation and delivery | Discoveries and scoped checks are current; operator docs match the shipped #323 behavior; delivery marker created. |
