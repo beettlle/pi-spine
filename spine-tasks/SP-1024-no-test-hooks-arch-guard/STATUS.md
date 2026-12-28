@@ -1,7 +1,7 @@
 # SP-1024: Arch guard against SPINE_TEST hooks — Status
 
-**Current Step:** Not Started
-**Status:** ⬜ Not Started
+**Current Step:** Step 1: Arch guard
+**Status:** 🟡 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] `rg -n 'SPINE_TEST_' src bin tests` and record that production hooks are gone
-- [ ] Confirm `SPINE_TEST_NODE` remains only in `tests/batch/matrix-execution.test.mjs`
+- [x] `rg -n 'SPINE_TEST_' src bin tests` and record that production hooks are gone
+- [x] Confirm `SPINE_TEST_NODE` remains only in `tests/batch/matrix-execution.test.mjs`
 
 ---
 
 ### Step 1: Arch guard
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Arch guard fails if a `SPINE_TEST_` string is reintroduced under `src/` or `bin/`
 - [ ] Guard does not flag `SPINE_WORKER_STUB` or `SPINE_REVIEW_STUB`
@@ -45,8 +45,12 @@
 
 | Discovery | Disposition | Location |
 |-----------|-------------|----------|
+| Initial preflight found `SPINE_TEST_` only in three comments under `src/`, not executable hooks | Removed the stale prefix from comments so the arch guard can forbid every production occurrence | `src/batch/reconcile-classify.mjs`, `src/batch/lane-commit-testing.mjs`, `src/batch/reconcile-classify-testing.mjs` |
+| `SPINE_TEST_NODE` is confined to the unrelated matrix execution test helper | Left unchanged as required | `tests/batch/matrix-execution.test.mjs` |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-27 | Started Step 0 preflight | Initial scan found three leftover comment references under `src/`; no executable test hooks found |
+| 2026-12-27 | Completed Step 0 preflight | Removed stale comment references; `src/` and `bin/` now have no `SPINE_TEST_` occurrences; `SPINE_TEST_NODE` remains only in its matrix test |

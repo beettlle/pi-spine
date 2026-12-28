@@ -2,7 +2,7 @@
  * Test-only seam for `src/batch/reconcile-classify.mjs` (SP-1022 / #318).
  *
  * Production code must never import this module — tests inject a simulated
- * git inspection failure here instead of relying on `SPINE_TEST_*` env hooks.
+ * git inspection failure here instead of relying on environment hooks.
  */
 
 import { setGitInspectionThrowImpl } from "./reconcile-classify.mjs";
