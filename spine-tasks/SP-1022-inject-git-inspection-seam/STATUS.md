@@ -1,7 +1,7 @@
 # SP-1022: Inject git inspection failure seam — Status
 
-**Current Step:** 3
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-28
 **Review Level:** 1
 **Review Counter:** 0
@@ -38,10 +38,18 @@ Preflight findings: `inspectGitState` upstream callers — `reconcileBatch` (src
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
 - [x] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Create `.DONE`
+
+---
+
+## Completion Criteria
+
+- [x] Production reconcile inspection has no `SPINE_TEST_*` hook
+- [x] Affected tests still cover the failure seam
+- [x] Scoped tests green
 
 ---
 
