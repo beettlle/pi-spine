@@ -29,12 +29,19 @@ export function parseReviewStepArgs(argv) {
 	return args;
 }
 
+import { laneContextValue } from "../src/batch/agent-session-lane-context.mjs";
+
 /**
  * @param {object} options
  */
 export async function runSpineReviewStep(options) {
-	const taskFolder = options.taskFolder ?? process.env.SPINE_TASK_FOLDER;
-	const worktreePath = options.worktreePath ?? process.env.SPINE_WORKTREE ?? process.cwd();
+	// SP-1020 (#317): in-process agentSession lanes resolve identity from the
+	// per-lane AsyncLocalStorage context first; process.env stays as the
+	// subprocess fallback where no lane context exists. Explicit options win.
+	const taskFolder =
+		options.taskFolder ?? laneContextValue("SPINE_TASK_FOLDER") ?? process.env.SPINE_TASK_FOLDER;
+	const worktreePath =
+		options.worktreePath ?? laneContextValue("SPINE_WORKTREE") ?? process.env.SPINE_WORKTREE ?? process.cwd();
 	if (!taskFolder) {
 		return {
 			exitCode: 1,
@@ -54,7 +61,11 @@ export async function runSpineReviewStep(options) {
 
 	const reviewType =
 		args.type === "final" ? "final" : args.type === "code" ? "code" : "plan";
-	const projectRoot = options.projectRoot ?? process.env.SPINE_PROJECT_ROOT ?? findProjectRoot(worktreePath);
+	const projectRoot =
+		options.projectRoot ??
+		laneContextValue("SPINE_PROJECT_ROOT") ??
+		process.env.SPINE_PROJECT_ROOT ??
+		findProjectRoot(worktreePath);
 	let config = options.config ?? {};
 	if (projectRoot && !options.config) {
 		const loaded = loadSpineConfig(projectRoot);

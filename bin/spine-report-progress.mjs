@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { resolveBatchJournalContext } from "../src/batch/review.mjs";
+import { laneContextValue } from "../src/batch/agent-session-lane-context.mjs";
 import { isCliEntrypoint } from "./spine-cli/shared.mjs";
 import { reportTaskProgress } from "../src/worker-tools/report-progress.mjs";
 
@@ -67,19 +68,34 @@ export function runSpineReportProgress(options = {}) {
 		};
 	}
 
-	const worktreePath = options.worktreePath ?? process.env.SPINE_WORKTREE ?? process.cwd();
+	// SP-1020 (#317): in-process agentSession lanes resolve identity from the
+	// per-lane AsyncLocalStorage context first; process.env stays as the
+	// subprocess fallback where no lane context exists. Explicit options win.
+	const worktreePath =
+		options.worktreePath ?? laneContextValue("SPINE_WORKTREE") ?? process.env.SPINE_WORKTREE ?? process.cwd();
 	const attachCtx = options.journal ? null : resolveBatchJournalContext();
 	const projectRoot =
-		options.projectRoot ?? attachCtx?.projectRoot ?? findProjectRoot(worktreePath);
-	const batchId = options.batchId ?? attachCtx?.batchId ?? "";
-	const taskId = options.taskId ?? attachCtx?.taskId ?? process.env.SPINE_TASK_ID ?? "";
-	const laneId = options.laneId ?? process.env.SPINE_LANE_ID;
+		options.projectRoot ??
+		laneContextValue("SPINE_PROJECT_ROOT") ??
+		attachCtx?.projectRoot ??
+		findProjectRoot(worktreePath);
+	const batchId =
+		options.batchId ?? laneContextValue("SPINE_BATCH_ID") ?? attachCtx?.batchId ?? "";
+	const taskId =
+		options.taskId ??
+		laneContextValue("SPINE_TASK_ID") ??
+		attachCtx?.taskId ??
+		process.env.SPINE_TASK_ID ??
+		"";
+	const laneId = options.laneId ?? laneContextValue("SPINE_LANE_ID") ?? process.env.SPINE_LANE_ID;
 	const laneNumber =
 		options.laneNumber ??
+		laneContextValue("SPINE_LANE_NUMBER") ??
 		attachCtx?.laneNumber ??
 		parseLaneNumber(process.env.SPINE_LANE_NUMBER ?? process.env.SPINE_LANE_ID);
 	const correlationId =
 		options.correlationId ??
+		laneContextValue("SPINE_LANE_CORRELATION_ID") ??
 		attachCtx?.correlationId ??
 		process.env.SPINE_LANE_CORRELATION_ID ??
 		undefined;

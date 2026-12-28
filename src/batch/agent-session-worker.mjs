@@ -6,6 +6,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { appendJournalEvent } from "./journal.mjs";
+import {
+	createLaneContext,
+	getLaneContext,
+	runWithLaneContext,
+} from "./agent-session-lane-context.mjs";
 import { resolvePiSpineRoot } from "../config/pi-spine-root.mjs";
 import { readReviewLevel } from "./review.mjs";
 import { writeWorkerDoneMarker, createWorkerLiveLogWriter } from "./worker-output.mjs";
@@ -111,7 +116,9 @@ async function loadCreateAgentSession(deps = {}) {
 		return async (options = {}) => ({
 			session: createStubAgentSession({
 				worktreePath: options.cwd ?? process.cwd(),
-				taskFolder: process.env.SPINE_TASK_FOLDER ?? options.cwd ?? process.cwd(),
+				// SP-1020: task identity comes from the per-lane AsyncLocalStorage
+				// context — the engine no longer writes SPINE_TASK_FOLDER to env.
+				taskFolder: getLaneContext()?.taskFolder ?? options.cwd ?? process.cwd(),
 				fail: process.env.SPINE_AGENT_SESSION_STUB_FAIL === "1",
 			}),
 		});
@@ -198,6 +205,24 @@ export function startAgentSessionWorker(
 	const piSpineRoot = resolvePiSpineRoot(config, projectRoot ?? process.cwd());
 	process.env.PI_SPINE_ROOT = piSpineRoot;
 
+	// SP-1020 (#317): per-lane identity context. journal is lane-scoped (built
+	// by spawnWorkerHandle from per-lane fields); taskId falls back to the task
+	// folder name, never to ambient env, so concurrent lanes cannot share
+	// identity. Everything the worker runs happens inside this context.
+	const laneContext = createLaneContext({
+		taskFolder,
+		worktreePath,
+		taskId:
+			journal?.taskId ??
+			path.basename(taskFolder).match(/^([A-Z]+-\d+)/)?.[1] ??
+			"unknown",
+		laneNumber: journal?.laneNumber,
+		laneCorrelationId: journal?.correlationId,
+		laneId: journal?.laneId,
+		projectRoot: journal?.projectRoot ?? projectRoot,
+		batchId: journal?.batchId,
+	});
+
 	// SP-1019 (#317): the runner shares the host process, so the env fields the
 	// subprocess path bakes into the child env are applied to `process.env` here
 	// with `buildWorkerChildEnv` semantics — parent `SPINE_WORKER_PI_TIMEOUT_MS`
@@ -238,12 +263,10 @@ export function startAgentSessionWorker(
 	};
 
 	const liveLogWriter = createWorkerLiveLogWriter({
-		projectRoot: journal?.projectRoot ?? projectRoot,
-		batchId: journal?.batchId ?? process.env.SPINE_BATCH_ID,
-		laneNumber:
-			journal?.laneNumber ??
-			(process.env.SPINE_LANE_NUMBER ? Number(process.env.SPINE_LANE_NUMBER) : undefined),
-		taskId: journal?.taskId ?? process.env.SPINE_TASK_ID ?? resolveTaskIdFromFolder(taskFolder),
+		projectRoot: laneContext.projectRoot,
+		batchId: laneContext.batchId,
+		laneNumber: laneContext.laneNumber,
+		taskId: laneContext.taskId,
 		config,
 	});
 	let lastFlushedTranscriptLength = 0;
@@ -264,71 +287,92 @@ export function startAgentSessionWorker(
 
 	const donePromise = (async () => {
 		try {
-			const createAgentSession = await loadCreateAgentSession(deps);
-			const promptText = await buildAgentSessionWorkerPrompt({
-				worktreePath,
-				taskFolder,
-				config,
-				taskFileScope,
-				journal,
-			});
-			const thinkingLevel = resolveThinkingLevel(config);
-
-			/** @type {Record<string, unknown>} */
-			const sessionOptions = {
-				cwd: worktreePath,
-				thinkingLevel,
-			};
-
-			if (deps.sessionManager) {
-				sessionOptions.sessionManager = deps.sessionManager;
-			} else if (
-				process.env.SPINE_AGENT_SESSION_STUB === "1" ||
-				process.env.SPINE_WORKER_STUB === "1" ||
-				process.env.SPINE_WORKER_STUB === "true"
-			) {
-				process.env.SPINE_TASK_FOLDER = taskFolder;
-			} else {
-				const pi = await import("@earendil-works/pi-coding-agent");
-				sessionOptions.sessionManager = pi.SessionManager.inMemory();
-			}
-
-			const { session } = await createAgentSession(sessionOptions);
-			state.session = session;
-
-			// Agent sessions do not expose a subprocess stdout/stderr stream; append
-			// streamed assistant/tool text when subscribe is available (pi-coding-agent).
-			let unsubscribe = () => {};
-			if (typeof session.subscribe === "function") {
-				unsubscribe = session.subscribe((event) => {
-					const chunk = formatAgentSessionEvent(event);
-					if (chunk) state.transcript += chunk;
+			// SP-1020 (#317): the whole worker lifetime runs inside the lane's
+			// AsyncLocalStorage context, so every spine tool execution driven by
+			// the prompt loop (stub sessions included) resolves lane identity from
+			// this context instead of the shared process.env.
+			await runWithLaneContext(laneContext, async () => {
+				const createAgentSession = await loadCreateAgentSession(deps);
+				const promptText = await buildAgentSessionWorkerPrompt({
+					worktreePath,
+					taskFolder,
+					config,
+					taskFileScope,
+					journal,
 				});
-			}
+				const thinkingLevel = resolveThinkingLevel(config);
 
-			try {
-				await session.prompt(promptText);
-			} finally {
-				unsubscribe();
-			}
+				/** @type {Record<string, unknown>} */
+				const sessionOptions = {
+					cwd: worktreePath,
+					thinkingLevel,
+				};
 
-			if (state.aborted) {
-				state.exitCode = 130;
-				state.output = appendAgentSessionOutput(state, "agent session aborted");
-				return;
-			}
+				if (deps.sessionManager) {
+					sessionOptions.sessionManager = deps.sessionManager;
+				} else if (
+					process.env.SPINE_AGENT_SESSION_STUB === "1" ||
+					process.env.SPINE_WORKER_STUB === "1" ||
+					process.env.SPINE_WORKER_STUB === "true"
+				) {
+					// SP-1020: stub sessions resolve task identity from the lane
+					// context — no SPINE_TASK_FOLDER env write (shared env would
+					// mis-attribute concurrent lanes).
+				} else {
+					const pi = await import("@earendil-works/pi-coding-agent");
+					sessionOptions.sessionManager = pi.SessionManager.inMemory();
+					// SP-1020: register lane-bound copies of the spine worker tools
+					// for this session. pi merges customTools after extension tools
+					// into a name-keyed registry, so these override any
+					// extension-registered copies. Gated on runtime TS support
+					// (strip-types is default only from Node 23.6; engines allows
+					// 22.19): without it the extension-loaded context-aware tools
+					// still run inside the lane context above.
+					if (process.features.typescript) {
+						const { bindSpineWorkerToolsToLaneContext } = await import(
+							"../../extensions/spine/worker-tools.ts"
+						);
+						sessionOptions.customTools = bindSpineWorkerToolsToLaneContext(laneContext);
+					}
+				}
 
-			if (!fs.existsSync(donePath)) {
-				state.exitCode = 1;
-				state.output = appendAgentSessionOutput(
-					state,
-					"agent session finished but .DONE was not created",
-				);
-				return;
-			}
+				const { session } = await createAgentSession(sessionOptions);
+				state.session = session;
 
-			state.exitCode = 0;
-			state.output = state.transcript.trim();
+				// Agent sessions do not expose a subprocess stdout/stderr stream; append
+				// streamed assistant/tool text when subscribe is available (pi-coding-agent).
+				let unsubscribe = () => {};
+				if (typeof session.subscribe === "function") {
+					unsubscribe = session.subscribe((event) => {
+						const chunk = formatAgentSessionEvent(event);
+						if (chunk) state.transcript += chunk;
+					});
+				}
+
+				try {
+					await session.prompt(promptText);
+				} finally {
+					unsubscribe();
+				}
+
+				if (state.aborted) {
+					state.exitCode = 130;
+					state.output = appendAgentSessionOutput(state, "agent session aborted");
+					return;
+				}
+
+				if (!fs.existsSync(donePath)) {
+					state.exitCode = 1;
+					state.output = appendAgentSessionOutput(
+						state,
+						"agent session finished but .DONE was not created",
+					);
+					return;
+				}
+
+				state.exitCode = 0;
+				state.output = state.transcript.trim();
+			});
 		} catch (err) {
 			state.exitCode = 1;
 			state.output = appendAgentSessionOutput(
@@ -360,13 +404,15 @@ export function startAgentSessionWorker(
 			const session = state.session;
 			if (session?.abort) {
 				void session.abort().catch((err) => {
+					// SP-1020: attribute abort failures via the lane context, not the
+					// shared process.env (concurrent lanes would mis-attribute).
 					const root =
-						process.env.SPINE_PROJECT_ROOT ?? projectRoot ?? process.cwd();
-					const batchId = process.env.SPINE_BATCH_ID;
+						laneContext.projectRoot ?? projectRoot ?? process.cwd();
+					const batchId = laneContext.batchId;
 					if (batchId) {
 						appendJournalEvent(root, batchId, "lane.worker_abort_failed", {
-							taskId: process.env.SPINE_TASK_ID,
-							laneNumber: process.env.SPINE_LANE_NUMBER,
+							taskId: laneContext.taskId,
+							laneNumber: laneContext.laneNumber,
 							error: err instanceof Error ? err.message : String(err),
 						});
 					}

@@ -9,11 +9,9 @@ import { destroyGitRepo, initGitRepo } from "../helpers/git-fixture.mjs";
 test("agent session abort failure journals lane.worker_abort_failed", async () => {
 	const projectRoot = await initGitRepo("spine-agent-abort-");
 	const batchId = "20260611T130000";
-	process.env.SPINE_PROJECT_ROOT = projectRoot;
-	process.env.SPINE_BATCH_ID = batchId;
-	process.env.SPINE_TASK_ID = "SP-1";
-	process.env.SPINE_LANE_NUMBER = "1";
-	process.env.SPINE_AGENT_SESSION_STUB = "1";
+	// SP-1020: identity flows through the per-lane journal context — kill()
+	// attributes via the lane context, not the shared process.env.
+	const journal = { projectRoot, batchId, taskId: "SP-1", laneNumber: 1 };
 
 	const taskFolder = path.join(projectRoot, "spine-tasks", "SP-1");
 	fs.mkdirSync(taskFolder, { recursive: true });
@@ -25,7 +23,7 @@ test("agent session abort failure journals lane.worker_abort_failed", async () =
 	});
 
 	const child = startAgentSessionWorker(
-		{ worktreePath: projectRoot, taskFolder, projectRoot },
+		{ worktreePath: projectRoot, taskFolder, projectRoot, journal },
 		{
 			createAgentSession: async () => {
 				const session = {
@@ -53,12 +51,10 @@ test("agent session abort failure journals lane.worker_abort_failed", async () =
 	assert.ok(fs.existsSync(journalFile));
 	const lines = fs.readFileSync(journalFile, "utf-8").trim().split("\n");
 	const events = lines.map((line) => JSON.parse(line));
-	assert.ok(events.some((event) => event.type === "lane.worker_abort_failed"));
+	const abortEvent = events.find((event) => event.type === "lane.worker_abort_failed");
+	assert.ok(abortEvent);
+	assert.equal(abortEvent.taskId, "SP-1");
+	assert.equal(abortEvent.laneId, "lane-1");
 
-	delete process.env.SPINE_PROJECT_ROOT;
-	delete process.env.SPINE_BATCH_ID;
-	delete process.env.SPINE_TASK_ID;
-	delete process.env.SPINE_LANE_NUMBER;
-	delete process.env.SPINE_AGENT_SESSION_STUB;
 	await destroyGitRepo(projectRoot);
 });

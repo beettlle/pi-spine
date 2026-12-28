@@ -1,10 +1,14 @@
 /**
- * SP-1008 — Fail fast when agentSession cannot isolate lanes.
+ * SP-1008 guard narrowed by SP-1020 — fail closed only when agentSession cannot
+ * isolate lanes.
  *
- * Doctor/preflight guard: `agentSession` fails closed when it cannot isolate
- * lanes — multi-lane runs (`lanes.maxParallel > 1`) or matrix task packets
- * that require `SPINE_MATRIX_*` extraEnv (#317). Single-lane agentSession and
- * the default subprocess backend stay allowed.
+ * SP-1020 (#317) landed per-lane tool context (AsyncLocalStorage + per-session
+ * `customTools`), so multi-lane runs (`lanes.maxParallel > 1`) are allowed.
+ * The remaining fail-closed cause is matrix task packets that require
+ * `SPINE_MATRIX_*` extraEnv: the in-process runner applies extraEnv through the
+ * shared `process.env` (SP-1019 parity), which is only safe while matrix
+ * sub-lanes do not overlap. Single-lane agentSession and the default
+ * subprocess backend stay allowed.
  */
 
 import assert from "node:assert/strict";
@@ -66,19 +70,20 @@ function writeTaskPacket(tasksRoot, folderName, promptBody) {
 	return folder;
 }
 
-test("multi-lane agentSession config fails the guard", () => {
+test("multi-lane agentSession config is allowed after SP-1020 per-lane tool context", () => {
 	const check = buildWorkerBackendDoctorCheck(MULTI_LANE_CONFIG);
 	assert.equal(check.label, WORKER_BACKEND_DOCTOR_LABEL);
-	assert.equal(check.ok, false);
+	assert.equal(check.ok, true);
+	assert.equal(check.warning, true);
 	assert.match(check.detail, /agentSession \(opt-in\)/);
-	assert.match(check.detail, /maxParallel=2/);
-	assert.match(check.detail, /isolation/);
-	assert.match(check.detail, /SP-1020|#317/);
-	assert.equal(check.suggestedCommand, AGENT_SESSION_FAIL_CLOSED_COMMAND);
+	assert.doesNotMatch(check.detail, /maxParallel=2/);
+	assert.doesNotMatch(check.detail, /isolation/);
+	assert.notEqual(check.suggestedCommand, AGENT_SESSION_FAIL_CLOSED_COMMAND);
 });
 
 test("multi-lane guard uses engine default (1) when maxParallel is unset", () => {
-	// engine-lanes.mjs resolves lanes.maxParallel ?? 1 — unset stays single-lane.
+	// maxParallel is irrelevant since SP-1020 — multi-lane agentSession is
+	// allowed regardless; the helper maps only the remaining matrix gap.
 	assert.deepEqual(agentSessionIsolationIssues({ lanes: { workerBackend: "agentSession" } }), []);
 	const check = buildWorkerBackendDoctorCheck({ lanes: { workerBackend: "agentSession" } });
 	assert.equal(check.ok, true);
@@ -95,7 +100,7 @@ test("single-lane agentSession still allowed", () => {
 	assert.doesNotMatch(check.detail, /extraEnv/);
 });
 
-test("matrix extraEnv requirement fails closed with the same message shape", () => {
+test("matrix extraEnv requirement remains the only fail-closed cause", () => {
 	const check = buildWorkerBackendDoctorCheck(SINGLE_LANE_CONFIG, { matrixExtraEnvRequired: true });
 	assert.equal(check.label, WORKER_BACKEND_DOCTOR_LABEL);
 	assert.equal(check.ok, false);
@@ -106,10 +111,10 @@ test("matrix extraEnv requirement fails closed with the same message shape", () 
 	assert.equal(check.suggestedCommand, AGENT_SESSION_FAIL_CLOSED_COMMAND);
 });
 
-test("multi-lane and matrix causes combine in one fail-closed message", () => {
+test("multi-lane agentSession with matrix packets still fails closed on the matrix cause alone", () => {
 	const check = buildWorkerBackendDoctorCheck(MULTI_LANE_CONFIG, { matrixExtraEnvRequired: true });
 	assert.equal(check.ok, false);
-	assert.match(check.detail, /maxParallel=2/);
+	assert.doesNotMatch(check.detail, /maxParallel=2/);
 	assert.match(check.detail, /extraEnv/);
 	assert.equal(check.suggestedCommand, AGENT_SESSION_FAIL_CLOSED_COMMAND);
 });
@@ -129,21 +134,19 @@ test("default subprocess is unchanged and ignores guard options", () => {
 
 test("agentSessionIsolationIssues is pure and names each gap", () => {
 	assert.deepEqual(agentSessionIsolationIssues(SINGLE_LANE_CONFIG), []);
-	// Backend filtering is the builder's job — the helper only maps config to gaps.
-	assert.deepEqual(agentSessionIsolationIssues(SINGLE_LANE_CONFIG, {}), []);
-
-	const multi = agentSessionIsolationIssues(MULTI_LANE_CONFIG);
-	assert.equal(multi.length, 1);
-	assert.match(multi[0], /maxParallel=2/);
-	assert.match(multi[0], /SP-1020/);
+	assert.deepEqual(agentSessionIsolationIssues(MULTI_LANE_CONFIG), []);
+	// Multi-lane lifted by SP-1020; backend filtering is the builder's job.
+	assert.deepEqual(agentSessionIsolationIssues(MULTI_LANE_CONFIG, {}), []);
 
 	const matrix = agentSessionIsolationIssues(SINGLE_LANE_CONFIG, { matrixExtraEnvRequired: true });
 	assert.equal(matrix.length, 1);
 	assert.match(matrix[0], /SPINE_MATRIX_/);
 	assert.match(matrix[0], /extraEnv/);
+	assert.match(matrix[0], /#317/);
 
 	const both = agentSessionIsolationIssues(MULTI_LANE_CONFIG, { matrixExtraEnvRequired: true });
-	assert.equal(both.length, 2);
+	assert.equal(both.length, 1);
+	assert.equal(both[0], matrix[0]);
 });
 
 test("hasMatrixTaskPackets feeds the doctor wiring from task packets", () => {

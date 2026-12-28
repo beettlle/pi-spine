@@ -71,8 +71,8 @@ function resolvePiCodingAgentPeer() {
 
 /**
  * Fail-closed suggestion for isolation-guard rejections (SP-1008). Switching to
- * subprocess fixes every guard cause; the per-lane isolation gap itself is
- * tracked as SP-1020 (#317).
+ * subprocess fixes every guard cause; the remaining gap — matrix `extraEnv` via
+ * shared `process.env` — is narrowed by SP-1020's per-lane tool context (#317).
  */
 export const AGENT_SESSION_FAIL_CLOSED_COMMAND =
 	"spine settings set lanes.workerBackend subprocess";
@@ -80,29 +80,30 @@ export const AGENT_SESSION_FAIL_CLOSED_COMMAND =
 /**
  * Isolation-guard issues for the opt-in agentSession backend (SP-1008, #317).
  *
- * agentSession runs the worker inside one shared session, so it cannot scope
- * worker tools per lane: with `maxParallel > 1` tools can leak across lanes or
- * misattribute work, and matrix rows inject `SPINE_MATRIX_*` extraEnv (#229)
- * that the agentSession spawn path drops. Per-lane tool context is SP-1020.
+ * SP-1020 landed per-lane tool context (AsyncLocalStorage + per-session
+ * `customTools`), so multi-lane agentSession runs (`maxParallel > 1`) are no
+ * longer rejected: worker tools attribute progress, reviews, and gates per
+ * lane instead of via shared `process.env`.
+ *
+ * The remaining gap is matrix task packets: matrix rows inject `SPINE_MATRIX_*`
+ * `extraEnv` (#229), which the in-process runner applies to the shared
+ * `process.env` for the worker lifetime (SP-1019 parity the subprocess path
+ * relies on). That is only safe while matrix sub-lanes do not overlap, so it
+ * still fails closed.
  *
  * Pure — no fs or peer resolution; deterministic for tests.
  *
- * @param {object} [config] Spine config (reads `lanes.maxParallel`, engine default 1).
+ * @param {object} [_config] Spine config; unused since the SP-1020 multi-lane
+ *   lift, kept for call-shape stability with the doctor wiring.
  * @param {{ matrixExtraEnvRequired?: boolean }} [options]
  * @returns {string[]} Empty when the agentSession run shape is safe.
  */
-export function agentSessionIsolationIssues(config = {}, options = {}) {
+export function agentSessionIsolationIssues(_config = {}, options = {}) {
 	/** @type {string[]} */
 	const issues = [];
-	const maxParallel = config.lanes?.maxParallel ?? 1;
-	if (typeof maxParallel === "number" && maxParallel > 1) {
-		issues.push(
-			`lanes.maxParallel=${maxParallel}: agentSession workers share tool context, so per-lane isolation is not guaranteed (per-lane tool context is SP-1020, #317)`,
-		);
-	}
 	if (options.matrixExtraEnvRequired === true) {
 		issues.push(
-			"matrix task packets present: matrix rows inject SPINE_MATRIX_* extraEnv that the agentSession backend drops (#317)",
+			"matrix task packets present: matrix rows inject SPINE_MATRIX_* extraEnv through the shared process.env, which is not isolated between concurrent in-process lanes (#317)",
 		);
 	}
 	return issues;
@@ -111,8 +112,9 @@ export function agentSessionIsolationIssues(config = {}, options = {}) {
 /**
  * Doctor/preflight check for lanes.workerBackend.
  * Subprocess is the default; agentSession is opt-in and requires the pi-coding-agent peer.
- * SP-1008: agentSession also fails closed when it cannot isolate lanes —
- * multi-lane runs (`maxParallel > 1`) or matrix packets that require `extraEnv`
+ * SP-1008: agentSession fails closed when it cannot isolate lanes. SP-1020's
+ * per-lane tool context lifted the multi-lane (`maxParallel > 1`) cause; the
+ * remaining cause is matrix packets that require `extraEnv`
  * (options.matrixExtraEnvRequired, detected by the doctor wiring).
  *
  * @param {object} [config]

@@ -1,0 +1,4 @@
+SP-1020 complete: per-lane tool context for agentSession workers.
+- Lane identity (taskFolder/worktree/taskId/laneNumber/correlation/projectRoot/batchId) resolves from AsyncLocalStorage (src/batch/agent-session-lane-context.mjs) and per-session customTools; engine no longer writes SPINE_TASK_FOLDER to process.env.
+- SP-1008 multi-lane guard lifted; matrix-extraEnv guard retained.
+- Contract testCommand exit 0 (lint + typecheck + 15 tests).
