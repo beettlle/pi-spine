@@ -1,6 +1,6 @@
 # General — Context
 
-**Last Updated:** 2026-12-27 (v2.45.0 M packets split to S; Next → SP-1027)
+**Last Updated:** 2026-12-28 (v2.45.0 shipped; Next → SP-1027)
 **Status:** Active
 **Next Task ID:** SP-1027
 
@@ -2820,33 +2820,35 @@ node bin/spine.mjs plan SP-656,SP-657,SP-658,SP-659,SP-660,SP-661,SP-662
 
 | SP-* | Summary | Size | Bucket | Status |
 |------|---------|------|--------|--------|
-| SP-1002 | Evidence summary matches live gate and integrate state (#465) | S | Bug | Staged |
-| SP-1003 | Gate stays closed when required test evidence is missing (#465) | S | Bug | Staged |
-| SP-1004 | Quiet `stale_engine_pid` on healthy diagnose (#465) | S | Bug | Staged |
-| SP-1005 | Preflight names the failing check (#465) | S | Bug | Staged |
-| SP-1006 | Supervisor observations only on change plus heartbeat (#312) | S | Enh | Staged |
+| SP-1002 | Evidence summary matches live gate and integrate state (#465) | S | Bug | **Done** |
+| SP-1003 | Gate stays closed when required test evidence is missing (#465) | S | Bug | **Done** |
+| SP-1004 | Quiet `stale_engine_pid` on healthy diagnose (#465) | S | Bug | **Done** |
+| SP-1005 | Preflight names the failing check (#465) | S | Bug | **Done** |
+| SP-1006 | Supervisor observations only on change plus heartbeat (#312) | S | Enh | **Done** |
 | SP-1007 | Incremental journal reader for reconcile ticks (#312) | M | Enh | **Superseded** by SP-1017, SP-1018 |
-| SP-1017 | Incremental journal reader leaf (#312) | S | Enh | Staged |
-| SP-1018 | Reconcile and supervisor use incremental journal (#312) | S | Enh | Staged |
-| SP-1008 | Fail fast when `agentSession` cannot isolate lanes (#317) | S | Enh | Staged |
+| SP-1017 | Incremental journal reader leaf (#312) | S | Enh | **Done** |
+| SP-1018 | Reconcile and supervisor use incremental journal (#312) | S | Enh | **Done** |
+| SP-1008 | Fail fast when `agentSession` cannot isolate lanes (#317) | S | Enh | **Done** |
 | SP-1009 | Per-lane tool context for `agentSession` workers (#317) | M | Enh | **Superseded** by SP-1019, SP-1020 |
-| SP-1019 | Pass `agentSession` env and timeouts (#317) | S | Enh | Staged |
-| SP-1020 | Per-lane tool context for `agentSession` workers (#317) | S | Enh | Staged |
+| SP-1019 | Pass `agentSession` env and timeouts (#317) | S | Enh | **Done** |
+| SP-1020 | Per-lane tool context for `agentSession` workers (#317) | S | Enh | **Done** |
 | SP-1010 | Replace `SPINE_TEST_*` production hooks with injection (#318) | M | Enh | **Superseded** by SP-1021–SP-1024 |
-| SP-1021 | Inject `gitPorcelain` failure seam (#318) | S | Enh | Staged |
-| SP-1022 | Inject git inspection failure seam (#318) | S | Enh | Staged |
-| SP-1023 | Inject strip-DONE failure seam (#318) | S | Enh | Staged |
-| SP-1024 | Arch guard against `SPINE_TEST_*` hooks (#318) | S | Enh | Staged |
-| SP-1011 | Document the diagnostics fixes (#465) | S | Docs | Staged |
-| SP-1012 | Document supervisor, agentSession, and test-hook changes | S | Docs | Staged |
-| SP-1013 | Pre-landed warning ignores declared dependency paths (#465) | S | Bug | Staged |
+| SP-1021 | Inject `gitPorcelain` failure seam (#318) | S | Enh | **Done** |
+| SP-1022 | Inject git inspection failure seam (#318) | S | Enh | **Done** |
+| SP-1023 | Inject strip-DONE failure seam (#318) | S | Enh | **Done** |
+| SP-1024 | Arch guard against `SPINE_TEST_*` hooks (#318) | S | Enh | **Done** |
+| SP-1011 | Document the diagnostics fixes (#465) | S | Docs | **Done** |
+| SP-1012 | Document supervisor, agentSession, and test-hook changes | S | Docs | **Done** |
+| SP-1013 | Pre-landed warning ignores declared dependency paths (#465) | S | Bug | **Done** |
 | SP-1014 | Branch coverage threshold and recovery-module floors (#323) | M | Enh | **Superseded** by SP-1025, SP-1026 |
-| SP-1025 | Aggregate branch coverage threshold (#323) | S | Enh | Staged |
-| SP-1026 | Recovery-module coverage floors (#323) | S | Enh | Staged |
-| SP-1015 | Real-Pi workflow runs or skips explicitly (#323) | S | Enh | Staged |
-| SP-1016 | Document CI branch coverage and real-Pi gate (#323) | S | Docs | Staged |
+| SP-1025 | Aggregate branch coverage threshold (#323) | S | Enh | **Done** |
+| SP-1026 | Recovery-module coverage floors (#323) | S | Enh | **Done** |
+| SP-1015 | Real-Pi workflow runs or skips explicitly (#323) | S | Enh | **Done** |
+| SP-1016 | Document CI branch coverage and real-Pi gate (#323) | S | Docs | **Done** |
 
 **Release scope ID:** `SP-1002,SP-1003,SP-1004,SP-1005,SP-1006,SP-1008,SP-1011,SP-1012,SP-1013,SP-1015,SP-1016,SP-1017,SP-1018,SP-1019,SP-1020,SP-1021,SP-1022,SP-1023,SP-1024,SP-1025,SP-1026`
+
+**v2.45.0 release:** Shipped as npm `pi-spine@2.45.0` (tag `v2.45.0`) on 2026-12-28. All 21 tasks done across 10 batches; #324, #465, #312, #317, #318, and #323 closed. Post-integrate coverage isolation `280fa685`, journal inode reuse `59f8b271`, and resume.mjs owning-suite tests `b9e6e4e6` kept the 78% `resume.mjs` floor. Tag `v2.45.0` @ `794551cf`; [release workflow](https://github.com/beettlle/pi-spine/actions/runs/52248073038); CI @ `794551cf` ([52248070978](https://github.com/beettlle/pi-spine/actions/runs/52248070978)); GitHub [v2.45.0](https://github.com/beettlle/pi-spine/releases/tag/v2.45.0). Post-publish smoke OK; global `spine` is 2.45.0.
 
 ### Phase 113 — Release v2.44.0: planner controls (#453, #469, #470, #471) + v2.43.0 lesson bugs
 

@@ -1,8 +1,8 @@
 # Release manifest — v2.45.0
 
 **Created:** 2026-12-27
-**Updated:** 2026-12-27
-**Current version:** 2.44.0
+**Updated:** 2026-12-28
+**Current version:** 2.45.0 (shipped; was 2.44.0 at intake)
 **Target version:** v2.45.0
 **Bump type:** minor
 **Profile:** minor
@@ -14,7 +14,7 @@ Theme: remaining v2.43.0 diagnostics bugs, then the oldest open P2 issues that s
 
 Intake: `spine plan pending` reported 0 pending tasks (978 `.DONE`). Every selected issue was a Phase 3 authoring gap. Next Task ID at intake: **SP-1002**. After authoring: **SP-1017**. After 2026-12-27 M→S split: **SP-1027**.
 
-Phase 4 is **not** started. Operator asked to pause after packet creation.
+Phase 4 completed 2026-12-28. Operator approved publish; `pi-spine@2.45.0` is live.
 
 ---
 
@@ -190,12 +190,14 @@ Operator 2026-12-27: “Add #323 and then release scope approved but pause after
 ## Publish checklist (Phase 5–6)
 
 - [x] Operator approved scope (2026-12-27)
-- [ ] All release-scoped tasks `.DONE` on `main`
-- [ ] Post-integrate `release:check` green after **each wave**
-- [ ] `spine preflight` green
-- [ ] `npm run release:check` green on final `HEAD`
-- [ ] `git status` clean
-- [ ] Operator approved publish bump type: minor
-- [ ] `npm version minor` + `git push && git push --tags`
-- [ ] `release.yml` succeeded
-- [ ] Post-publish smoke per `docs/release/npm-publish.md`
+- [x] All release-scoped tasks `.DONE` on `main`
+- [x] Post-integrate `release:check` green after **each wave**
+- [x] `spine preflight` green
+- [x] `npm run release:check` green on final `HEAD`
+- [x] `git status` clean
+- [x] Operator approved publish bump type: minor
+- [x] `npm version minor` + `git push && git push --tags`
+- [x] `release.yml` succeeded
+- [x] Post-publish smoke per `docs/release/npm-publish.md`
+
+- 2026-12-28: remaining waves landed. Coverage isolation `b9e6e4e6` after the 78% `resume.mjs` floor flaked. Operator approved publish. `npm version minor` (`794551cf`), tag `v2.45.0`, `release.yml` 52248073038 success. Staged package `4f02a9eb-7714-447b-a097-8ecc1b06fe6d` approved. `scripts/post-publish-smoke.sh 2.45.0` passed; global upgraded to 2.45.0.
