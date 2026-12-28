@@ -1,0 +1,14 @@
+spine-tasks/SP-1025-branch-coverage-threshold/STATUS.md
+  h_2a17159c706ba1 3-4,31,40,42-43,56,62-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "39cb19dd391011cae5b7cfd36b46203fa160c58a",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
