@@ -1,0 +1,21 @@
+spine-tasks/SP-1018-reconcile-incremental-journal/.reviews/0-20261228T000809.md
+  s_452e0799e40dfc::t_1cee5054d282f7 1-19
+spine-tasks/SP-1018-reconcile-incremental-journal/.reviews/3-20261228T000831.md
+  s_452e0799e40dfc::t_c3358ecc86fcbb 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c40f49172e705fc52d1156f22b1726037e69929a",
+  "prompts": {},
+  "sessions": {
+    "s_452e0799e40dfc": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "c230e113-0ced-40f3-befa-57850cb5c245",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
