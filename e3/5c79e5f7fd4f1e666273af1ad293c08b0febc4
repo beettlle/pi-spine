@@ -1,0 +1,19 @@
+src/batch/gate-test-evidence.mjs
+  s_c9968b708f7212::t_fbc906d2baf64c 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e35c79e5f7fd4f1e666273af1ad293c08b0febc4",
+  "prompts": {},
+  "sessions": {
+    "s_c9968b708f7212": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-fd7c71a5-a913-4d84-83f2-dd2ca1c75bd6",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
