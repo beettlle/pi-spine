@@ -8,6 +8,10 @@ import path from "node:path";
 import test from "node:test";
 
 import {
+	resetGitInspectionThrowForTesting,
+	setGitInspectionThrowForTesting,
+} from "../../src/batch/reconcile-classify-testing.mjs";
+import {
 	clearLightReconcileCache,
 	reconcileBatch,
 } from "../../src/batch/reconcile.mjs";
@@ -56,8 +60,6 @@ test("light reconcile matches full reconcile when batch phase is stable", async 
 
 test("light reconcile skips git inspection when phase unchanged", async () => {
 	const projectRoot = await initGitRepo("spine-reconcile-light-skip-");
-	const previous = process.env.SPINE_TEST_GIT_INSPECTION_THROW;
-	delete process.env.SPINE_TEST_GIT_INSPECTION_THROW;
 	try {
 		const fixture = loadFixture("running-batch.json");
 		writePiBatchState(projectRoot, fixture);
@@ -65,25 +67,20 @@ test("light reconcile skips git inspection when phase unchanged", async () => {
 		const full = reconcileBatch({ projectRoot });
 		assert.notEqual(full.diagnosis, "git_unavailable");
 
-		process.env.SPINE_TEST_GIT_INSPECTION_THROW = "branch_merged_scan";
+		setGitInspectionThrowForTesting(new Error("branch_merged_scan"));
 		const light = reconcileBatch({ projectRoot, light: true, verbose: true });
 		assert.equal(light.signals?.reconcileMode, "light");
 		assert.equal(light.diagnosis, full.diagnosis);
 		assert.notEqual(light.diagnosis, "git_unavailable");
 	} finally {
-		if (previous === undefined) {
-			delete process.env.SPINE_TEST_GIT_INSPECTION_THROW;
-		} else {
-			process.env.SPINE_TEST_GIT_INSPECTION_THROW = previous;
-		}
+		resetGitInspectionThrowForTesting();
 		await destroyGitRepo(projectRoot);
 	}
 });
 
 test("phase change forces full reconcile even with light flag", async () => {
 	const projectRoot = await initGitRepo("spine-reconcile-light-phase-");
-	const previous = process.env.SPINE_TEST_GIT_INSPECTION_THROW;
-	process.env.SPINE_TEST_GIT_INSPECTION_THROW = "branch_merged_scan";
+	setGitInspectionThrowForTesting(new Error("branch_merged_scan"));
 	try {
 		const fixture = loadFixture("running-batch.json");
 		writePiBatchState(projectRoot, fixture);
@@ -97,11 +94,7 @@ test("phase change forces full reconcile even with light flag", async () => {
 		assert.equal(light.signals?.reconcileMode, "full");
 		assert.equal(light.diagnosis, "git_unavailable");
 	} finally {
-		if (previous === undefined) {
-			delete process.env.SPINE_TEST_GIT_INSPECTION_THROW;
-		} else {
-			process.env.SPINE_TEST_GIT_INSPECTION_THROW = previous;
-		}
+		resetGitInspectionThrowForTesting();
 		await destroyGitRepo(projectRoot);
 	}
 });
