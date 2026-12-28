@@ -1,0 +1,23 @@
+docs/adoption/operator-runbook.md
+  s_c9968b708f7212::t_d26e655d943903 2732-2744
+docs/adoption/real-pi-e2e.md
+  s_c9968b708f7212::t_203b5682984104 45-53
+spine-tasks/SP-1016-ci-coverage-docs/STATUS.md
+  s_c9968b708f7212::t_23afe22545011b 3-5,14,16-17,22,24-25,30,32-33,38,40-41,49-51,57-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "57bac2ed835b9cf4a8e7aa4a75612b46b616e57d",
+  "prompts": {},
+  "sessions": {
+    "s_c9968b708f7212": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-fd7c71a5-a913-4d84-83f2-dd2ca1c75bd6",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
