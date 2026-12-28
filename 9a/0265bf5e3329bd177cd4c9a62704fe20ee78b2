@@ -1,0 +1,19 @@
+spine-tasks/SP-1005-preflight-failure-reason/.DONE
+  s_c53dca3670aba0::t_9ca7a29972028f 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9a0265bf5e3329bd177cd4c9a62704fe20ee78b2",
+  "prompts": {},
+  "sessions": {
+    "s_c53dca3670aba0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-abdc4795-91cd-4c8d-b088-4956e6c27f62",
+        "model": "unknown"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
