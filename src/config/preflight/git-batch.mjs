@@ -23,6 +23,11 @@ function makeCheck(id, ok, message, extra = {}) {
 	return { id, ok, message, ...extra };
 }
 
+function formatBatchDiagnosisMessage(batchId, diagnosis, headline) {
+	const summary = `batch ${batchId ?? "unknown"} (diagnosis: ${diagnosis ?? "unknown"})`;
+	return headline ? `${summary} — ${headline}` : summary;
+}
+
 /**
  * Pi session metadata under `.pi/` and ephemeral `.pi-smart-router/` WAL dirs
  * are not project source (issues #81, v1.10.1 preflight git-clean).
@@ -278,7 +283,11 @@ export function checkNoActiveBatch(ctx) {
 		return makeCheck(
 			"no-active-batch",
 			false,
-			reconciliation.headline ?? "stale batch requires dismissal",
+			formatBatchDiagnosisMessage(
+				batchState.batchId ?? batchState.id,
+				reconciliation.diagnosis,
+				reconciliation.headline ?? "stale batch requires dismissal",
+			),
 			{
 				details: {
 					batchStatePath: path.relative(ctx.projectRoot, batchStatePath),
@@ -296,7 +305,7 @@ export function checkNoActiveBatch(ctx) {
 		return makeCheck(
 			"no-active-batch",
 			false,
-			reconciliation.headline ?? `batch ${batchId} is running`,
+			formatBatchDiagnosisMessage(batchId, reconciliation.diagnosis, reconciliation.headline),
 			{
 				details: {
 					batchStatePath: path.relative(ctx.projectRoot, batchStatePath),
@@ -314,7 +323,7 @@ export function checkNoActiveBatch(ctx) {
 		return makeCheck(
 			"no-active-batch",
 			false,
-			reconciliation.headline ?? `batch ${batchId} is paused`,
+			formatBatchDiagnosisMessage(batchId, reconciliation.diagnosis, reconciliation.headline),
 			{
 				details: {
 					batchStatePath: path.relative(ctx.projectRoot, batchStatePath),
@@ -350,7 +359,11 @@ export function checkNoActiveBatch(ctx) {
 		return makeCheck(
 			"no-active-batch",
 			false,
-			`healthy active batch ${batchId} (phase: ${phase})`,
+			formatBatchDiagnosisMessage(
+				batchId,
+				reconciliation.diagnosis,
+				`healthy active batch ${batchId} (phase: ${phase})`,
+			),
 			{
 				details: {
 					batchStatePath: path.relative(ctx.projectRoot, batchStatePath),
@@ -365,7 +378,11 @@ export function checkNoActiveBatch(ctx) {
 	return makeCheck(
 		"no-active-batch",
 		false,
-		reconciliation.headline ?? "batch state file present",
+		formatBatchDiagnosisMessage(
+			batchState.batchId ?? batchState.id,
+			reconciliation.diagnosis,
+			reconciliation.headline ?? "batch state file present",
+		),
 		{
 			details: {
 				batchStatePath: path.relative(ctx.projectRoot, batchStatePath),

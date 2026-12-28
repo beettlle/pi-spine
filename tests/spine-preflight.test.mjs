@@ -18,6 +18,7 @@ import {
 	checkTasksRoot,
 	checkTasksValidate,
 	discoverTaskIds,
+	formatPreflightHuman,
 	runBatchPreflight,
 	runPreflightPlanCheck,
 } from "../bin/spine-preflight.mjs";
@@ -222,6 +223,60 @@ test("checkNoActiveBatch calls reconciliation when batch-state exists", async ()
 	} finally {
 		await destroyGitRepo(projectRoot);
 	}
+});
+
+test("formatPreflightHuman lists every failed check id and message", () => {
+	const output = formatPreflightHuman({
+		ok: false,
+		checks: [
+			{ id: "git-clean", ok: false, message: "working tree is dirty" },
+			{ id: "doctor", ok: true, message: "spine doctor passed" },
+			{ id: "plan", ok: false, message: "plan is invalid" },
+		],
+	});
+
+	assert.match(output, /❌ git-clean: working tree is dirty/);
+	assert.match(output, /❌ plan: plan is invalid/);
+	assert.match(output, /❌ Preflight failed: git-clean, plan\./);
+});
+
+test("formatPreflightHuman names the active batch and diagnosis", async () => {
+	const projectRoot = await initGitRepo("spine-preflight-active-human-");
+	try {
+		fs.mkdirSync(path.join(projectRoot, ".spine"), { recursive: true });
+		fs.writeFileSync(
+			path.join(projectRoot, ".spine", "batch-state.json"),
+			JSON.stringify({ batchId: "20261228T010000", phase: "running", endedAt: null }),
+			"utf-8",
+		);
+		const check = checkNoActiveBatch({
+			projectRoot,
+			runReconciliation: () => ({
+				diagnosis: "running",
+				headline: "Reconciliation requires operator attention",
+			}),
+		});
+
+		const output = formatPreflightHuman({ ok: false, checks: [check] });
+		assert.match(
+			output,
+			/❌ no-active-batch: batch 20261228T010000 \(diagnosis: running\) — Reconciliation requires operator attention/,
+		);
+		assert.match(output, /❌ Preflight failed: no-active-batch\./);
+	} finally {
+		await destroyGitRepo(projectRoot);
+	}
+});
+
+test("formatPreflightHuman keeps the passing success line", () => {
+	const output = formatPreflightHuman({
+		ok: true,
+		checks: [{ id: "git-clean", ok: true, message: "working tree clean" }],
+	});
+
+	assert.match(output, /✅ git-clean: working tree clean/);
+	assert.ok(output.endsWith("✅ Preflight passed — ready to plan or start a batch.\n"));
+	assert.doesNotMatch(output, /Preflight failed/);
 });
 
 test("checkNoActiveBatch suggests spine batch complete for completed batch whose archive exists (#293 / SP-790)", async () => {
