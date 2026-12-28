@@ -237,6 +237,14 @@ function listOrchBranches(projectRoot, batchId, sink) {
 		.filter((branch) => branch.includes(batchId));
 }
 
+/** Inspection-failure seam for `reconcile-classify-testing.mjs` (SP-1022 / #318) — production default never throws; tests inject instead of `SPINE_TEST_*` env hooks. @type {() => Error|null} */
+let gitInspectionThrowImpl = () => null;
+
+/** Seam plumbing for `reconcile-classify-testing.mjs` — swap to `impl`, or restore the production default when `impl` is not a function. Production code never calls this. @param {(() => Error|null) | undefined} [impl] */
+export function setGitInspectionThrowImpl(impl) {
+	gitInspectionThrowImpl = typeof impl === "function" ? impl : () => null;
+}
+
 /** @param {{ projectRoot: string, batchId: string, baseBranch: string, orchBranch: string|null }} ctx */
 export function inspectGitState(ctx) {
 	const { projectRoot, batchId, baseBranch, orchBranch } = ctx;
@@ -264,12 +272,9 @@ export function inspectGitState(ctx) {
 
 	if (!result.inGitRepo) return result;
 
-	if (process.env.SPINE_TEST_GIT_INSPECTION_THROW) {
-		recordUnknownProbe(
-			result,
-			"simulated_inspection_failure",
-			new Error(`simulated: ${process.env.SPINE_TEST_GIT_INSPECTION_THROW}`),
-		);
+	const injectedFailure = gitInspectionThrowImpl();
+	if (injectedFailure) {
+		recordUnknownProbe(result, "simulated_inspection_failure", injectedFailure);
 		return result;
 	}
 

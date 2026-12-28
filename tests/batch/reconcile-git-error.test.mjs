@@ -4,6 +4,10 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import test from "node:test";
+import {
+	resetGitInspectionThrowForTesting,
+	setGitInspectionThrowForTesting,
+} from "../../src/batch/reconcile-classify-testing.mjs";
 import { deriveDiagnosis, inspectGitState, inspectHumanBaseSync, reconcileBatch } from "../../src/batch/reconcile.mjs";
 import { destroyGitRepo, initGitRepo } from "../helpers/git-fixture.mjs";
 
@@ -61,8 +65,7 @@ test("deriveDiagnosis returns git_unavailable when git inspection failed", () =>
 
 test("reconcileBatch surfaces git_unavailable instead of limbo_stale on git failure", async () => {
 	const projectRoot = await initGitRepo("spine-reconcile-git-");
-	const previous = process.env.SPINE_TEST_GIT_INSPECTION_THROW;
-	process.env.SPINE_TEST_GIT_INSPECTION_THROW = "branch_merged_scan";
+	setGitInspectionThrowForTesting(new Error("branch_merged_scan"));
 	try {
 		const fixture = loadFixture("limbo-stale-20260531T165700.json");
 		writePiBatchState(projectRoot, fixture);
@@ -73,11 +76,7 @@ test("reconcileBatch surfaces git_unavailable instead of limbo_stale on git fail
 		assert.match(result.headline, /git inspection failed/i);
 		assert.notEqual(result.diagnosis, "limbo_stale");
 	} finally {
-		if (previous === undefined) {
-			delete process.env.SPINE_TEST_GIT_INSPECTION_THROW;
-		} else {
-			process.env.SPINE_TEST_GIT_INSPECTION_THROW = previous;
-		}
+		resetGitInspectionThrowForTesting();
 		await destroyGitRepo(projectRoot);
 	}
 });
