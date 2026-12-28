@@ -29,7 +29,13 @@ import {
 	resolveSupervisorHeartbeatTicks,
 	shouldEmitSupervisorObservation,
 } from "../../src/batch/supervisor-observation-policy.mjs";
-import { readJournalEvents } from "../../src/batch/journal.mjs";
+import { appendJournalEvent, readJournalEvents, journalPath } from "../../src/batch/journal.mjs";
+import {
+	clearIncrementalJournalCache,
+	getIncrementalJournalState,
+	readJournalEventsIncremental,
+} from "../../src/batch/journal-incremental.mjs";
+import { reconcileBatch } from "../../src/batch/reconcile.mjs";
 import {
 	createInitialBatchState,
 	saveSpineBatchState,
@@ -518,6 +524,117 @@ test("spawnDetachedSupervisor spawns monitor child when enabled", async () => {
 		killSupervisor({ projectRoot, batchId, reason: "test_cleanup" });
 	} finally {
 		clearSupervisorState(projectRoot, batchId);
+		await destroyGitRepo(projectRoot);
+	}
+});
+
+// SP-1018: supervisor tick reads the journal through the incremental reader and
+// reconcile accepts preloaded events so one read serves a tick.
+
+test("SP-1018: supervisor tick reads the journal through the incremental reader", async () => {
+	const projectRoot = await initGitRepo("sp1018-supervisor-incr-");
+	const batchId = "20261227T101800";
+	try {
+		clearIncrementalJournalCache();
+		const base = {
+			batchId,
+			baseBranch: "main",
+			orchBranch: `orch/spine-${batchId}`,
+			wavePlan: [["SP-1018"]],
+			tasks: [{ taskId: "SP-1018", laneNumber: 1, status: "running" }],
+			lanes: [{ laneNumber: 1, taskId: "SP-1018" }],
+		};
+		const running = createInitialBatchState(base);
+		running.phase = "running";
+		saveSpineBatchState(projectRoot, running);
+
+		// Flip to completed once tick 1 has journaled its observation, so tick 2
+		// reads those appended bytes through the warm incremental state before
+		// the loop stops on the terminal batch.
+		const flip = setInterval(() => {
+			const events = readJournalEvents(projectRoot, batchId);
+			if (events.some((event) => event.type === "supervisor.observation")) {
+				clearInterval(flip);
+				const done = createInitialBatchState(base);
+				done.phase = "completed";
+				done.endedAt = Date.now();
+				atomicSwapBatchState(projectRoot, done);
+			}
+		}, 5);
+
+		try {
+			await runSupervisorMonitorLoop({
+				projectRoot,
+				batchId,
+				config: { agents: { supervisor: { enabled: true, pollIntervalMs: 10 } } },
+				supervisorPid: 4242,
+			});
+		} finally {
+			clearInterval(flip);
+		}
+
+		// Nothing else in this process reads the journal incrementally, so a
+		// populated warm state proves ticks went through the incremental reader;
+		// it consumed tick-1 appends (started + observation) before stopping.
+		const incremental = getIncrementalJournalState(journalPath(projectRoot, batchId));
+		const fullEvents = readJournalEvents(projectRoot, batchId);
+		assert.ok(incremental, "supervisor tick left incremental reader state");
+		assert.ok(incremental.eventCount >= 2, `eventCount ${incremental.eventCount} < 2`);
+		assert.ok(
+			incremental.eventCount <= fullEvents.length,
+			`incremental ${incremental.eventCount} exceeded full ${fullEvents.length}`,
+		);
+	} finally {
+		clearIncrementalJournalCache();
+		clearSupervisorState(projectRoot, batchId);
+		await destroyGitRepo(projectRoot);
+	}
+});
+
+test("SP-1018: reconcileBatch with preloaded incremental events matches a full-read reconcile", async () => {
+	const projectRoot = await initGitRepo("sp1018-preload-parity-");
+	const batchId = "20261227T102000";
+	try {
+		clearIncrementalJournalCache();
+		const state = createInitialBatchState({
+			batchId,
+			baseBranch: "main",
+			orchBranch: `orch/spine-${batchId}`,
+			wavePlan: [["SP-1018"]],
+			tasks: [{ taskId: "SP-1018", laneNumber: 1, status: "succeeded" }],
+			lanes: [{ laneNumber: 1, taskId: "SP-1018" }],
+		});
+		state.phase = "completed";
+		state.endedAt = Date.now();
+		saveSpineBatchState(projectRoot, state);
+		// Inert journal content so both reads parse real events without
+		// triggering a drift heal in the middle of the comparison.
+		appendJournalEvent(projectRoot, batchId, "supervisor.observation", {
+			diagnosis: "running",
+			fsync: false,
+		});
+		appendJournalEvent(projectRoot, batchId, "supervisor.observation", {
+			diagnosis: "completed",
+			fsync: false,
+		});
+
+		const full = reconcileBatch({ projectRoot, verbose: true });
+		clearIncrementalJournalCache();
+		const preloaded = reconcileBatch({
+			projectRoot,
+			verbose: true,
+			journalEvents: readJournalEventsIncremental(projectRoot, batchId),
+			readJournalEvents: readJournalEventsIncremental,
+		});
+
+		assert.equal(preloaded.diagnosis, full.diagnosis);
+		assert.equal(preloaded.headline, full.headline);
+		assert.equal(preloaded.suggestedCommand, full.suggestedCommand);
+		assert.equal(preloaded.macroPhase, full.macroPhase);
+		assert.deepEqual(preloaded.signals.journalEvents, full.signals.journalEvents);
+		assert.deepEqual(preloaded.signals.journalHints, full.signals.journalHints);
+	} finally {
+		clearIncrementalJournalCache();
 		await destroyGitRepo(projectRoot);
 	}
 });

@@ -10,6 +10,8 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadSpineConfig } from "../config/spine-config-load.mjs";
 import { appendJournalEvent } from "./journal.mjs";
+import { readJournalEventsIncremental } from "./journal-incremental.mjs";
+import { loadBatchStateFile } from "./batch-state-io.mjs";
 import {
 	buildSupervisorObservationSignature,
 	resolveSupervisorHeartbeatTicks,
@@ -222,7 +224,23 @@ export async function runSupervisorMonitorLoop({
 	let ticksSinceLastObservation = 0;
 
 	while (true) {
-		const reconciliation = reconcileBatch({ projectRoot, verbose: true });
+		// SP-1018: one incremental journal read serves the tick — preloaded events
+		// flow through reconcile, and post-heal refreshes reuse the same reader.
+		// Preload only while the active batch state still belongs to this
+		// supervisor's batch: a swapped state file makes reconcile read its own
+		// journal instead (the batchId mismatch then stops the loop), so foreign
+		// events never feed another batch's drift heal.
+		const activeState = loadBatchStateFile(projectRoot, null);
+		const journalEvents =
+			activeState.raw?.batchId === batchId
+				? readJournalEventsIncremental(projectRoot, batchId)
+				: undefined;
+		const reconciliation = reconcileBatch({
+			projectRoot,
+			verbose: true,
+			journalEvents,
+			readJournalEvents: readJournalEventsIncremental,
+		});
 		if (!reconciliation.batchId || reconciliation.batchId !== batchId) {
 			appendJournalEvent(projectRoot, batchId, "supervisor.stopped", {
 				reason: "batch_state_cleared",

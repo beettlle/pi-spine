@@ -75,6 +75,8 @@ import {
  * @param {string|null} [ctx.batchStatePath]
  * @param {boolean} [ctx.verbose]
  * @param {boolean} [ctx.light] Skip git branch scans when batch phase unchanged since last full reconcile.
+ * @param {object[]} [ctx.journalEvents] SP-1018: preloaded journal events — skips this tick's full journal read.
+ * @param {(projectRoot: string, batchId: string) => object[]} [ctx.readJournalEvents] SP-1018: journal reader for post-heal refresh and the verbose stale-pid refresh (supervisor passes the incremental reader); defaults to the full read.
  * @param {boolean} [ctx._lightRetry] Internal — full reconcile after light diagnosis transition.
  */
 export function reconcileBatch(ctx, _lightRetry = false) {
@@ -149,9 +151,17 @@ export function reconcileBatch(ctx, _lightRetry = false) {
 	});
 
 	const journalFile = journalPath(projectRoot, batch.batchId);
+	// SP-1018: preloaded events (supervisor tick's incremental read) skip the
+	// full journal read; post-heal refreshes reuse ctx.readJournalEvents.
+	const preloadedJournalEvents = Array.isArray(ctx.journalEvents) ? ctx.journalEvents : null;
+	const readJournal = ctx.readJournalEvents ?? readJournalEvents;
 	/** @type {object[]} */
 	let journalEvents = [];
-	if (fs.existsSync(journalFile)) {
+	if (preloadedJournalEvents) {
+		journalEvents = preloadedJournalEvents;
+		signals.journalHints = extractJournalDiagnosisHints(journalEvents);
+		signals.journalEvents = journalEvents;
+	} else if (fs.existsSync(journalFile)) {
 		const parsedJournal = parseJournalLines(fs.readFileSync(journalFile, "utf-8"));
 		journalEvents = parsedJournal.events;
 		if (parsedJournal.skippedLines.length > 0) {
@@ -181,7 +191,7 @@ export function reconcileBatch(ctx, _lightRetry = false) {
 			drift,
 		});
 		if (healed.reconciled) {
-			journalEvents = readJournalEvents(projectRoot, batch.batchId);
+			journalEvents = readJournal(projectRoot, batch.batchId);
 			const refreshed = parseBatchState(batch.raw, loaded.path ?? ctx.batchStatePath ?? "");
 			if (refreshed) {
 				batch.tasks = refreshed.tasks;
@@ -223,7 +233,7 @@ export function reconcileBatch(ctx, _lightRetry = false) {
 		journalEvents,
 		raw: batch.raw ?? {},
 		signals,
-		readJournalEvents,
+		readJournalEvents: readJournal,
 		extractJournalDiagnosisHints,
 	});
 
@@ -457,7 +467,7 @@ export function reconcileBatch(ctx, _lightRetry = false) {
 		_lightReconcileCache.diagnosis != null &&
 		_lightReconcileCache.diagnosis !== diagnosis
 	) {
-		return reconcileBatch({ ...ctx, light: false }, true);
+		return reconcileBatch({ ...ctx, light: false, journalEvents: preloadedJournalEvents ? journalEvents : ctx.journalEvents }, true);
 	}
 
 	if (!useLightGit) {
