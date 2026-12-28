@@ -1,7 +1,7 @@
 # SP-1013: Pre-landed warning ignores declared dependency paths — Status
 
-**Current Step:** 3
-**Status:** 🔄 In Progress
+**Current Step:** Complete
+**Status:** ✅ Done — all steps complete
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -43,10 +43,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -66,3 +66,4 @@
 | 2026-12-28 | Step 0 preflight | GitNexus LOW risk recorded; integrate-plan.mjs 492/500 lines |
 | 2026-12-28 | Step 1 implementation | Dependency-only path filtering added; scoped preflight + dependency suites 10/10 pass |
 | 2026-12-28 | Step 2 verification | Contract lint + typecheck + 10 scoped tests exit 0; existing direct collector suite 3/3 pass; preflight modules 493 and 194 lines |
+| 2026-12-28 | Step 3 delivery | Discoveries and verification evidence finalized; no operator docs edit (owned by SP-1011); ready for .DONE |
