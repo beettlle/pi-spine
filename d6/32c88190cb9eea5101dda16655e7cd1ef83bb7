@@ -1,0 +1,18 @@
+spine-tasks/SP-1020-agentsession-lane-tool-context/.reviews/0-20261228T024135.md
+  h_2a17159c706ba1 1-18
+spine-tasks/SP-1020-agentsession-lane-tool-context/.reviews/3-20261228T024221.md
+  h_2a17159c706ba1 1-22
+spine-tasks/SP-1020-agentsession-lane-tool-context/.reviews/final-20261228T024716.md
+  h_2a17159c706ba1 1-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d632c88190cb9eea5101dda16655e7cd1ef83bb7",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
