@@ -1,7 +1,7 @@
 # SP-1024: Arch guard against SPINE_TEST hooks — Status
 
-**Current Step:** Step 2: Testing & Verification
-**Status:** 🟡 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -27,17 +27,17 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Run Contract `testCommand` — exit 0
+- [x] Run Contract `testCommand` — exit 0
 
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -55,3 +55,5 @@
 | 2026-12-27 | Started Step 0 preflight | Initial scan found three leftover comment references under `src/`; no executable test hooks found |
 | 2026-12-27 | Completed Step 0 preflight | Removed stale comment references; `src/` and `bin/` now have no `SPINE_TEST_` occurrences; `SPINE_TEST_NODE` remains only in its matrix test |
 | 2026-12-27 | Completed Step 1 arch guard | Added recursive production scan plus synthetic positive/negative scanner tests; scoped test exited 0 |
+| 2026-12-27 | Completed Step 2 verification | Contract `npm run lint && npm run typecheck && node --test --test-reporter=dot tests/arch/no-test-hooks.test.mjs` exited 0 |
+| 2026-12-27 | Completed Step 3 delivery | Confirmed operator runbook has no test-hook notes; discoveries recorded; ready for `.DONE` |
