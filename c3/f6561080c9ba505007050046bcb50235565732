@@ -1,0 +1,14 @@
+spine-tasks/SP-1024-no-test-hooks-arch-guard/STATUS.md
+  h_2a17159c706ba1 3-4,30,32,37,39-40,58-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c3f6561080c9ba505007050046bcb50235565732",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
