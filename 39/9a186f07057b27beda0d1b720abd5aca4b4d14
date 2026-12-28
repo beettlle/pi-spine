@@ -1,0 +1,19 @@
+spine-tasks/SP-1003-gate-requires-test-evidence/.DONE
+  s_452e0799e40dfc::t_e15d65fb0648ed 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "399a186f07057b27beda0d1b720abd5aca4b4d14",
+  "prompts": {},
+  "sessions": {
+    "s_452e0799e40dfc": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "c230e113-0ced-40f3-befa-57850cb5c245",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
