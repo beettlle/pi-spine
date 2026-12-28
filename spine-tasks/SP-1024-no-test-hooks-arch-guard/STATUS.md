@@ -1,6 +1,6 @@
 # SP-1024: Arch guard against SPINE_TEST hooks — Status
 
-**Current Step:** Step 1: Arch guard
+**Current Step:** Step 2: Testing & Verification
 **Status:** 🟡 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 1
@@ -19,15 +19,15 @@
 ---
 
 ### Step 1: Arch guard
-**Status:** 🟡 In Progress
+**Status:** ✅ Complete
 
-- [ ] Arch guard fails if a `SPINE_TEST_` string is reintroduced under `src/` or `bin/`
-- [ ] Guard does not flag `SPINE_WORKER_STUB` or `SPINE_REVIEW_STUB`
+- [x] Arch guard fails if a `SPINE_TEST_` string is reintroduced under `src/` or `bin/`
+- [x] Guard does not flag `SPINE_WORKER_STUB` or `SPINE_REVIEW_STUB`
 
 ---
 
 ### Step 2: Testing & Verification
-**Status:** ⬜ Not Started
+**Status:** 🟡 In Progress
 
 - [ ] Run Contract `testCommand` — exit 0
 
@@ -54,3 +54,4 @@
 |-----------|--------|---------|
 | 2026-12-27 | Started Step 0 preflight | Initial scan found three leftover comment references under `src/`; no executable test hooks found |
 | 2026-12-27 | Completed Step 0 preflight | Removed stale comment references; `src/` and `bin/` now have no `SPINE_TEST_` occurrences; `SPINE_TEST_NODE` remains only in its matrix test |
+| 2026-12-27 | Completed Step 1 arch guard | Added recursive production scan plus synthetic positive/negative scanner tests; scoped test exited 0 |
