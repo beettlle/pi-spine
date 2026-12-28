@@ -1,7 +1,7 @@
 # SP-1004: Quiet stale_engine_pid on healthy diagnose — Status
 
-**Current Step:** Step 3: Documentation & Delivery
-**Status:** 🚧 In Progress
+**Current Step:** Complete
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -36,10 +36,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** 🚧 In Progress
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -58,3 +58,4 @@
 | 2026-12-27 | Step 0 preflight | LOW-risk upstream impact recorded; refusal cases identified. |
 | 2026-12-27 | Step 1 implementation | Recovery requires a newer persisted `updatedAt`, or diagnosis by the authoritative engine process in a running/completed batch. Foreign live-owner refusal regression and new diagnose tests passed (12 tests). |
 | 2026-12-27 | Step 2 verification | Contract `testCommand` exited 0: ESLint, both TypeScript checks, and 12 scoped tests passed. |
+| 2026-12-27 | Step 3 delivery | Documentation impact checked; discoveries and verification evidence recorded; ready for `.DONE`. |
