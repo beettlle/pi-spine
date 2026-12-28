@@ -1,7 +1,7 @@
 # SP-1025: Aggregate branch coverage threshold — Status
 
-**Current Step:** 2
-**Status:** 🔄 In Progress
+**Current Step:** 3
+**Status:** ✅ Complete
 **Last Updated:** 2026-12-28
 **Review Level:** 1
 **Review Counter:** 0
@@ -28,7 +28,7 @@
 ---
 
 ### Step 2: Testing & Verification
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 
 - [x] Unit tests parse branch columns and report threshold failures without running the full suite
 - [x] Run Contract `testCommand` — exit 0
@@ -37,10 +37,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -53,8 +53,12 @@
 | Fresh `npm run coverage:check` measured aggregate branch coverage at **79.70%** (line coverage 91.95%). The baseline run exited 1 with 4,141 tests, 4,074 passes, and 67 failures before implementation changes. | Use the requested 75% branch threshold; treat full-suite failures as baseline state and verify the Contract scoped suites separately. | `coverage-run.tap.log` (ignored) |
 | The broad `coverage/` ignore rule also hid the required `tests/coverage/` suite. | Added a narrow `!tests/coverage/` exception; root `coverage/` and other generated coverage directories remain ignored. Out-of-scope supporting edit required by the advisory File Scope. | `.gitignore` |
 | Pre-commit GitNexus change analysis reported LOW risk for STATUS, then `partial: true` with risk UNKNOWN for implementation because the new policy constant was unmapped; a rerun returned the same result. | Confirmed the pre-existing `COVERAGE_THRESHOLD` consumers by text search (`scripts/run-coverage.mjs` only) and used the passing Contract verification as the behavioral check. | `scripts/coverage-policy.mjs`, `scripts/run-coverage.mjs` |
+| The operator runbook references `coverage:check` but does not define threshold values. | No runbook edit; PROMPT assigns operator coverage documentation to SP-1016. | `docs/adoption/operator-runbook.md` |
 
 ## Execution Log
 
 | Timestamp | Action | Outcome |
 |-----------|--------|---------|
+| 2026-12-28T03:15:23Z | Preflight impact and baseline coverage | LOW parser impact risk; branch baseline 79.70%; threshold set to 75%; no tracked coverage artifacts. |
+| 2026-12-28T03:21:24Z | Implementation and synthetic-output unit tests | Branch parser and blocking threshold added; 77% line gate and slash-commands floor retained. |
+| 2026-12-28T03:21:24Z | Final Contract `testCommand` | `npm run lint`, `npm run typecheck`, and both scoped test files exited 0. |
