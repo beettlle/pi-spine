@@ -237,11 +237,7 @@ function listOrchBranches(projectRoot, batchId, sink) {
 		.filter((branch) => branch.includes(batchId));
 }
 
-/**
- * Inspection-failure seam for `reconcile-classify-testing.mjs` (SP-1022 / #318).
- * Production default never throws; tests inject instead of environment hooks.
- * @type {() => Error|null}
- */
+/** Inspection-failure seam for `reconcile-classify-testing.mjs` (SP-1022 / #318) — production default never throws; tests inject instead of environment hooks. @type {() => Error|null} */
 let gitInspectionThrowImpl = () => null;
 
 /** Seam plumbing for `reconcile-classify-testing.mjs` — swap to `impl`, or restore the production default when `impl` is not a function. Production code never calls this. @param {(() => Error|null) | undefined} [impl] */

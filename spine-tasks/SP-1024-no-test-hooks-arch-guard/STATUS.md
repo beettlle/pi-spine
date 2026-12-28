@@ -47,6 +47,7 @@
 |-----------|-------------|----------|
 | Initial preflight found `SPINE_TEST_` only in three comments under `src/`, not executable hooks | Removed the stale prefix from comments so the arch guard can forbid every production occurrence | `src/batch/reconcile-classify.mjs`, `src/batch/lane-commit-testing.mjs`, `src/batch/reconcile-classify-testing.mjs` |
 | `SPINE_TEST_NODE` is confined to the unrelated matrix execution test helper | Left unchanged as required | `tests/batch/matrix-execution.test.mjs` |
+| Final review (REVISE): expanding the seam JSDoc in `reconcile-classify.mjs` grew the module to 503 LOC, violating the 500 LOC limit (`evaluateBatchLocPolicy`) and failing `tests/cli/phase23-exit-verify.test.mjs` | Compacted the comment to one line (keeping the `SPINE_TEST_` mention out); module is 498 LOC and phase23-exit-verify passes | `src/batch/reconcile-classify.mjs` |
 
 ## Execution Log
 
@@ -57,3 +58,4 @@
 | 2026-12-27 | Completed Step 1 arch guard | Added recursive production scan plus synthetic positive/negative scanner tests; scoped test exited 0 |
 | 2026-12-27 | Completed Step 2 verification | Contract `npm run lint && npm run typecheck && node --test --test-reporter=dot tests/arch/no-test-hooks.test.mjs` exited 0 |
 | 2026-12-27 | Completed Step 3 delivery | Confirmed operator runbook has no test-hook notes; discoveries recorded; ready for `.DONE` |
+| 2026-12-28 | REVISE remediation | Compacted `reconcile-classify.mjs` seam JSDoc to a single line: 503 → 498 LOC (≤ 500); `src/`/`bin/` still free of `SPINE_TEST_`; re-running scoped and phase23 verification |
