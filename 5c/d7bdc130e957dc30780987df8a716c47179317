@@ -1,0 +1,20 @@
+spine-tasks/SP-1024-no-test-hooks-arch-guard/STATUS.md
+  h_2a17159c706ba1 3-4,14,16-17,22,48-49,55-56
+src/batch/lane-commit-testing.mjs
+  h_2a17159c706ba1 5
+src/batch/reconcile-classify-testing.mjs
+  h_2a17159c706ba1 5
+src/batch/reconcile-classify.mjs
+  h_2a17159c706ba1 240-244
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5cd7bdc130e957dc30780987df8a716c47179317",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
