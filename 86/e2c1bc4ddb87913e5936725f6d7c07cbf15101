@@ -1,0 +1,21 @@
+src/batch/reconcile-batch.mjs
+  s_452e0799e40dfc::t_706315624642a6 78-79,154-157,160-164,194,236,470
+src/batch/supervisor-spawn.mjs
+  s_452e0799e40dfc::t_ceba6e1dbe51dc 13-14,227-243
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "86e2c1bc4ddb87913e5936725f6d7c07cbf15101",
+  "prompts": {},
+  "sessions": {
+    "s_452e0799e40dfc": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "c230e113-0ced-40f3-befa-57850cb5c245",
+        "model": "default"
+      },
+      "human_author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
