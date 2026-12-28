@@ -1,0 +1,14 @@
+spine-tasks/SP-1022-inject-git-inspection-seam/STATUS.md
+  h_2a17159c706ba1 3-4,41,44-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "102153d714ed688bd21fc4718995ef7f6a416ff9",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
