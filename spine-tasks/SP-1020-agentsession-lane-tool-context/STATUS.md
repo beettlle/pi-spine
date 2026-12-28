@@ -1,7 +1,7 @@
 # SP-1020: Per-lane tool context for agentSession workers — Status
 
-**Current Step:** 3
-**Status:** 🔄 In Progress (Step 3: Documentation & Delivery)
+**Current Step:** Complete
+**Status:** ✅ All Steps Complete
 **Last Updated:** 2026-12-28
 **Review Level:** 2
 **Review Counter:** 0
@@ -38,10 +38,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -65,3 +65,4 @@
 | 2026-12-28 | Step 2: new `tests/batch/agent-session-lane-context.test.mjs` (6 tests); updated guard + SP-1019 + abort tests | Contract `testCommand` exit 0 (lint + typecheck + 15 tests) |
 | 2026-12-28 | Extra affected suites: agent-session-env-timeouts, worker-backend, review-step-tool, worker-tools-registration, doctor/*, extensions/* | All green |
 | 2026-12-28 | tests/batch/* full-dir run inside worker env | Engine-integration files fail on `nested_batch_spawn_blocked` (`SPINE_IS_WORKER=1`, SP-482 guard) — environmental; verified passing with `env -u SPINE_IS_WORKER`; full suite runs at post-integrate release:check |
+| 2026-12-28 | Step 3: `.DONE` created after completion criteria verified | Task complete |
