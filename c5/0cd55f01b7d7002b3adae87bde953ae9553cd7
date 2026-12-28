@@ -1,0 +1,16 @@
+spine-tasks/SP-1022-inject-git-inspection-seam/.reviews/0-20261228T022816.md
+  h_2a17159c706ba1 1-18
+spine-tasks/SP-1022-inject-git-inspection-seam/.reviews/final-20261228T022859.md
+  h_2a17159c706ba1 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c50cd55f01b7d7002b3adae87bde953ae9553cd7",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
