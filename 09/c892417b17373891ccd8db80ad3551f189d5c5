@@ -1,0 +1,18 @@
+scripts/coverage-policy.mjs
+  h_2a17159c706ba1 18-24
+spine-tasks/SP-1026-recovery-module-floors/STATUS.md
+  h_2a17159c706ba1 3,23,25-26,31
+tests/coverage/branch-floors.test.mjs
+  h_2a17159c706ba1 1-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "09c892417b17373891ccd8db80ad3551f189d5c5",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
