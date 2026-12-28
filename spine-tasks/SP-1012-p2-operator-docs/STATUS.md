@@ -1,7 +1,7 @@
 # SP-1012: Document supervisor, agentSession, and test-hook changes — Status
 
-**Current Step:** Not Started
-**Status:** ⬜ Not Started
+**Current Step:** 1
+**Status:** 🔄 In Progress
 **Last Updated:** 2026-12-27
 **Review Level:** 0
 **Review Counter:** 0
@@ -11,15 +11,15 @@
 ---
 
 ### Step 0: Preflight
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Confirm SP-1018, SP-1020, SP-1024, and SP-1011 are `.DONE` on this lane's base
-- [ ] `rg -n 'supervisor.observation|agentSession|SPINE_TEST_' docs/adoption/operator-runbook.md`
+- [x] Confirm SP-1018, SP-1020, SP-1024, and SP-1011 are `.DONE` on this lane's base
+- [x] `rg -n 'supervisor.observation|agentSession|SPINE_TEST_' docs/adoption/operator-runbook.md`
 
 ---
 
 ### Step 1: Operator runbook
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 
 - [ ] Runbook matches shipped supervisor, journal, agentSession, and test-hook behavior
 
