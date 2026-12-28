@@ -1,0 +1,20 @@
+spine-tasks/SP-1005-preflight-failure-reason/STATUS.md
+  h_2a17159c706ba1 3,22,24-25,30,32-33
+src/config/preflight/git-batch.mjs
+  h_2a17159c706ba1 26-30,286-290,308,326,362-366,381-385
+src/config/spine-preflight-lib.mjs
+  h_2a17159c706ba1 409,411,424
+tests/spine-preflight.test.mjs
+  h_2a17159c706ba1 21,228-281
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dc9f1e0a5c1b681257af21225df6a6d52d7e7855",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
