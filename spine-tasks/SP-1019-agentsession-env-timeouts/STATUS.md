@@ -1,7 +1,7 @@
 # SP-1019: Pass agentSession env and timeouts — Status
 
-**Current Step:** Step 3
-**Status:** 🔄 In Progress (Step 3)
+**Current Step:** Complete
+**Status:** ✅ All Steps Complete
 **Last Updated:** 2026-12-27
 **Review Level:** 1
 **Review Counter:** 0
@@ -37,10 +37,10 @@
 ---
 
 ### Step 3: Documentation & Delivery
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 
-- [ ] Discoveries logged in STATUS.md
-- [ ] Create `.DONE`
+- [x] Discoveries logged in STATUS.md
+- [x] Create `.DONE`
 
 ---
 
@@ -62,4 +62,11 @@
 |-----------|--------|---------|
 | 2026-12-27 | Step 0 preflight: gitnexus impact + wc -l | LOW risk; 476 lines; proceed |
 | 2026-12-27 | Step 1: pass-through in worker-spawn.mjs + env apply/restore in agent-session-worker.mjs; typecheck clean; detect_changes reviewed | Committed 11f69da4 |
-| 2026-12-27 | Step 2: new test file (3 tests) + abort regression; Contract testCommand exit 0; worker-spawn.mjs 481 lines | Committed |
+| 2026-12-27 | Step 2: new test file (3 tests) + abort regression; Contract testCommand exit 0; worker-spawn.mjs 481 lines | Committed 8cf7999f |
+| 2026-12-27 | Step 3: discoveries logged, runbook checked (no change), .DONE created | Complete |
+
+## Completion Criteria
+
+- [x] `agentSession` spawn no longer drops `extraEnv`, `timeoutMs`, or `piTimeoutMs`
+- [x] SP-1008 multi-lane guard still rejects unsafe `agentSession`
+- [x] Scoped tests green (Contract `testCommand` exit 0)
