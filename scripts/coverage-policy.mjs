@@ -36,7 +36,9 @@ export const FILE_COVERAGE_VERIFY_TESTS = Object.freeze({
 		"tests/spine-settings-slash.test.mjs",
 	]),
 	// Full-suite V8 can drop resume.mjs from 78.71% to 69.68% by missing the
-	// worker-failure salvage path (lines 226-228, 254-295) even when tests pass.
+	// worker-failure salvage path (lines 254-295) even when tests pass. Isolation
+	// can still miss force-reconstruct failure (60-62) and matrix-resume failure
+	// (226-228); owning-suite tests cover those branches directly.
 	"src/batch/resume.mjs": Object.freeze([
 		"tests/batch/resume*.test.mjs",
 		"tests/batch/force-resume*.test.mjs",
