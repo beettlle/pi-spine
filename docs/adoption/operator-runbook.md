@@ -2729,6 +2729,19 @@ npm run release:check
 
 `npm run release:check` runs the full local gate in CI order: `typecheck` → `lint` → `SPINE_WORKER_STUB=1 npm test` → `coverage:check`. Run this before `npm version` / push to avoid lint-only CI failures.
 
+`npm run coverage:check` is a blocking coverage gate, not a report-only command. It fails when aggregate line coverage is below **77%**, aggregate branch coverage is below **75%**, or any configured per-file floor is missed. The recovery-module line floors are:
+
+| Module | Minimum line coverage |
+|--------|-----------------------|
+| `src/batch/integrate.mjs` | 77% |
+| `src/batch/integrate-worktree.mjs` | 85% |
+| `src/batch/resume.mjs` | 78% |
+| `src/batch/resume-multi-lanes.mjs` | 55% |
+| `src/cli/sync-base.mjs` | 52% |
+| `src/batch/lane-dirty-check.mjs` | 95% |
+
+GitHub Actions CI runs `npm run coverage:check` directly, without `--if-present`; a missing script, test failure, or unmet threshold fails the job. Use `npm run test:coverage` when you want the same full-suite coverage report without threshold enforcement. Generated `coverage/` output stays untracked and ignored; do not commit it. Confirm with `git ls-files coverage` (expected: no output).
+
 `npm run lint` runs ESLint on `src/`, `bin/`, `tests/`, and `scripts/` with `--max-warnings 0` (any warning fails, same as CI). GitHub Actions runs lint after typecheck on every push and pull request to `main`.
 
 `npm run typecheck` runs TypeScript on `extensions/**/*.ts` plus batch modules via `tsconfig.batch.json` with `checkJs: true`. The include list covers the batch hot paths (`src/batch/engine.mjs`, `worker-host.mjs`, `worktree.mjs`, `state-io.mjs`, `state-guards.mjs`, `contract-exec.mjs`, `src/process/liveness.mjs`, `src/config/spine-config-load.mjs`), the `src/batch/engine-lanes/` modules plus the `engine-lanes.mjs` facade (since #266 Phase 2 / #283 — SP-770–SP-772), and — since #266 Phase 3 / #284 (SP-774–SP-776) — the reconcile cluster (`src/batch/reconcile.mjs`, `reconcile-batch.mjs`, `reconcile-orphan.mjs`, `reconcile-classify.mjs`, `reconcile-diagnosis.mjs`, `reconcile-diagnosis-context.mjs`, `reconcile-light-cache.mjs`) plus `src/doctor/run-doctor-checks.mjs`, all without `// @ts-nocheck`. Other batch modules still carry `// @ts-nocheck` and are tracked by the arch guard allowlist in `tests/arch/ts-nocheck-guard.test.mjs`.
