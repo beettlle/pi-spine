@@ -1,0 +1,16 @@
+docs/adoption/operator-runbook.md
+  h_2a17159c706ba1 65,240-241,295,1608-1611
+spine-tasks/SP-1011-diagnostics-docs/STATUS.md
+  h_2a17159c706ba1 3,22,24,29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9b35705cf0c1aec3f9fa1d06c8691172afad1550",
+  "prompts": {},
+  "humans": {
+    "h_2a17159c706ba1": {
+      "author": "Cesar Delgado <beettlle@gmail.com>"
+    }
+  }
+}
